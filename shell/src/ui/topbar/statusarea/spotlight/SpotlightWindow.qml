@@ -320,38 +320,11 @@ Scope {
     function cloneMap(m) { var o = {}
  for (var k in m) o[k] = m[k]; return o }
 
-    function toBase64(str) {
-        var encoded = encodeURIComponent(str)
-        var bytes = []
-        for (var i = 0; i < encoded.length; i++) {
-            if (encoded[i] === '%') {
-                bytes.push(parseInt(encoded.substr(i + 1, 2), 16))
-                i += 2
-            } else {
-                bytes.push(encoded.charCodeAt(i))
-            }
-        }
-        return Qt.btoa(bytes)
-    }
-
     readonly property var todos: TasksState.tasks
 
     function addTodo(text)  { TasksState.addTask(text) }
     function toggleTodo(id) { TasksState.toggleTask(id) }
     function removeTodo(id) { TasksState.removeTask(id) }
-
-    Process { id: shellExecProc; command: ["true"] }
-
-    function runShellCommand(cmd) {
-        var script = "#!/usr/bin/env bash\n" + cmd + "\nstatus=$?\necho\nif [ $status -eq 0 ]; then echo '[terminé]'; else echo \"[erreur, code $status]\"; fi\nread -p 'Appuyez sur Entrée pour fermer'\n"
-        var scriptB64 = root.toBase64(script)
-        shellExecProc.command = ["bash", "-c",
-            "mkdir -p ~/.cache/quickshell && echo " + scriptB64 + " | base64 -d > ~/.cache/quickshell/spotlight_shell_run.sh && chmod +x ~/.cache/quickshell/spotlight_shell_run.sh && " +
-            "term=$(command -v foot || command -v kitty || command -v alacritty || command -v wezterm || command -v xterm); " +
-            "\"$term\" -e ~/.cache/quickshell/spotlight_shell_run.sh"
-        ]
-        shellExecProc.running = true
-    }
 
     function recordAppUsage(data) {
         if (!data || typeof data.execute !== "function") return
@@ -362,8 +335,7 @@ Scope {
         var counts = root.cloneMap(root.appUsage)
         counts[key] = (counts[key] || 0) + 1
         root.appUsage = counts
-        var b64 = root.toBase64(JSON.stringify(counts))
-        usageSaveProc.command = ["sh", "-c", "mkdir -p ~/.cache/quickshell && echo " + b64 + " | base64 -d > ~/.cache/quickshell/spotlight_app_usage.json"]
+        usageSaveProc.command = ["sh", "-c", "mkdir -p ~/.cache/quickshell && printf %s \"$1\" > ~/.cache/quickshell/spotlight_app_usage.json", "sh", JSON.stringify(counts)]
         usageSaveProc.running = true
     }
 
@@ -822,30 +794,7 @@ Scope {
                     else searchField.forceActiveFocus()
                 }
 
-                property string shellOutput:    ""
-                property string shellOutputCmd: ""
-                property bool   showingShellOutput: false
-
-                function runInlineShell(cmd) {
-                    win.shellOutputCmd = cmd
-                    shellCaptureProc.command = ["bash", "-c", cmd]
-                    shellCaptureProc.running = true
-                }
-
-                Process {
-                    id: shellCaptureProc
-                    stdout: StdioCollector { id: shellCaptureOut }
-                    stderr: StdioCollector { id: shellCaptureErr }
-                    onExited: {
-                        var out = shellCaptureOut.text
-                        var err = shellCaptureErr.text
-                        var combined = out
-                        if (err.trim() !== "") combined += (combined.trim() !== "" ? "\n\n--- erreurs ---\n" : "") + err
-                        if (combined.trim() === "") combined = "(aucune sortie)"
-                        win.shellOutput = combined
-                        win.showingShellOutput = true
-                    }
-                }
+                property alias showingShellOutput: shellOutput.showing
 
                 Component.onCompleted: {
                     if (root.opened) {
@@ -1223,14 +1172,7 @@ Scope {
                                         if (data.instantClose) { win.doClose() } else { win.closeGracefully() }
                                     }
                                     onReindexRequested: fileIndex.rebuild()
-                                    onShellCmdRequested: function(cmd) {
-                                        if (/^\s*sudo\b/.test(cmd)) {
-                                            root.runShellCommand(cmd)
-                                            win.closeGracefully()
-                                        } else {
-                                            win.runInlineShell(cmd)
-                                        }
-                                    }
+                                    onShellCmdRequested: command => shellOutput.run(command)
                                     onTodoAddRequested: function(text) { root.addTodo(text); win.closeGracefully() }
                                     onTodoItemActivated: function(id, done) {
                                         if (done) root.removeTodo(id); else root.toggleTodo(id)
@@ -1238,94 +1180,11 @@ Scope {
                                     onRandomWallpaperRequested: wallpapers.applyRandom()
                                 }
 
-                                ColumnLayout {
+                                ShellOutput {
+                                    id: shellOutput
                                     anchors.fill: parent
                                     anchors.margins: 10
-                                    spacing: 6
-                                    visible: win.showingShellOutput
-
-                                    RowLayout {
-                                        Layout.fillWidth: true
-                                        spacing: 8
-
-                                        Text {
-                                            Layout.fillWidth: true
-                                            text: I18n.tr("$ ") + win.shellOutputCmd
-                                            color: Theme.textPrimary
-                                            font.family: "SF Pro Text"
-                                            font.pixelSize: 13
-                                            font.weight: Font.DemiBold
-                                            elide: Text.ElideRight
-                                        }
-
-                                        Rectangle {
-                                            width: copyLabel.implicitWidth + 16
-                                            height: 24
-                                            radius: 12
-                                            color: Theme.fillControl
-                                            Text {
-                                                id: copyLabel
-                                                anchors.centerIn: parent
-                                                text: I18n.tr("Copier")
-                                                color: Theme.textPrimary
-                                                opacity: 0.75
-                                                font.pixelSize: 11
-                                            }
-                                            MouseArea {
-                                                anchors.fill: parent
-                                                cursorShape: Qt.PointingHandCursor
-                                                onClicked: Quickshell.execDetached(["bash", "-c", "printf '%s' " + results.shQuote(win.shellOutput) + " | wl-copy"])
-                                            }
-                                        }
-
-                                        Rectangle {
-                                            width: closeLabel.implicitWidth + 16
-                                            height: 24
-                                            radius: 12
-                                            color: Theme.fillControl
-                                            Text {
-                                                id: closeLabel
-                                                anchors.centerIn: parent
-                                                text: I18n.tr("Fermer (Échap)")
-                                                color: Theme.textPrimary
-                                                opacity: 0.75
-                                                font.pixelSize: 11
-                                            }
-                                            MouseArea {
-                                                anchors.fill: parent
-                                                cursorShape: Qt.PointingHandCursor
-                                                onClicked: win.showingShellOutput = false
-                                            }
-                                        }
-                                    }
-
-                                    Rectangle {
-                                        Layout.fillWidth: true
-                                        Layout.fillHeight: true
-                                        radius: 12
-                                        color: "#20000000"
-                                        clip: true
-
-                                        Flickable {
-                                            anchors.fill: parent
-                                            anchors.margins: 10
-                                            contentWidth: width
-                                            contentHeight: outputText.implicitHeight
-                                            boundsBehavior: Flickable.StopAtBounds
-                                            clip: true
-
-                                            Text {
-                                                id: outputText
-                                                width: parent.width
-                                                text: win.shellOutput
-                                                color: Theme.textPrimary
-                                                font.family: "SF Mono"
-                                                font.pixelSize: 12
-                                                wrapMode: Text.Wrap
-                                                textFormat: Text.PlainText
-                                            }
-                                        }
-                                    }
+                                    onSentToTerminal: win.closeGracefully()
                                 }
                             }
                         }

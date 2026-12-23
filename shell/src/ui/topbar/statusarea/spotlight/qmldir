@@ -25,3 +25,5 @@ SpotlightPreview SpotlightPreview.qml
 WallpaperLayer WallpaperLayer.qml
 
 FileIndex FileIndex.qml
+
+ShellOutput ShellOutput.qml
