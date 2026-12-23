@@ -466,7 +466,7 @@ property bool padSidebar:true
        z:20;visible:false;radius:7;color:'transparent';border.width:2;border.color:Theme.accent
        Timer{id:fadeHighlight;interval:1100;onTriggered:highlight.visible=false}
       }
-      source:window.route==='controllers' ? Quickshell.shellDir+'/ControllerSettings.qml':window.route==='accounts' ? Quickshell.shellDir+'/settingsapp/CloudDrivesPage.qml':window.route==='activity' ? Quickshell.shellDir+'/settingsapp/ActivityPage.qml':window.route==='about' ? Quickshell.shellDir+'/settingsapp/AboutPage.qml':window.route==='compositor' ? Quickshell.shellDir+'/settingsapp/CompositorPage.qml':!window.page ? '':window.route==='weather' ? Quickshell.shellDir+'/settingsapp/WeatherPage.qml':window.page.legacy ? Quickshell.shellDir+'/ui/settings/pages/'+window.page.legacy+'.qml':Quickshell.shellDir+'/settingsapp/SettingsContent.qml'
+      source:SettingsCatalog.source(window.route)
       onLoaded:{if(item.hasOwnProperty('pageId'))item.pageId=Qt.binding(()=>window.route);if(item.navigate && item.navigate.connect)item.navigate.connect(id=>window.navigate(id));if(item.hasOwnProperty('goToControlCenterPage'))item.goToControlCenterPage.connect(()=>window.navigate('controlcenter'))}
      }
      ColumnLayout{

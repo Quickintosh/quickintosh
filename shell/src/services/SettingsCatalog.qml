@@ -33,7 +33,10 @@ Singleton{
  }
  FileView{path:Quickshell.shellDir+'/settingsapp/catalog.json';onLoaded:{try{root.rawPages=JSON.parse(text())}catch(error){console.warn('Settings catalog:',error)}}}
  function page(id){return pages.find(item=>item.id===id) || null}
- function resolve(id){if(id==='glass')id='appearance';const aliases={AccountPage:'account',GeneralPage:'general',AppearancePage:'appearance',SoundPage:'sound',NotificationsPage:'notifications'};return page(id)?.id || aliases[id] || pages.find(item=>item.legacy===id)?.id || 'general'}
+ // Names that older versions saved or other parts of the shell still open.
+ readonly property var aliases:({glass:'appearance',AccountPage:'account',GeneralPage:'general',AppearancePage:'appearance',SoundPage:'sound',NotificationsPage:'notifications'})
+ function resolve(id){return page(id)?.id || aliases[id] || pages.find(item=>item.page?.endsWith('/'+id+'.qml'))?.id || 'general'}
+ function source(id){const entry=page(id);return entry ? Quickshell.shellDir+'/'+(entry.page || 'settingsapp/SettingsContent.qml'):''}
  function childPages(id){return pages.filter(item=>item.parent===id)}
  function parentPage(id){const item=page(id);return item?.parent || id}
  function fold(value){const text=String(value || '').toLowerCase();return text.normalize ? text.normalize('NFD').replace(/[\u0300-\u036f]/g,''):text}

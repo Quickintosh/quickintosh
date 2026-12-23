@@ -17,7 +17,7 @@
   "id": "wifi",
   "title": "Wi-Fi",
   "icon": "../settings-png/wifi.png",
-  "legacy": "WifiPage",
+  "page": "ui/settings/pages/WifiPage.qml",
   "group": 1,
   "keywords": "wireless internet password hotspot ",
   "terms": [
@@ -72,7 +72,7 @@
   "id": "bluetooth",
   "title": "Bluetooth",
   "icon": "../settings-png/bluetooth.png",
-  "legacy": "BluetoothPage",
+  "page": "ui/settings/pages/BluetoothPage.qml",
   "group": 1,
   "keywords": "pair headphones keyboard devices ",
   "terms": [
@@ -124,7 +124,7 @@
   "icon": "../settings-png/appearance.png",
   "group": 2,
   "keywords": "light dark accent color liquid glass tint theme aparência aparencia escala tamanho interface cores ícones icones tema vidro",
-  "legacy": "LegacyAppearancePage",
+  "page": "ui/settings/pages/LegacyAppearancePage.qml",
   "terms": [
    "Interface Scale",
    "Shell Scale",
@@ -187,7 +187,7 @@
   "id": "wallpaper",
   "title": "Wallpaper",
   "icon": "../settings-png/wallpaper.png",
-  "legacy": "WallpaperPage",
+  "page": "ui/settings/pages/WallpaperPage.qml",
   "group": 2,
   "keywords": "background pictures photos video desktop  Wallpaper Engine Workshop Steam playlist Biblioteca",
   "terms": [
@@ -239,7 +239,7 @@
   "id": "displays",
   "title": "Displays",
   "icon": "../settings-png/displays.png",
-  "legacy": "MonitorsPage",
+  "page": "ui/settings/pages/MonitorsPage.qml",
   "group": 2,
   "keywords": "monitor resolution scale refresh brightness night shift ",
   "terms": [
@@ -271,7 +271,7 @@
   "id": "battery",
   "title": "Battery",
   "icon": "../settings-png/battery.png",
-  "legacy": "BatteryPage",
+  "page": "ui/settings/pages/BatteryPage.qml",
   "group": 2,
   "keywords": "power energy charging health ",
   "terms": [
@@ -304,7 +304,7 @@
   "id": "desktop",
   "title": "Desktop & Dock",
   "icon": "../settings-png/desktop.png",
-  "legacy": "DockPage",
+  "page": "ui/settings/pages/DockPage.qml",
   "group": 3,
   "keywords": "icons grid widgets magnification recent files downloads trash mesa dock arquivos widgets tamanho grade",
   "terms": [
@@ -371,7 +371,7 @@
   "id": "menubar",
   "title": "Menu Bar",
   "icon": "../settings-png/menubar.png",
-  "legacy": "TopBarPage",
+  "page": "ui/settings/pages/TopBarPage.qml",
   "group": 3,
   "keywords": "status clock linux logo tray notifications barra menus logotipo maçã maca cantos Ethernet cabo cable",
   "terms": [
@@ -419,7 +419,7 @@
   "id": "controlcenter",
   "title": "Control Center",
   "icon": "../settings-png/controlcenter.png",
-  "legacy": "ControlCenterPage",
+  "page": "ui/settings/pages/ControlCenterPage.qml",
   "group": 3,
   "keywords": "controls tiles gallery quick settings ",
   "terms": [
@@ -433,7 +433,7 @@
   "title": "Widgets",
   "icon": "../settings-png/widgets.png",
   "group": 3,
-  "legacy": "WidgetsPage",
+  "page": "ui/settings/pages/WidgetsPage.qml",
   "keywords": "desktop widgets gallery clock photo media lyrics weather layout edit",
   "terms": [
    "Desktop Widgets",
@@ -454,7 +454,7 @@
   "id": "island",
   "title": "Dynamic Island",
   "icon": "../settings-png/island.png",
-  "legacy": "RosaPage",
+  "page": "ui/settings/pages/RosaPage.qml",
   "group": 3,
   "keywords": "call discord notifications music downloads clock ",
   "terms": [
@@ -500,7 +500,7 @@
   "id": "spotlight",
   "title": "Spotlight",
   "icon": "../settings-png/spotlight.png",
-  "legacy": "SpotlightPage",
+  "page": "ui/settings/pages/SpotlightPage.qml",
   "group": 3,
   "keywords": "search index clipboard launchpad applications ",
   "terms": [
@@ -531,7 +531,7 @@
   "id": "capture",
   "title": "Screenshots",
   "icon": "../settings-png/capture.png",
-  "legacy": "CapturePage",
+  "page": "ui/settings/pages/CapturePage.qml",
   "group": 3,
   "keywords": "quickshot OCR color picker palette recording capture ",
   "terms": [
@@ -555,6 +555,7 @@
  },
  {
   "id": "compositor",
+  "page": "settingsapp/CompositorPage.qml",
   "title": "Windows & Effects",
   "icon": "../settings-png/compositor.png",
   "group": 3,
@@ -735,6 +736,7 @@
  },
  {
   "id": "activity",
+  "page": "settingsapp/ActivityPage.qml",
   "title": "App Activity",
   "icon": "../settings-png/activity.png",
   "group": 4,
@@ -769,7 +771,7 @@
   "id": "lock",
   "title": "Lock Screen",
   "icon": "../settings-png/lock.png",
-  "legacy": "LockScreenPage",
+  "page": "ui/settings/pages/LockScreenPage.qml",
   "group": 5,
   "keywords": "password idle automatic lock login wallpaper ",
   "terms": [
@@ -823,6 +825,7 @@
  },
  {
   "id": "accounts",
+  "page": "settingsapp/CloudDrivesPage.qml",
   "title": "File Servers",
   "icon": "../settings-png/accounts.png",
   "group": 5,
@@ -878,6 +881,7 @@
  },
  {
   "id": "controllers",
+  "page": "ControllerSettings.qml",
   "title": "Game Controllers",
   "group": 6,
   "icon": "../settings-png/games.png",
@@ -953,7 +957,7 @@
   "id": "ai",
   "title": "Intelligence & Assistant",
   "icon": "../settings-png/ai.png",
-  "legacy": "AiSettingsPage",
+  "page": "ui/settings/pages/AiSettingsPage.qml",
   "group": 7,
   "keywords": "AI chat models providers assistant siri ",
   "terms": [
@@ -1055,6 +1059,7 @@
  },
  {
   "id": "about",
+  "page": "settingsapp/AboutPage.qml",
   "title": "About",
   "icon": "../settings-png/about.png",
   "query": "system",
@@ -1083,7 +1088,7 @@
   "parent": "appearance",
   "group": 2,
   "keywords": "apps desktop icons ícones aplicativos personalizar ",
-  "legacy": "AppIconSettings",
+  "page": "ui/settings/pages/AppIconSettings.qml",
   "terms": [
    "Choose Icon",
    "No apps found",
@@ -1231,6 +1236,7 @@
  },
  {
   "id": "weather",
+  "page": "settingsapp/WeatherPage.qml",
   "title": "Weather",
   "icon": "../settings-png/weather.png",
   "parent": "widgets",
@@ -1248,7 +1254,7 @@
   "title": "Privacy Indicators",
   "icon": "../settings-png/privacy-indicators.png",
   "parent": "privacy",
-  "legacy": "PrivacyIndicatorsPage",
+  "page": "ui/settings/pages/PrivacyIndicatorsPage.qml",
   "keywords": "camera microphone audio screen recording privacy dots color priority exceptions ",
   "terms": [
    "Privacy Indicators",
