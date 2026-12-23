@@ -1,0 +1,1685 @@
+{
+ "m": {
+  "hint": "",
+  "label": "Open",
+  "rows": [
+   {
+    "id": "mail",
+    "name": "Mail",
+    "icon": "mail",
+    "_category": "",
+    "_section": "Applications",
+    "launches": true
+   },
+   {
+    "id": "map",
+    "name": "Map",
+    "icon": "map",
+    "_category": "",
+    "_section": "Applications",
+    "launches": true
+   },
+   {
+    "id": "film",
+    "name": "Film",
+    "icon": "film",
+    "_category": "",
+    "_section": "Applications",
+    "launches": true
+   },
+   {
+    "id": "terminal",
+    "name": "Terminal",
+    "icon": "terminal",
+    "_category": "",
+    "_section": "Applications",
+    "launches": true
+   },
+   {
+    "id": "org.quickintosh.QuickGaming",
+    "name": "QuickGaming",
+    "icon": "org.quickintosh.QuickGaming",
+    "_category": "",
+    "_section": "Applications",
+    "launches": true
+   },
+   {
+    "_section": "Files",
+    "name": "map.png",
+    "title": "map.png",
+    "description": "~/Documents/map.png",
+    "icon": "image-x-generic",
+    "path": "~/Documents/map.png",
+    "isImage": true,
+    "isVideo": false,
+    "_category": "Images"
+   },
+   {
+    "_section": "Files",
+    "name": "Café menu.txt",
+    "title": "Café menu.txt",
+    "description": "~/Documents/Café menu.txt",
+    "icon": "text-x-generic",
+    "path": "~/Documents/Café menu.txt",
+    "isImage": false,
+    "isVideo": false,
+    "_category": "Texte"
+   },
+   {
+    "_section": "Files",
+    "name": "clip.mp4",
+    "title": "clip.mp4",
+    "description": "~/Documents/clip.mp4",
+    "icon": "video-x-generic",
+    "path": "~/Documents/clip.mp4",
+    "isImage": false,
+    "isVideo": true,
+    "_category": "Videos"
+   },
+   {
+    "_section": "Files",
+    "name": "it's.pdf",
+    "title": "it's.pdf",
+    "description": "~/Documents/it's.pdf",
+    "icon": "application-pdf",
+    "path": "~/Documents/it's.pdf",
+    "isImage": false,
+    "isVideo": false,
+    "_category": "PDF"
+   },
+   {
+    "_section": "Files",
+    "name": "archive.tar.gz",
+    "title": "archive.tar.gz",
+    "description": "~/Documents/archive.tar.gz",
+    "icon": "text-x-generic",
+    "path": "~/Documents/archive.tar.gz",
+    "isImage": false,
+    "isVideo": false,
+    "_category": "Archives"
+   },
+   {
+    "_section": "Files",
+    "name": "noextension",
+    "title": "noextension",
+    "description": "~/Documents/noextension",
+    "icon": "text-x-generic",
+    "path": "~/Documents/noextension",
+    "isImage": false,
+    "isVideo": false,
+    "_category": "Other"
+   },
+   {
+    "_section": "Actions",
+    "title": "Game Controllers",
+    "description": "Set up controller",
+    "icon": "game",
+    "controllerPage": "controllers",
+    "keywords": [
+     "gamepad",
+     "joystick",
+     "controle",
+     "mando",
+     "controller"
+    ]
+   },
+   {
+    "_section": "Actions",
+    "title": "Gaming Overlay",
+    "description": "Game options",
+    "icon": "game",
+    "controllerPage": "overlay",
+    "keywords": [
+     "overlay",
+     "gaming"
+    ]
+   },
+   {
+    "_section": "Actions",
+    "title": "Google Lens",
+    "description": "Prefix: > | Visual search",
+    "group": "search",
+    "cmd": "sleep 0.5 && ${QUICKINTOSH_CLI:-quickintosh} ipc call capture lens",
+    "icon": "search.svg",
+    "keywords": [
+     "lens",
+     "image",
+     "visuelle"
+    ],
+    "instantClose": true
+   },
+   {
+    "_section": "Actions",
+    "title": "Reboot",
+    "description": "Prefix: > | Restart (close apps cleanly)",
+    "group": "power",
+    "cmd": "hyprshutdown -t 'Redémarrage...' --post-cmd 'systemctl reboot'",
+    "icon": "arrow-counterclockwise.svg",
+    "keywords": [
+     "reboot",
+     "redemarrer",
+     "restart"
+    ],
+    "powerAction": "reboot"
+   },
+   {
+    "_section": "Web",
+    "title": "Search 'm'",
+    "description": "Search",
+    "icon": "internet-web-browser",
+    "isWeb": true,
+    "query": "m"
+   }
+  ]
+ },
+ "term": {
+  "hint": "",
+  "label": "Open",
+  "rows": [
+   {
+    "id": "terminal",
+    "name": "Terminal",
+    "icon": "terminal",
+    "_category": "",
+    "_section": "Applications",
+    "launches": true
+   },
+   {
+    "_section": "Web",
+    "title": "Search 'term'",
+    "description": "Search",
+    "icon": "internet-web-browser",
+    "isWeb": true,
+    "query": "term"
+   }
+  ]
+ },
+ "TERM": {
+  "hint": "",
+  "label": "Open",
+  "rows": [
+   {
+    "id": "terminal",
+    "name": "Terminal",
+    "icon": "terminal",
+    "_category": "",
+    "_section": "Applications",
+    "launches": true
+   },
+   {
+    "_section": "Web",
+    "title": "Search 'TERM'",
+    "description": "Search",
+    "icon": "internet-web-browser",
+    "isWeb": true,
+    "query": "TERM"
+   }
+  ]
+ },
+ "ma": {
+  "hint": "",
+  "label": "Open",
+  "rows": [
+   {
+    "id": "mail",
+    "name": "Mail",
+    "icon": "mail",
+    "_category": "",
+    "_section": "Applications",
+    "launches": true
+   },
+   {
+    "id": "map",
+    "name": "Map",
+    "icon": "map",
+    "_category": "",
+    "_section": "Applications",
+    "launches": true
+   },
+   {
+    "_section": "Files",
+    "name": "map.png",
+    "title": "map.png",
+    "description": "~/Documents/map.png",
+    "icon": "image-x-generic",
+    "path": "~/Documents/map.png",
+    "isImage": true,
+    "isVideo": false,
+    "_category": "Images"
+   },
+   {
+    "_section": "Actions",
+    "title": "Game Controllers",
+    "description": "Set up controller",
+    "icon": "game",
+    "controllerPage": "controllers",
+    "keywords": [
+     "gamepad",
+     "joystick",
+     "controle",
+     "mando",
+     "controller"
+    ]
+   },
+   {
+    "_section": "Actions",
+    "title": "Google Lens",
+    "description": "Prefix: > | Visual search",
+    "group": "search",
+    "cmd": "sleep 0.5 && ${QUICKINTOSH_CLI:-quickintosh} ipc call capture lens",
+    "icon": "search.svg",
+    "keywords": [
+     "lens",
+     "image",
+     "visuelle"
+    ],
+    "instantClose": true
+   },
+   {
+    "_section": "Actions",
+    "title": "Reboot",
+    "description": "Prefix: > | Restart (close apps cleanly)",
+    "group": "power",
+    "cmd": "hyprshutdown -t 'Redémarrage...' --post-cmd 'systemctl reboot'",
+    "icon": "arrow-counterclockwise.svg",
+    "keywords": [
+     "reboot",
+     "redemarrer",
+     "restart"
+    ],
+    "powerAction": "reboot"
+   },
+   {
+    "_section": "Web",
+    "title": "Search 'ma'",
+    "description": "Search",
+    "icon": "internet-web-browser",
+    "isWeb": true,
+    "query": "ma"
+   }
+  ]
+ },
+ "it's": {
+  "hint": "",
+  "label": "Open",
+  "rows": [
+   {
+    "_section": "Files",
+    "name": "it's.pdf",
+    "title": "it's.pdf",
+    "description": "~/Documents/it's.pdf",
+    "icon": "application-pdf",
+    "path": "~/Documents/it's.pdf",
+    "isImage": false,
+    "isVideo": false,
+    "_category": "PDF"
+   },
+   {
+    "_section": "Web",
+    "title": "Search 'it's'",
+    "description": "Search",
+    "icon": "internet-web-browser",
+    "isWeb": true,
+    "query": "it's"
+   }
+  ]
+ },
+ "cafe": {
+  "hint": "",
+  "label": "Open",
+  "rows": [
+   {
+    "_section": "Files",
+    "name": "Café menu.txt",
+    "title": "Café menu.txt",
+    "description": "~/Documents/Café menu.txt",
+    "icon": "text-x-generic",
+    "path": "~/Documents/Café menu.txt",
+    "isImage": false,
+    "isVideo": false,
+    "_category": "Texte"
+   },
+   {
+    "_section": "Web",
+    "title": "Search 'cafe'",
+    "description": "Search",
+    "icon": "internet-web-browser",
+    "isWeb": true,
+    "query": "cafe"
+   }
+  ]
+ },
+ "zzz": {
+  "hint": "",
+  "label": "Search",
+  "rows": [
+   {
+    "_section": "Web",
+    "title": "Search 'zzz'",
+    "description": "Search",
+    "icon": "internet-web-browser",
+    "isWeb": true,
+    "query": "zzz"
+   }
+  ]
+ },
+ "lock": {
+  "hint": "",
+  "label": "Run",
+  "rows": [
+   {
+    "_section": "Actions",
+    "title": "Lock",
+    "description": "Prefix: > | Lock",
+    "group": "power",
+    "cmd": "hyprlock",
+    "icon": "lock.svg",
+    "keywords": [
+     "lock",
+     "verrouiller",
+     "verrou"
+    ]
+   },
+   {
+    "_section": "Web",
+    "title": "Search 'lock'",
+    "description": "Search",
+    "icon": "internet-web-browser",
+    "isWeb": true,
+    "query": "lock"
+   }
+  ]
+ },
+ "game": {
+  "hint": "",
+  "label": "Open",
+  "rows": [
+   {
+    "id": "org.quickintosh.QuickGaming",
+    "name": "QuickGaming",
+    "icon": "org.quickintosh.QuickGaming",
+    "_category": "",
+    "_section": "Applications",
+    "launches": true
+   },
+   {
+    "_section": "Actions",
+    "title": "Game Controllers",
+    "description": "Set up controller",
+    "icon": "game",
+    "controllerPage": "controllers",
+    "keywords": [
+     "gamepad",
+     "joystick",
+     "controle",
+     "mando",
+     "controller"
+    ]
+   },
+   {
+    "_section": "Web",
+    "title": "Search 'game'",
+    "description": "Search",
+    "icon": "internet-web-browser",
+    "isWeb": true,
+    "query": "game"
+   }
+  ]
+ },
+ "quick gaming": {
+  "hint": "",
+  "label": "Open",
+  "rows": [
+   {
+    "id": "org.quickintosh.QuickGaming",
+    "name": "QuickGaming",
+    "icon": "org.quickintosh.QuickGaming",
+    "_category": "",
+    "_section": "Applications",
+    "launches": true
+   },
+   {
+    "_section": "Web",
+    "title": "Search 'quick gaming'",
+    "description": "Search",
+    "icon": "internet-web-browser",
+    "isWeb": true,
+    "query": "quick gaming"
+   }
+  ]
+ },
+ "screenshot": {
+  "hint": "",
+  "label": "Run",
+  "rows": [
+   {
+    "_section": "Actions",
+    "title": "Region screenshot",
+    "description": "Prefix: > | Region screenshot",
+    "group": "capture",
+    "cmd": "sleep 0.5 && grim -g \"$(slurp)\" ~/Pictures/Screenshots/$(date +%Y%m%d_%H%M%S).png",
+    "icon": "screenshot/region.svg",
+    "keywords": [
+     "screenshot",
+     "capture",
+     "zone",
+     "region"
+    ],
+    "instantClose": true
+   },
+   {
+    "_section": "Actions",
+    "title": "Fullscreen screenshot",
+    "description": "Prefix: > | Fullscreen screenshot",
+    "group": "capture",
+    "cmd": "sleep 0.5 && grim ~/Pictures/Screenshots/$(date +%Y%m%d_%H%M%S).png",
+    "icon": "screenshot/monitor.svg",
+    "keywords": [
+     "screenshot",
+     "capture",
+     "ecran",
+     "screen",
+     "full"
+    ],
+    "instantClose": true
+   },
+   {
+    "_section": "Actions",
+    "title": "Window screenshot",
+    "description": "Prefix: > | Capture the active window",
+    "group": "capture",
+    "cmd": "sleep 0.5 && geom=$(hyprctl activewindow -j | jq -r '\"\\(.at[0]),\\(.at[1]) \\(.size[0])x\\(.size[1])\"'); grim -g \"$geom\" ~/Pictures/Screenshots/$(date +%Y%m%d_%H%M%S).png",
+    "icon": "screenshot/monitor.svg",
+    "keywords": [
+     "screenshot",
+     "capture",
+     "fenetre",
+     "window",
+     "active"
+    ],
+    "instantClose": true
+   },
+   {
+    "_section": "Web",
+    "title": "Search 'screenshot'",
+    "description": "Search",
+    "icon": "internet-web-browser",
+    "isWeb": true,
+    "query": "screenshot"
+   }
+  ]
+ },
+ "125 * 8": {
+  "hint": "",
+  "label": "Copy",
+  "rows": [
+   {
+    "_section": "Calculator",
+    "title": "1,000",
+    "description": "Enter to copy",
+    "icon": "accessories-calculator",
+    "isCalc": true,
+    "value": "1,000"
+   },
+   {
+    "_section": "Web",
+    "title": "Search '125 * 8'",
+    "description": "Search",
+    "icon": "internet-web-browser",
+    "isWeb": true,
+    "query": "125 * 8"
+   }
+  ]
+ },
+ "2+": {
+  "hint": "",
+  "label": "",
+  "rows": [
+   {
+    "_section": "Calculator",
+    "title": "Expression incomplète",
+    "description": "Invalid expression",
+    "icon": "dialog-error",
+    "isCalcError": true
+   },
+   {
+    "_section": "Web",
+    "title": "Search '2+'",
+    "description": "Search",
+    "icon": "internet-web-browser",
+    "isWeb": true,
+    "query": "2+"
+   }
+  ]
+ },
+ "sqrt(16)+pi": {
+  "hint": "",
+  "label": "Copy",
+  "rows": [
+   {
+    "_section": "Calculator",
+    "title": "7.14159265359",
+    "description": "Enter to copy",
+    "icon": "accessories-calculator",
+    "isCalc": true,
+    "value": "7.14159265359"
+   },
+   {
+    "_section": "Web",
+    "title": "Search 'sqrt(16)+pi'",
+    "description": "Search",
+    "icon": "internet-web-browser",
+    "isWeb": true,
+    "query": "sqrt(16)+pi"
+   }
+  ]
+ },
+ "12": {
+  "hint": "",
+  "label": "Copy",
+  "rows": [
+   {
+    "_section": "Calculator",
+    "title": "12",
+    "description": "Enter to copy",
+    "icon": "accessories-calculator",
+    "isCalc": true,
+    "value": "12"
+   },
+   {
+    "_section": "Web",
+    "title": "Search '12'",
+    "description": "Search",
+    "icon": "internet-web-browser",
+    "isWeb": true,
+    "query": "12"
+   }
+  ]
+ },
+ "1/0": {
+  "hint": "",
+  "label": "",
+  "rows": [
+   {
+    "_section": "Calculator",
+    "title": "Division par zéro",
+    "description": "Invalid expression",
+    "icon": "dialog-error",
+    "isCalcError": true
+   },
+   {
+    "_section": "Web",
+    "title": "Search '1/0'",
+    "description": "Search",
+    "icon": "internet-web-browser",
+    "isWeb": true,
+    "query": "1/0"
+   }
+  ]
+ },
+ "backup": {
+  "hint": "",
+  "label": "Run",
+  "rows": [
+   {
+    "_section": "Actions",
+    "title": "Backup Now",
+    "description": "Custom action: >backup now",
+    "group": "custom",
+    "icon": "system-run",
+    "cmd": "~/.config/quickintosh/spotlight/actions/Backup Now.sh",
+    "keywords": [
+     "backup now"
+    ]
+   },
+   {
+    "_section": "Web",
+    "title": "Search 'backup'",
+    "description": "Search",
+    "icon": "internet-web-browser",
+    "isWeb": true,
+    "query": "backup"
+   }
+  ]
+ },
+ "  ": {
+  "hint": "",
+  "label": "Open",
+  "rows": [
+   {
+    "id": "org.quickintosh.QuickGaming",
+    "name": "QuickGaming",
+    "icon": "org.quickintosh.QuickGaming",
+    "_category": "",
+    "_section": "Applications",
+    "launches": true
+   },
+   {
+    "_section": "Web",
+    "title": "Search '  '",
+    "description": "Search",
+    "icon": "internet-web-browser",
+    "isWeb": true,
+    "query": "  "
+   }
+  ]
+ },
+ ">": {
+  "hint": "",
+  "label": "",
+  "rows": [
+   {
+    "title": "Calculator",
+    "description": "Prefix: >= or >calc — pi, e, sin, sqrt, log, ^, !, %...",
+    "icon": "accessories-calculator",
+    "dummy": true,
+    "targetPrefix": ">calc "
+   },
+   {
+    "title": "Search",
+    "description": "Prefix: >? or >search",
+    "icon": "internet-web-browser",
+    "dummy": true,
+    "targetPrefix": ">search "
+   },
+   {
+    "title": "Wallpapers",
+    "description": "Prefix: >~ or >wall",
+    "icon": "image-x-generic",
+    "dummy": true,
+    "targetPrefix": ">wall "
+   },
+   {
+    "title": "Emoji",
+    "description": "Prefix: >: or >emoji",
+    "icon": "face-smile",
+    "dummy": true,
+    "targetPrefix": ">emoji "
+   },
+   {
+    "title": "Shell command",
+    "description": "Prefix: >$ or >sh",
+    "icon": "utilities-terminal",
+    "dummy": true,
+    "targetPrefix": ">sh "
+   },
+   {
+    "title": "To do",
+    "description": "Prefix: >+ or >todo — leave blank to see the list",
+    "icon": "notch/check-circle.svg",
+    "dummy": true,
+    "targetPrefix": ">todo "
+   },
+   {
+    "title": "QuickGaming",
+    "description": "Game library",
+    "icon": "game",
+    "controllerPage": "library",
+    "keywords": [
+     "gaming",
+     "game",
+     "jogos",
+     "juegos",
+     "games",
+     "quickgaming",
+     "quick gaming",
+     "modo de jogos",
+     "modo de juegos",
+     "gaming mode"
+    ]
+   },
+   {
+    "title": "Game Controllers",
+    "description": "Set up controller",
+    "icon": "game",
+    "controllerPage": "controllers",
+    "keywords": [
+     "gamepad",
+     "joystick",
+     "controle",
+     "mando",
+     "controller"
+    ]
+   },
+   {
+    "title": "Gaming Overlay",
+    "description": "Game options",
+    "icon": "game",
+    "controllerPage": "overlay",
+    "keywords": [
+     "overlay",
+     "gaming"
+    ]
+   },
+   {
+    "title": "Region screenshot",
+    "description": "Prefix: > | Region screenshot",
+    "group": "capture",
+    "cmd": "sleep 0.5 && grim -g \"$(slurp)\" ~/Pictures/Screenshots/$(date +%Y%m%d_%H%M%S).png",
+    "icon": "screenshot/region.svg",
+    "keywords": [
+     "screenshot",
+     "capture",
+     "zone",
+     "region"
+    ],
+    "instantClose": true
+   },
+   {
+    "title": "Fullscreen screenshot",
+    "description": "Prefix: > | Fullscreen screenshot",
+    "group": "capture",
+    "cmd": "sleep 0.5 && grim ~/Pictures/Screenshots/$(date +%Y%m%d_%H%M%S).png",
+    "icon": "screenshot/monitor.svg",
+    "keywords": [
+     "screenshot",
+     "capture",
+     "ecran",
+     "screen",
+     "full"
+    ],
+    "instantClose": true
+   },
+   {
+    "title": "Window screenshot",
+    "description": "Prefix: > | Capture the active window",
+    "group": "capture",
+    "cmd": "sleep 0.5 && geom=$(hyprctl activewindow -j | jq -r '\"\\(.at[0]),\\(.at[1]) \\(.size[0])x\\(.size[1])\"'); grim -g \"$geom\" ~/Pictures/Screenshots/$(date +%Y%m%d_%H%M%S).png",
+    "icon": "screenshot/monitor.svg",
+    "keywords": [
+     "screenshot",
+     "capture",
+     "fenetre",
+     "window",
+     "active"
+    ],
+    "instantClose": true
+   },
+   {
+    "title": "Color picker",
+    "description": "Prefix: > | Copy a color (hex)",
+    "group": "capture",
+    "cmd": "sleep 0.5 && hyprpicker -a",
+    "icon": "color-picker",
+    "keywords": [
+     "color",
+     "couleur",
+     "picker",
+     "hex",
+     "pipette"
+    ],
+    "instantClose": true
+   },
+   {
+    "title": "Google Lens",
+    "description": "Prefix: > | Visual search",
+    "group": "search",
+    "cmd": "sleep 0.5 && ${QUICKINTOSH_CLI:-quickintosh} ipc call capture lens",
+    "icon": "search.svg",
+    "keywords": [
+     "lens",
+     "image",
+     "visuelle"
+    ],
+    "instantClose": true
+   },
+   {
+    "title": "Lock",
+    "description": "Prefix: > | Lock",
+    "group": "power",
+    "cmd": "hyprlock",
+    "icon": "lock.svg",
+    "keywords": [
+     "lock",
+     "verrouiller",
+     "verrou"
+    ]
+   },
+   {
+    "title": "Sleep",
+    "description": "Prefix: > | Sleep",
+    "group": "power",
+    "cmd": "systemctl suspend",
+    "icon": "indicator.svg",
+    "keywords": [
+     "sleep",
+     "veille",
+     "suspend"
+    ]
+   },
+   {
+    "title": "Hibernate",
+    "description": "Prefix: > | Hibernate",
+    "group": "power",
+    "cmd": "systemctl hibernate",
+    "icon": "system-suspend-hibernate",
+    "keywords": [
+     "hibernate",
+     "hiberner",
+     "veille prolongee"
+    ]
+   },
+   {
+    "title": "Reboot",
+    "description": "Prefix: > | Restart (close apps cleanly)",
+    "group": "power",
+    "cmd": "hyprshutdown -t 'Redémarrage...' --post-cmd 'systemctl reboot'",
+    "icon": "arrow-counterclockwise.svg",
+    "keywords": [
+     "reboot",
+     "redemarrer",
+     "restart"
+    ],
+    "powerAction": "reboot"
+   },
+   {
+    "title": "Restart into BIOS",
+    "description": "Prefix: > | Restart into firmware/UEFI (close apps cleanly)",
+    "group": "power",
+    "cmd": "hyprshutdown -t 'Redémarrage vers le BIOS...' --post-cmd 'systemctl reboot --firmware-setup'",
+    "icon": "system-reboot",
+    "keywords": [
+     "bios",
+     "uefi",
+     "firmware",
+     "reboot"
+    ],
+    "powerAction": "bios"
+   },
+   {
+    "title": "Shutdown",
+    "description": "Prefix: > | Shut down (close apps cleanly)",
+    "group": "power",
+    "cmd": "hyprshutdown -t 'Extinction...' --post-cmd 'systemctl poweroff'",
+    "icon": "system-shutdown",
+    "keywords": [
+     "shutdown",
+     "eteindre",
+     "poweroff",
+     "arret"
+    ],
+    "powerAction": "poweroff"
+   },
+   {
+    "title": "Log out",
+    "description": "Prefix: > | Log out (close apps cleanly)",
+    "group": "power",
+    "cmd": "hyprshutdown -t 'Déconnexion...'",
+    "icon": "system-log-out",
+    "keywords": [
+     "logout",
+     "deconnexion",
+     "exit",
+     "session"
+    ],
+    "powerAction": "logout"
+   },
+   {
+    "title": "Clear clipboard",
+    "description": "Prefix: > | Clear all history",
+    "group": "productivity",
+    "clearClipboard": true,
+    "icon": "edit-clear-all",
+    "keywords": [
+     "wipe",
+     "vider",
+     "clipboard",
+     "presse-papier",
+     "clear"
+    ]
+   },
+   {
+    "title": "Random wallpaper",
+    "description": "Prefix: > | Choose a random wallpaper",
+    "icon": "media-playlist-shuffle",
+    "group": "appearance",
+    "randomWallpaper": true,
+    "keywords": [
+     "random",
+     "aleatoire",
+     "wallpaper",
+     "hasard",
+     "wall"
+    ]
+   },
+   {
+    "title": "Reindex files",
+    "description": "Prefix: > | Refresh the search index",
+    "icon": "view-refresh",
+    "reindex": true,
+    "keywords": [
+     "reindex",
+     "index",
+     "actualiser",
+     "refresh"
+    ]
+   },
+   {
+    "title": "Backup Now",
+    "description": "Custom action: >backup now",
+    "group": "custom",
+    "icon": "system-run",
+    "cmd": "~/.config/quickintosh/spotlight/actions/Backup Now.sh",
+    "keywords": [
+     "backup now"
+    ]
+   }
+  ]
+ },
+ ">=2+3": {
+  "hint": "",
+  "label": "Copy",
+  "rows": [
+   {
+    "title": "5",
+    "description": "Calculator (Enter to copy)",
+    "icon": "accessories-calculator",
+    "isCalc": true,
+    "value": "5"
+   }
+  ]
+ },
+ ">calc 2^10": {
+  "hint": "",
+  "label": "Copy",
+  "rows": [
+   {
+    "title": "1,024",
+    "description": "Calculator (Enter to copy)",
+    "icon": "accessories-calculator",
+    "isCalc": true,
+    "value": "1,024"
+   }
+  ]
+ },
+ ">calc ": {
+  "hint": "",
+  "label": "",
+  "rows": []
+ },
+ ">=(": {
+  "hint": "",
+  "label": "",
+  "rows": [
+   {
+    "title": "Expression incomplète",
+    "description": "Invalid expression",
+    "icon": "dialog-error",
+    "isCalcError": true
+   }
+  ]
+ },
+ ">?tea cups": {
+  "hint": "",
+  "label": "Search",
+  "rows": [
+   {
+    "title": "Search 'tea cups'",
+    "description": "Search",
+    "icon": "internet-web-browser",
+    "isWeb": true,
+    "query": "tea cups"
+   }
+  ]
+ },
+ ">search it's": {
+  "hint": "",
+  "label": "Search",
+  "rows": [
+   {
+    "title": "Search 'it's'",
+    "description": "Search",
+    "icon": "internet-web-browser",
+    "isWeb": true,
+    "query": "it's"
+   }
+  ]
+ },
+ ">~": {
+  "hint": "",
+  "label": "Appliquer",
+  "rows": [
+   {
+    "title": "Blue.jpg",
+    "description": "Wallpaper",
+    "path": "~/Pictures/Wallpapers/Blue.jpg",
+    "thumb": false,
+    "isWallpaper": true,
+    "isVideo": false
+   },
+   {
+    "title": "Green.jpg",
+    "description": "Wallpaper",
+    "path": "~/Pictures/Wallpapers/Green.jpg",
+    "thumb": false,
+    "isWallpaper": true,
+    "isVideo": false
+   }
+  ]
+ },
+ ">wall blue": {
+  "hint": "",
+  "label": "Appliquer",
+  "rows": [
+   {
+    "title": "Blue.jpg",
+    "description": "Wallpaper",
+    "path": "~/Pictures/Wallpapers/Blue.jpg",
+    "thumb": false,
+    "isWallpaper": true,
+    "isVideo": false
+   }
+  ]
+ },
+ ">wall zzz": {
+  "hint": "",
+  "label": "",
+  "rows": []
+ },
+ ">wallpaper": {
+  "hint": "",
+  "label": "",
+  "rows": []
+ },
+ ">:grinning": {
+  "hint": "",
+  "label": "Copy",
+  "rows": [
+   {
+    "title": "grinning face",
+    "description": "Emoji · Enter to copy",
+    "isEmoji": true,
+    "value": "😀",
+    "emojiUrl": "https://cdn.jsdelivr.net/npm/emoji-datasource-apple@15.1.2/img/apple/64/d83d-de00.png"
+   },
+   {
+    "title": "grinning face big eyes",
+    "description": "Emoji · Enter to copy",
+    "isEmoji": true,
+    "value": "😃",
+    "emojiUrl": "https://cdn.jsdelivr.net/npm/emoji-datasource-apple@15.1.2/img/apple/64/d83d-de03.png"
+   },
+   {
+    "title": "grinning face smiling eyes",
+    "description": "Emoji · Enter to copy",
+    "isEmoji": true,
+    "value": "😄",
+    "emojiUrl": "https://cdn.jsdelivr.net/npm/emoji-datasource-apple@15.1.2/img/apple/64/d83d-de04.png"
+   },
+   {
+    "title": "grinning squinting face",
+    "description": "Emoji · Enter to copy",
+    "isEmoji": true,
+    "value": "😆",
+    "emojiUrl": "https://cdn.jsdelivr.net/npm/emoji-datasource-apple@15.1.2/img/apple/64/d83d-de06.png"
+   },
+   {
+    "title": "grinning sweat",
+    "description": "Emoji · Enter to copy",
+    "isEmoji": true,
+    "value": "😅",
+    "emojiUrl": "https://cdn.jsdelivr.net/npm/emoji-datasource-apple@15.1.2/img/apple/64/d83d-de05.png"
+   },
+   {
+    "title": "grinning cat",
+    "description": "Emoji · Enter to copy",
+    "isEmoji": true,
+    "value": "😺",
+    "emojiUrl": "https://cdn.jsdelivr.net/npm/emoji-datasource-apple@15.1.2/img/apple/64/d83d-de3a.png"
+   }
+  ]
+ },
+ ">emoji zzz": {
+  "hint": "",
+  "label": "Copy",
+  "rows": [
+   {
+    "title": "zzz",
+    "description": "Emoji · Enter to copy",
+    "isEmoji": true,
+    "value": "💤",
+    "emojiUrl": "https://cdn.jsdelivr.net/npm/emoji-datasource-apple@15.1.2/img/apple/64/d83d-dca4.png"
+   }
+  ]
+ },
+ ">$echo 'a b'": {
+  "hint": "",
+  "label": "Run",
+  "rows": [
+   {
+    "title": "echo 'a b'",
+    "description": "Shell command · Enter to run in a terminal",
+    "icon": "utilities-terminal",
+    "isShellCmd": true,
+    "value": "echo 'a b'"
+   }
+  ]
+ },
+ ">sh": {
+  "hint": " ",
+  "label": "Run",
+  "rows": [
+   {
+    "title": "Region screenshot",
+    "description": "Prefix: > | Region screenshot",
+    "group": "capture",
+    "cmd": "sleep 0.5 && grim -g \"$(slurp)\" ~/Pictures/Screenshots/$(date +%Y%m%d_%H%M%S).png",
+    "icon": "screenshot/region.svg",
+    "keywords": [
+     "screenshot",
+     "capture",
+     "zone",
+     "region"
+    ],
+    "instantClose": true
+   },
+   {
+    "title": "Fullscreen screenshot",
+    "description": "Prefix: > | Fullscreen screenshot",
+    "group": "capture",
+    "cmd": "sleep 0.5 && grim ~/Pictures/Screenshots/$(date +%Y%m%d_%H%M%S).png",
+    "icon": "screenshot/monitor.svg",
+    "keywords": [
+     "screenshot",
+     "capture",
+     "ecran",
+     "screen",
+     "full"
+    ],
+    "instantClose": true
+   },
+   {
+    "title": "Window screenshot",
+    "description": "Prefix: > | Capture the active window",
+    "group": "capture",
+    "cmd": "sleep 0.5 && geom=$(hyprctl activewindow -j | jq -r '\"\\(.at[0]),\\(.at[1]) \\(.size[0])x\\(.size[1])\"'); grim -g \"$geom\" ~/Pictures/Screenshots/$(date +%Y%m%d_%H%M%S).png",
+    "icon": "screenshot/monitor.svg",
+    "keywords": [
+     "screenshot",
+     "capture",
+     "fenetre",
+     "window",
+     "active"
+    ],
+    "instantClose": true
+   },
+   {
+    "title": "Shutdown",
+    "description": "Prefix: > | Shut down (close apps cleanly)",
+    "group": "power",
+    "cmd": "hyprshutdown -t 'Extinction...' --post-cmd 'systemctl poweroff'",
+    "icon": "system-shutdown",
+    "keywords": [
+     "shutdown",
+     "eteindre",
+     "poweroff",
+     "arret"
+    ],
+    "powerAction": "poweroff"
+   },
+   {
+    "title": "Reindex files",
+    "description": "Prefix: > | Refresh the search index",
+    "icon": "view-refresh",
+    "reindex": true,
+    "keywords": [
+     "reindex",
+     "index",
+     "actualiser",
+     "refresh"
+    ]
+   }
+  ]
+ },
+ ">sh ": {
+  "hint": "",
+  "label": "",
+  "rows": []
+ },
+ ">+buy milk": {
+  "hint": "",
+  "label": "Save",
+  "rows": [
+   {
+    "title": "Add: 'buy milk'",
+    "description": "Enter to save",
+    "icon": "notch/plus-circle.svg",
+    "isTodoAdd": true,
+    "value": "buy milk"
+   }
+  ]
+ },
+ ">todo ": {
+  "hint": "",
+  "label": "Marquer fait",
+  "rows": [
+   {
+    "title": "Water plants",
+    "description": "Enter to mark as complete",
+    "icon": "notch/circle.svg",
+    "isTodoItem": true,
+    "todoId": 2,
+    "todoDone": false
+   },
+   {
+    "title": "Old",
+    "description": "Completed · Enter to delete",
+    "icon": "notch/check-circle.svg",
+    "isTodoItem": true,
+    "todoId": 1,
+    "todoDone": true
+   }
+  ]
+ },
+ ">lock": {
+  "hint": "",
+  "label": "Run",
+  "rows": [
+   {
+    "title": "Lock",
+    "description": "Prefix: > | Lock",
+    "group": "power",
+    "cmd": "hyprlock",
+    "icon": "lock.svg",
+    "keywords": [
+     "lock",
+     "verrouiller",
+     "verrou"
+    ]
+   }
+  ]
+ },
+ ">CAPTURE": {
+  "hint": "",
+  "label": "Run",
+  "rows": [
+   {
+    "title": "Region screenshot",
+    "description": "Prefix: > | Region screenshot",
+    "group": "capture",
+    "cmd": "sleep 0.5 && grim -g \"$(slurp)\" ~/Pictures/Screenshots/$(date +%Y%m%d_%H%M%S).png",
+    "icon": "screenshot/region.svg",
+    "keywords": [
+     "screenshot",
+     "capture",
+     "zone",
+     "region"
+    ],
+    "instantClose": true
+   },
+   {
+    "title": "Fullscreen screenshot",
+    "description": "Prefix: > | Fullscreen screenshot",
+    "group": "capture",
+    "cmd": "sleep 0.5 && grim ~/Pictures/Screenshots/$(date +%Y%m%d_%H%M%S).png",
+    "icon": "screenshot/monitor.svg",
+    "keywords": [
+     "screenshot",
+     "capture",
+     "ecran",
+     "screen",
+     "full"
+    ],
+    "instantClose": true
+   },
+   {
+    "title": "Window screenshot",
+    "description": "Prefix: > | Capture the active window",
+    "group": "capture",
+    "cmd": "sleep 0.5 && geom=$(hyprctl activewindow -j | jq -r '\"\\(.at[0]),\\(.at[1]) \\(.size[0])x\\(.size[1])\"'); grim -g \"$geom\" ~/Pictures/Screenshots/$(date +%Y%m%d_%H%M%S).png",
+    "icon": "screenshot/monitor.svg",
+    "keywords": [
+     "screenshot",
+     "capture",
+     "fenetre",
+     "window",
+     "active"
+    ],
+    "instantClose": true
+   }
+  ]
+ },
+ ">backup": {
+  "hint": "",
+  "label": "Run",
+  "rows": [
+   {
+    "title": "Backup Now",
+    "description": "Custom action: >backup now",
+    "group": "custom",
+    "icon": "system-run",
+    "cmd": "~/.config/quickintosh/spotlight/actions/Backup Now.sh",
+    "keywords": [
+     "backup now"
+    ]
+   }
+  ]
+ },
+ ">zzz": {
+  "hint": "",
+  "label": "",
+  "rows": []
+ },
+ ">s": {
+  "hint": "earch ",
+  "label": "",
+  "rows": [
+   {
+    "title": "QuickGaming",
+    "description": "Game library",
+    "icon": "game",
+    "controllerPage": "library",
+    "keywords": [
+     "gaming",
+     "game",
+     "jogos",
+     "juegos",
+     "games",
+     "quickgaming",
+     "quick gaming",
+     "modo de jogos",
+     "modo de juegos",
+     "gaming mode"
+    ]
+   },
+   {
+    "title": "Game Controllers",
+    "description": "Set up controller",
+    "icon": "game",
+    "controllerPage": "controllers",
+    "keywords": [
+     "gamepad",
+     "joystick",
+     "controle",
+     "mando",
+     "controller"
+    ]
+   },
+   {
+    "title": "Region screenshot",
+    "description": "Prefix: > | Region screenshot",
+    "group": "capture",
+    "cmd": "sleep 0.5 && grim -g \"$(slurp)\" ~/Pictures/Screenshots/$(date +%Y%m%d_%H%M%S).png",
+    "icon": "screenshot/region.svg",
+    "keywords": [
+     "screenshot",
+     "capture",
+     "zone",
+     "region"
+    ],
+    "instantClose": true
+   },
+   {
+    "title": "Fullscreen screenshot",
+    "description": "Prefix: > | Fullscreen screenshot",
+    "group": "capture",
+    "cmd": "sleep 0.5 && grim ~/Pictures/Screenshots/$(date +%Y%m%d_%H%M%S).png",
+    "icon": "screenshot/monitor.svg",
+    "keywords": [
+     "screenshot",
+     "capture",
+     "ecran",
+     "screen",
+     "full"
+    ],
+    "instantClose": true
+   },
+   {
+    "title": "Window screenshot",
+    "description": "Prefix: > | Capture the active window",
+    "group": "capture",
+    "cmd": "sleep 0.5 && geom=$(hyprctl activewindow -j | jq -r '\"\\(.at[0]),\\(.at[1]) \\(.size[0])x\\(.size[1])\"'); grim -g \"$geom\" ~/Pictures/Screenshots/$(date +%Y%m%d_%H%M%S).png",
+    "icon": "screenshot/monitor.svg",
+    "keywords": [
+     "screenshot",
+     "capture",
+     "fenetre",
+     "window",
+     "active"
+    ],
+    "instantClose": true
+   },
+   {
+    "title": "Google Lens",
+    "description": "Prefix: > | Visual search",
+    "group": "search",
+    "cmd": "sleep 0.5 && ${QUICKINTOSH_CLI:-quickintosh} ipc call capture lens",
+    "icon": "search.svg",
+    "keywords": [
+     "lens",
+     "image",
+     "visuelle"
+    ],
+    "instantClose": true
+   },
+   {
+    "title": "Sleep",
+    "description": "Prefix: > | Sleep",
+    "group": "power",
+    "cmd": "systemctl suspend",
+    "icon": "indicator.svg",
+    "keywords": [
+     "sleep",
+     "veille",
+     "suspend"
+    ]
+   },
+   {
+    "title": "Reboot",
+    "description": "Prefix: > | Restart (close apps cleanly)",
+    "group": "power",
+    "cmd": "hyprshutdown -t 'Redémarrage...' --post-cmd 'systemctl reboot'",
+    "icon": "arrow-counterclockwise.svg",
+    "keywords": [
+     "reboot",
+     "redemarrer",
+     "restart"
+    ],
+    "powerAction": "reboot"
+   },
+   {
+    "title": "Restart into BIOS",
+    "description": "Prefix: > | Restart into firmware/UEFI (close apps cleanly)",
+    "group": "power",
+    "cmd": "hyprshutdown -t 'Redémarrage vers le BIOS...' --post-cmd 'systemctl reboot --firmware-setup'",
+    "icon": "system-reboot",
+    "keywords": [
+     "bios",
+     "uefi",
+     "firmware",
+     "reboot"
+    ],
+    "powerAction": "bios"
+   },
+   {
+    "title": "Shutdown",
+    "description": "Prefix: > | Shut down (close apps cleanly)",
+    "group": "power",
+    "cmd": "hyprshutdown -t 'Extinction...' --post-cmd 'systemctl poweroff'",
+    "icon": "system-shutdown",
+    "keywords": [
+     "shutdown",
+     "eteindre",
+     "poweroff",
+     "arret"
+    ],
+    "powerAction": "poweroff"
+   },
+   {
+    "title": "Log out",
+    "description": "Prefix: > | Log out (close apps cleanly)",
+    "group": "power",
+    "cmd": "hyprshutdown -t 'Déconnexion...'",
+    "icon": "system-log-out",
+    "keywords": [
+     "logout",
+     "deconnexion",
+     "exit",
+     "session"
+    ],
+    "powerAction": "logout"
+   },
+   {
+    "title": "Clear clipboard",
+    "description": "Prefix: > | Clear all history",
+    "group": "productivity",
+    "clearClipboard": true,
+    "icon": "edit-clear-all",
+    "keywords": [
+     "wipe",
+     "vider",
+     "clipboard",
+     "presse-papier",
+     "clear"
+    ]
+   },
+   {
+    "title": "Random wallpaper",
+    "description": "Prefix: > | Choose a random wallpaper",
+    "icon": "media-playlist-shuffle",
+    "group": "appearance",
+    "randomWallpaper": true,
+    "keywords": [
+     "random",
+     "aleatoire",
+     "wallpaper",
+     "hasard",
+     "wall"
+    ]
+   },
+   {
+    "title": "Reindex files",
+    "description": "Prefix: > | Refresh the search index",
+    "icon": "view-refresh",
+    "reindex": true,
+    "keywords": [
+     "reindex",
+     "index",
+     "actualiser",
+     "refresh"
+    ]
+   }
+  ]
+ },
+ ">Calc 1": {
+  "hint": "",
+  "label": "Copy",
+  "rows": [
+   {
+    "title": "1",
+    "description": "Calculator (Enter to copy)",
+    "icon": "accessories-calculator",
+    "isCalc": true,
+    "value": "1"
+   }
+  ]
+ },
+ "limited map": [
+  {
+   "id": "map",
+   "name": "Map",
+   "icon": "map",
+   "_category": "",
+   "_section": "Applications",
+   "launches": true
+  }
+ ],
+ "limited lock": [],
+ "limited >lock": [],
+ "limited >#1+1": [
+  {
+   "title": "2",
+   "description": "Calculator (Enter to copy)",
+   "icon": "accessories-calculator",
+   "isCalc": true,
+   "value": "2"
+  }
+ ],
+ "limited >=1+1": [],
+ "Spanish map": [
+  {
+   "id": "map",
+   "name": "Map",
+   "icon": "map",
+   "_category": "",
+   "_section": "Aplicaciones",
+   "launches": true
+  }
+ ],
+ "Spanish >CAPTURE": [
+  {
+   "title": "Captura de una región",
+   "description": "Prefijo: > | Capturar una región",
+   "group": "capture",
+   "cmd": "sleep 0.5 && grim -g \"$(slurp)\" ~/Pictures/Screenshots/$(date +%Y%m%d_%H%M%S).png",
+   "icon": "screenshot/region.svg",
+   "keywords": [
+    "screenshot",
+    "capture",
+    "zone",
+    "region"
+   ],
+   "instantClose": true
+  },
+  {
+   "title": "Captura de pantalla completa",
+   "description": "Prefijo: > | Capturar toda la pantalla",
+   "group": "capture",
+   "cmd": "sleep 0.5 && grim ~/Pictures/Screenshots/$(date +%Y%m%d_%H%M%S).png",
+   "icon": "screenshot/monitor.svg",
+   "keywords": [
+    "screenshot",
+    "capture",
+    "ecran",
+    "screen",
+    "full"
+   ],
+   "instantClose": true
+  },
+  {
+   "title": "Captura de ventana",
+   "description": "Prefijo: > | Capturar la ventana activa",
+   "group": "capture",
+   "cmd": "sleep 0.5 && geom=$(hyprctl activewindow -j | jq -r '\"\\(.at[0]),\\(.at[1]) \\(.size[0])x\\(.size[1])\"'); grim -g \"$geom\" ~/Pictures/Screenshots/$(date +%Y%m%d_%H%M%S).png",
+   "icon": "screenshot/monitor.svg",
+   "keywords": [
+    "screenshot",
+    "capture",
+    "fenetre",
+    "window",
+    "active"
+   ],
+   "instantClose": true
+  }
+ ],
+ "Spanish >reboot": [
+  {
+   "title": "Reiniciar",
+   "description": "Prefijo: > | Reiniciar (cerrar las aplicaciones correctamente)",
+   "group": "power",
+   "cmd": "hyprshutdown -t 'Redémarrage...' --post-cmd 'systemctl reboot'",
+   "icon": "arrow-counterclockwise.svg",
+   "keywords": [
+    "reboot",
+    "redemarrer",
+    "restart"
+   ],
+   "powerAction": "reboot"
+  },
+  {
+   "title": "Reiniciar en BIOS",
+   "description": "Prefijo: > | Reiniciar en firmware/UEFI (cerrar las aplicaciones correctamente)",
+   "group": "power",
+   "cmd": "hyprshutdown -t 'Redémarrage vers le BIOS...' --post-cmd 'systemctl reboot --firmware-setup'",
+   "icon": "system-reboot",
+   "keywords": [
+    "bios",
+    "uefi",
+    "firmware",
+    "reboot"
+   ],
+   "powerAction": "bios"
+  }
+ ],
+ "nothing": []
+}

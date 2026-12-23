@@ -71,4 +71,21 @@ ShellRoot{
    lines=(home/'.cache/quickintosh/spotlight_file_index.txt').read_text().splitlines()
    docs=[line for line in lines if '/docs/' in line]
    self.assertEqual(len(docs),401);self.assertEqual(len(set(docs)),401)
+
+ def test_timers_scan_recent_files_often_and_everything_rarely(self):
+  text=(Path(SOURCE)/'ui/topbar/statusarea/spotlight/SpotlightWindow.qml').read_text()
+  start=text.index('    Timer {\n        interval: ShellConfig.options.spotlight.indexing.incrementalMinutes')
+  self.block+=text[start:text.index('    function searchIndex',start)].replace('ShellConfig.options.spotlight.indexing','({incrementalMinutes:.01,fullReindexHours:.0005})')
+  with tempfile.TemporaryDirectory() as directory:
+   path=self.index(directory,3);home=Path(directory)/'home';(home/'Documents').mkdir();(home/'node_modules').mkdir()
+   for name in ('Documents/old.txt','node_modules/hidden.txt','.secret'):(home/name).touch();os.utime(home/name,(1e9,1e9))
+   (home/'Documents/new.txt').touch()
+   output=self.shell(directory,''' property double started:Date.now()
+ onChangesChanged:console.log("SEEN",Date.now()-started>1500 ? "late":"early",fileIndex.map(p=>p.split("/").pop()).join("|"))
+ Timer{interval:2600;running:true;onTriggered:Qt.quit()}''')
+   self.assertNotIn('TIMEOUT',output);seen=re.findall(r'SEEN (\w+) (\S+)',output)
+   self.assertEqual(seen[0],('early','file-0.txt|file-1.txt|file-2.txt'))
+   self.assertIn(('early','new.txt|file-0.txt|file-1.txt|file-2.txt'),seen)
+   self.assertEqual(sorted(seen[-1][1].split('|')),['new.txt','old.txt']);self.assertEqual(seen[-1][0],'late')
+   self.assertEqual(sorted(path.read_text().splitlines()),[str(home/'Documents'/name) for name in ('new.txt','old.txt')])
 if __name__=='__main__':unittest.main()
