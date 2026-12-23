@@ -122,6 +122,43 @@ jobs:
           path: release/
           if-no-files-found: error
           retention-days: 1
+  suite:
+    # Every test that needs no graphics, against the bundle just built. The others run in a private desktop on a
+    # computer with a GPU: tests/run.py without --no-desktop.
+    needs: [credential, bundle]
+    if: needs.credential.outputs.upload == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - name: Free disk space
+        run: sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: cachix/install-nix-action@v31
+        with:
+          extra_nix_config: |
+            experimental-features = nix-command flakes
+      - uses: cachix/cachix-action@v15
+        with:
+          name: quickintosh
+          skipPush: true
+      - name: Allow the tests' sandbox
+        # Ubuntu denies user namespaces to programs without an AppArmor profile.
+        run: sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
+      - name: Test
+        run: |
+          nix build --no-write-lock-file -o "$RUNNER_TEMP/bundle" .#arch
+          # Ubuntu's own bubblewrap is too old for overlays.
+          nix shell --inputs-from . nixpkgs#bubblewrap -c tests/run.py --bundle "$RUNNER_TEMP/bundle" --output "$RUNNER_TEMP/tests" --no-desktop
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: test-results
+          path: |
+            ${{ runner.temp }}/tests/results.json
+            ${{ runner.temp }}/tests/tests/**/log
+          retention-days: 14
   release:
     needs: [credential, bundle]
     if: needs.credential.outputs.upload == 'true'

@@ -28,7 +28,7 @@ Reproduce the problem first. Add a regression test when possible, apply the fix 
 | Contributor gallery (Pillow) | `python3 tests/test_contributors.py` |
 | Arch bundle with Nix | `nix build .#arch` |
 
-See [CI checks](.github/workflows/tests.yml) for more tests. Use an isolated session and a temporary home for desktop tests. Keep the bundled Hyprland and plugin together. Follow the [Arch](docs/ARCH.md) or [NixOS](docs/REPRODUCING.md) instructions for your system. A build alone cannot verify graphics or login on real hardware.
+With the bundle built, `tests/run.py --bundle result --output /tmp/quickintosh-tests` runs every test away from your desktop; add part of a name to run only some. See [CI checks](.github/workflows/tests.yml) for the tests that need no build. Use an isolated session and a temporary home for desktop tests. Keep the bundled Hyprland and plugin together. Follow the [Arch](docs/ARCH.md) or [NixOS](docs/REPRODUCING.md) instructions for your system. A build alone cannot verify graphics or login on real hardware.
 
 ## Translate or improve the docs
 

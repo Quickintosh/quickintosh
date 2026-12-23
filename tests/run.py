@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Run the test suite away from the user's desktop and record the results.
 
-    tests/run.py --bundle RESULT --output DIR [--source SHELL] [--compare results.json] [name ...]
+    tests/run.py --bundle RESULT --output DIR [--source SHELL] [--compare results.json] [--no-desktop] [name ...]
 
 RESULT is a built `nix build .#arch`; its shell is tested unless --source names another
 assembled one. Every test gets its own sandbox: no network, home, devices or session
@@ -30,8 +30,9 @@ MEMORY_PATIENCE = 15 * 60  # Seconds to wait for it: something else may be using
 HOST_FILES = ("passwd", "group", "nsswitch.conf", "hosts", "localtime", "machine-id", "ld.so.cache", "ssl", "ca-certificates", "fonts", "mime.types")
 # Whole compositors are expensive: the laptop has run out of memory before.
 COMPOSITORS, PLAIN = 2, 4
-MEMORY_LIMIT = ("systemd-run --user --scope --quiet -p MemoryMax=4G -p MemorySwapMax=0".split()
-                if shutil.which("systemd-run") else [])
+MEMORY_LIMIT = "systemd-run --user --scope --quiet -p MemoryMax=4G -p MemorySwapMax=0".split()
+if not shutil.which("systemd-run") or subprocess.run([*MEMORY_LIMIT, "true"], capture_output=True).returncode:
+    MEMORY_LIMIT = []  # A build machine has no user session to limit.
 NIX = ["nix", "--extra-experimental-features", "nix-command flakes"]
 SHORT_ON_MEMORY = threading.Event()
 
@@ -198,7 +199,7 @@ class Suite:
                    "--ro-bind", "/nix/store", "/nix/store", "--ro-bind", "/nix/var/nix/db", "/nix/var/nix/db",
                    # Where every program from Nix looks for its drivers.
                    "--ro-bind", self.environment["QUICKINTOSH_TEST_MESA"], "/run/opengl-driver",
-                   "--symlink", "usr/bin", "/bin", "--symlink", "usr/lib", "/lib", "--symlink", "usr/lib", "/lib64",
+                   "--symlink", "usr/bin", "/bin", "--symlink", "usr/lib", "/lib", "--symlink", "usr/lib64", "/lib64",
                    "--tmpfs", "/tmp", "--dir", "/tmp/home", "--perms", "0700", "--dir", "/run/user/1000",
                    "--ro-bind", str(self.bundle), "/bundle", "--ro-bind", str(self.helpers), "/helpers", "--bind", str(output), "/out",
                    # Where NixOS has the programs of the installed desktop.
@@ -267,7 +268,8 @@ def main():
     parser.add_argument("--bundle", type=Path, required=True)
     parser.add_argument("--source", type=Path)
     parser.add_argument("--output", type=Path, required=True)
-    parser.add_argument("--compare", type=Path, help="exit 1 if a test that passed there does not pass now")
+    parser.add_argument("--compare", type=Path, help="fail only for tests that passed there and do not pass now")
+    parser.add_argument("--no-desktop", action="store_true", help="leave out the tests that draw, which need a GPU to be meaningful")
     parser.add_argument("--timeout", type=int, default=600)
     options = parser.parse_args()
     if options.output.resolve().is_relative_to(REPO):
@@ -286,6 +288,8 @@ def main():
         running = {}
         for test in tests:
             draws, desktop = suite.needs(test)
+            if draws and options.no_desktop:
+                continue
             running[(compositors if draws else plain).submit(suite.run, test, draws, desktop)] = test
         for done in as_completed(running):
             result = results[running[done]] = done.result()
@@ -297,7 +301,8 @@ def main():
         print(f"REGRESSION {test}: {results.get(test, {}).get('last', 'missing')}")
     if SHORT_ON_MEMORY.is_set():
         sys.exit("Stopped: less than 3 GB of memory available")
-    sys.exit(bool(broken))
+    failed = [test for test, result in results.items() if result["status"] not in ("pass", "skip")]
+    sys.exit(bool(broken if options.compare else failed))
 
 
 if __name__ == "__main__":
