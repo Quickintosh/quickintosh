@@ -1019,7 +1019,7 @@ exec {shlex.quote(str(native))} "$@"
                     pixel = shot('window-hover-' + title).getpixel(edge)
                     return max(abs(a-b) for a,b in zip(pixel, bytes.fromhex(color))) < 10
                 if title == spatial[0]:
-                    assert edge_matches('eb54af')
+                    wait(lambda: edge_matches('eb54af'), 'hover outline has faded in', 4)
                     set_palette('#39d7df')
                 wait(lambda: edge_matches('39d7df'), 'hover tracks wallpaper palette', 4)
                 at(10, HEIGHT//2)

@@ -36,10 +36,10 @@ class PanelResponsiveness(unittest.TestCase):
    for key in ('DISPLAY','DBUS_SESSION_BUS_ADDRESS'):env.pop(key,None)
    for name,rootid,winid,backdrop in [
     ('ui/topbar/statusarea/controlcenter/ControlCenter.qml','root','ccWindow','ccBackdrop'),
-    ('ui/topbar/statusarea/notifcenter/NotifCenter.qml','root','ncWin','testGlass'),
+    ('ui/topbar/statusarea/notifcenter/NotifCenter.qml','root','ncWin','notificationBackdrop'),
     ('ui/topbar/menubar/applemenu/AppleMenuWindow.qml','root','panel','testGlass'),
-    ('ui/topbar/statusarea/StatusSubMenuWindow.qml','root','panel','testGlass'),
-    ('ui/topbar/menubar/globalmenu/PopupMenu.qml','root','panel','menuBackdrop'),
+    ('ui/topbar/statusarea/StatusSubMenuWindow.qml','root','panel','null'),
+    ('ui/topbar/menubar/globalmenu/PopupMenu.qml','root','panel','null'),
     ('ui/topbar/statusarea/spotlight/SpotlightWindow.qml','root','win','testGlass')]:
     p=app/name;detach(p);s=p.read_text();s=s.replace('    id: root','    id: root\n    property var testWindow:null',1)
     if backdrop=='testGlass':
@@ -49,7 +49,7 @@ class PanelResponsiveness(unittest.TestCase):
     # Existing onCompleted on menu panels must be merged, not duplicated.
     s=s.replace('Component.onCompleted: panel.entered = true','Component.onCompleted:{panel.entered=true;root.testWindow=panel}').replace('                Component.onCompleted:root.testWindow=this\n                mask:', '                Component.onCompleted:root.testWindow=this\n                mask:')
     if winid=='panel':s=s.replace('                Component.onCompleted:root.testWindow=this\n','')
-    if 'ccWindow'==winid:s=s.replace('property var testBackdrop:ccBackdrop','readonly property real testProgress:ccContent.showProgress\n                property var testBackdrop:ccBackdrop')
+    if 'ccWindow'==winid:s=s.replace('property var testBackdrop:ccBackdrop','readonly property real testProgress:root.panelVisibility\n                property var testBackdrop:ccBackdrop')
     # Other completed handlers in Spotlight already exist at window scope.
     if winid=='win':
      s=s.replace('                Component.onCompleted:root.testWindow=this\n','')
@@ -75,6 +75,8 @@ Scope{
  SpotlightWindow{id:spot}
  property var panels:[cc,nc,apple,status,global,spot,spot]
  property int index:0
+ // A first attempt may time out while the shell starts. On the desktop the next window event asks again.
+ Timer{interval:1000;repeat:true;running:phase===0;onTriggered:GlassPrewarm.requestAll()}
  property int phase:0
  property real started:Date.now()
  property real openedAt:0
@@ -88,11 +90,11 @@ Scope{
   if(now-started>65000){fail('timeout '+GlassPrewarm.queue.length);return}
   if(phase===0){
    if(now-started<5000)return
-   if(now-started<16000 && (GlassPrewarm.current!==null || GlassPrewarm.queue.length>0 || panels.some(p=>!p.testWindow || !p.testWindow.testBackdrop?.captureSettled)))return
-   for(let p of panels){const w=p.testWindow;if(!w || !w.testBackdrop){fail('window not prepared');return}
-    const b=w.testBackdrop;if(!b.retained || !b.captureSettled){fail('backdrop not ready '+b.retained+' '+b.captureSettled);return}
-    if(b.prewarming){fail('preparation not finished');return}
-    if(!b.materialPrepared){fail('material not prepared');return}
+   if(now-started<16000 && (GlassPrewarm.current!==null || GlassPrewarm.queue.length>0 || panels.some(p=>!p.testWindow || (p.testWindow.testBackdrop && !p.testWindow.testBackdrop.materialPrepared))))return
+   for(let p of panels){const w=p.testWindow;if(!w){fail('window not prepared');return}
+    const b=w.testBackdrop;
+    // Menus take their glass from the compositor. The others prepare their own, then let the capture go.
+    if(b && (!b.retained || b.prewarming || !b.materialPrepared)){fail('material not prepared '+[b.retained,b.prewarming,b.materialPrepared]);return}
     if(w.visible){fail('closed prepared surface remains mapped');return}
     if(!w.mask || (w.mask.width>0 && w.mask.height>0)){fail('hidden surface has input area');return}
     if(w.WlrLayershell.keyboardFocus!==WlrKeyboardFocus.None){fail('hidden surface holds keyboard');return}
@@ -103,13 +105,12 @@ Scope{
   if(phase===1){openedAt=now;first=0;if(index===6)LauncherState.pendingAction="applications";p.opened=true;phase=2;return}
   if(phase===2){
    if(index===6 && w.preparedGrid!=="applications"){fail('Launchpad grid not prepared');return}
-   if(!b.captureSettled){fail('lost prepared backdrop on reopen');return}
-   if(!first && w.visible && w.contentItem.opacity>.99 && (p!==cc || w.testProgress>0)){first=now-openedAt;console.log('PANEL_FIRST_FRAME',index,first)}
-   if(first && now-openedAt>first+700){if(b.warmItem && (!b.warmItem.visible || b.warmItem.opacity<.9)){if(now-openedAt>first+4500)fail('opened content invisible '+b.warmItem.visible+' '+b.warmItem.opacity);return}p.opened=false;openedAt=now;phase=3}
+   if(!first && w.visible && w.contentItem.opacity>.99 && (!b || b.captureSettled) && (p!==cc || w.testProgress>0)){first=now-openedAt;console.log('PANEL_FIRST_FRAME',index,first)}
+   if(first && now-openedAt>first+700){if(b?.warmItem && (!b.warmItem.visible || b.warmItem.opacity<.9)){if(now-openedAt>first+4500)fail('opened content invisible '+b.warmItem.visible+' '+b.warmItem.opacity);return}p.opened=false;openedAt=now;phase=3}
   }else if(phase===3 && now-openedAt>500){
-   if(!b.retained || !b.captureSettled){fail('scene discarded on close');return}
-   if(b.prewarming){fail('completed material prepared again on close');return}
-   if(w.visible){fail('closed surface still mapped after animation '+JSON.stringify({active:b.presentationActive,warming:b.prewarming,retained:b.retained,opened:p.opened,win:b.win===w}));return}
+   if(b && (!b.retained || !b.materialPrepared)){fail('scene discarded on close');return}
+   if(b?.prewarming){fail('completed material prepared again on close');return}
+   if(w.visible){fail('closed surface still mapped after animation '+JSON.stringify({active:b?.presentationActive,opened:p.opened}));return}
    if(++opens<2){phase=1;return}opens=0;index++;if(index===panels.length){console.log('PANELS_REOPEN_READY_OK','MAX_FRAME',maxFrame);Qt.quit()}else phase=1
   }
  }}

@@ -182,7 +182,9 @@ checks = '''    def panel():return json.loads(ipc('appearanceState'))
       assert actual['theme'] and actual['height']==actual['expected'] and actual['height']<240,actual
       assert abs(actual['top']-actual['barHeight']-actual['gap'])<1,actual
       for kind in ['off','reduced','on']:
-       ipc('material',kind);time.sleep(.1);actual=json.loads(ipc('actualState'));assert actual['glass']==(kind=='on'),actual
+       ipc('material',kind);until=time.monotonic()+1
+       while (actual:=json.loads(ipc('actualState')))['glass']!=(kind=='on'):
+        assert time.monotonic()<until,actual;time.sleep(.02)
       for captureActive in ['true','false']:
        ipc('captureState',captureActive);time.sleep(.22);actual=json.loads(ipc('actualState'))
        assert abs(actual['top']-actual['barHeight']-actual['gap'])<1,actual

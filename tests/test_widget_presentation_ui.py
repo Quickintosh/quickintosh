@@ -191,6 +191,7 @@ Item{width:1366;height:900
   mouseMove(panel,4,4);tryCompare(thumb,'width',5)
   var bottom=track.mapToItem(panel,0,track.height);verify(bottom.y<panel.height-40)
   list.contentY=100;wait(30);compare(track.y,0);compare(track.height,viewport.height)
+  list.contentY=0;wait(30)
   var symbol=findChild(gallery,'widget-add-symbol');verify(symbol!==null)
   var face=symbol.parent.parent;mouseMove(face,face.width/2,face.height/2);wait(20)
   compare(symbol.x+symbol.width/2,symbol.parent.width/2);compare(symbol.y+symbol.height/2,symbol.parent.height/2)
