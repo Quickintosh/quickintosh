@@ -32,16 +32,26 @@ def fill(root, values):
         raise SystemExit(f'Unused program paths: {sorted(unused)}')
 
 
+def pairs(name):
+    for line in (HERE / name).read_text().splitlines():
+        if not line.startswith('#'):
+            yield line.split()
+
+
 def install_gaming(root, source, values):
     """QuickGaming keeps its own source folder and its own placeholders."""
-    for line in (HERE / 'gaming.txt').read_text().splitlines():
-        if line.startswith('#'):
-            continue
-        target, name = line.split()
+    for target, name in pairs('gaming.txt'):
         text = (source / name).read_text()
         for key, value in values.items():
             text = text.replace(f'@{key}@', value)
         (root / target).write_text(text)
+
+
+def install_notices(root):
+    for target, name in pairs('notices.txt'):
+        notice = root / 'THIRD_PARTY_LICENSES/quickintosh' / target
+        notice.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy(root / name, notice)
 
 
 def compile_shaders(root):
@@ -82,6 +92,7 @@ def main():
         (root / link).symlink_to(target)
     fill(root, values['programs'])
     install_gaming(root, Path(values['gamingSource']), values['gaming'])
+    install_notices(root)
     compile_shaders(root)
     index_dock_icons(root)
 

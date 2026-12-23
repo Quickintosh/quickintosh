@@ -2,7 +2,7 @@
 
 Qt gets an OpenGL ES context from some drivers (NVIDIA's among them) and then
 silently draws nothing for a ShaderEffect whose .qsb has desktop GLSL only.
-Usage: check_variants.py SHELL_SOURCE QSB
+Usage: check_shaders.py SHELL_SOURCE QSB
 """
 from pathlib import Path
 import re

@@ -35,7 +35,7 @@ let
     # Replaced below by an entry that also prepares Flathub.
     postInstall = (old.postInstall or "") + ''
       rm $out/share/applications/io.github.kolunmi.Bazaar.desktop
-      install -Dm644 ${../apps-icon/app-store.png} \
+      install -Dm644 ${../../../shell/src/assets/icons/app-store.png} \
         $out/share/icons/hicolor/512x512/apps/app-store.png
     '';
     # Interface languages on distributions without Nix locale data.

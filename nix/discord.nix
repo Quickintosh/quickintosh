@@ -1,9 +1,10 @@
 { config, lib, pkgs, ... }:
 let
+  files = import ./discord-companion.nix { inherit lib; };
   companion = pkgs.equicord.overrideAttrs (old: {
     postInstall = (old.postInstall or "") + ''
       test -f $out/desktop/renderer.js
-      cat ${../modules/quickintosh/voice/discord-bridge.js} >> $out/desktop/renderer.js
+      cat ${files}/discord-bridge.js >> $out/desktop/renderer.js
     '';
   });
   clients = { stable = pkgs.discord; ptb = pkgs.discord-ptb; canary = pkgs.discord-canary; };
@@ -11,7 +12,7 @@ let
     name = "quickintosh-discord-install";
     runtimeInputs = [ pkgs.python3 pkgs.nodejs ];
     text = ''
-      exec python3 ${../scripts/discord-install.py} ${../modules/quickintosh/voice} "$@"
+      exec python3 ${../scripts/discord-install.py} ${files} "$@"
     '';
   };
 in {
@@ -24,7 +25,7 @@ in {
       partOf = [ "graphical-session.target" ];
       environment.QI_DISCORD_WATCH_OWNER = "1";
       serviceConfig = {
-        ExecStart = "${pkgs.python3}/bin/python3 ${../modules/quickintosh/voice}/guard.py";
+        ExecStart = "${pkgs.python3}/bin/python3 ${files}/guard.py";
         Restart = "on-failure";
         RestartSec = 10;
         Nice = 15;

@@ -9,7 +9,6 @@
     noctalia-legacy-src = { url = "git+https://github.com/noctalia-dev/noctalia.git?ref=legacy-v4"; inputs.nixpkgs.follows = "nixpkgs-patched"; };
     eqsh-src = { url = "git+https://github.com/eq-desktop/eqsh.git?submodules=1"; flake = false; };
     rosa-src = { url = "git+https://github.com/fedyaqq34356/rosa.git"; flake = false; };
-    quickintosh-src = { url = "path:./upstream/quickintosh"; flake = false; };
     caelestia-shell = { url = "git+https://github.com/caelestia-dots/shell.git"; inputs.nixpkgs.follows = "nixpkgs"; };
   };
   outputs = inputs@{ self, nixpkgs, ... }: let

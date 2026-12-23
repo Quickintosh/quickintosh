@@ -3,7 +3,6 @@
   config,
   lib,
   noctalia-legacy-src,
-  quickintosh-src,
   rosa-src,
   eqsh-src,
   storePkgs,
@@ -12,14 +11,20 @@
   ...
 }:
 let
+  iconThemes = ../upstream/quickintosh/assets/icons_desktop;
+  fonts = ../shell/src/assets/fonts;
+  shellFiles = folder: files: lib.fileset.toSource {
+    root = folder;
+    fileset = lib.fileset.unions (map (lib.path.append folder) files);
+  };
   supportsWineAudio = pkgs.stdenv.hostPlatform.system == "x86_64-linux";
   wineAudio = import ./quickintosh/sound-polish/windows { inherit pkgs; };
-  # Keep notices with the assembled shell, including those for nested artwork.
+  # Installed beside the notices of the shell's own files (shell/notices.txt).
   shellNotices = lib.fileset.toSource {
     root = ./quickintosh;
     fileset = lib.fileset.fileFilter (file:
       builtins.match ".*(LICENSE|NOTICE|COPYING|OFL[.]txt).*" file.name != null
-      || builtins.elem file.name [ "Rickky-MIT.txt" "SOURCES.json" "SOURCES.md" ]
+      || builtins.elem file.name [ "SOURCES.json" "SOURCES.md" ]
     ) ./quickintosh;
   };
   workspaceCapture = pkgs.runCommand "quickintosh-workspace-capture" {
@@ -125,7 +130,7 @@ let
   '';
   tahoeIcons = pkgs.runCommand "quickintosh-tahoe-icons" {} ''
     mkdir -p $out/share/icons
-    for theme in ${quickintosh-src}/assets/icons_desktop/MacTahoe*; do
+    for theme in ${iconThemes}/MacTahoe*; do
       ln -s "$theme" "$out/share/icons/$(basename "$theme")"
     done
   '';
@@ -136,7 +141,7 @@ let
     cp ${./quickintosh/font_preferences.py} $out/font_preferences.py
     cp ${./quickintosh/finder-glass.css} $out/finder-glass.css
     cp ${./quickintosh/app-store/app-store.css} $out/app-store.css
-    cp ${./quickintosh/quicklook/mime_types.py} $out/quicklook/mime_types.py
+    cp ${../shell/src/quicklook/mime_types.py} $out/quicklook/mime_types.py
   '';
   desktopProfile = pkgs.writeShellApplication {
     name = "quickintosh-desktop-profile";
@@ -157,7 +162,7 @@ let
       export GI_TYPELIB_PATH="${pkgs.glib.out}/lib/girepository-1.0:''${GI_TYPELIB_PATH:-}"
       export GIO_EXTRA_MODULES="${pkgs.gvfs}/lib/gio/modules:''${GIO_EXTRA_MODULES:-}"
       export QUICKINTOSH_CLI="''${QUICKINTOSH_CLI:-quickintosh}"
-      exec python3 ${./quickintosh/quicklook}/open.py "$@"
+      exec python3 ${shellFiles ../shell/src/quicklook [ "open.py" "mime_types.py" ]}/open.py "$@"
     '';
   };
   quickLookDesktop = pkgs.makeDesktopItem {
@@ -191,7 +196,7 @@ let
   finderWindowControl = pkgs.writeShellScriptBin "quickintosh-finder-control" ''
     export QUICKINTOSH_HYPRCTL="${pkgs.hyprland}/bin/hyprctl"
     export QUICKINTOSH_CLI="''${QUICKINTOSH_CLI:-quickintosh}"
-    exec ${pkgs.python3}/bin/python3 ${./quickintosh/finder/window_control.py} "$@"
+    exec ${pkgs.python3}/bin/python3 ${../shell/src/tahoedock/finder_windows.py} "$@"
   '';
   finder = pkgs.writeShellApplication {
     name = "quickintosh-finder";
@@ -204,7 +209,7 @@ let
           fi
         fi
       fi
-      ${shelfPython}/bin/python3 ${./quickintosh/island-shelf/install_finder_services.py} ${shelfPython}/bin/python3 ${./quickintosh/island-shelf/finder_service.py}
+      ${shelfPython}/bin/python3 ${../shell/src/island-shelf/install_finder_services.py} ${shelfPython}/bin/python3 ${../shell/src/island-shelf/finder_service.py}
       export XDG_DATA_DIRS="${tahoeGtk}/share:${tahoeIcons}/share:''${XDG_DATA_DIRS:-/run/current-system/sw/share}"
       export GI_TYPELIB_PATH="${pkgs.glib.out}/lib/girepository-1.0:''${GI_TYPELIB_PATH:-}"
       export GIO_EXTRA_MODULES="${pkgs.gvfs}/lib/gio/modules:''${GIO_EXTRA_MODULES:-}"
@@ -270,8 +275,8 @@ let
   '';
   quickintoshRoot = import ../shell {
     inherit pkgs;
-    version = "unstable-${builtins.substring 0 8 (quickintosh-src.rev or "6e8f51b8")}";
-    icons = "${quickintosh-src}/assets/icons_desktop";
+    version = "unstable-${builtins.substring 0 8 (lib.importJSON ../upstream/SOURCES.json).quickintosh.revision}";
+    icons = iconThemes;
     notices = shellNotices;
     programs = {
       python = pkgs.python3;
@@ -430,7 +435,7 @@ let
       export QUICKINTOSH_WHISPER_MODEL="${whisperModel}"
       export QML_IMPORT_PATH="${quickintoshRendering}/lib/qt-6/qml:${lib.makeSearchPath "lib/qt-6/qml" (with pkgs.qt6; [ qtgraphs qtquick3d qtquicktimeline qtmultimedia qt5compat qtsvg ])}:''${QML_IMPORT_PATH:-}"
       export QT_PLUGIN_PATH="${lib.makeSearchPath "lib/qt-6/plugins" (with pkgs.qt6; [ qtmultimedia qtimageformats ])}:''${QT_PLUGIN_PATH:-}"
-      export FONTCONFIG_FILE=${pkgs.makeFontsConf { fontDirectories = [ (quickintosh-src + "/assets/fonts") ./quickintosh/widget-review/fonts appleEmojiFont (pkgs.nerd-fonts.symbols-only + "/share/fonts") ]; }}
+      export FONTCONFIG_FILE=${pkgs.makeFontsConf { fontDirectories = [ fonts appleEmojiFont (pkgs.nerd-fonts.symbols-only + "/share/fonts") ]; }}
       export GI_TYPELIB_PATH="${pkgs.glib.out}/lib/girepository-1.0:''${GI_TYPELIB_PATH:-}"
       export GIO_EXTRA_MODULES="${pkgs.gvfs}/lib/gio/modules:''${GIO_EXTRA_MODULES:-}"
       export XDG_DATA_DIRS="${quickintoshRoot}/share:''${XDG_DATA_DIRS:-/run/current-system/sw/share}"
@@ -442,7 +447,7 @@ let
       ${lib.optionalString supportsHyprimate "${pkgs.python3}/bin/python3 ${./quickintosh/compositor/load-plugin.py} quickintosh-window-frames ${quickintoshWindowFrames}/lib/quickintosh-window-frames.so"}
       ${lib.optionalString supportsHyprimate "${pkgs.python3}/bin/python3 ${./quickintosh/compositor/load-plugin.py} quickintosh-minimize ${quickintoshWindowFrames}/lib/quickintosh-minimize.so"}
       ${lib.optionalString supportsHyprimate "${pkgs.python3}/bin/python3 ${./quickintosh/compositor/load-plugin.py} quickintosh-terminal ${quickintoshWindowFrames}/lib/quickintosh-terminal.so"}
-      ${pkgs.python3}/bin/python3 ${./quickintosh/compositor/load-plugin.py} hyprglass ${quickintoshWindowGlass}/lib/hyprglass.so ${./quickintosh/compositor/native_glass.py}
+      ${pkgs.python3}/bin/python3 ${./quickintosh/compositor/load-plugin.py} hyprglass ${quickintoshWindowGlass}/lib/hyprglass.so ${../shell/src/settingsapp/native_glass.py}
       ${lib.optionalString supportsHyprimate ''
         ${pkgs.python3}/bin/python3 ${./quickintosh/compositor/load-plugin.py} hyprimate ${quickintoshHyprimate}/lib/hyprimate.so
         ${pkgs.python3}/bin/python3 ${./quickintosh/compositor/load-plugin.py} quickintosh-quicklook-order ${quickintoshGeometry}/lib/quickintosh-quicklook-order.so
@@ -488,7 +493,7 @@ let
       fi
       export QML_IMPORT_PATH="${quickintoshRendering}/lib/qt-6/qml:${lib.makeSearchPath "lib/qt-6/qml" (with pkgs.qt6; [ qtgraphs qtquick3d qtquicktimeline qtmultimedia qt5compat qtsvg ])}:''${QML_IMPORT_PATH:-}"
       export QT_PLUGIN_PATH="${lib.makeSearchPath "lib/qt-6/plugins" (with pkgs.qt6; [ qtmultimedia qtimageformats ])}:''${QT_PLUGIN_PATH:-}"
-      export FONTCONFIG_FILE=${pkgs.makeFontsConf { fontDirectories = [ (quickintosh-src + "/assets/fonts") ./quickintosh/widget-review/fonts appleEmojiFont (pkgs.nerd-fonts.symbols-only + "/share/fonts") ]; }}
+      export FONTCONFIG_FILE=${pkgs.makeFontsConf { fontDirectories = [ fonts appleEmojiFont (pkgs.nerd-fonts.symbols-only + "/share/fonts") ]; }}
       QT_SCALE_FACTOR="$(${pkgs.python3}/bin/python3 ${./quickintosh/interface-scale.py})"
       export QT_SCALE_FACTOR
       # Electron loads this optional menu exporter with dlopen. Keep this
@@ -599,7 +604,7 @@ let
       export QUICKINTOSH_CLOUD_COMMAND="$0"
       export QUICKINTOSH_RCLONE=${pkgs.rclone}/bin/rclone
       export QUICKINTOSH_FUSERMOUNT=${pkgs.fuse3}/bin/fusermount3
-      exec ${pkgs.python3}/bin/python3 ${./quickintosh/cloud-drives}/cloud.py "$@"
+      exec ${pkgs.python3}/bin/python3 ${shellFiles ../shell/src/settingsapp [ "cloud.py" "auth_guard.py" ]}/cloud.py "$@"
     '';
   };
   quickintoshPackage = pkgs.runCommand "quickintosh" {} ''
@@ -681,7 +686,7 @@ let
       install -Dm755 rice-shell.py $out/libexec/rice-shell/rice-shell.py
       install -Dm644 browser_bind.py $out/libexec/rice-shell/browser_bind.py
       install -Dm644 legacy_glass.py $out/libexec/rice-shell/legacy_glass.py
-      install -Dm644 ${./quickintosh/appearance-polish/brightness.py} $out/libexec/rice-shell/brightness.py
+      install -Dm644 ${../shell/src/tools/brightness.py} $out/libexec/rice-shell/brightness.py
       makeWrapper ${pkgs.python3}/bin/python3 $out/bin/rice-shell \
         --add-flags "$out/libexec/rice-shell/rice-shell.py" \
         --set-default RICE_SHELL_MANIFEST /etc/nixos-rice/shells.json \
@@ -852,7 +857,7 @@ in
   fonts.packages = [ appleEmojiFont (pkgs.runCommand "quickintosh-sf-fonts" {} ''
     mkdir -p $out/share/fonts/opentype
     for family in SFM SFPD SFPT SFPR; do
-      ln -s ${quickintosh-src}/assets/fonts/$family $out/share/fonts/opentype/$family
+      ln -s ${fonts}/$family $out/share/fonts/opentype/$family
     done
   '') ];
   fonts.fontconfig.defaultFonts.emoji = lib.mkBefore [ "Apple Color Emoji" ];

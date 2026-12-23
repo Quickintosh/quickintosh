@@ -17,17 +17,6 @@ let cfg = config.quickintosh; in {
       storePkgs = inputs.hyprland-src.inputs.nixpkgs.legacyPackages.${pkgs.stdenv.hostPlatform.system};
       # The same packages CI compiles the wallpaper engine with, so its name matches the cache.
       enginePkgs = inputs.nixpkgs.legacyPackages.${pkgs.stdenv.hostPlatform.system};
-      # A path input nested in this repository can inherit the parent Git rev.
-      # Normalize its source so docs/installer commits don't rebuild all assets.
-      quickintosh-src = {
-        outPath = builtins.path {
-          path = inputs.quickintosh-src.outPath;
-          name = "quickintosh-upstream";
-          filter = path: _: !(lib.hasSuffix "/assets/icons/dropdown/store.svg" path
-            || lib.hasSuffix "/assets/icons/spotlight/applications.svg" path);
-        };
-        rev = (builtins.fromJSON (builtins.readFile ../upstream/SOURCES.json)).quickintosh.revision;
-      };
     }))
     ({ config, lib, pkgs, ... }: lib.mkIf config.quickintosh.enable (import ../modules/hyprland.nix { inherit config lib pkgs; inherit (inputs) caelestia-shell; }))
     ({ config, pkgs, ... }: lib.mkIf config.quickintosh.enable ((import ./overlay.nix { inherit inputs; }) { inherit pkgs; }))

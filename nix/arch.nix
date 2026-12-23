@@ -63,9 +63,7 @@ in pkgs.runCommand "quickintosh-arch-bundle" {} ''
 ${builtins.toJSON { schema = 1; repository = "https://github.com/Quickintosh/quickintosh.git"; revision = inputs.self.rev or null; }}
 EOF
   mkdir -p $out/discord-repair/systemd
-  for file in guard.py install-clients.py main-hook.cjs electron-menu.cjs discord-bridge.js; do
-    cp ${../modules/quickintosh/voice}/$file $out/discord-repair/$file
-  done
+  cp ${import ./discord-companion.nix { inherit (pkgs) lib; }}/* $out/discord-repair/
   cp ${../modules/quickintosh/voice/systemd}/* $out/discord-repair/systemd/
-  cp ${../modules/quickintosh/arch-pam.py} $out/arch/host-pam.py
+  cp ${../shell/src/tools/arch-pam.py} $out/arch/host-pam.py
 ''

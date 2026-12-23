@@ -449,18 +449,6 @@
         "type": "github"
       }
     },
-    "quickintosh-src": {
-      "flake": false,
-      "locked": {
-        "path": "./upstream/quickintosh",
-        "type": "path"
-      },
-      "original": {
-        "path": "./upstream/quickintosh",
-        "type": "path"
-      },
-      "parent": []
-    },
     "m3shapes": {
       "inputs": {
         "nixpkgs": [
@@ -664,7 +652,6 @@
         "caelestia-shell": "caelestia-shell",
         "eqsh-src": "eqsh-src",
         "hyprland-src": "hyprland-src",
-        "quickintosh-src": "quickintosh-src",
         "nixgl": "nixgl",
         "nixpkgs": "nixpkgs_2",
         "nixpkgs-patched": "nixpkgs-patched",

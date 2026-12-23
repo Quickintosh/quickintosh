@@ -29,9 +29,8 @@ pkgs.stdenvNoCC.mkDerivation {
     cp -r ${../defaults} $out/quickintosh-defaults
     chmod u+w $out/quickintosh-defaults
     cp ${../profiles/current-desktop/profile.json} $out/quickintosh-defaults/appearance.json
-    mkdir -p $out/THIRD_PARTY_LICENSES
-    cp ${../upstream/quickintosh/THIRD_PARTY_LICENSES}/*.txt ${../THIRD_PARTY_LICENSES}/* $out/THIRD_PARTY_LICENSES/
-    cp -r ${notices} $out/THIRD_PARTY_LICENSES/quickintosh
+    cp ${../THIRD_PARTY_LICENSES}/*.{txt,md} $out/THIRD_PARTY_LICENSES/
+    cp -r --no-preserve=mode ${notices}/. $out/THIRD_PARTY_LICENSES/quickintosh
     cp ${../THIRD_PARTY.md} $out/THIRD_PARTY.md
     cp ${../upstream/SOURCES.json} $out/SOURCES.json
     ${pkgs.python3}/bin/python3 check_shaders.py $out qsb
