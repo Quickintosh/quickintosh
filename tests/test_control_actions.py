@@ -37,7 +37,7 @@ class ControlCenterSource(unittest.TestCase):
         source = (CONTROLS / 'ControlCenter.qml').read_text()
         # Brightness and volume share one slider, with the same fill as its gallery preview.
         for widget in ['displayWidget', 'volumeWidget']:
-            start = source.rfind('delegate: BoxButton {', 0, source.index('                                id: ' + widget))
+            start = source.rfind('Tiles {', 0, source.index(f'type: "{widget}"'))
             self.assertIn('PanelLevel {', source[start:block(source, start)])
         self.assertIn('fillColor: "#f5f5f7"', (SHELL / 'components/PanelLevel.qml').read_text())
         self.assertIn("radius:height/2;antialiasing:true;color:'#f5f5f7'",
@@ -46,7 +46,8 @@ class ControlCenterSource(unittest.TestCase):
         self.assertIn('objectName: "control-media-application-icon"', source)
         self.assertIn('IconResolver.forApp(MprisState.playerApplication)', source)
         self.assertIn('MprisState.trackTitle', source)
-        self.assertEqual(source.count('MprisState.togglePlaying()'), 2)
+        for player in [source, (CONTROLS / 'PlayerPanel.qml').read_text()]:
+            self.assertEqual(player.count('MprisState.togglePlaying()'), 1)
         for legacy in ['_pStatus', '_pArt', '_pPlay', '_screenshotCmd', '_shOn', 'root.recording', 'wf-recorder', '_kdeConnect']:
             self.assertNotIn(legacy, source)
         self.assertNotIn('PlayerArt {\n                                        id: artRect', source)

@@ -11,11 +11,12 @@ import test_spotlight_reopen as sandbox
 class PanelRegression(unittest.TestCase):
     def test_shared_levels_and_empty_capture(self):
         with sandbox.SpotlightReopen().launcher() as (app, env):
-            for path in ("lockscreen/LockControlCenter.qml",
-                         "topbar/statusarea/controlcenter/ControlCenter.qml"):
+            # On the desktop the two radios are one component.
+            for path, toggles in (("lockscreen/LockControlCenter.qml", 3),
+                                  ("topbar/statusarea/controlcenter/ControlCenter.qml", 2)):
                 qml = (Path(sandbox.SOURCE) / "ui" / path).read_text()
                 self.assertEqual(qml.count("PanelLevel {"), 2)
-                self.assertEqual(qml.count("PanelToggle {"), 3)
+                self.assertEqual(qml.count("PanelToggle {"), toggles)
             (app / "shell.qml").write_text("""import QtQuick
 import Quickshell
 import qs.components

@@ -1,13 +1,7 @@
 import qs.startup as Startup
 import qs as PadUI
-import qs.services as PadServices
-import qs.services as RenderPolicy
 import QtQuick
-import QtQuick.Layouts
-import QtQuick.VectorImage
-import QtQuick.Effects
 import Quickshell
-import QtQuick.Controls
 import Quickshell.Wayland
 import Quickshell.Io
 import Quickshell.Bluetooth
@@ -47,6 +41,7 @@ Scope {
     ExpandingPanel { id: alarmPanel }
     ExpandingPanel { id: stopwatchPanel }
 
+    // The timer, alarm and stopwatch stay open when these close.
     function closeLargePanels() {
         wifiOpened = false
         btOpened = false
@@ -54,44 +49,17 @@ Scope {
         playerExpanded = false
     }
 
-    readonly property int box:        ControlCatalog.box
-    readonly property int boxMargin:  ControlCatalog.boxMargin
-    readonly property int gridW:      ControlCatalog.gridW
-    readonly property int gridH:      8
     readonly property int animationDur:root.opened ? ShellMotion.enter(.56):ShellMotion.exit(.55)
+    readonly property int gridImplicitWidth: ControlCatalog.start(ControlCatalog.gridW)
+    readonly property int _visibleGridHeight: themePanel.busy ? Math.ceil(root.themePanelHeight) : ControlCatalog.start(ControlCatalog.shownRows)
 
-    readonly property int gridImplicitWidth:  ((box*gridW)+(boxMargin*gridW)+boxMargin)
-    readonly property int gridImplicitHeight: ((box*gridH)+(boxMargin*gridH)+boxMargin)
-
-    readonly property var _packedLayout: ControlCatalog.packedLayout
-
-    property var _slotMemo: ({})
-
-    function packedX(id) {
-        var p = root._packedLayout[id]
-        if (p) {
-            root._slotMemo[id + "x"] = p.xPos
-            return p.xPos
-        }
-        return root._slotMemo[id + "x"] !== undefined ? root._slotMemo[id + "x"] : 0
+    // A control that was just removed fades out where it was.
+    property var _slots: ({})
+    function slotOf(uid) {
+        const slot = ControlCatalog.packedLayout[uid]
+        if (slot) root._slots[uid] = slot
+        return root._slots[uid] || { xPos: 0, yPos: 0 }
     }
-    function packedY(id) {
-        var p = root._packedLayout[id]
-        if (p) {
-            root._slotMemo[id + "y"] = p.yPos
-            return p.yPos
-        }
-        return root._slotMemo[id + "y"] !== undefined ? root._slotMemo[id + "y"] : 0
-    }
-
-    readonly property int _lastVisibleRow: ControlCatalog.shownRows - 1
-
-    readonly property int _visibleGridHeight: themePanel.busy ? Math.ceil(root.themePanelHeight) : (box*(_lastVisibleRow+1)) + (boxMargin*(_lastVisibleRow+1)) + boxMargin
-
-    readonly property color glassColor: "transparent"
-    readonly property color textColor:  "#ffffff"
-    readonly property color glassRimColor: "transparent"
-    readonly property real  glassRimStrength: root.edgeReveal
 
     ControlActions {
         id: ccActions
@@ -130,9 +98,6 @@ Scope {
         onTriggered: _wsGet.running = true
     }
 
-    readonly property bool wifiOn: NetworkManager.wifiEnabled
-
-
     readonly property string musicTitle: MprisState.trackTitle || I18n.tr("Not Playing")
     readonly property string musicArtist: MprisState.trackArtist
     readonly property bool musicPlaying: MprisState.isPlaying
@@ -140,13 +105,10 @@ Scope {
 
     PwObjectTracker { objects: [Pipewire.defaultAudioSink] }
 
-    readonly property bool focusOn: NotifService.dndEnabled
-
     function openCalculator() {
         root.closing()
         Quickshell.execDetached(['quickintosh-calculator'])
     }
-
 
     property real tileZoom: 1.08
     property real edgeReveal: 0
@@ -185,16 +147,15 @@ Scope {
         }
     }
 
-
     Loader {
         id:controlPanelLoader
         active: !Startup.Gate.pending && (root._ccLoaderActive || root._ccWarmed)
         asynchronous: !root.opened
         sourceComponent: Component {
             PanelWindow {
-    Binding on visible { when: Startup.Gate.pending; value: false }
-
                 id: ccWindow
+                Binding on visible { when: Startup.Gate.pending; value: false }
+
                 Loader {
                     id: controllerLoader
                     active: root.controllerExpanded && root.opened
@@ -261,7 +222,7 @@ Scope {
                 MouseArea {
                     anchors.fill: parent
                     onClicked: padActivate()
-function padActivate() {
+                    function padActivate() {
                         if (root.wifiOpened || root.btOpened || root.themeOpened || root.playerExpanded) {
                             root.closeLargePanels()
                         } else if (!ControlCatalog.galleryOpen) {
@@ -293,9 +254,12 @@ function padActivate() {
                         wrapMode: Text.WordWrap
                         font.pixelSize: 13
                     }
-                    MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: padActivate()
-function padActivate() { ccActions.dismissPhoneError() }
-}
+                    MouseArea {
+                        anchors.fill: parent
+                        cursorShape: Qt.PointingHandCursor
+                        onClicked: padActivate()
+                        function padActivate() { ccActions.dismissPhoneError() }
+                    }
                 }
                 WidgetContextMenu {
                     id: ccMenu
@@ -310,14 +274,14 @@ function padActivate() { ccActions.dismissPhoneError() }
                 Item {
                     id: ccContent
 
-PadUI.ControllerScope {
-        area: "controlCenter"
-        scope: ccContent.currentBack?.visible && ccContent.currentBack.content || ccContent
-        priority: 55
-        active: root.opened && ccWindow.visible && !ControlCatalog.galleryOpen && !root.controllerExpanded
-        onDismissed: { if(ccContent.currentBack?.visible)ccContent.currentBack.goBack();else root.closing() }
-        onAuxiliary:code=>{if(code===6)ControlCatalog.galleryOpen=true}
-    }
+                    PadUI.ControllerScope {
+                        area: "controlCenter"
+                        scope: ccContent.currentBack?.visible && ccContent.currentBack.content || ccContent
+                        priority: 55
+                        active: root.opened && ccWindow.visible && !ControlCatalog.galleryOpen && !root.controllerExpanded
+                        onDismissed: { if(ccContent.currentBack?.visible)ccContent.currentBack.goBack();else root.closing() }
+                        onAuxiliary:code=>{if(code===6)ControlCatalog.galleryOpen=true}
+                    }
                     visible: !root.controllerExpanded
                     property var currentBack: null
                     Keys.onShortcutOverride: event => {
@@ -329,17 +293,10 @@ PadUI.ControllerScope {
                             if (!event.isAutoRepeat) currentBack.goBack()
                         }
                     }
-                    component Back: PanelBack {
-                        shown: root.opened
-                        onActivated: ccContent.currentBack = this
-                    }
-
                     readonly property bool themed: false
                     width:  root.gridImplicitWidth
                     height: root._visibleGridHeight
-                    Behavior on height {
-                        NumberAnimation { duration: ShellMotion.spatial(); easing.type: Easing.BezierSpline; easing.bezierCurve: ShellMotion.spatialCurve }
-                    }
+                    Behavior on height { ControlTile.Glide {} }
                     anchors.top: parent.top
                     anchors.right: parent.right
                     anchors.topMargin: controlPrivacyBadge.visible ? MenuBarMetrics.tooltipTop+26+MenuBarMetrics.panelGap:MenuBarMetrics.panelTop
@@ -362,19 +319,17 @@ PadUI.ControllerScope {
                             readonly property bool shown: ControlCatalog.galleryOpen
                                                           && slotCell.cy < ControlCatalog.shownRows
                                                           && !ControlCatalog.occupied[ControlCatalog.key(slotCell.cx, slotCell.cy)]
-                            x: ccContent.gridX(slotCell.cx)
-                            y: ccContent.gridY(slotCell.cy)
-                            width: root.box
-                            height: root.box
-                            radius: root.box / 2
+                            x: ControlCatalog.start(slotCell.cx)
+                            y: ControlCatalog.start(slotCell.cy)
+                            width: ControlCatalog.box
+                            height: ControlCatalog.box
+                            radius: ControlCatalog.box / 2
                             color: "#26ffffff"
                             border.width: 1
                             border.color: "#18ffffff"
                             opacity: slotCell.shown ? 1 : 0
                             visible: opacity > 0
-                            Behavior on opacity {
-                                NumberAnimation { duration: ShellMotion.fade(); easing.type: Easing.BezierSpline; easing.bezierCurve: ShellMotion.effectsCurve }
-                            }
+                            Behavior on opacity { ControlTile.Fade {} }
                         }
                     }
 
@@ -390,10 +345,10 @@ PadUI.ControllerScope {
                             dropPreview.cellX = dropPreview.target.x
                             dropPreview.cellY = dropPreview.target.y
                         }
-                        x: ccContent.gridX(dropPreview.cellX)
-                        y: ccContent.gridY(dropPreview.cellY)
-                        width: dropPreview.shape ? dropPreview.shape.w * root.box + (dropPreview.shape.w - 1) * root.boxMargin : root.box
-                        height: dropPreview.shape ? dropPreview.shape.h * root.box + (dropPreview.shape.h - 1) * root.boxMargin : root.box
+                        x: ControlCatalog.start(dropPreview.cellX)
+                        y: ControlCatalog.start(dropPreview.cellY)
+                        width: ControlCatalog.span(dropPreview.shape?.w ?? 1)
+                        height: ControlCatalog.span(dropPreview.shape?.h ?? 1)
                         radius: 32
                         color: "#40ffffff"
                         border.width: 2
@@ -402,15 +357,13 @@ PadUI.ControllerScope {
                         visible: opacity > 0
                         Behavior on x {
                             enabled: dropPreview.opacity > 0.5
-                            NumberAnimation { duration: ShellMotion.spatial(); easing.type: Easing.BezierSpline; easing.bezierCurve: ShellMotion.spatialCurve }
+                            ControlTile.Glide {}
                         }
                         Behavior on y {
                             enabled: dropPreview.opacity > 0.5
-                            NumberAnimation { duration: ShellMotion.spatial(); easing.type: Easing.BezierSpline; easing.bezierCurve: ShellMotion.spatialCurve }
+                            ControlTile.Glide {}
                         }
-                        Behavior on opacity {
-                            NumberAnimation { duration: ShellMotion.fade(); easing.type: Easing.BezierSpline; easing.bezierCurve: ShellMotion.effectsCurve }
-                        }
+                        Behavior on opacity { ControlTile.Fade {} }
                     }
 
                     DropArea {
@@ -422,9 +375,9 @@ PadUI.ControllerScope {
                         function track(drag) {
                             var info = ControlCatalog.infoOf(controlId(drag))
                             if (!info) return
-                            var left = drag.x - (info.w * root.box + (info.w - 1) * root.boxMargin) / 2
-                            var top = drag.y - (info.h * root.box + (info.h - 1) * root.boxMargin) / 2
-                            ControlCatalog.setPreview("", info.id, (left - root.boxMargin) / ControlCatalog.cell, (top - root.boxMargin) / ControlCatalog.cell)
+                            var left = drag.x - ControlCatalog.span(info.w) / 2
+                            var top = drag.y - ControlCatalog.span(info.h) / 2
+                            ControlCatalog.setPreview("", info.id, (left - ControlCatalog.boxMargin) / ControlCatalog.cell, (top - ControlCatalog.boxMargin) / ControlCatalog.cell)
                         }
                         onEntered: function(drag) {
                             drag.accepted = ControlCatalog.galleryOpen && controlId(drag) !== ""
@@ -448,9 +401,7 @@ PadUI.ControllerScope {
                         backdrop: ccBackdrop
                         opacity: ControlCatalog.galleryOpen || root.gridCovered ? 0 : 1
                         enabled: !ControlCatalog.galleryOpen && !root.gridCovered
-                        Behavior on opacity {
-                            NumberAnimation { duration: ShellMotion.fade(); easing.type: Easing.BezierSpline; easing.bezierCurve: ShellMotion.effectsCurve }
-                        }
+                        Behavior on opacity { ControlTile.Fade {} }
 
                         Text {
                             id: _editControlsLabel
@@ -467,8 +418,7 @@ PadUI.ControllerScope {
                             anchors.fill: parent
                             cursorShape: Qt.PointingHandCursor
                             onClicked: padActivate()
-function padActivate() { ControlCatalog.galleryOpen = true }
-
+                            function padActivate() { ControlCatalog.galleryOpen = true }
                         }
                     }
 
@@ -481,930 +431,546 @@ function padActivate() { ControlCatalog.galleryOpen = true }
                         }
                     }
 
-                    function gridX(x) {
-                        return x*(root.box+root.boxMargin)+root.boxMargin
-                    }
-                    function gridY(y) {
-                        return y*(root.box+root.boxMargin)+root.boxMargin
-                    }
-
-                    component BoxButton: BoxGlass {
-                        transform: Scale {
-                            origin.x: boxbutton.width / 2
-                            origin.y: boxbutton.height / 2
-                            xScale: root.tileZoom
-                            yScale: root.tileZoom
-                        }
-                        id: boxbutton
-
-readonly property bool padContainer:true
-                        radius: 32
+                    component Tile: ControlTile {
+                        id: gridTile
+                        xPos: root.slotOf(gridTile.widgetId).xPos
+                        yPos: root.slotOf(gridTile.widgetId).yPos
                         backdrop: ccBackdrop
-                        property bool enabled: false
-                        property bool ownsPanel: false
-                        readonly property bool hideCause: root.gridCovered && !ownsPanel
-                        property bool scaleCause: false
-                        property bool forceTransparentRim: false
-                        property bool isPressed: false
-                        objectName: "control-item-"+widgetId
-                        property bool growing: false
-                        property bool hoverFx: true
-                        property string widgetId: ""
-                        readonly property bool hiddenByUser: boxbutton.widgetId !== "" && ControlCatalog.isLeaving(boxbutton.widgetId)
-                        readonly property var info: ControlCatalog.infoOf(ControlCatalog.typeOfUid(boxbutton.widgetId))
-                        property bool appeared: false
-                        Component.onCompleted: boxbutton.appeared = true
-
-                        opacity: (boxbutton.hideCause || boxbutton.hiddenByUser || !boxbutton.appeared) ? 0 : 1
-                        visible: opacity > 0
-                        scale: boxbutton.dragging ? 1.06 : (boxbutton.scaleCause ? 1.25 : (boxbutton.isPressed ? 0.97 : 1.0))
-        z: boxbutton.dragging ? 100 : 0
-        property bool dragging: false
-        property real dragDX: 0
-        property real dragDY: 0
-
-                        transformOrigin: Item.Top
-
-                        property int xPos: 0
-                        property int yPos: 0
-                        property bool overwriteX: false
-                        property bool overwriteY: false
-                        property int overwriteXPos: 0
-                        property bool overwriteXFromRight: false
-                        property int overwriteRightPos: 0
-                        property int overwriteYPos: 0
-
-                        anchors {
-                            top: parent.top
-                            left: parent.left
-                            leftMargin: (boxbutton.overwriteXFromRight
-                                            ? (boxbutton.overwriteRightPos - boxbutton.width)
-                                            : (boxbutton.overwriteX ? boxbutton.overwriteXPos : ccContent.gridX(boxbutton.xPos))) + boxbutton.dragDX
-                            topMargin: (boxbutton.overwriteY ? boxbutton.overwriteYPos : ccContent.gridY(boxbutton.yPos)) + boxbutton.dragDY
-                        }
-
-                        Behavior on anchors.leftMargin {
-                            enabled: !boxbutton.overwriteXFromRight && !boxbutton.dragging
-                            NumberAnimation { duration: ShellMotion.spatial(); easing.type: Easing.BezierSpline; easing.bezierCurve: ShellMotion.spatialCurve }
-                        }
-                        Behavior on anchors.topMargin {
-                            enabled: !boxbutton.dragging
-                            NumberAnimation { duration: ShellMotion.spatial(); easing.type: Easing.BezierSpline; easing.bezierCurve: ShellMotion.spatialCurve }
-                        }
-                        Behavior on opacity {
-                            NumberAnimation { duration: ShellMotion.fade(0.8); easing.type: Easing.BezierSpline; easing.bezierCurve: ShellMotion.effectsCurve }
-                        }
-                        Behavior on scale {
-                            NumberAnimation {
-                                duration: (boxbutton.dragging || boxbutton.scaleCause) ? ShellMotion.spatial() : 200
-                                easing.type: (boxbutton.dragging || boxbutton.scaleCause) ? Easing.BezierSpline : Easing.OutBack
-                                easing.overshoot: 2.4
-                                easing.bezierCurve: ShellMotion.spatialCurve
-                            }
-                        }
-                        Behavior on width {
-                            NumberAnimation { duration: ShellMotion.spatial(); easing.type: Easing.BezierSpline; easing.bezierCurve: ShellMotion.spatialCurve }
-                        }
-                        Behavior on height {
-                            NumberAnimation { duration: ShellMotion.spatial(); easing.type: Easing.BezierSpline; easing.bezierCurve: ShellMotion.spatialCurve }
-                        }
-                        Behavior on radius {
-                            NumberAnimation { duration: ShellMotion.spatial(); easing.type: Easing.BezierSpline; easing.bezierCurve: ShellMotion.spatialCurve }
-                        }
-
-                        readonly property bool editing: ControlCatalog.galleryOpen && boxbutton.widgetId !== ""
-
-                        HoverHandler { id: tileHoverHandler }
-                        Rectangle {
-                            anchors.fill: parent
-                            radius: Math.min(width/2,height/2,boxbutton.radius)
-                            visible: !ccBackdrop.glassReady && !ccBackdrop.nativeOverride && !Theme.plainSurfaces && !boxbutton.forceTransparentRim
-                            color: "#550e3558"
-                            border.color: Qt.rgba(1,1,1,0.235*root.edgeReveal)
-                        }
-                        Rectangle {
-                            anchors.fill: parent
-                            radius: boxbutton.radius
-                            color: boxbutton.isPressed && !boxbutton.editing ? "#c00078ff" : (boxbutton.hoverFx && !boxbutton.editing && tileHoverHandler.hovered) ? Qt.rgba(1, 1, 1, 0.07) : Qt.rgba(1, 1, 1, 0)
-                            Behavior on color { ColorAnimation { duration:RenderPolicy.ShellMotion.duration(boxbutton.isPressed ? 55:150); easing.type: Easing.OutCubic } }
-                        }
-
-                        Rectangle {
-                            id: removeBadge
-                            x: -6
-                            y: -6
-                            z: 60
-                            width: 22
-                            height: 22
-                            radius: 11
-                            color: Theme.popup("#e0303034")
-                            border.width: 1
-                            border.color: "#50ffffff"
-                            visible: boxbutton.editing
-                            scale: removeArea.pressed ? 0.9 : 1
-
-                            Rectangle {
-                                anchors.centerIn: parent
-                                width: 10
-                                height: 2
-                                radius: 1
-                                color: Theme.ink(parent, false)
-                            }
-
-                            MouseArea {
-                                id: removeArea
-                                anchors.fill: parent
-                                anchors.margins: -4
-                                cursorShape: Qt.PointingHandCursor
-                                onClicked: padActivate()
-function padActivate() { ControlCatalog.remove(boxbutton.widgetId) }
-
-                            }
-                        }
-
-                        MouseArea {
-                            id: editOverlay
-                            anchors.fill: parent
-                            z: 50
-                            visible: boxbutton.editing
-                            enabled: boxbutton.editing
-                            acceptedButtons: Qt.LeftButton | Qt.RightButton
-                            onPressed: function(mouse) {
-                                if (mouse.button !== Qt.RightButton) return
-                                ccMenu.target = boxbutton.widgetId
-                                var p = mapToItem(ccMenu, mouse.x, mouse.y)
-                                ccMenu.openAt(p.x, p.y, [{ label: I18n.tr("Remove"), action: "remove", danger: true }])
-                            }
-
-                            DragHandler {
-                                target: null
-                                acceptedButtons: Qt.LeftButton
-                                onActiveChanged: {
-                                    if (active) {
-                                        boxbutton.dragging = true
-                                        return
-                                    }
-                                    boxbutton.dragging = false
-                                    boxbutton.dragDX = 0
-                                    boxbutton.dragDY = 0
-                                    ControlCatalog.commitPreview()
-                                }
-                                onCentroidChanged: {
-                                    if (!active) return
-                                    boxbutton.dragDX = centroid.scenePosition.x - centroid.scenePressPosition.x
-                                    boxbutton.dragDY = centroid.scenePosition.y - centroid.scenePressPosition.y
-                                    var left = ccContent.gridX(boxbutton.xPos) + boxbutton.dragDX
-                                    var top = ccContent.gridY(boxbutton.yPos) + boxbutton.dragDY
-                                    var cx = left + boxbutton.width / 2
-                                    var cy = top + boxbutton.height / 2
-                                    var outside = cx < -ControlCatalog.cell / 2 || cx > ccContent.width + ControlCatalog.cell / 2
-                                                  || cy < -ControlCatalog.cell / 2 || cy > ccContent.height + ControlCatalog.cell / 2
-                                    if (outside) ControlCatalog.clearPreview()
-                                    else ControlCatalog.setPreview(boxbutton.widgetId, boxbutton.info.id, (left - root.boxMargin) / ControlCatalog.cell, (top - root.boxMargin) / ControlCatalog.cell)
-                                }
-                            }
-                        }
-
-                        light: boxbutton.forceTransparentRim ? "transparent" : root.glassRimColor
-                        rimStrength: boxbutton.forceTransparentRim ? 0 : root.glassRimStrength
-                        color: boxbutton.forceTransparentRim ? "transparent" : root.glassColor
-                    }
-
-                    Repeater{
-                        model:ScriptModel{values:ControlCatalog.items.filter(item=>String(item.type || item.id || '').startsWith('extra_'));objectProp:'uid'}
-                        delegate:BoxButton{
-                            id:extra;required property var modelData
-                            widgetId:modelData.uid
-                            readonly property string kind:ControlCatalog.typeOfUid(widgetId)
-                            xPos:root.packedX(widgetId);yPos:root.packedY(widgetId)
-                            width:root.box;height:root.box;radius:32
-                            enabled:ExtraControls.active(kind)
-                            CFVI{anchors.centerIn:parent;size:25;icon:ControlCatalog.infoOf(extra.kind)?.icon || '';color:ExtraControls.active(extra.kind) ? Theme.accent:'#ffffff'}
-                            MouseArea{anchors.fill:parent;enabled:ExtraControls.available(extra.kind);onClicked: padActivate()
-function padActivate() { ExtraControls.run(extra.kind) }
-onPressed:extra.isPressed=true;onReleased:extra.isPressed=false;onCanceled:extra.isPressed=false}
+                        covered: root.gridCovered
+                        zoom: root.tileZoom
+                        edgeReveal: root.edgeReveal
+                        onMenuRequested: (x, y) => {
+                            ccMenu.target = gridTile.widgetId
+                            const p = gridTile.mapToItem(ccMenu, x, y)
+                            ccMenu.openAt(p.x, p.y, [{ label: I18n.tr("Remove"), action: "remove", danger: true }])
                         }
                     }
-                    Repeater {
+                    component Tiles: Repeater {
+                        required property string type
                         model: ScriptModel {
-                            values: ControlCatalog.instancesOfType("stageManagerWidget")
+                            values: ControlCatalog.instancesOfType(type)
                             objectProp: "uid"
                         }
-                        delegate: BoxButton {
+                    }
+                    component PressArea: MouseArea {
+                        property bool stillUnderPanel: false
+                        signal activated()
+                        function padActivate() { activated() }
+                        anchors.fill: parent
+                        onClicked: activated()
+                        onPressed: if (!stillUnderPanel || !root.subOpened) parent.isPressed = true
+                        onReleased: parent.isPressed = false
+                        onCanceled: parent.isPressed = false
+                    }
+                    component Fading: Item {
+                        property bool shown: false
+                        visible: opacity > 0
+                        opacity: shown ? 1 : 0
+                        Behavior on opacity { ControlTile.Fade {} }
+                    }
+                    component Back: PanelBack {
+                        shown: root.opened
+                        onActivated: ccContent.currentBack = this
+                    }
+
+                    // Wi-Fi and Bluetooth: a click switches the radio, holding opens its panel over the grid.
+                    component RadioTile: Tile {
+                        id: radio
+                        required property Item content
+                        required property int kind
+                        required property bool active
+                        default property alias surface: surface.data
+                        signal held()
+                        Back { panel: radio.panel; content: radio.content }
+                        width: radio.panel.opened ? root.gridImplicitWidth : radio.restWidth
+                        height: radio.panel.opened ? radio.content.implicitHeight : radio.restHeight
+                        radius: radio.panel.opened ? 12 : 32
+                        leftEdge: radio.panel.opened ? 0 : radio.restLeft
+                        topEdge: radio.panel.opened ? ControlCatalog.boxMargin : radio.restTop
+                        z: radio.panel.busy ? 100 : 0
+                        hoverFx: !radio.panel.opened
+                        bare: radio.panel.opened
+
+                        Fading {
+                            anchors.fill: parent
+                            shown: radio.panel.contentReady
+                            CFClippingRect {
+                                anchors.fill: parent
+                                radius: 12
+                                BoxGlass {
+                                    id: surface
+                                    backdrop: null
+                                    anchors.fill: parent
+                                    radius: 12
+                                    color: "transparent"
+                                    light: "transparent"
+                                    MouseArea { anchors.fill: parent; preventStealing: true }
+                                    Connections {
+                                        target: radio.panel
+                                        function onOpenedChanged() { if (!radio.panel.opened) radio.content.closeContextMenu() }
+                                    }
+                                }
+                            }
+                        }
+                        Fading {
+                            width: radio.restWidth
+                            height: radio.restHeight
+                            shown: !radio.panel.busy
+                            PanelToggle {
+                                id: face
+                                anchors.fill: parent
+                                kind: radio.kind
+                                active: radio.active
+                            }
+                        }
+                        PressArea {
+                            enabled: !radio.panel.opened
+                            pressAndHoldInterval: 300
+                            onActivated: face.activate()
+                            onPressAndHold: padContext()
+                            function padContext() { radio.held() }
+                        }
+                    }
+
+                    // Timer, alarm and stopwatch: a click grows the tile to two rows, with a close button.
+                    component ClockTile: Tile {
+                        id: clock
+                        default property alias content: body.data
+                        property alias face: face.data
+                        property bool growsLeft: false  // From the grid's right side; when closing it is back in its column at once
+                        Back { panel: clock.panel }
+                        followsWidth: growsLeft && clock.panel.busy
+                        leftEdge: growsLeft && clock.panel.opened && width !== restWidth ? ControlCatalog.start(4) - ControlCatalog.boxMargin - width : restLeft
+                        width: clock.panel.opened ? ControlCatalog.span(4) : clock.restWidth
+                        height: clock.panel.opened ? ControlCatalog.span(2) : clock.restHeight
+                        radius: clock.panel.opened ? 30 : 32
+                        z: clock.panel.busy ? 5 : 0
+
+                        Item { id: face; anchors.fill: parent }
+                        Fading {
+                            id: body
+                            anchors.fill: parent
+                            anchors.margins: 14
+                            shown: clock.panel.contentReady
+                        }
+                        PressArea {
+                            enabled: !clock.panel.busy
+                            onActivated: clock.panel.opened = true
+                        }
+                        Fading {
+                            shown: clock.panel.contentReady
+                            width: 26
+                            height: 26
+                            anchors.top: parent.top
+                            anchors.right: parent.right
+                            anchors.margins: 8
+                            Rectangle {
+                                anchors.fill: parent
+                                radius: 13
+                                color: closeArea.containsMouse ? "#28ffffff" : "#18ffffff"
+                                CFVI {
+                                    color: "#fff"
+                                    anchors.centerIn: parent
+                                    width: 11
+                                    height: 11
+                                    icon: "notch/x.svg"
+                                }
+                                MouseArea {
+                                    id: closeArea
+                                    anchors.fill: parent
+                                    hoverEnabled: true
+                                    cursorShape: Qt.PointingHandCursor
+                                    onClicked: padActivate()
+                                    function padActivate() { clock.panel.opened = false }
+                                }
+                            }
+                        }
+                    }
+
+                    Repeater {
+                        model: ScriptModel {
+                            values: ControlCatalog.items.filter(item => String(item.type || item.id || "").startsWith("extra_"))
+                            objectProp: "uid"
+                        }
+                        Tile {
+                            id: extra
+                            readonly property string kind: ControlCatalog.typeOfUid(widgetId)
+                            CFVI {
+                                anchors.centerIn: parent
+                                size: 25
+                                icon: ControlCatalog.infoOf(extra.kind)?.icon || ""
+                                color: ExtraControls.active(extra.kind) ? Theme.accent : "#ffffff"
+                            }
+                            PressArea {
+                                enabled: ExtraControls.available(extra.kind)
+                                onActivated: ExtraControls.run(extra.kind)
+                            }
+                        }
+                    }
+                    Tiles {
+                        type: "stageManagerWidget"
+                        Tile {
                             id: stageToggle
-                            required property var modelData
-                            widgetId: modelData.uid
-                            xPos: root.packedX(widgetId)
-                            yPos: root.packedY(widgetId)
-                            width: root.box; height: root.box; radius: 32
                             Accessible.role: Accessible.CheckBox
                             Accessible.name: "Stage Manager"
                             Accessible.checked: StageManagerState.enabled
-                            function toggleStage() { StageManagerState.prefs.enabled = !StageManagerState.enabled }
                             Accessible.onPressAction: toggleStage()
-                            light: StageManagerState.enabled ? "transparent" : root.glassRimColor
-                            rimStrength: StageManagerState.enabled ? 0 : root.glassRimStrength
-                            color: StageManagerState.enabled ? "#fff" : root.glassColor
+                            function toggleStage() { StageManagerState.prefs.enabled = !StageManagerState.enabled }
+                            lit: StageManagerState.enabled
                             GalleryPngIcon {
                                 anchors.centerIn: parent
                                 size: 32
                                 iconName: "spaces"
                                 foreground: StageManagerState.enabled ? Theme.accent : "#fff"
                             }
-                            MouseArea {
-                                anchors.fill: parent
+                            PressArea {
                                 cursorShape: Qt.PointingHandCursor
-                                onClicked: padActivate()
-function padActivate() { stageToggle.toggleStage() }
-
-                                onPressed: stageToggle.isPressed = true
-                                onReleased: stageToggle.isPressed = false
-                                onCanceled: stageToggle.isPressed = false
+                                onActivated: stageToggle.toggleStage()
                             }
                         }
                     }
-                    Repeater {
-                        model: ScriptModel {
-                            values: ControlCatalog.instancesOfType("workspacesWidget")
-                            objectProp: "uid"
+                    Tiles {
+                        type: "workspacesWidget"
+                        Tile {
+                            id: workspacesWidget
+                            objectName: "control-workspaces"
+                            columns: 2
+                            Accessible.role: Accessible.Button
+                            Accessible.name: I18n.tr("Show All Workspaces")
+                            Accessible.description: I18n.tr("Workspace %1").arg(WorkspaceOverviewState.label)
+                            Accessible.onPressAction: workspacesWidget.showAll()
+                            function showAll() {
+                                root.closing()
+                                WorkspaceOverviewState.open()
+                            }
+                            Rectangle {
+                                id: workspaceCircle
+                                anchors.left: parent.left
+                                anchors.leftMargin: 11
+                                anchors.verticalCenter: parent.verticalCenter
+                                width: 38; height: 38; radius: 19
+                                antialiasing: true
+                                color: "#ffffff"
+                                GalleryPngIcon {
+                                    anchors.centerIn: parent
+                                    visible: WorkspaceOverviewState.gaming
+                                    size: 24
+                                    iconName: "game"
+                                    foreground: "#5b5b60"
+                                }
+                                Text {
+                                    objectName: "control-workspace-number"
+                                    anchors.centerIn: parent
+                                    visible: !WorkspaceOverviewState.gaming
+                                    text: WorkspaceOverviewState.label
+                                    textFormat: Text.PlainText
+                                    color: "#3a3a3c"
+                                    font.family: "SF Pro Text"
+                                    font.pixelSize: text.length > 2 ? 13 : text.length > 1 ? 17 : 20
+                                    font.weight: Font.Bold
+                                }
+                            }
+                            Column {
+                                anchors.left: workspaceCircle.right
+                                anchors.leftMargin: 9
+                                anchors.right: parent.right
+                                anchors.rightMargin: 10
+                                anchors.verticalCenter: parent.verticalCenter
+                                Text {
+                                    width: parent.width
+                                    text: I18n.tr("Workspaces")
+                                    color: "#ffffff"
+                                    wrapMode: Text.WordWrap
+                                    maximumLineCount: 2
+                                    elide: Text.ElideRight
+                                    font.family: "SF Pro Text"
+                                    font.pixelSize: 13
+                                    minimumPixelSize: 10
+                                    fontSizeMode: Text.HorizontalFit
+                                    font.weight: Font.DemiBold
+                                }
+                                Text {
+                                    width: parent.width
+                                    text: I18n.plural("%1 window", "%1 windows", WorkspaceOverviewState.windowCount).arg(WorkspaceOverviewState.windowCount)
+                                    color: "#bfffffff"
+                                    elide: Text.ElideRight
+                                    font.family: "SF Pro Text"
+                                    font.pixelSize: 11
+                                }
+                            }
+                            PressArea {
+                                cursorShape: Qt.PointingHandCursor
+                                onActivated: workspacesWidget.showAll()
+                            }
                         }
-                        delegate: BoxButton {
-                                required property var modelData
-                                id: workspacesWidget
-                                objectName: "control-workspaces"
-                                widgetId: workspacesWidget.modelData.uid
-                                xPos: root.packedX(workspacesWidget.widgetId)
-                                yPos: root.packedY(workspacesWidget.widgetId)
-                                width: root.box*2+root.boxMargin
-                                height: root.box
-                                radius: 32
-                                Accessible.role: Accessible.Button
-                                Accessible.name: I18n.tr("Show All Workspaces")
-                                Accessible.description: I18n.tr("Workspace %1").arg(WorkspaceOverviewState.label)
-                                Accessible.onPressAction: workspacesWidget.showAll()
-                                function showAll() {
-                                    root.closing()
-                                    WorkspaceOverviewState.open()
+                    }
+                    Tiles {
+                        type: "wifiWidget"
+                        RadioTile {
+                            panel: wifiPanel
+                            columns: 2
+                            kind: PanelToggle.Network
+                            active: NetworkManager.wifiEnabled
+                            content: _wPanel
+                            onHeld: {
+                                root.wifiOpened = true
+                                root.btOpened = false
+                                root.playerExpanded = false
+                            }
+                            CCWifiPanel {
+                                opened: root.wifiOpened
+                                id: _wPanel
+                                width: root.gridImplicitWidth
+                                onCloseRequested: root.wifiOpened = false
+                            }
+                        }
+                    }
+                    Tiles {
+                        type: "btWidget"
+                        RadioTile {
+                            panel: bluetoothPanel
+                            kind: PanelToggle.BluetoothRadio
+                            active: Bluetooth.defaultAdapter?.enabled ?? false
+                            content: _btPanel
+                            onHeld: {
+                                root.btOpened = true
+                                root.wifiOpened = false
+                                root.playerExpanded = false
+                            }
+                            lit: active
+                            Behavior on color { ColorAnimation { duration: ShellMotion.fade(); easing.type: Easing.BezierSpline; easing.bezierCurve: ShellMotion.effectsCurve } }
+                            CCBluetoothPanel {
+                                id: _btPanel
+                                panelOpen: root.btOpened
+                                width: root.gridImplicitWidth
+                                onCloseRequested: root.btOpened = false
+                            }
+                        }
+                    }
+                    Tiles {
+                        type: "adWidget"
+                        Tile {
+                            GalleryPngIcon { foreground: '#ffffff'; anchors.centerIn: parent; size: 30; iconName: 'wifi_tethering' }
+                            PressArea {
+                                hoverEnabled: true
+                                onActivated: ccActions.openPhone()
+                            }
+                        }
+                    }
+                    Tiles {
+                        type: "musicWidget"
+                        Tile {
+                            id: musicWidget
+                            panel: playerPanel
+                            Back { panel: playerPanel }
+                            columns: 2
+                            rows: 2
+                            width: playerPanel.opened ? root.gridImplicitWidth : restWidth
+                            height: playerPanel.opened ? player.implicitHeight : restHeight
+                            radius: playerPanel.opened ? 24 : 32
+                            hoverFx: false
+                            // It grows to the left: its right side stays in place.
+                            followsWidth: playerPanel.busy
+                            leftEdge: playerPanel.busy ? restLeft + restWidth - width : restLeft
+                            topEdge: playerPanel.opened ? ControlCatalog.boxMargin : restTop
+                            z: playerPanel.busy ? 100 : 0
+
+                            Fading {
+                                width: musicWidget.restWidth
+                                height: musicWidget.restHeight
+                                shown: !playerPanel.busy
+
+                                MouseArea {
+                                    anchors.fill: parent
+                                    onClicked: padActivate()
+                                    function padActivate() { root.playerExpanded = true }
+                                }
+
+                                Image {
+                                    objectName: "control-media-application-icon"
+                                    x: 12; y: 12; width: 52; height: 52
+                                    source: root.musicArt
+                                    sourceSize: Qt.size(Math.ceil(width * Screen.devicePixelRatio * 2), Math.ceil(height * Screen.devicePixelRatio * 2))
+                                    fillMode: Image.PreserveAspectFit
+                                    smooth: true; mipmap: true; asynchronous: true
+                                    visible: root.musicArt.length > 0
                                 }
                                 Rectangle {
-                                    id: workspaceCircle
-                                    anchors.left: parent.left
-                                    anchors.leftMargin: 11
-                                    anchors.verticalCenter: parent.verticalCenter
-                                    width: 38; height: 38; radius: 19
-                                    antialiasing: true
-                                    color: "#ffffff"
-                                    GalleryPngIcon {
-                                        anchors.centerIn: parent
-                                        visible: WorkspaceOverviewState.gaming
-                                        size: 24
-                                        iconName: "game"
-                                        foreground: "#5b5b60"
-                                    }
-                                    Text {
-                                        objectName: "control-workspace-number"
-                                        anchors.centerIn: parent
-                                        visible: !WorkspaceOverviewState.gaming
-                                        text: WorkspaceOverviewState.label
-                                        textFormat: Text.PlainText
-                                        color: "#3a3a3c"
-                                        font.family: "SF Pro Text"
-                                        font.pixelSize: text.length > 2 ? 13 : text.length > 1 ? 17 : 20
-                                        font.weight: Font.Bold
-                                    }
+                                    x: 12; y: 12; width: 42; height: 42; radius: 11
+                                    visible: root.musicArt.length === 0
+                                    color: Qt.rgba(1, 1, 1, 0.13)
                                 }
                                 Column {
-                                    anchors.left: workspaceCircle.right
-                                    anchors.leftMargin: 9
-                                    anchors.right: parent.right
-                                    anchors.rightMargin: 10
-                                    anchors.verticalCenter: parent.verticalCenter
-                                    Text {
+                                    x: 12
+                                    y: root.musicArt.length > 0 ? 66 : 76
+                                    width: parent.width - 24
+                                    spacing: 1
+                                    CFText {
                                         width: parent.width
-                                        text: I18n.tr("Workspaces")
-                                        color: "#ffffff"
-                                        wrapMode: Text.WordWrap
-                                        maximumLineCount: 2
-                                        elide: Text.ElideRight
+                                        text: root.musicTitle
+                                        fontSizeMode: Text.HorizontalFit; minimumPixelSize: 10
                                         font.family: "SF Pro Text"
                                         font.pixelSize: 13
-                                        minimumPixelSize: 10
-                                        fontSizeMode: Text.HorizontalFit
                                         font.weight: Font.DemiBold
-                                    }
-                                    Text {
-                                        width: parent.width
-                                        text: I18n.plural("%1 window", "%1 windows", WorkspaceOverviewState.windowCount).arg(WorkspaceOverviewState.windowCount)
-                                        color: "#bfffffff"
                                         elide: Text.ElideRight
+                                    }
+                                    CFText {
+                                        width: parent.width
+                                        text: root.musicArtist
                                         font.family: "SF Pro Text"
-                                        font.pixelSize: 11
+                                        font.pixelSize: 12
+                                        font.weight: Font.DemiBold
+                                        gray: true
+                                        elide: Text.ElideRight
                                     }
                                 }
-                                MouseArea {
+                                Row {
+                                    anchors.horizontalCenter: parent.horizontalCenter
+                                    y: parent.height - 38
+                                    spacing: 2
+                                    PlayerBtn {
+                                        width: 32
+                                        height: 30
+                                        gw: 22
+                                        gh: 20
+                                        kind: "prev"
+                                        col: Theme.ink(parent, false)
+                                        onClicked: MprisState.previous()
+                                    }
+                                    PlayerBtn {
+                                        width: 32
+                                        height: 30
+                                        gw: 22
+                                        gh: 22
+                                        kind: root.musicPlaying ? "pause" : "play"
+                                        col: Theme.ink(parent, false)
+                                        onClicked: MprisState.togglePlaying()
+                                    }
+                                    PlayerBtn {
+                                        width: 32
+                                        height: 30
+                                        gw: 22
+                                        gh: 20
+                                        kind: "next"
+                                        col: Theme.ink(parent, false)
+                                        onClicked: MprisState.next()
+                                    }
+                                }
+                            }
+                            Fading {
+                                anchors.fill: parent
+                                shown: playerPanel.contentReady
+                                PlayerPanel {
+                                    id: player
                                     anchors.fill: parent
-                                    cursorShape: Qt.PointingHandCursor
-                                    onClicked: padActivate()
-function padActivate() { workspacesWidget.showAll() }
-
-                                    onPressed: workspacesWidget.isPressed = true
-                                    onReleased: workspacesWidget.isPressed = false
-                                    onCanceled: workspacesWidget.isPressed = false
-                                }
-                            }
-                    }
-
-                    Repeater {
-                        model: ScriptModel {
-                            values: ControlCatalog.instancesOfType("wifiWidget")
-                            objectProp: "uid"
-                        }
-                        delegate: BoxButton {
-                                required property var modelData
-                                id: wifiWidget
-                                ownsPanel: wifiPanel.busy
-                                Back { panel: wifiPanel; content: _wPanel }
-                                widgetId: wifiWidget.modelData.uid
-                                xPos: root.packedX(wifiWidget.widgetId)
-                                yPos: root.packedY(wifiWidget.widgetId)
-                                width: wifiPanel.opened ? root.gridImplicitWidth : root.box*2+root.boxMargin
-                                height: wifiPanel.opened ? _wPanel.implicitHeight : root.box
-                                radius: wifiPanel.opened ? 12 : 32
-                                hoverFx: !root.wifiOpened
-                                enabled: root.wifiOn
-                                overwriteX: wifiPanel.opened
-                                overwriteY: wifiPanel.opened
-                                overwriteXPos: 0
-                                overwriteYPos: root.boxMargin
-
-                                z: wifiPanel.busy ? 100 : 0
-                                forceTransparentRim: root.wifiOpened
-
-                                    CFClippingRect {
-                                        anchors.fill: parent
-                                        radius: 12
-                                        visible: opacity > 0
-                                        opacity: wifiPanel.contentReady ? 1 : 0
-                                        Behavior on opacity {
-                                            NumberAnimation { duration: ShellMotion.fade(); easing.type: Easing.BezierSpline; easing.bezierCurve: ShellMotion.effectsCurve }
-                                        }
-
-                                        BoxGlass {
-                                            backdrop: null
-                                            anchors.fill: parent
-                                            radius: 12
-                                            color: root.glassColor
-                                            light: root.glassRimColor
-                                            rimStrength: 1.3
-
-                                            MouseArea {
-                                                anchors.fill: parent
-                                                preventStealing: true
-                                                propagateComposedEvents: false
-                                                onPressed: function(e) { e.accepted = true }
-                                                onClicked: function(e) { e.accepted = true }
-                                            }
-
-                                            CCWifiPanel {
-                                                opened: root.wifiOpened
-                                                id: _wPanel
-                                                width: root.gridImplicitWidth
-                                                onCloseRequested: root.wifiOpened = false
-                                                Connections {
-                                                    target: root
-                                                    function onWifiOpenedChanged() {
-                                                        if (!root.wifiOpened) _wPanel.closeContextMenu()
-                                                    }
-                                                }
-                                            }
-                                        }
-                                    }
-
-                                    Item {
-                                        width: root.box*2+root.boxMargin
-                                        height: root.box
-                                        anchors.left: parent.left
-                                        anchors.top: parent.top
-                                        visible: opacity > 0
-                                        opacity: !wifiPanel.busy ? 1 : 0
-                                        Behavior on opacity {
-                                            NumberAnimation { duration: ShellMotion.fade(); easing.type: Easing.BezierSpline; easing.bezierCurve: ShellMotion.effectsCurve }
-                                        }
-                                        PanelToggle {
-                                            id: wifiFace
-                                            anchors.fill: parent
-                                            kind: PanelToggle.Network
-                                            active: root.wifiOn
-                                        }
-                                    }
-
-                                    MouseArea {
-                                        anchors.fill: parent
-                                        enabled: !root.wifiOpened
-                                        pressAndHoldInterval: 300
-                                        onClicked: padActivate()
-function padActivate() { wifiFace.activate() }
-
-                                        onPressAndHold: padContext()
-function padContext() {
-                                            root.wifiOpened = true
-                                            root.btOpened = false
-                                            root.playerExpanded = false
-                                        }
-                                        onPressed: wifiWidget.isPressed = true
-                                        onReleased: wifiWidget.isPressed = false
-                                        onCanceled: wifiWidget.isPressed = false
-                                    }
-                            }
-                    }
-
-                    Repeater {
-                        model: ScriptModel {
-                            values: ControlCatalog.instancesOfType("btWidget")
-                            objectProp: "uid"
-                        }
-                        delegate: BoxButton {
-                                required property var modelData
-                                id: btWidget
-                                ownsPanel: bluetoothPanel.busy
-                                Back { panel: bluetoothPanel; content: _btPanel }
-                                widgetId: btWidget.modelData.uid
-                                xPos: root.packedX(btWidget.widgetId)
-                                yPos: root.packedY(btWidget.widgetId)
-                                width: bluetoothPanel.opened ? root.gridImplicitWidth : root.box
-                                height: bluetoothPanel.opened ? _btPanel.implicitHeight : root.box
-                                radius: bluetoothPanel.opened ? 12 : 32
-                                hoverFx: !root.btOpened
-                                property bool btOn: Bluetooth.defaultAdapter ? Bluetooth.defaultAdapter.enabled : false
-                                enabled: btOn
-                                overwriteX: bluetoothPanel.opened
-                                overwriteY: bluetoothPanel.opened
-                                overwriteXPos: 0
-                                overwriteYPos: root.boxMargin
-
-                                z: bluetoothPanel.busy ? 100 : 0
-                                forceTransparentRim: root.btOpened
-                                light: btWidget.forceTransparentRim ? "transparent" : (btWidget.enabled ? "transparent" : root.glassRimColor)
-                                rimStrength: btWidget.forceTransparentRim ? 0 : (btWidget.enabled ? 0 : root.glassRimStrength)
-                                color: btWidget.forceTransparentRim ? "transparent" : (btWidget.enabled ? "#fff" : root.glassColor)
-                                Behavior on color { ColorAnimation { duration: ShellMotion.fade(); easing.type: Easing.BezierSpline; easing.bezierCurve: ShellMotion.effectsCurve } }
-                                Behavior on light { ColorAnimation { duration: ShellMotion.fade(); easing.type: Easing.BezierSpline; easing.bezierCurve: ShellMotion.effectsCurve } }
-                                Behavior on rimStrength { NumberAnimation { duration: ShellMotion.fade(); easing.type: Easing.BezierSpline; easing.bezierCurve: ShellMotion.effectsCurve } }
-
-                                    CFClippingRect {
-                                        anchors.fill: parent
-                                        radius: 12
-                                        visible: opacity > 0
-                                        opacity: bluetoothPanel.contentReady ? 1 : 0
-                                        Behavior on opacity {
-                                            NumberAnimation { duration: ShellMotion.fade(); easing.type: Easing.BezierSpline; easing.bezierCurve: ShellMotion.effectsCurve }
-                                        }
-
-                                        BoxGlass {
-                                            backdrop: null
-                                            anchors.fill: parent
-                                            radius: 12
-                                            color: root.glassColor
-                                            light: root.glassRimColor
-                                            rimStrength: 1.3
-
-                                            MouseArea {
-                                                anchors.fill: parent
-                                                preventStealing: true
-                                                propagateComposedEvents: false
-                                                onPressed: function(e) { e.accepted = true }
-                                                onClicked: function(e) { e.accepted = true }
-                                            }
-
-                                            CCBluetoothPanel {
-                                                id: _btPanel
-                                                panelOpen: root.btOpened
-                                                width: root.gridImplicitWidth
-                                                onCloseRequested: root.btOpened = false
-                                                Connections {
-                                                    target: root
-                                                    function onBtOpenedChanged() {
-                                                        if (!root.btOpened) _btPanel.closeContextMenu()
-                                                    }
-                                                }
-                                            }
-                                        }
-                                    }
-
-                                    Item {
-                                        width: root.box
-                                        height: root.box
-                                        anchors.left: parent.left
-                                        anchors.top: parent.top
-                                        visible: opacity > 0
-                                        opacity: !bluetoothPanel.busy ? 1 : 0
-                                        Behavior on opacity {
-                                            NumberAnimation { duration: ShellMotion.fade(); easing.type: Easing.BezierSpline; easing.bezierCurve: ShellMotion.effectsCurve }
-                                        }
-                                    PanelToggle {
-                                        id: btFace
-                                        anchors.fill: parent
-                                        kind: PanelToggle.BluetoothRadio
-                                        active: btWidget.btOn
-                                    }
-                                    }
-
-                                    MouseArea {
-                                        anchors.fill: parent
-                                        enabled: !root.btOpened
-                                        pressAndHoldInterval: 300
-                                        onClicked: padActivate()
-function padActivate() { btFace.activate() }
-                                        onPressAndHold: padContext()
-function padContext() {
-                                            root.btOpened = true
-                                            root.wifiOpened = false
-                                            root.playerExpanded = false
-                                        }
-                                        onPressed: btWidget.isPressed = true
-                                        onReleased: btWidget.isPressed = false
-                                        onCanceled: btWidget.isPressed = false
-                                    }
-                            }
-                    }
-
-                    Repeater {
-                        model: ScriptModel {
-                            values: ControlCatalog.instancesOfType("adWidget")
-                            objectProp: "uid"
-                        }
-                        delegate: BoxButton {
-                                required property var modelData
-                                id: adWidget
-                                widgetId: adWidget.modelData.uid
-                                xPos: root.packedX(adWidget.widgetId)
-                                yPos: root.packedY(adWidget.widgetId)
-                                width: root.box
-                                height: root.box
-                                radius: 32
-                                enabled: true
-                                GalleryPngIcon { foreground: '#ffffff'; anchors.centerIn: parent; size: 30; iconName: 'wifi_tethering' }
-                                MouseArea {
-                                    anchors.fill: parent
-                                    hoverEnabled: true
-                                    onClicked: padActivate()
-function padActivate() { ccActions.openPhone() }
-
-                                    onPressed: adWidget.isPressed = true
-                                    onReleased: adWidget.isPressed = false
-                                    onCanceled: adWidget.isPressed = false
-                                }
-                            }
-                    }
-
-                    Repeater {
-                        model: ScriptModel {
-                            values: ControlCatalog.instancesOfType("musicWidget")
-                            objectProp: "uid"
-                        }
-                        delegate: BoxButton {
-                                required property var modelData
-                                id: musicWidget
-                                ownsPanel: playerPanel.busy
-                                Back { panel: playerPanel }
-                                widgetId: musicWidget.modelData.uid
-                                xPos: root.packedX(musicWidget.widgetId)
-                                yPos: root.packedY(musicWidget.widgetId)
-                                width: playerPanel.opened ? root.gridImplicitWidth : root.box*2+root.boxMargin
-                                height: playerPanel.opened ? player.implicitHeight : root.box*2+root.boxMargin
-                                radius: playerPanel.opened ? 24 : 32
-                                hoverFx: false
-                                overwriteY: playerPanel.opened
-                                overwriteXFromRight: playerPanel.busy
-                                overwriteRightPos: ccContent.gridX(root.packedX(musicWidget.widgetId)) + (root.box*2+root.boxMargin)
-                                overwriteYPos: root.boxMargin
-                                z: playerPanel.busy ? 100 : 0
-                                forceTransparentRim: false
-
-                                Item {
-                                    width: root.box*2+root.boxMargin
-                                    height: root.box*2+root.boxMargin
-                                    anchors.left: parent.left
-                                    anchors.top: parent.top
-                                    visible: opacity > 0
-                                    opacity: !playerPanel.busy ? 1 : 0
-                                    Behavior on opacity {
-                                        NumberAnimation { duration: ShellMotion.fade(); easing.type: Easing.BezierSpline; easing.bezierCurve: ShellMotion.effectsCurve }
-                                    }
-
-                                    MouseArea {
-                                        anchors.fill: parent
-                                        onClicked: padActivate()
-function padActivate() { root.playerExpanded = true }
-                                    }
-
-                                    Image {
-                                        id: artRect
-                                        objectName: "control-media-application-icon"
-                                        x:12; y:12; width:52; height:52
-                                        source:root.musicArt
-                                        sourceSize:Qt.size(Math.ceil(width*Screen.devicePixelRatio*2),Math.ceil(height*Screen.devicePixelRatio*2))
-                                        fillMode:Image.PreserveAspectFit
-                                        smooth:true; mipmap:true; asynchronous:true
-                                        visible:root.musicArt.length>0
-                                    }
-                                    Rectangle {
-                                        x: 12; y: 12; width: 42; height: 42; radius: 11
-                                        visible: root.musicArt.length === 0
-                                        color: Qt.rgba(1,1,1,0.13)
-                                    }
-                                    Column {
-                                        x: 12
-                                        y: root.musicArt.length > 0 ? 66 : 76
-                                        width: parent.width - 24
-                                        spacing: 1
-                                        CFText {
-                                            width: parent.width
-                                            text: root.musicTitle
-                                            fontSizeMode: Text.HorizontalFit; minimumPixelSize: 10
-                                            font.family: "SF Pro Text"
-                                            font.pixelSize: 13
-                                            font.weight: Font.DemiBold
-                                            elide: Text.ElideRight
-                                        }
-                                        CFText {
-                                            width: parent.width
-                                            text: root.musicArtist
-                                            font.family: "SF Pro Text"
-                                            font.pixelSize: 12
-                                            font.weight: Font.DemiBold
-                                            gray: true
-                                            elide: Text.ElideRight
-                                        }
-                                    }
-                                    Row {
-                                        anchors.horizontalCenter: parent.horizontalCenter
-                                        y: parent.height - 38
-                                        spacing: 2
-                                        PlayerBtn {
-                                            width: 32
-                                            height: 30
-                                            gw: 22
-                                            gh: 20
-                                            kind: "prev"
-                                            col: Theme.ink(parent, false)
-                                            onClicked: MprisState.previous()
-                                        }
-                                        PlayerBtn {
-                                            width: 32
-                                            height: 30
-                                            gw: 22
-                                            gh: 22
-                                            kind: root.musicPlaying ? "pause" : "play"
-                                            col: Theme.ink(parent, false)
-                                            onClicked: MprisState.togglePlaying()
-                                        }
-                                        PlayerBtn {
-                                            width: 32
-                                            height: 30
-                                            gw: 22
-                                            gh: 20
-                                            kind: "next"
-                                            col: Theme.ink(parent, false)
-                                            onClicked: MprisState.next()
-                                        }
-                                    }
-                                }
-
-                                Item {
-                                    anchors.fill: parent
-                                    visible: opacity > 0
-                                    opacity: playerPanel.contentReady ? 1 : 0
-                                    Behavior on opacity {
-                                        NumberAnimation { duration: ShellMotion.fade(); easing.type: Easing.BezierSpline; easing.bezierCurve: ShellMotion.effectsCurve }
-                                    }
-
-                                    PlayerPanel {
-                                        id: player
-                                        anchors.fill: parent
-                                        opened: root.playerExpanded
-                                        art: root.musicArt
-                                        title: root.musicTitle
-                                        onCloseRequested: root.playerExpanded = false
-                                        onOutputsRequested: {
-                                            root.playerExpanded = false
-                                            root.btOpened = true
-                                        }
+                                    opened: root.playerExpanded
+                                    art: root.musicArt
+                                    title: root.musicTitle
+                                    onCloseRequested: root.playerExpanded = false
+                                    onOutputsRequested: {
+                                        root.playerExpanded = false
+                                        root.btOpened = true
                                     }
                                 }
                             }
-                    }
-
-                    Repeater {
-                        model: ScriptModel {
-                            values: ControlCatalog.instancesOfType("focusWidget")
-                            objectProp: "uid"
                         }
-                        delegate: BoxButton {
-                                required property var modelData
-                                id: focusWidget
-                                widgetId: focusWidget.modelData.uid
-                                xPos: root.packedX(focusWidget.widgetId)
-                                yPos: root.packedY(focusWidget.widgetId)
-                                width: root.box*2+root.boxMargin
-                                height: root.box
-                                radius: 32
-                                enabled: root.focusOn
-                                light: focusWidget.enabled ? "transparent" : root.glassRimColor
-                                rimStrength: focusWidget.enabled ? 0 : root.glassRimStrength
-                                color: root.glassColor
-                                PanelToggle {
-                                    id: focusFace
-                                    anchors.fill: parent
-                                    kind: PanelToggle.Focus
-                                    active: root.focusOn
-                                }
-                                MouseArea {
-                                    anchors.fill: parent
-                                    onClicked: padActivate()
-function padActivate() { focusFace.activate() }
-                                    onPressed: focusWidget.isPressed = true
-                                    onReleased: focusWidget.isPressed = false
-                                    onCanceled: focusWidget.isPressed = false
-                                }
+                    }
+                    Tiles {
+                        type: "focusWidget"
+                        Tile {
+                            columns: 2
+                            PanelToggle {
+                                id: focusFace
+                                anchors.fill: parent
+                                kind: PanelToggle.Focus
+                                active: NotifService.dndEnabled
                             }
-                    }
-
-                    Repeater {
-                        model: ScriptModel {
-                            values: ControlCatalog.instancesOfType("stageWidget")
-                            objectProp: "uid"
+                            PressArea { onActivated: focusFace.activate() }
                         }
-                        delegate: BoxButton {
-                                required property var modelData
-                                id: stageWidget
-                                widgetId: stageWidget.modelData.uid
-                                xPos: root.packedX(stageWidget.widgetId)
-                                yPos: root.packedY(stageWidget.widgetId)
-                                width: root.box
-                                height: root.box
-                                radius: 32
-                                GalleryPngIcon { foreground: '#ffffff'; anchors.centerIn: parent; size: 24; iconName: 'capture' }
-                                MouseArea {
-                                    anchors.fill: parent
-                                    hoverEnabled: true
-                                    onClicked: padActivate()
-function padActivate() { ccActions.requestCapture('region') }
-
-                                    onPressed: stageWidget.isPressed = true
-                                    onReleased: stageWidget.isPressed = false
-                                    onCanceled: stageWidget.isPressed = false
-                                }
+                    }
+                    Tiles {
+                        type: "stageWidget"
+                        Tile {
+                            GalleryPngIcon { foreground: '#ffffff'; anchors.centerIn: parent; size: 24; iconName: 'capture' }
+                            PressArea {
+                                hoverEnabled: true
+                                onActivated: ccActions.requestCapture('region')
                             }
-                    }
-
-                    Repeater {
-                        model: ScriptModel {
-                            values: ControlCatalog.instancesOfType("mirrorWidget")
-                            objectProp: "uid"
                         }
-                        delegate: BoxButton {
+                    }
+                    Tiles {
+                        type: "mirrorWidget"
+                        Tile {
                             id: mirrorButton
-                            required property var modelData
-                            widgetId: modelData.uid
-                            xPos: root.packedX(widgetId)
-                            yPos: root.packedY(widgetId)
-                            width: root.box; height: root.box; radius: width/2
+                            radius: width / 2
                             Accessible.role: Accessible.Button
                             Accessible.name: I18n.tr("Screen Mirroring")
+                            Accessible.onPressAction: openOutputs()
                             function openOutputs() {
                                 root.closing()
                                 SettingsLauncher.open("displays")
                             }
-                            Accessible.onPressAction: openOutputs()
                             GalleryPngIcon { anchors.centerIn: parent; size: 30; iconName: "mirror"; foreground: "white" }
-                            MouseArea {
+                            PressArea { onActivated: mirrorButton.openOutputs() }
+                        }
+                    }
+                    Tiles {
+                        type: "shareWidget"
+                        Tile {
+                            GalleryPngIcon { foreground: '#ffffff'; anchors.centerIn: parent; size: 27; iconName: 'snapshot' }
+                            PressArea {
+                                hoverEnabled: true
+                                onActivated: ccActions.requestCapture('fullscreen')
+                            }
+                        }
+                    }
+                    Tiles {
+                        type: "displayWidget"
+                        Tile {
+                            columns: 4
+                            radius: 26
+                            hoverFx: false
+                            PanelLevel {
                                 anchors.fill: parent
-                                onClicked: padActivate()
-function padActivate() { mirrorButton.openOutputs() }
-
-                                onPressed: mirrorButton.isPressed=true
-                                onReleased: mirrorButton.isPressed=false
-                                onCanceled: mirrorButton.isPressed=false
+                                sound: false
+                                backdrop: ccBackdrop
                             }
                         }
                     }
-                    Repeater {
-                        model: ScriptModel {
-                            values: ControlCatalog.instancesOfType("shareWidget")
-                            objectProp: "uid"
-                        }
-                        delegate: BoxButton {
-                                required property var modelData
-                                id: shareWidget
-                                widgetId: shareWidget.modelData.uid
-                                xPos: root.packedX(shareWidget.widgetId)
-                                yPos: root.packedY(shareWidget.widgetId)
-                                width: root.box
-                                height: root.box
-                                radius: 32
-                                enabled: true
-                                GalleryPngIcon { foreground: '#ffffff'; anchors.centerIn: parent; size: 27; iconName: 'snapshot' }
-                                MouseArea {
-                                    anchors.fill: parent
-                                    hoverEnabled: true
-                                    onClicked: padActivate()
-function padActivate() { ccActions.requestCapture('fullscreen') }
-
-                                    onPressed: shareWidget.isPressed = true
-                                    onReleased: shareWidget.isPressed = false
-                                    onCanceled: shareWidget.isPressed = false
-                                }
+                    Tiles {
+                        type: "volumeWidget"
+                        Tile {
+                            columns: 4
+                            radius: 26
+                            hoverFx: false
+                            PanelLevel {
+                                anchors.fill: parent
+                                sound: true
+                                backdrop: ccBackdrop
                             }
+                        }
                     }
-
-                    Repeater {
-                        model: ScriptModel {
-                            values: ControlCatalog.instancesOfType("displayWidget")
-                            objectProp: "uid"
-                        }
-                        delegate: BoxButton {
-                                required property var modelData
-                                id: displayWidget
-                                widgetId: displayWidget.modelData.uid
-                                xPos: root.packedX(displayWidget.widgetId)
-                                yPos: root.packedY(displayWidget.widgetId)
-                                width: root.box*4+root.boxMargin*3
-                                height: root.box
-                                radius: 26
-                                hoverFx: false
-
-                                PanelLevel {
-                                    anchors.fill: parent
-                                    sound: false
-                                    backdrop: ccBackdrop
-                                    restricted: false
+                    Tiles {
+                        type: "darkWidget"
+                        Tile {
+                            hoverFx: !root.themeOpened
+                            Accessible.role: Accessible.Button
+                            Accessible.name: I18n.tr("Theme")
+                            GalleryPngIcon { anchors.centerIn: parent; iconName: "contrast"; size: 27; foreground: "white" }
+                            PressArea {
+                                enabled: !root.themeOpened
+                                onActivated: {
+                                    root.wifiOpened = false
+                                    root.btOpened = false
+                                    root.playerExpanded = false
+                                    root.themeOpened = true
                                 }
                             }
-                    }
-
-                    Repeater {
-                        model: ScriptModel {
-                            values: ControlCatalog.instancesOfType("volumeWidget")
-                            objectProp: "uid"
                         }
-                        delegate: BoxButton {
-                                required property var modelData
-                                id: volumeWidget
-                                widgetId: volumeWidget.modelData.uid
-                                xPos: root.packedX(volumeWidget.widgetId)
-                                yPos: root.packedY(volumeWidget.widgetId)
-                                width: root.box*4+root.boxMargin*3
-                                height: root.box
-                                radius: 26
-                                hoverFx: false
-
-                                PanelLevel {
-                                    anchors.fill: parent
-                                    sound: true
-                                    backdrop: ccBackdrop
-                                    restricted: false
-                                }
-                            }
-                    }
-
-                    Repeater {
-                        model: ScriptModel {
-                            values: ControlCatalog.instancesOfType("darkWidget")
-                            objectProp: "uid"
-                        }
-                        delegate: BoxButton {
-                                required property var modelData
-                                id: themeWidget
-                                widgetId: themeWidget.modelData.uid
-                                xPos: root.packedX(themeWidget.widgetId)
-                                yPos: root.packedY(themeWidget.widgetId)
-                                width: root.box
-                                height: root.box
-                                hoverFx: !root.themeOpened
-                                Accessible.role: Accessible.Button
-                                Accessible.name: I18n.tr("Theme")
-                                GalleryPngIcon { anchors.centerIn: parent; iconName:"contrast"; size:27; foreground:"white" }
-                                MouseArea {
-                                    anchors.fill: parent
-                                    enabled: !root.themeOpened
-                                    onClicked: padActivate()
-function padActivate() {
-                                        root.wifiOpened = false
-                                        root.btOpened = false
-                                        root.playerExpanded = false
-                                        root.themeOpened = true
-                                    }
-                                    onPressed: themeWidget.isPressed = true
-                                    onReleased: themeWidget.isPressed = false
-                                    onCanceled: themeWidget.isPressed = false
-                                }
-                            }
                     }
 
                     ThemeFan {
-                        id: themeFan
-                                Back { panel: themePanel }
+                        Back { panel: themePanel }
                         onVisibleChanged: if (!visible) themePanel.finishClosing()
                         width: root.gridImplicitWidth
                         height: implicitHeight
@@ -1416,507 +982,200 @@ function padActivate() {
                         glassBackdrop: ccBackdrop
                     }
 
-                    Repeater {
-                        model: ScriptModel {
-                            values: ControlCatalog.instancesOfType("calcWidget")
-                            objectProp: "uid"
-                        }
-                        delegate: BoxButton {
-                                required property var modelData
-                                id: calcWidget
-                                widgetId: calcWidget.modelData.uid
-                                xPos: root.packedX(calcWidget.widgetId)
-                                yPos: root.packedY(calcWidget.widgetId)
-                                width: root.box
-                                height: root.box
-                                radius: 32
-                                GalleryPngIcon {anchors.centerIn:parent;size:29;iconName:"keypad";foreground:"white"}
-                                MouseArea {
-                                    anchors.fill: parent
-                                    onClicked: padActivate()
-function padActivate() {
-                                        root.openCalculator()
-                                    }
-                                    onPressed: if (!root.subOpened) calcWidget.isPressed = true
-                                    onReleased: calcWidget.isPressed = false
-                                    onCanceled: calcWidget.isPressed = false
-                                }
+                    Tiles {
+                        type: "calcWidget"
+                        Tile {
+                            GalleryPngIcon { anchors.centerIn: parent; size: 29; iconName: "keypad"; foreground: "white" }
+                            PressArea {
+                                stillUnderPanel: true
+                                onActivated: root.openCalculator()
                             }
-                    }
-
-                    Repeater {
-                        model: ScriptModel {
-                            values: ControlCatalog.instancesOfType("gameModeWidget")
-                            objectProp: "uid"
                         }
-                        delegate: BoxButton {
-                                required property var modelData
-                                id: gameModeWidget
-                                widgetId: gameModeWidget.modelData.uid
-                                xPos: root.packedX(gameModeWidget.widgetId)
-                                yPos: root.packedY(gameModeWidget.widgetId)
-                                width: root.box
-                                height: root.box
-                                radius: 32
-                                enabled: GameMode.enabled
-                                light: gameModeWidget.enabled ? "transparent" : root.glassRimColor
-                                rimStrength: gameModeWidget.enabled ? 0 : root.glassRimStrength
-                                color: gameModeWidget.enabled ? "#fff" : root.glassColor
-                                GalleryPngIcon {anchors.centerIn:parent;size:30;iconName:'game';foreground:GameMode.enabled ? Theme.accent:'#ffffff'}
-                                MouseArea {
-                                    anchors.fill: parent
-                                    onClicked: padActivate()
-function padActivate() {
-                                        GameMode.toggle()
-                                    }
-                                    onPressed: if (!root.subOpened) gameModeWidget.isPressed = true
-                                    onReleased: gameModeWidget.isPressed = false
-                                    onCanceled: gameModeWidget.isPressed = false
-                                }
+                    }
+                    Tiles {
+                        type: "gameModeWidget"
+                        Tile {
+                            id: gameModeWidget
+                            lit: GameMode.enabled
+                            GalleryPngIcon { anchors.centerIn: parent; size: 30; iconName: 'game'; foreground: gameModeWidget.lit ? Theme.accent : '#ffffff' }
+                            PressArea {
+                                stillUnderPanel: true
+                                onActivated: GameMode.toggle()
                             }
-                    }
-
-                    Repeater {
-                        model: ScriptModel {
-                            values: ControlCatalog.instancesOfType("controllersWidget")
-                            objectProp: "uid"
                         }
-                        delegate: BoxButton {
-                                required property var modelData
-                                id: controllersWidget
-                                widgetId: controllersWidget.modelData.uid
-                                xPos: root.packedX(controllersWidget.widgetId)
-                                yPos: root.packedY(controllersWidget.widgetId)
-                                width: root.box
-                                height: root.box
-                                radius: 32
-                                enabled: (Controllers.devices.length > 0)
-                                light: controllersWidget.enabled ? "transparent" : root.glassRimColor
-                                rimStrength: controllersWidget.enabled ? 0 : root.glassRimStrength
-                                color: controllersWidget.enabled ? "#fff" : root.glassColor
-                                PadUI.AccessoryRing {
-                                    anchors.centerIn:parent
-                                    width:parent.width-19
-                                    height:width
-                                    accessory:Controllers.primary || ({gamepad:true,battery:-1})
-                                    ink:Controllers.primary ? Theme.accent : "white"
-                                    light:!!Controllers.primary
-                                    track:Controllers.primary ? "#24000000" : "#30ffffff"
-                                }
-                                Rectangle {
-                                    visible: !!Controllers.devices.length
-                                    width:20;height:20;radius:10
-                                    color:Theme.accent
-                                    x:parent.width-width-3;y:3
-                                    Text {anchors.centerIn:parent;text:Controllers.devices.length;font.pixelSize:12;font.weight:Font.DemiBold;color:"white"}
-                                }
-                                MouseArea {
-                                    objectName:"controller-tile"
-                                    Accessible.role: Accessible.Button
-                                    Accessible.name: Controllers.devices.length+" "+I18n.tr("Connected controllers")
-                                    anchors.fill: parent
-                                    onClicked: padActivate()
-function padActivate() {
-                                        root.controllerExpanded=true
-                                    }
-                                    onPressed: if (!root.subOpened) controllersWidget.isPressed = true
-                                    onReleased: controllersWidget.isPressed = false
-                                    onCanceled: controllersWidget.isPressed = false
-                                }
+                    }
+                    Tiles {
+                        type: "controllersWidget"
+                        Tile {
+                            id: controllersWidget
+                            lit: Controllers.devices.length > 0
+                            PadUI.AccessoryRing {
+                                anchors.centerIn: parent
+                                width: parent.width - 19
+                                height: width
+                                accessory: Controllers.primary || ({ gamepad: true, battery: -1 })
+                                ink: Controllers.primary ? Theme.accent : "white"
+                                light: !!Controllers.primary
+                                track: Controllers.primary ? "#24000000" : "#30ffffff"
                             }
-                    }
-
-                    Repeater {
-                        model: ScriptModel {
-                            values: ControlCatalog.instancesOfType("keepAwakeWidget")
-                            objectProp: "uid"
-                        }
-                        delegate: BoxButton {
-                                required property var modelData
-                                id: keepAwakeWidget
-                                widgetId: keepAwakeWidget.modelData.uid
-                                xPos: root.packedX(keepAwakeWidget.widgetId)
-                                yPos: root.packedY(keepAwakeWidget.widgetId)
-                                width: root.box
-                                height: root.box
-                                radius: 32
-                                enabled: KeepAwake.enabled
-                                light: keepAwakeWidget.enabled ? "transparent" : root.glassRimColor
-                                rimStrength: keepAwakeWidget.enabled ? 0 : root.glassRimStrength
-                                color: keepAwakeWidget.enabled ? "#fff" : root.glassColor
-                                CFVI {
-                                    anchors.centerIn: parent
-                                    size: 26
-                                    icon: "notch/coffee.svg"
-                                    color: KeepAwake.enabled ? Theme.accent : "#fff"
-                                }
-                                MouseArea {
-                                    anchors.fill: parent
-                                    onClicked: padActivate()
-function padActivate() { KeepAwake.toggle() }
-
-                                    onPressed: if (!root.subOpened) keepAwakeWidget.isPressed = true
-                                    onReleased: keepAwakeWidget.isPressed = false
-                                    onCanceled: keepAwakeWidget.isPressed = false
-                                }
+                            Rectangle {
+                                visible: controllersWidget.lit
+                                width: 20; height: 20; radius: 10
+                                color: Theme.accent
+                                x: parent.width - width - 3; y: 3
+                                Text { anchors.centerIn: parent; text: Controllers.devices.length; font.pixelSize: 12; font.weight: Font.DemiBold; color: "white" }
                             }
-                    }
-
-                    Repeater {
-                        model: ScriptModel {
-                            values: ControlCatalog.instancesOfType("nightShiftWidget")
-                            objectProp: "uid"
-                        }
-                        delegate: BoxButton {
-                                required property var modelData
-                                id: nightShiftWidget
-                                widgetId: nightShiftWidget.modelData.uid
-                                xPos: root.packedX(nightShiftWidget.widgetId)
-                                yPos: root.packedY(nightShiftWidget.widgetId)
-                                width: root.box
-                                height: root.box
-                                radius: 32
-                                enabled: NightShift.enabled
-                                light: nightShiftWidget.enabled ? "transparent" : root.glassRimColor
-                                rimStrength: nightShiftWidget.enabled ? 0 : root.glassRimStrength
-                                color: nightShiftWidget.enabled ? "#fff" : root.glassColor
-                                opacity: NightShift.available ? 1 : 0.45
-                                CFVI {
-                                    anchors.centerIn: parent
-                                    size: 26
-                                    icon: "notch/sunset.svg"
-                                    color: NightShift.enabled ? Theme.accent : "#fff"
-                                }
-                                MouseArea {
-                                    anchors.fill: parent
-                                    onClicked: padActivate()
-function padActivate() { NightShift.toggle() }
-
-                                    onPressed: if (!root.subOpened) nightShiftWidget.isPressed = true
-                                    onReleased: nightShiftWidget.isPressed = false
-                                    onCanceled: nightShiftWidget.isPressed = false
-                                }
-                            }
-                    }
-
-                    Repeater {
-                        model: ScriptModel {
-                            values: ControlCatalog.instancesOfType("hotspotWidget")
-                            objectProp: "uid"
-                        }
-                        delegate: BoxButton {
-                                required property var modelData
-                                id: hotspotWidget
-                                widgetId: hotspotWidget.modelData.uid
-                                xPos: root.packedX(hotspotWidget.widgetId)
-                                yPos: root.packedY(hotspotWidget.widgetId)
-                                width: root.box
-                                height: root.box
-                                radius: 32
-                                enabled: Hotspot.active || Hotspot.starting
-                                light: hotspotWidget.enabled ? "transparent" : root.glassRimColor
-                                rimStrength: hotspotWidget.enabled ? 0 : root.glassRimStrength
-                                color: hotspotWidget.enabled ? "#fff" : root.glassColor
-                                opacity: Hotspot.available || Hotspot.active ? 1 : 0.45
-                                objectName: "control-hotspot"
+                            PressArea {
+                                objectName: "controller-tile"
                                 Accessible.role: Accessible.Button
-                                Accessible.name: I18n.tr("Mobile Hotspot")
-                                Accessible.description: Hotspot.summary
-                                Accessible.onPressAction: hotspotWidget.activate()
-                                Component.onCompleted: Hotspot.refresh()
-                                function openSettings() {
-                                    root.closing()
-                                    SettingsLauncher.open("hotspot")
-                                }
-                                // Like Windows: a hotspot that cannot start explains why in Settings.
-                                function activate() {
-                                    if (Hotspot.available || Hotspot.active) Hotspot.toggle()
-                                    else hotspotWidget.openSettings()
-                                }
-                                GalleryPngIcon {
-                                    anchors.centerIn: parent
-                                    size: 27
-                                    iconName: "hotspot"
-                                    foreground: hotspotWidget.enabled ? Theme.accent : "#fff"
-                                    opacity: Hotspot.busy ? 0.55 : 1
-                                }
-                                MouseArea {
-                                    anchors.fill: parent
-                                    acceptedButtons: Qt.LeftButton | Qt.RightButton
-                                    onClicked: mouse => mouse.button === Qt.RightButton ? hotspotWidget.openSettings() : hotspotWidget.activate()
-                                    onPressed: if (!root.subOpened) hotspotWidget.isPressed = true
-                                    onReleased: hotspotWidget.isPressed = false
-                                    onCanceled: hotspotWidget.isPressed = false
-                                }
+                                Accessible.name: Controllers.devices.length + " " + I18n.tr("Connected controllers")
+                                stillUnderPanel: true
+                                onActivated: root.controllerExpanded=true
                             }
-                    }
-
-                    Repeater {
-                        model: ScriptModel {
-                            values: ControlCatalog.instancesOfType("timerWidget")
-                            objectProp: "uid"
                         }
-                        delegate: BoxButton {
-                                required property var modelData
-                                id: timerWidget
-                                ownsPanel: timerPanel.busy
-                                Back { panel: timerPanel }
-                                widgetId: timerWidget.modelData.uid
-                                xPos: root.packedX(timerWidget.widgetId)
-                                yPos: root.packedY(timerWidget.widgetId)
-                                width: timerPanel.opened ? (root.box*4+root.boxMargin*3) : root.box
-                                height: timerPanel.opened ? (root.box*2+root.boxMargin) : root.box
-                                radius: timerPanel.opened ? 30 : 32
-                                z: timerPanel.busy ? 5 : 0
-                                enabled: TimerState.running || TimerState.firing
-
-                                GalleryPngIcon {
-                                    opacity: !timerPanel.busy ? 1 : 0
-                                    visible: opacity > 0
-                                    Behavior on opacity { NumberAnimation { duration: ShellMotion.fade(); easing.type: Easing.BezierSpline; easing.bezierCurve: ShellMotion.effectsCurve } }
+                    }
+                    Tiles {
+                        type: "keepAwakeWidget"
+                        Tile {
+                            lit: KeepAwake.enabled
+                            CFVI {
+                                anchors.centerIn: parent
+                                size: 26
+                                icon: "notch/coffee.svg"
+                                color: KeepAwake.enabled ? Theme.accent : "#fff"
+                            }
+                            PressArea {
+                                stillUnderPanel: true
+                                onActivated: KeepAwake.toggle()
+                            }
+                        }
+                    }
+                    Tiles {
+                        type: "nightShiftWidget"
+                        Tile {
+                            lit: NightShift.enabled
+                            opacity: NightShift.available ? 1 : 0.45
+                            CFVI {
+                                anchors.centerIn: parent
+                                size: 26
+                                icon: "notch/sunset.svg"
+                                color: NightShift.enabled ? Theme.accent : "#fff"
+                            }
+                            PressArea {
+                                stillUnderPanel: true
+                                onActivated: NightShift.toggle()
+                            }
+                        }
+                    }
+                    Tiles {
+                        type: "hotspotWidget"
+                        Tile {
+                            id: hotspotWidget
+                            lit: Hotspot.active || Hotspot.starting
+                            opacity: Hotspot.available || Hotspot.active ? 1 : 0.45
+                            objectName: "control-hotspot"
+                            Accessible.role: Accessible.Button
+                            Accessible.name: I18n.tr("Mobile Hotspot")
+                            Accessible.description: Hotspot.summary
+                            Accessible.onPressAction: hotspotWidget.activate()
+                            Component.onCompleted: Hotspot.refresh()
+                            function openSettings() {
+                                root.closing()
+                                SettingsLauncher.open("hotspot")
+                            }
+                            // Like Windows: a hotspot that cannot start explains why in Settings.
+                            function activate() {
+                                if (Hotspot.available || Hotspot.active) Hotspot.toggle()
+                                else hotspotWidget.openSettings()
+                            }
+                            GalleryPngIcon {
+                                anchors.centerIn: parent
+                                size: 27
+                                iconName: "hotspot"
+                                foreground: hotspotWidget.lit ? Theme.accent : "#fff"
+                                opacity: Hotspot.busy ? 0.55 : 1
+                            }
+                            // Not a PressArea: the right button counts, and a controller does not stop here.
+                            MouseArea {
+                                anchors.fill: parent
+                                acceptedButtons: Qt.LeftButton | Qt.RightButton
+                                onClicked: mouse => mouse.button === Qt.RightButton ? hotspotWidget.openSettings() : hotspotWidget.activate()
+                                onPressed: if (!root.subOpened) hotspotWidget.isPressed = true
+                                onReleased: hotspotWidget.isPressed = false
+                                onCanceled: hotspotWidget.isPressed = false
+                            }
+                        }
+                    }
+                    Tiles {
+                        type: "timerWidget"
+                        ClockTile {
+                            panel: timerPanel
+                            face: [
+                                Fading {
+                                    anchors.fill: parent
+                                    shown: !timerPanel.busy
+                                    GalleryPngIcon {
+                                        anchors.centerIn: parent
+                                        size: 22
+                                        iconName: 'countdown'
+                                        foreground: TimerState.running || TimerState.firing ? Theme.accent : "#fff"
+                                    }
+                                },
+                                Fading {
+                                    anchors.fill: parent
+                                    shown: !timerPanel.busy && (TimerState.running || TimerState.firing)
+                                    Rectangle {
+                                        width: 8
+                                        height: 8
+                                        radius: 4
+                                        color: TimerState.firing ? "#ff453a" : Theme.accent
+                                        anchors.top: parent.top
+                                        anchors.right: parent.right
+                                        anchors.margins: 10
+                                    }
+                                }
+                            ]
+                            TimerControls { anchors.fill: parent }
+                        }
+                    }
+                    Tiles {
+                        type: "alarmWidget"
+                        ClockTile {
+                            panel: alarmPanel
+                            growsLeft: true
+                            face: Fading {
+                                anchors.fill: parent
+                                shown: !alarmPanel.busy
+                                CFVI {
                                     anchors.centerIn: parent
                                     size: 22
-                                    iconName: 'countdown'
-                                    foreground: (TimerState.running || TimerState.firing) ? Theme.accent : "#fff"
-                                }
-                                Rectangle {
-                                    opacity: (!timerPanel.busy && (TimerState.running || TimerState.firing)) ? 1 : 0
-                                    visible: opacity > 0
-                                    Behavior on opacity { NumberAnimation { duration: ShellMotion.fade(); easing.type: Easing.BezierSpline; easing.bezierCurve: ShellMotion.effectsCurve } }
-                                    width: 8
-                                    height: 8
-                                    radius: 4
-                                    color: TimerState.firing ? "#ff453a" : Theme.accent
-                                    anchors.top: parent.top
-                                    anchors.right: parent.right
-                                    anchors.margins: 10
-                                }
-
-                                Item {
-                                    anchors.fill: parent
-                                    anchors.margins: 14
-                                    opacity: timerPanel.contentReady ? 1 : 0
-                                    visible: opacity > 0
-                                    Behavior on opacity { NumberAnimation { duration: ShellMotion.fade(); easing.type: Easing.BezierSpline; easing.bezierCurve: ShellMotion.effectsCurve } }
-
-                                    TimerControls { anchors.fill: parent }
-                                }
-
-                                MouseArea {
-                                    anchors.fill: parent
-                                    enabled: !timerPanel.busy
-                                    onClicked: padActivate()
-function padActivate() { root.timerOpened = true }
-
-                                    onPressed: timerWidget.isPressed = true
-                                    onReleased: timerWidget.isPressed = false
-                                    onCanceled: timerWidget.isPressed = false
-                                }
-
-                                Rectangle {
-                                    opacity: timerPanel.contentReady ? 1 : 0
-                                    visible: opacity > 0
-                                    Behavior on opacity { NumberAnimation { duration: ShellMotion.fade(); easing.type: Easing.BezierSpline; easing.bezierCurve: ShellMotion.effectsCurve } }
-                                    width: 26
-                                    height: 26
-                                    radius: 13
-                                    anchors.top: parent.top
-                                    anchors.right: parent.right
-                                    anchors.margins: 8
-                                    color: _timerCloseMouse.containsMouse ? "#28ffffff" : "#18ffffff"
-                                    CFVI {
-                                    color:"#fff"
-                                        anchors.centerIn: parent
-                                        width: 11
-                                        height: 11
-                                        icon: "notch/x.svg"
-                                    }
-                                    MouseArea {
-                                        id: _timerCloseMouse
-                                        anchors.fill: parent
-                                        hoverEnabled: true
-                                        cursorShape: Qt.PointingHandCursor
-                                        onClicked: padActivate()
-function padActivate() { root.timerOpened = false }
-
-                                    }
-                                }
-                            }
-                    }
-
-                    Repeater {
-                        model: ScriptModel {
-                            values: ControlCatalog.instancesOfType("alarmWidget")
-                            objectProp: "uid"
-                        }
-                        delegate: BoxButton {
-                                required property var modelData
-                                id: alarmWidget
-                                ownsPanel: alarmPanel.busy
-                                Back { panel: alarmPanel }
-                                widgetId: alarmWidget.modelData.uid
-                                xPos: root.packedX(alarmWidget.widgetId)
-                                yPos: root.packedY(alarmWidget.widgetId)
-                                width: alarmPanel.opened ? (root.box*4+root.boxMargin*3) : root.box
-                                height: alarmPanel.opened ? (root.box*2+root.boxMargin) : root.box
-                                radius: alarmPanel.opened ? 30 : 32
-                                z: alarmPanel.busy ? 5 : 0
-                                overwriteX: alarmPanel.opened
-                                overwriteXFromRight: alarmPanel.opened
-                                overwriteRightPos: root.gridImplicitWidth - root.boxMargin
-                                enabled: AlarmState.alarms.filter(function(a) { return a.enabled }).length > 0
-
-                                CFVI {
-                                    opacity: !alarmPanel.busy ? 1 : 0
-                                    visible: opacity > 0
-                                    Behavior on opacity { NumberAnimation { duration: ShellMotion.fade(); easing.type: Easing.BezierSpline; easing.bezierCurve: ShellMotion.effectsCurve } }
-                                    anchors.centerIn: parent
-                                    width: 22
-                                    height: 22
                                     icon: "notch/bell.svg"
-                                    color: alarmWidget.enabled ? Theme.accent : "#fff"
-                                }
-
-                                Item {
-                                    anchors.fill: parent
-                                    anchors.margins: 14
-                                    opacity: alarmPanel.contentReady ? 1 : 0
-                                    visible: opacity > 0
-                                    Behavior on opacity { NumberAnimation { duration: ShellMotion.fade(); easing.type: Easing.BezierSpline; easing.bezierCurve: ShellMotion.effectsCurve } }
-
-                                    AlarmControls { anchors.fill: parent }
-                                }
-
-                                MouseArea {
-                                    anchors.fill: parent
-                                    enabled: !alarmPanel.busy
-                                    onClicked: padActivate()
-function padActivate() { root.alarmOpened = true }
-
-                                    onPressed: alarmWidget.isPressed = true
-                                    onReleased: alarmWidget.isPressed = false
-                                    onCanceled: alarmWidget.isPressed = false
-                                }
-
-                                Rectangle {
-                                    opacity: alarmPanel.contentReady ? 1 : 0
-                                    visible: opacity > 0
-                                    Behavior on opacity { NumberAnimation { duration: ShellMotion.fade(); easing.type: Easing.BezierSpline; easing.bezierCurve: ShellMotion.effectsCurve } }
-                                    width: 26
-                                    height: 26
-                                    radius: 13
-                                    anchors.top: parent.top
-                                    anchors.right: parent.right
-                                    anchors.margins: 8
-                                    color: _alarmCloseMouse.containsMouse ? "#28ffffff" : "#18ffffff"
-                                    CFVI {
-                                    color:"#fff"
-                                        anchors.centerIn: parent
-                                        width: 11
-                                        height: 11
-                                        icon: "notch/x.svg"
-                                    }
-                                    MouseArea {
-                                        id: _alarmCloseMouse
-                                        anchors.fill: parent
-                                        hoverEnabled: true
-                                        cursorShape: Qt.PointingHandCursor
-                                        onClicked: padActivate()
-function padActivate() { root.alarmOpened = false }
-
-                                    }
+                                    color: AlarmState.alarms.some(alarm => alarm.enabled) ? Theme.accent : "#fff"
                                 }
                             }
-                    }
-
-                    Repeater {
-                        model: ScriptModel {
-                            values: ControlCatalog.instancesOfType("stopwatchWidget")
-                            objectProp: "uid"
+                            AlarmControls { anchors.fill: parent }
                         }
-                        delegate: BoxButton {
-                                required property var modelData
-                                id: stopwatchWidget
-                                ownsPanel: stopwatchPanel.busy
-                                Back { panel: stopwatchPanel }
-                                widgetId: stopwatchWidget.modelData.uid
-                                xPos: root.packedX(stopwatchWidget.widgetId)
-                                yPos: root.packedY(stopwatchWidget.widgetId)
-                                width: stopwatchPanel.opened ? (root.box*4+root.boxMargin*3) : root.box
-                                height: stopwatchPanel.opened ? (root.box*2+root.boxMargin) : root.box
-                                radius: stopwatchPanel.opened ? 30 : 32
-                                z: stopwatchPanel.busy ? 5 : 0
-                                overwriteX: stopwatchPanel.opened
-                                overwriteXFromRight: stopwatchPanel.opened
-                                overwriteRightPos: root.gridImplicitWidth - root.boxMargin
-                                enabled: StopwatchState.running
-
+                    }
+                    Tiles {
+                        type: "stopwatchWidget"
+                        ClockTile {
+                            panel: stopwatchPanel
+                            growsLeft: true
+                            face: Fading {
+                                anchors.fill: parent
+                                shown: !stopwatchPanel.busy
                                 CFVI {
-                                    opacity: !stopwatchPanel.busy ? 1 : 0
-                                    visible: opacity > 0
-                                    Behavior on opacity { NumberAnimation { duration: ShellMotion.fade(); easing.type: Easing.BezierSpline; easing.bezierCurve: ShellMotion.effectsCurve } }
                                     anchors.centerIn: parent
-                                    width: 22
-                                    height: 22
+                                    size: 22
                                     icon: "notch/watch.svg"
-                                    color: (StopwatchState.running || StopwatchState.accumulatedMs > 0) ? Theme.accent : "#fff"
-                                }
-
-                                Item {
-                                    anchors.fill: parent
-                                    anchors.margins: 14
-                                    opacity: stopwatchPanel.contentReady ? 1 : 0
-                                    visible: opacity > 0
-                                    Behavior on opacity { NumberAnimation { duration: ShellMotion.fade(); easing.type: Easing.BezierSpline; easing.bezierCurve: ShellMotion.effectsCurve } }
-
-                                    StopwatchControls { anchors.fill: parent }
-                                }
-
-                                MouseArea {
-                                    anchors.fill: parent
-                                    enabled: !stopwatchPanel.busy
-                                    onClicked: padActivate()
-function padActivate() { root.stopwatchOpened = true }
-
-                                    onPressed: stopwatchWidget.isPressed = true
-                                    onReleased: stopwatchWidget.isPressed = false
-                                    onCanceled: stopwatchWidget.isPressed = false
-                                }
-
-                                Rectangle {
-                                    opacity: stopwatchPanel.contentReady ? 1 : 0
-                                    visible: opacity > 0
-                                    Behavior on opacity { NumberAnimation { duration: ShellMotion.fade(); easing.type: Easing.BezierSpline; easing.bezierCurve: ShellMotion.effectsCurve } }
-                                    width: 26
-                                    height: 26
-                                    radius: 13
-                                    anchors.top: parent.top
-                                    anchors.right: parent.right
-                                    anchors.margins: 8
-                                    color: _stopwatchCloseMouse.containsMouse ? "#28ffffff" : "#18ffffff"
-                                    CFVI {
-                                    color:"#fff"
-                                        anchors.centerIn: parent
-                                        width: 11
-                                        height: 11
-                                        icon: "notch/x.svg"
-                                    }
-                                    MouseArea {
-                                        id: _stopwatchCloseMouse
-                                        anchors.fill: parent
-                                        hoverEnabled: true
-                                        cursorShape: Qt.PointingHandCursor
-                                        onClicked: padActivate()
-function padActivate() { root.stopwatchOpened = false }
-
-                                    }
+                                    color: StopwatchState.running || StopwatchState.accumulatedMs > 0 ? Theme.accent : "#fff"
                                 }
                             }
+                            StopwatchControls { anchors.fill: parent }
+                        }
                     }
                 }
             }
         }
     }
 }
-
-// Tahoe compact control details v1

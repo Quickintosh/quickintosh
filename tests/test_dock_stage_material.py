@@ -79,14 +79,14 @@ class GlassMaterial(unittest.TestCase):
     def test_stage_uses_shared_toggle_material(self):
         source = (Path(SOURCE) / 'ui/topbar/statusarea/controlcenter/ControlCenter.qml').read_text()
         start = source.index('id: stageToggle')
-        face = source[start:source.index('MouseArea {', start)]
-        self.assertIn('delegate: BoxButton {', source[source.rindex('Repeater {', 0, start):start])
+        face = source[start:source.index('PressArea {', start)]
+        self.assertRegex(source[source.rindex('Tiles {', 0, start):start], r'\n +Tile \{')
         for layer in ('Rectangle {', 'Gradient {', 'ShaderEffect {'):
             self.assertNotIn(layer, face)
-        reference = source[source.index('id: keepAwakeWidget'):]
-        for key in ('radius', 'light', 'rimStrength', 'color'):
-            binding = reference.split(key + ': ', 1)[1].splitlines()[0]
-            self.assertIn(key + ': ' + binding.replace('keepAwakeWidget.enabled', 'StageManagerState.enabled'), face)
+        self.assertIn('lit: StageManagerState.enabled', face)
+        self.assertIn('lit: KeepAwake.enabled', source)
+        for key in ('radius:', 'light:', 'rimStrength:', 'color:'):
+            self.assertNotIn(key, face)
         self.assertIn('foreground: StageManagerState.enabled ? Theme.accent : "#fff"', face)
 
 

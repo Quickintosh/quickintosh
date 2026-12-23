@@ -580,10 +580,10 @@ class BuiltShell(unittest.TestCase):
 
     def test_control_center_has_one_hotspot_control(self):
         text = self.read('ui/topbar/statusarea/controlcenter/ControlCenter.qml')
-        self.assertEqual(text.count('instancesOfType("hotspotWidget")'), 1)
-        self.assertEqual(text.count('instancesOfType("nightShiftWidget")'), 1)
-        start = text.index('instancesOfType("hotspotWidget")')
-        tile = text[start:text.index('Repeater {', start)]
+        self.assertEqual(text.count('type: "hotspotWidget"'), 1)
+        self.assertEqual(text.count('type: "nightShiftWidget"'), 1)
+        start = text.index('type: "hotspotWidget"')
+        tile = text[start:text.index('Tiles {', start)]
         self.assertNotIn('NightShift', tile)
         self.assertIn('Hotspot.toggle()', tile)
         self.assertIn('SettingsLauncher.open("hotspot")', tile)

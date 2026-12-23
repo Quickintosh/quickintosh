@@ -18,6 +18,10 @@ Singleton {
     readonly property int editExtraRows: 2
     readonly property int maxRows: 16
 
+    // Where a column or row begins, and how long a number of cells is with the gaps between them.
+    function start(cell) { return cell * root.cell + root.boxMargin }
+    function span(cells) { return cells * root.cell - root.boxMargin }
+
     property bool galleryOpen: false
     property var preview: null
     property var leaving: []
