@@ -28,6 +28,7 @@ import Quickshell
 import Quickshell.Io
 import qs.services
 ShellRoot{
+ Component.onCompleted:ShelfState.desktop=true
  PanelWindow{implicitWidth:1;implicitHeight:1;color:'transparent'}
  IpcHandler{target:'marketQA'
   function state():string{return JSON.stringify({ready:ShelfState.ready,enabled:ShelfState.marketMonitoring,data:ShelfState.marketData,primary:ShelfState.primaryActivity,activities:ShelfState.activities})}

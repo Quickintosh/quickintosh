@@ -30,6 +30,7 @@ import qs.services
 import qs.rosa.services
 import "island-shelf"
 ShellRoot{
+ Component.onCompleted:ShelfState.desktop=true
  id:root
  property string requestedDetail:''
  TestCase{id:pointer;when:false;name:'PrivateBreakPointer'}

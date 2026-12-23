@@ -22,6 +22,7 @@ import qs.services
 import qs.rosa.services
 import "island-shelf"
 ShellRoot{
+ Component.onCompleted:ShelfState.desktop=true
  id:root
  property string requestedDetail:''
  PanelWindow{implicitWidth:1;implicitHeight:1;color:'transparent'}
