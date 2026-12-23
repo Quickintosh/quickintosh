@@ -40,7 +40,7 @@ ShellRoot {
 }''')
    e=dict(base);e.update(HOME=tmp,XDG_CONFIG_HOME=tmp+'/config',XDG_CACHE_HOME=tmp+'/cache',XDG_STATE_HOME=tmp+'/state',XDG_DATA_HOME=tmp+'/data',DBUS_SYSTEM_BUS_ADDRESS='unix:path=/nonexistent',QT_SCALE_FACTOR=scale,QA_MEDIA_ART=picture.as_uri());e.pop('DISPLAY',None)
    bus=subprocess.Popen(['dbus-daemon','--session','--nofork','--print-address=1','--address=unix:path='+tmp+'/bus'],stdout=subprocess.PIPE,stderr=subprocess.DEVNULL,text=True);e['DBUS_SESSION_BUS_ADDRESS']=bus.stdout.readline().strip();assert e['DBUS_SESSION_BUS_ADDRESS'].startswith('unix:path='+tmp)
-   service=subprocess.Popen(['/nix/store/5rziv4y1hvkimk8d1x20k7afh9p5z1qd-python3-3.14.7-env/bin/python3',str(Path(__file__).parent/'fixtures/mpris_player.py'),tmp+'/actions'],env=e,stdout=subprocess.PIPE,stderr=subprocess.DEVNULL,text=True);assert service.stdout.readline().strip()
+   service=subprocess.Popen(['python3',str(Path(__file__).parent/'fixtures/mpris_player.py'),tmp+'/actions'],env=e,stdout=subprocess.PIPE,stderr=subprocess.DEVNULL,text=True);assert service.stdout.readline().strip()
    logfile=output/'qml.log'
    with logfile.open('w') as log:app=subprocess.Popen([e['QUICKINTOSH_TEST_QS'],'--no-duplicate','-p',tmp],env=e,stdout=log,stderr=log,start_new_session=True)
    try:

@@ -19,11 +19,11 @@ import sys
 import time
 
 ROOT = Path(__file__).resolve().parents[1]
-SOURCE = Path('/nix/store/3w5m7kfmiz8i857p5143pmswl5rxwdln-quickintosh-source-unstable-6e8f51b8')
-QS = '/nix/store/84llqjz63a7x3mb44hd5d289i42zayhc-quickshell-wrapped-0.3.1/bin/qs'
-SWAY = '/nix/store/25r5j8hwb9z9pp43zc9xqsgm21p30mv3-sway-unwrapped-1.12/bin/sway'
-WTYPE = '/nix/store/rdi94sb1nn0v2srbr7ixdh8i66mp2ri7-wtype-0.4/bin/wtype'
-THEME = Path('/nix/store/7mp66g8pllnqvph0a0zhhixc8fkyk8rb-mactahoe-gtk-theme-2026-11-22/share/themes/MacTahoe-Dark/gtk-3.0/windows-assets')
+SOURCE = Path(os.environ.get('QUICKINTOSH_TEST_SOURCE', ''))
+QS = os.environ.get('QUICKINTOSH_TEST_QS', 'qs')
+SWAY = 'sway'
+WTYPE = 'wtype'
+THEME = Path(os.environ.get('QUICKINTOSH_TEST_BUNDLE', ''), 'runtime/share/themes/MacTahoe-Dark/gtk-3.0/windows-assets')
 
 
 def eventually(predicate, label, timeout=12):
@@ -281,7 +281,8 @@ def exercise_controls(args, env, out, scale, state, ipc, client, run, reports, s
     # Real virtual-pointer protocol delivery; no direct signal invocation.
     pointer = out/'pointer'
     if not pointer.exists():
-        protocol = Path('/nix/store/wsiydyzzlj9x1ahjnm3wy3vkp0zpahch-source/protocols/wlr-virtual-pointer-unstable-v1.xml')
+        protocols = subprocess.check_output(['pkg-config', '--variable=pkgdatadir', 'wlr-protocols'], text=True).strip()
+        protocol = Path(protocols, 'unstable/wlr-virtual-pointer-unstable-v1.xml')
         subprocess.run(['wayland-scanner', 'client-header', str(protocol), str(out/'virtual-pointer.h')], check=True)
         subprocess.run(['wayland-scanner', 'private-code', str(protocol), str(out/'virtual-pointer.c')], check=True)
         flags = shlex.split(subprocess.check_output(['pkg-config', '--cflags', '--libs', 'wayland-client'], text=True))

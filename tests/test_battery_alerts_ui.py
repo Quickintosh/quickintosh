@@ -45,7 +45,7 @@ ShellRoot{
   e.update(HOME=tmp,XDG_CONFIG_HOME=tmp+'/config',XDG_DATA_HOME=tmp+'/data',XDG_STATE_HOME=tmp+'/state',XDG_CACHE_HOME=tmp+'/cache');e.pop('DISPLAY',None);processes=[]
   try:
    bus=subprocess.Popen(['dbus-daemon','--session','--nofork','--print-address=1','--address=unix:path='+tmp+'/bus'],env=e,stdout=subprocess.PIPE,stderr=subprocess.DEVNULL,text=True);processes.append(bus);address=bus.stdout.readline().strip();e.update(DBUS_SYSTEM_BUS_ADDRESS=address,DBUS_SESSION_BUS_ADDRESS=address)
-   service=subprocess.Popen(['/nix/store/5rziv4y1hvkimk8d1x20k7afh9p5z1qd-python3-3.14.7-env/bin/python3',str(Path(__file__).parent/'fixtures/upower_service.py')],env=e,stdout=subprocess.PIPE,stderr=subprocess.PIPE,text=True);processes.append(service);assert service.stdout.readline().strip()=='UPOWER_QA_READY'
+   service=subprocess.Popen(['python3',str(Path(__file__).parent/'fixtures/upower_service.py')],env=e,stdout=subprocess.PIPE,stderr=subprocess.PIPE,text=True);processes.append(service);assert service.stdout.readline().strip()=='UPOWER_QA_READY'
    with (a.output/'qml.log').open('w') as f:app=subprocess.Popen([e['QUICKINTOSH_TEST_QS'],'--no-duplicate','-p',tmp],env=e,stdout=f,stderr=f);processes.append(app)
    def ipc(*args):return subprocess.check_output([e['QUICKINTOSH_TEST_QS'],'-p',tmp,'ipc','call','batteryAlertQA',*args],env=e,text=True,stderr=subprocess.DEVNULL,timeout=5)
    def state():return json.loads(ipc('state'))

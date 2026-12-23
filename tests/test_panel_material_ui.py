@@ -70,7 +70,7 @@ def main():
   processes=[]
   with (a.output/'runtime.log').open('w') as log:
    try:
-    sway=subprocess.Popen(['/nix/store/25r5j8hwb9z9pp43zc9xqsgm21p30mv3-sway-unwrapped-1.12/bin/sway','-c',str(root/'sway.conf')],env=env,stdout=log,stderr=log);processes.append(sway)
+    sway=subprocess.Popen(['sway','-c',str(root/'sway.conf')],env=env,stdout=log,stderr=log);processes.append(sway)
     end=time.monotonic()+12
     while time.monotonic()<end:
      sockets=[x for x in runtime.glob('wayland-*')if x.is_socket()]

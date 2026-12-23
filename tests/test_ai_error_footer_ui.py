@@ -34,7 +34,7 @@ ShellRoot{
  }
 }''')
   e.update(HOME=tmp,XDG_CONFIG_HOME=tmp+'/config',XDG_STATE_HOME=tmp+'/state',XDG_DATA_HOME=tmp+'/data',XDG_CACHE_HOME=tmp+'/cache',DBUS_SESSION_BUS_ADDRESS='unix:path=/nonexistent',DBUS_SYSTEM_BUS_ADDRESS='unix:path=/nonexistent');e.pop('DISPLAY',None)
-  keyboard=subprocess.Popen(['/nix/store/rdi94sb1nn0v2srbr7ixdh8i66mp2ri7-wtype-0.4/bin/wtype','-k','Shift_L','-s','60000'],env=e,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL);time.sleep(.2)
+  keyboard=subprocess.Popen(['wtype','-k','Shift_L','-s','60000'],env=e,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL);time.sleep(.2)
   with (a.output/'qml.log').open('w') as f:app=subprocess.Popen([e['QUICKINTOSH_TEST_QS'],'--no-duplicate','-p',tmp],env=e,stdout=f,stderr=f)
   try:
    def ipc(*args):return subprocess.check_output([e['QUICKINTOSH_TEST_QS'],'-p',tmp,'ipc','call','aiFooterQA',*args],env=e,text=True,stderr=subprocess.DEVNULL,timeout=5)
@@ -54,7 +54,7 @@ ShellRoot{
    ipc('message','Private normal message');state=wait(lambda s:s['last'].get('role')=='user' and s['count']>0);records['normal-message']=state;time.sleep(.3);subprocess.run(['grim',str(a.output/'normal-message.png')],env=e,check=True,timeout=10)
    ipc('error','Temporary private stream error');wait(lambda s:s['last'].get('role')=='tool');ipc('stream');records['stream-recovery']=wait(lambda s:s['last'].get('content')=='Normal streamed response');time.sleep(.3);subprocess.run(['grim',str(a.output/'stream-recovery.png')],env=e,check=True,timeout=10)
    for name,message in [('recording-error','pw-record failed (code 1) : /tmp/private-fixture.wav.'),('missing-key','API key anthropic manquante — /key set anthropic')]:
-    ipc('error',message);state=wait(lambda s:s['last'].get('content')==message);assert state['inputVisible'] and state['inputEnabled'];ipc('type');subprocess.run(['/nix/store/rdi94sb1nn0v2srbr7ixdh8i66mp2ri7-wtype-0.4/bin/wtype','ab'],env=e,check=True,timeout=5);state=wait(lambda s:'ab' in s['inputText'].lower());records[name]=state;time.sleep(.4);subprocess.run(['grim',str(a.output/(name+'.png'))],env=e,check=True,timeout=10)
+    ipc('error',message);state=wait(lambda s:s['last'].get('content')==message);assert state['inputVisible'] and state['inputEnabled'];ipc('type');subprocess.run(['wtype','ab'],env=e,check=True,timeout=5);state=wait(lambda s:'ab' in s['inputText'].lower());records[name]=state;time.sleep(.4);subprocess.run(['grim',str(a.output/(name+'.png'))],env=e,check=True,timeout=10)
     ipc('recover');records[name+'-recovered']=wait(lambda s:s['last'].get('content')=='Recovered private review response');time.sleep(.4);subprocess.run(['grim',str(a.output/(name+'-recovered.png'))],env=e,check=True,timeout=10)
    text=(a.output/'qml.log').read_text()
    for error in ['ReferenceError','TypeError','Binding loop','Failed to load configuration']:assert error not in text,text[-4000:]

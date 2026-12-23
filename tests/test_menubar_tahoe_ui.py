@@ -54,7 +54,7 @@ def main():
  for key in ['QML_IMPORT_PATH','QT_PLUGIN_PATH']:
   values=re.findall(r'export '+key+r'="([^"\n]+)"',wrapper)
   imports[key]=':'.join(re.sub(r'\$\{[^}]+\}','',v).strip(':') for v in values)
- qs='/nix/store/84llqjz63a7x3mb44hd5d289i42zayhc-quickshell-wrapped-0.3.1/bin/qs'
+ qs=os.environ['QUICKINTOSH_TEST_QS']
  with tempfile.TemporaryDirectory(prefix='qm-') as tmp:
   root=Path(tmp);runtime=root/'r';runtime.mkdir(mode=0o700);app=root/'app';app.mkdir()
   for item in a.source.iterdir():
@@ -82,7 +82,7 @@ def main():
   processes=[];inner=None
   try:
    bus=subprocess.Popen(['dbus-daemon','--session','--nofork','--print-address=1','--address='+e['DBUS_SESSION_BUS_ADDRESS']],env=e,stdout=subprocess.PIPE,stderr=subprocess.DEVNULL,text=True);processes.append(bus);e['DBUS_SESSION_BUS_ADDRESS']=bus.stdout.readline().strip()
-   with (a.output/('parent-compositor.log' if a.hyprland else 'compositor.log')).open('w') as f:sw=subprocess.Popen(['/nix/store/bym3mrisbsrph2654wj5bhc1x5ijhv0q-weston-16.0.0/bin/weston','--backend=headless','--renderer=gl','--width=2560','--height=1600','--socket=wayland-outer','--idle-time=0','--no-config'] if a.hyprland else ['/nix/store/25r5j8hwb9z9pp43zc9xqsgm21p30mv3-sway-unwrapped-1.12/bin/sway','-c',str(root/'sway.conf')],env=parentenv,stdout=f,stderr=f);processes.append(sw)
+   with (a.output/('parent-compositor.log' if a.hyprland else 'compositor.log')).open('w') as f:sw=subprocess.Popen(['weston','--backend=headless','--renderer=gl','--width=2560','--height=1600','--socket=wayland-outer','--idle-time=0','--no-config'] if a.hyprland else ['sway','-c',str(root/'sway.conf')],env=parentenv,stdout=f,stderr=f);processes.append(sw)
    for _ in range(100):
     sockets=[s for s in runtime.glob('wayland-*') if s.is_socket()]
     if sockets:break

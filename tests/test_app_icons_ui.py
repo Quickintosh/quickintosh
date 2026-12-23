@@ -8,7 +8,7 @@ import unittest
 
 import private_screen
 
-SOURCE = os.environ.get("QI_SETTINGS_SOURCE")
+SOURCE = os.environ.get("QI_SETTINGS_SOURCE") or os.environ.get("QUICKINTOSH_TEST_SOURCE")
 PROBE = """
   function locate(item:var,name:string):var {
    if(item.objectName===name)return item

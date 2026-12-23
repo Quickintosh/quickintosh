@@ -32,7 +32,7 @@ def main():
     parser.add_argument('--output', type=Path, required=True)
     parser.add_argument('--source', type=Path, required=True,
                         help='Installed shell source providing the shared finder_windows compositor API')
-    parser.add_argument('--traffic-assets', type=Path, default=Path('/nix/store/7mp66g8pllnqvph0a0zhhixc8fkyk8rb-mactahoe-gtk-theme-2026-11-22/share/themes/MacTahoe-Dark/gtk-3.0/windows-assets'))
+    parser.add_argument('--traffic-assets', type=Path, default=Path(os.environ.get('QUICKINTOSH_TEST_BUNDLE', ''), 'runtime/share/themes/MacTahoe-Dark/gtk-3.0/windows-assets'))
     parser.add_argument('--scales', type=float, nargs='+', default=[1, 1.25, 1.5, 2])
     args = parser.parse_args()
     out = args.output.resolve(); out.mkdir(parents=True, exist_ok=True)

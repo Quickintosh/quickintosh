@@ -96,7 +96,7 @@ def main():
  wrapper=(a.bundle/'runtime/bin/quickintosh').read_text();imports={}
  for key in ['QML_IMPORT_PATH','QT_PLUGIN_PATH']:
   imports[key]=':'.join(re.sub(r'\$\{[^}]+\}','',v).strip(':') for v in re.findall(r'export '+key+r'="([^"\n]+)"',wrapper))
- qs='/nix/store/84llqjz63a7x3mb44hd5d289i42zayhc-quickshell-wrapped-0.3.1/bin/qs'
+ qs=os.environ['QUICKINTOSH_TEST_QS']
  with tempfile.TemporaryDirectory(prefix='qi-menu-locale-') as temp:
   root=Path(temp);runtime=root/'r';runtime.mkdir(mode=0o700);app=root/'app';app.mkdir();bin=root/'bin';bin.mkdir()
   for item in a.source.iterdir():
@@ -155,7 +155,7 @@ def main():
   (root/'sway.conf').write_text('output * mode 1600x1000\nfor_window [title="^(Settings|Configurações|Configuración|Locale Tool QA)$"] floating enable\n');processes=[];report=[]
   try:
    bus=subprocess.Popen(['dbus-daemon','--session','--nofork','--print-address=1','--address='+e['DBUS_SESSION_BUS_ADDRESS']],env=e,stdout=subprocess.PIPE,stderr=subprocess.DEVNULL,text=True);processes.append(bus);e['DBUS_SESSION_BUS_ADDRESS']=bus.stdout.readline().strip()
-   with (a.output/'compositor.log').open('w') as f:sw=subprocess.Popen(['/nix/store/25r5j8hwb9z9pp43zc9xqsgm21p30mv3-sway-unwrapped-1.12/bin/sway','-c',str(root/'sway.conf')],env=e,stdout=f,stderr=f);processes.append(sw)
+   with (a.output/'compositor.log').open('w') as f:sw=subprocess.Popen(['sway','-c',str(root/'sway.conf')],env=e,stdout=f,stderr=f);processes.append(sw)
    for _ in range(100):
     sockets=[s for s in runtime.glob('wayland-*') if s.is_socket()]
     if sockets:break

@@ -128,7 +128,7 @@ ShellRoot {
             prepare('calendar');ipc('edit','true');ipc('click','calendar')
             assert state()['slot']=='calendar' and len(state()['routes'])==len(records)
             ipc('edit','false')
-            wtype = '/nix/store/rdi94sb1nn0v2srbr7ixdh8i66mp2ri7-wtype-0.4/bin/wtype'
+            wtype = 'wtype'
             keyboard = subprocess.Popen([wtype,'-k','Shift_L','-s','60000'],env=env)
             time.sleep(.3)
             prepare('lyrics');ipc('click','lyrics');ipc('focus','lyrics')

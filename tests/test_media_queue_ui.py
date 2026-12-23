@@ -13,7 +13,7 @@ def main():
    if item.name!='shell.qml':(root/item.name).symlink_to(item)
   e.update(HOME=tmp,XDG_CONFIG_HOME=tmp+'/config',XDG_CACHE_HOME=tmp+'/cache',XDG_STATE_HOME=tmp+'/state',XDG_DATA_HOME=tmp+'/data',DBUS_SYSTEM_BUS_ADDRESS='unix:path=/nonexistent',DBUS_SESSION_BUS_ADDRESS='unix:path='+tmp+'/bus',QT_QPA_PLATFORMTHEME='',QA_MEDIA_ART='')
   bus=subprocess.Popen(['dbus-daemon','--session','--nofork','--print-address=1','--address=unix:path='+tmp+'/bus'],stdout=subprocess.PIPE,stderr=subprocess.DEVNULL,text=True,env=e);e['DBUS_SESSION_BUS_ADDRESS']=bus.stdout.readline().strip()
-  app=service=None;qs=e['QUICKINTOSH_TEST_QS'];python='/nix/store/5rziv4y1hvkimk8d1x20k7afh9p5z1qd-python3-3.14.7-env/bin/python3'
+  app=service=None;qs=e['QUICKINTOSH_TEST_QS'];python='python3'
   (root/'shell.qml').write_text('''import QtQuick
 import QtTest
 import Quickshell

@@ -16,7 +16,7 @@ ShellRoot{
  PanelWindow{anchors{top:true;bottom:true;left:true;right:true};exclusiveZone:-1;color:'#eeeeee';WlrLayershell.namespace:'qa-background';WlrLayershell.layer:WlrLayer.Background;WlrLayershell.keyboardFocus:WlrKeyboardFocus.None}
  FloatingWindow{visible:true;title:'QI Glass Edge Target';implicitWidth:850;implicitHeight:650;color:'#08000000'}
 }'''.replace('right:true};','right:true}'))
-env=dict(os.environ);qs='/nix/store/84llqjz63a7x3mb44hd5d289i42zayhc-quickshell-wrapped-0.3.1/bin/qs'
+env=dict(os.environ);qs=os.environ['QUICKINTOSH_TEST_QS']
 out=Path('/home/pg/.local/state/quickintosh/reviews/glass-screen-edge');out.mkdir(parents=True,exist_ok=True)
 def ctl(*args):
  r=subprocess.run(['hyprctl',*args],env=env,capture_output=True,text=True,timeout=8)
@@ -27,7 +27,7 @@ try:
  time.sleep(1)
  ctl('eval','hl.window_rule({name="qa-glass",match={title="^QI Glass Edge Target$"},float=true,no_anim=true,opacity="1.0 1.0",tag="+hyprglass_enabled"})')
  results={}
- for phase,plugin in [('before','/nix/store/asc3mjvxb0krljv3dcgzi1shymr01w98-hyprglass-1.1.0/lib/hyprglass.so'),('after',os.environ['QI_GLASS_PLUGIN'])]:
+ for phase,plugin in [('before',os.environ['QI_GLASS_PLUGIN_BEFORE']),('after',os.environ['QI_GLASS_PLUGIN'])]:
   print('LOAD',phase,ctl('plugin','load',plugin),flush=True)
   ctl('eval','hl.plugin.hyprglass.config({enabled=true,default_preset="pomme",windows={background_cache=false,live_resample=true,live_resample_fps=0},layers={enabled=false}})')
   time.sleep(.5)
@@ -59,7 +59,7 @@ try:
      subprocess.run(['grim','-l','1',str(out/('slide-'+str(workspace)+'-'+str(frame)+'.png'))],env=env,check=True,timeout=10)
   ctl('plugin','unload',plugin)
  (out/'metrics.json').write_text(json.dumps(results,indent=2))
- if os.environ['QI_GLASS_PLUGIN']!='/nix/store/asc3mjvxb0krljv3dcgzi1shymr01w98-hyprglass-1.1.0/lib/hyprglass.so':
+ if os.environ['QI_GLASS_PLUGIN']!=os.environ['QI_GLASS_PLUGIN_BEFORE']:
   for kind,axis,index in [('left','horizontal',0),('right','horizontal',-1),('top','vertical',0),('bottom','vertical',-1)]:
    old=next(x for x in results['before'] if x['position']==kind)[axis][index][0]
    new=next(x for x in results['after'] if x['position']==kind)[axis][index][0]

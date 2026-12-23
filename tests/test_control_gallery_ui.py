@@ -85,7 +85,7 @@ text=(Path(__file__).resolve().parents[1]/'tests/fixtures/private_pointer.c').re
 text=text.replace('  else if(!strncmp(line,"rightdown",9))', '  else if(!strncmp(line,"stop",4)){zwlr_virtual_pointer_v1_axis_stop(p,now(),WL_POINTER_AXIS_VERTICAL_SCROLL);zwlr_virtual_pointer_v1_axis_stop(p,now(),WL_POINTER_AXIS_HORIZONTAL_SCROLL);}  else if(!strncmp(line,"rightdown",9))')
 pointer_source.write_text(text)
 wlflags=''').replace("str(Path(__file__).resolve().parents[1]/'tests/fixtures/private_pointer.c')","str(pointer_source)")
-source=source.replace(" qs='/nix/store/",' '+build.replace('\n','\n ')+'\n qs=\'/nix/store/',1)
+source=source.replace(" qs=os.environ['QUICKINTOSH_TEST_QS']",' '+build.replace('\n','\n ')+'\n qs=os.environ[\'QUICKINTOSH_TEST_QS\']',1)
 a=source.index('    for lang,help,clear in ');b=source.index('    os.killpg(proc.pid',a)
 checks='''    def galleryWait(predicate):
      until=time.monotonic()+10;last={}
@@ -142,7 +142,7 @@ checks='''    def galleryWait(predicate):
       state=galleryWait(lambda s:any(item['type']=='wifiWidget' for item in s['items'])!=previous)
       ipc('galleryDone');galleryWait(lambda s:not s['open'])
       report.append(dict(lang=lang,mode=mode,scale=scale,clipped=state['clipped'],previews=state['previews'],pngs=state['pngs'],motion=timeline,materials=[dict(glass=m['glass'],surface=m['surface'],search=m['searchFill']) for m in materials]))
-    socket=next(runtime.glob('sway-ipc.*.sock'));env=dict(e,SWAYSOCK=str(socket));swaymsg='/nix/store/25r5j8hwb9z9pp43zc9xqsgm21p30mv3-sway-unwrapped-1.12/bin/swaymsg'
+    socket=next(runtime.glob('sway-ipc.*.sock'));env=dict(e,SWAYSOCK=str(socket));swaymsg='swaymsg'
     tree=json.loads(subprocess.check_output([swaymsg,'-t','get_tree','-r'],env=env,text=True))
     def find(node):
      if node.get('name')=='Private Launchpad':return node

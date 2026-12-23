@@ -54,7 +54,7 @@ with tempfile.TemporaryDirectory(prefix='qi-island-drag-') as tmp:
   try:
    if os.environ.get('QI_DRAG_PROFILE'):
     profilerLog=(out/'profiler.log').open('w')
-    profile=subprocess.Popen(['/nix/store/fx21gyydnjdcy7r3ricmsq1iijdivdwl-qtdeclarative-6.11.2/bin/qmlprofiler','--attach','127.0.0.1','--port',str(port),'--include','javascript,binding,handlingsignal,creating,scenegraph','--record','off','--interactive','--output',str(out/'drag.qtd')],env=env,stdin=subprocess.PIPE,stdout=profilerLog,stderr=subprocess.STDOUT,start_new_session=True)
+    profile=subprocess.Popen(['qmlprofiler','--attach','127.0.0.1','--port',str(port),'--include','javascript,binding,handlingsignal,creating,scenegraph','--record','off','--interactive','--output',str(out/'drag.qtd')],env=env,stdin=subprocess.PIPE,stdout=profilerLog,stderr=subprocess.STDOUT,start_new_session=True)
    time.sleep(20)
    initial=json.loads(call('dragPerf','state'));trials=[]
    subprocess.run(['grim','-l','1',str(out/'hidden-before.png')],env=env,check=True,timeout=15)

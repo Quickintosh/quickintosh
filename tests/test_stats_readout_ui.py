@@ -76,7 +76,7 @@ ShellRoot{
    ipc('mirror','true');wait(lambda s:s['owners']==2);assert state()['watchers']==1,'multiple readouts duplicated sampler';ipc('mirror','false');wait(lambda s:s['owners']==1)
    ipc('pair','gpu','memory');wait(lambda s:s['shown']==['gpu','memory'] and s['gpu']);wait(lambda s:s['values'][0]=='—');capture('gpu-unavailable')
    ipc('bar','false');wait(lambda s:s['owners']==0 and s['watchers']==0);ipc('bar','true');wait(lambda s:s['owners']==1 and s['watchers']==1)
-   wtype='/nix/store/rdi94sb1nn0v2srbr7ixdh8i66mp2ri7-wtype-0.4/bin/wtype';keyboard=subprocess.Popen([wtype,'-k','Shift_L','-s','60000'],env=e);time.sleep(.2);ipc('focus');subprocess.run([wtype,'-k','Return'],env=e,check=True,timeout=5);wait(lambda s:s['clicks']==2)
+   wtype='wtype';keyboard=subprocess.Popen([wtype,'-k','Shift_L','-s','60000'],env=e);time.sleep(.2);ipc('focus');subprocess.run([wtype,'-k','Return'],env=e,check=True,timeout=5);wait(lambda s:s['clicks']==2)
    ipc('settings','true');time.sleep(.25);ipc('options');wait(lambda s:s['menu']);ipc('toggle');wait(lambda s:not s['visible']);ipc('settings','false');wait(lambda s:s['owners']==0 and s['watchers']==0)
    saved=json.loads((root/'.local/state/quickintosh/island-shelf/utilities.json').read_text());assert saved['statsMenubar'] is False and saved['statsLeft']=='gpu',saved
    text=(a.output/'qml.log').read_text()

@@ -25,7 +25,7 @@ src=src[:a]+'''    wait(lambda s:s['ready'])
     fixture.write_text((Path(__file__).parent/'fixtures/mpris_player.py').read_text().replace('unix:path=/tmp/qi-review-','unix:path=/tmp/qi-menu-locale-'))
     expectedArt=str(a.source/'assets/control-gallery/music.png')
     e['QA_MEDIA_DESKTOP_ENTRY']=expectedArt;e['QA_MEDIA_ART']='';e['QA_MEDIA_ART_MISSING']='file:///nonexistent-media-cover-qa.png'
-    service=subprocess.Popen(['/nix/store/5rziv4y1hvkimk8d1x20k7afh9p5z1qd-python3-3.14.7-env/bin/python3',str(fixture),str(a.output/f'actions-{scale}.jsonl')],env=e,stdout=subprocess.PIPE,stderr=(a.output/f'service-{scale}.log').open('w'),text=True);processes.append(service)
+    service=subprocess.Popen(['python3',str(fixture),str(a.output/f'actions-{scale}.jsonl')],env=e,stdout=subprocess.PIPE,stderr=(a.output/f'service-{scale}.log').open('w'),text=True);processes.append(service)
     assert service.stdout.readline().strip()=='MPRIS_QA_READY'
     ipc('openMedia')
     def mediaWait(predicate):

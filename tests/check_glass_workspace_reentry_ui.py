@@ -6,7 +6,7 @@ runtime=Path(os.environ['XDG_RUNTIME_DIR']).resolve()
 assert not runtime.is_relative_to('/run/user'),'Private compositor required'
 root=Path(os.environ['HOME'])/'glass-reentry';root.mkdir()
 out=Path('/home/pg/.local/state/quickintosh/reviews/glass-workspace-reentry');out.mkdir(parents=True,exist_ok=True)
-qs='/nix/store/84llqjz63a7x3mb44hd5d289i42zayhc-quickshell-wrapped-0.3.1/bin/qs'
+qs=os.environ['QUICKINTOSH_TEST_QS']
 (root/'shell.qml').write_text('''import QtQuick
 import Quickshell
 import Quickshell.Wayland
@@ -38,7 +38,7 @@ try:
  time.sleep(.8)
  ctl('dismissnotify','-1')
  results={}
- plugins=[('before','/nix/store/g2bn1n5qmkcssiwygdi1id5kaahnglh1-hyprglass-1.1.0/lib/hyprglass.so'),('after',os.environ['QI_GLASS_PLUGIN'])]
+ plugins=[('before',os.environ['QI_GLASS_PLUGIN_BEFORE']),('after',os.environ['QI_GLASS_PLUGIN'])]
  for phase,plugin in plugins:
   lua('hl.dispatch(hl.dsp.focus({workspace=1}))');time.sleep(.7)
   assert ctl('plugin','load',plugin)=='ok'

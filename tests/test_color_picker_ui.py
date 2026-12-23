@@ -47,7 +47,7 @@ start=inspect.getsource(pointer_fixture.main).index("    protocol = args.output/
 end=inspect.getsource(pointer_fixture.main).index('    reports = []',start)
 build=inspect.getsource(pointer_fixture.main)[start:end]
 build='\n'.join(line[4:] for line in build.splitlines()).replace('args.output','a.output').replace('REPO','Path(__file__).resolve().parents[1]')
-source=source.replace(" qs='/nix/store/",' '+build.replace('\n','\n ')+'\n qs=\'/nix/store/',1)
+source=source.replace(" qs=os.environ['QUICKINTOSH_TEST_QS']",' '+build.replace('\n','\n ')+'\n qs=os.environ[\'QUICKINTOSH_TEST_QS\']',1)
 anchor="    for lang,help,clear in "
 a=source.index(anchor);b=source.index('    os.killpg(proc.pid',a)
 checks='''    def colorWait(predicate):
@@ -88,7 +88,7 @@ checks='''    def colorWait(predicate):
     ipc('colorSharedHover','true');time.sleep(.22);shared=json.loads(ipc('colorSharedState'));assert shared['primary']==1 and shared['secondary']==1,shared
     ipc('colorOpen');state=colorWait(lambda s:s['visible'])
     socket=next(runtime.glob('sway-ipc.*.sock'));env=dict(e,SWAYSOCK=str(socket))
-    swaymsg='/nix/store/25r5j8hwb9z9pp43zc9xqsgm21p30mv3-sway-unwrapped-1.12/bin/swaymsg'
+    swaymsg='swaymsg'
     def client():
      tree=json.loads(subprocess.check_output([swaymsg,'-t','get_tree','-r'],env=env,text=True))
      def find(node):

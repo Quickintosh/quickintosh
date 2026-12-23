@@ -11,7 +11,7 @@ class FinderReturn(unittest.TestCase):
    bus=subprocess.Popen(['dbus-daemon','--session','--nofork','--print-address=1','--address=unix:path='+tmp+'/bus'],stdout=subprocess.PIPE,stderr=subprocess.DEVNULL,text=True);env['DBUS_SESSION_BUS_ADDRESS']=bus.stdout.readline().strip()
    env['LD_PRELOAD']=Path('/tmp/qi-finder-rename.path').read_text().strip()+'/lib/theme-live.so';env['GDK_BACKEND']='wayland';env['GSK_RENDERER']='cairo';env['RUNNING_TESTS']='TRUE';env['GIO_USE_VFS']='local';env['GSETTINGS_BACKEND']='memory'
    out=Path('/home/pg/.local/state/quickintosh/reviews/file-microinteractions');out.mkdir(parents=True,exist_ok=True)
-   with (out/'finder.log').open('w') as log:p=subprocess.Popen(['/nix/store/10fvws3xcy23a68ciffc5f2kz1yq4prj-nautilus-50.2.2/bin/nautilus','--new-window','--select',str(folder/'Selected document.txt')],env=env,stdout=log,stderr=log,start_new_session=True)
+   with (out/'finder.log').open('w') as log:p=subprocess.Popen(['nautilus','--new-window','--select',str(folder/'Selected document.txt')],env=env,stdout=log,stderr=log,start_new_session=True)
    def ctl(*args):return subprocess.check_output(['hyprctl',*args],env=env,text=True,timeout=5)
    try:
     end=time.monotonic()+30

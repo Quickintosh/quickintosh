@@ -26,7 +26,7 @@ def main():
   e=dict(os.environ,**json.loads(a.environment.read_text()))
   e.update(HOME=temporary,XDG_RUNTIME_DIR=str(runtime),XDG_CONFIG_HOME=str(root/'config'),XDG_CACHE_HOME=str(root/'cache'),XDG_STATE_HOME=str(root/'state'),XDG_DATA_HOME=str(root/'data'),DBUS_SESSION_BUS_ADDRESS='unix:path='+temporary+'/bus',DBUS_SYSTEM_BUS_ADDRESS='unix:path=/nonexistent',QT_SCALE_FACTOR=a.scale,QT_QPA_PLATFORM='wayland',QT_QPA_PLATFORMTHEME='',QA_MEDIA_ART='',QA_MEDIA_ART_SECOND=art.as_uri(),QA_MEDIA_ART_MISSING=(root/'missing-native.png').as_uri(),QA_MEDIA_IDENTITY='Ardia',QA_MEDIA_DESKTOP_ENTRY='ardia',WLR_BACKENDS='headless',WLR_RENDERER='gles2',WLR_RENDER_DRM_DEVICE='/dev/dri/renderD128',WLR_LIBINPUT_NO_DEVICES='1',XDG_CURRENT_DESKTOP='sway')
   for key in ['DISPLAY','WAYLAND_DISPLAY','SWAYSOCK']:e.pop(key,None)
-  bus=sw=service=qsproc=None;qs=e['QUICKINTOSH_TEST_QS'];python='/nix/store/5rziv4y1hvkimk8d1x20k7afh9p5z1qd-python3-3.14.7-env/bin/python3'
+  bus=sw=service=qsproc=None;qs=e['QUICKINTOSH_TEST_QS'];python='python3'
   (root/'sway.conf').write_text(f'output * mode {round(1600*float(a.scale))}x{round(1000*float(a.scale))}\nfor_window [title="Quickintosh Floating Player"] floating enable\n')
   (app/'shell.qml').write_text('''import QtQuick
 import Quickshell
@@ -65,7 +65,7 @@ ShellRoot {
   logpath=a.output/'qml.log'
   try:
    bus=subprocess.Popen(['dbus-daemon','--session','--nofork','--print-address=1','--address='+e['DBUS_SESSION_BUS_ADDRESS']],env=e,stdout=subprocess.PIPE,stderr=subprocess.DEVNULL,text=True);address=bus.stdout.readline().strip();assert address.startswith(e['DBUS_SESSION_BUS_ADDRESS']);e['DBUS_SESSION_BUS_ADDRESS']=address
-   with (a.output/'compositor.log').open('w') as log:sw=subprocess.Popen(['/nix/store/25r5j8hwb9z9pp43zc9xqsgm21p30mv3-sway-unwrapped-1.12/bin/sway','-c',str(root/'sway.conf')],env=e,stdout=log,stderr=log)
+   with (a.output/'compositor.log').open('w') as log:sw=subprocess.Popen(['sway','-c',str(root/'sway.conf')],env=e,stdout=log,stderr=log)
    for _ in range(100):
     sockets=[p for p in runtime.glob('wayland-*') if p.is_socket()]
     if sockets:break

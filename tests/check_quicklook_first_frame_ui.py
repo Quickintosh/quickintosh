@@ -44,7 +44,7 @@ ShellRoot{
  p=subprocess.Popen(command,env=env,stdout=log,stderr=log,start_new_session=True)
  if env.get('QI_RECENT_PROFILE'):
   profileLog=(out/'qmlprofiler.log').open('w')
-  profile=subprocess.Popen(['/nix/store/fx21gyydnjdcy7r3ricmsq1iijdivdwl-qtdeclarative-6.11.2/bin/qmlprofiler','--attach','127.0.0.1','--port',str(port),'--include','javascript,binding,handlingsignal,animations,memory','--record','on','--interactive','--output',str(out/'recent.qtd')],env=env,stdin=subprocess.PIPE,stdout=profileLog,stderr=subprocess.STDOUT,start_new_session=True)
+  profile=subprocess.Popen(['qmlprofiler','--attach','127.0.0.1','--port',str(port),'--include','javascript,binding,handlingsignal,animations,memory','--record','on','--interactive','--output',str(out/'recent.qtd')],env=env,stdin=subprocess.PIPE,stdout=profileLog,stderr=subprocess.STDOUT,start_new_session=True)
  def call(*a):return subprocess.check_output([qs,'-p',tmp,'ipc','call','qa',*a],env=env,text=True,stderr=subprocess.DEVNULL,timeout=8)
  try:
   time.sleep(8);results=[]

@@ -42,7 +42,7 @@ ShellRoot {
 }''')
   log=a.output/'qml.log'
   try:
-   python='/nix/store/5rziv4y1hvkimk8d1x20k7afh9p5z1qd-python3-3.14.7-env/bin/python3'
+   python='python3'
    service=subprocess.Popen([python,str(Path(__file__).parent/'fixtures/mpris_player.py'),tmp+'/actions.jsonl'],env=e,stdout=subprocess.PIPE,stderr=subprocess.DEVNULL,text=True);assert service.stdout.readline().strip()=='MPRIS_QA_READY'
    with log.open('w') as f:app=subprocess.Popen([qs,'--no-duplicate','-p',tmp],env=e,stdout=f,stderr=f,start_new_session=True)
    def ipc(*values):return subprocess.check_output([qs,'-p',tmp,'ipc','call','paletteQA',*values],env=e,text=True,stderr=subprocess.DEVNULL,timeout=5)

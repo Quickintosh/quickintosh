@@ -14,7 +14,7 @@ def trace_run(argv,timeout=8):
 backend.run=trace_run
 # backend subprocesses inherit only this explicit private compositor environment.
 os.environ.update(e)
-kitty='/nix/store/6lv0hrjw5kvl8dkvkcnc4cfalhzfxplx-kitty-0.48.2/bin/kitty';socket=str(root/'kitty.sock')
+kitty='kitty';socket=str(root/'kitty.sock')
 child=root/'terminal-child.py';child.write_text('''import os,sys,tty,time,select,re,json
 from pathlib import Path
 tty.setraw(0);print('MENU_QA_SELECTION',flush=True)
@@ -44,7 +44,7 @@ def wait(fn):
  raise AssertionError(last)
 def font():return json.loads((out/'font.json').read_text())
 try:
- processes.append(subprocess.Popen(['/nix/store/rdi94sb1nn0v2srbr7ixdh8i66mp2ri7-wtype-0.4/bin/wtype','-k','equal','-k','minus','-k','BackSpace','-k','F11','-k','v','-k','c','-k','slash','-s','600000'],env=e,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL))
+ processes.append(subprocess.Popen(['wtype','-k','equal','-k','minus','-k','BackSpace','-k','F11','-k','v','-k','c','-k','slash','-s','600000'],env=e,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL))
  log=(out/'kitty.log').open('w');processes.append(subprocess.Popen([kitty,'--config','NONE','--listen-on','unix:'+socket,'--override','allow_remote_control=yes','--override','font_size=12','--override','scrollback_pager=/usr/bin/less --RAW-CONTROL-CHARS','--title','Private Menu Kitty','python3',str(child),str(out)],env=e,stdout=log,stderr=log))
  client=wait(lambda:next((c for c in clients() if c.get('title')=='Private Menu Kitty'),None));target={k:client[k] for k in ['address','pid']};baseline=wait(lambda:font())
  records=[]

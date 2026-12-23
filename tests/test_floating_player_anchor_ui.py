@@ -84,7 +84,7 @@ ShellRoot{
    ipc('mode','player');ipc('tall','false');wait(lambda s:s['geometryReady']);record('normal-height-restored')
    # Editing the source island cannot activate its laptop control.
    ipc('edit','true');wait(lambda s:s['geometryReady']);ipc('toggle');time.sleep(.2);assert state()['shown'];ipc('edit','false')
-   wtype='/nix/store/rdi94sb1nn0v2srbr7ixdh8i66mp2ri7-wtype-0.4/bin/wtype';keyboard=subprocess.Popen([wtype,'-k','Shift_L','-s','60000'],env=e)
+   wtype='wtype';keyboard=subprocess.Popen([wtype,'-k','Shift_L','-s','60000'],env=e)
    c=clients()[0];subprocess.run(['hyprctl','eval','hl.dispatch(hl.dsp.focus({window='+json.dumps('address:'+c['address'])+'}))'],env=e,check=True,stdout=subprocess.DEVNULL,timeout=5);time.sleep(.2)
    subprocess.run([wtype,'-k','Escape','-s','200'],env=e,check=True,timeout=5);wait(lambda s:not s['shown']);ipc('toggle');record('after-escape')
    c=clients()[0];subprocess.run(['hyprctl','eval','hl.dispatch(hl.dsp.window.close({window='+json.dumps('address:'+c['address'])+'}))'],env=e,check=True,stdout=subprocess.DEVNULL,timeout=5);wait(lambda s:not s['shown']);ipc('toggle');record('after-native-close')

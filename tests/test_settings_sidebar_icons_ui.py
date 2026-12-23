@@ -13,7 +13,7 @@ def main():
   root=Path(tmp);runtime=root/'runtime';runtime.mkdir(mode=0o700);(root/'sway.conf').write_text('output * mode 1400x1000\n')
   e=dict(os.environ,**json.loads(a.environment.read_text()));e.update(HOME=tmp,XDG_RUNTIME_DIR=str(runtime),XDG_CONFIG_HOME=tmp+'/config',XDG_DATA_HOME=tmp+'/data',XDG_STATE_HOME=tmp+'/state',XDG_CACHE_HOME=tmp+'/cache',DBUS_SESSION_BUS_ADDRESS='unix:path=/nonexistent',DBUS_SYSTEM_BUS_ADDRESS='unix:path=/nonexistent',QT_QPA_PLATFORMTHEME='',WLR_BACKENDS='headless',WLR_RENDERER='gles2',WLR_RENDER_DRM_DEVICE='/dev/dri/renderD128',WLR_LIBINPUT_NO_DEVICES='1')
   for key in ['DISPLAY','WAYLAND_DISPLAY','SWAYSOCK']:e.pop(key,None)
-  with (a.output/'compositor.log').open('w') as log:sw=subprocess.Popen(['/nix/store/25r5j8hwb9z9pp43zc9xqsgm21p30mv3-sway-unwrapped-1.12/bin/sway','-c',str(root/'sway.conf')],env=e,stdout=log,stderr=log)
+  with (a.output/'compositor.log').open('w') as log:sw=subprocess.Popen(['sway','-c',str(root/'sway.conf')],env=e,stdout=log,stderr=log)
   try:
    for _ in range(100):
     sockets=[p for p in runtime.glob('wayland-*') if p.is_socket()]

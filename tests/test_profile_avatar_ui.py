@@ -44,7 +44,7 @@ def main():
   e=dict(os.environ,**json.loads(a.environment.read_text()))
   e.update(HOME=temporary,XDG_RUNTIME_DIR=str(runtime),XDG_CONFIG_HOME=temporary+'/config',XDG_CACHE_HOME=temporary+'/cache',XDG_STATE_HOME=temporary+'/state',XDG_DATA_HOME=temporary+'/data',DBUS_SESSION_BUS_ADDRESS='unix:path=/nonexistent',DBUS_SYSTEM_BUS_ADDRESS='unix:path=/nonexistent',QT_QPA_PLATFORMTHEME='',WLR_BACKENDS='headless',WLR_RENDERER='gles2',WLR_RENDER_DRM_DEVICE='/dev/dri/renderD128',WLR_LIBINPUT_NO_DEVICES='1')
   for key in ['DISPLAY','WAYLAND_DISPLAY','SWAYSOCK']:e.pop(key,None)
-  with (a.output/'compositor.log').open('w') as log:sw=subprocess.Popen(['/nix/store/25r5j8hwb9z9pp43zc9xqsgm21p30mv3-sway-unwrapped-1.12/bin/sway','-c',str(root/'sway.conf')],env=e,stdout=log,stderr=log)
+  with (a.output/'compositor.log').open('w') as log:sw=subprocess.Popen(['sway','-c',str(root/'sway.conf')],env=e,stdout=log,stderr=log)
   try:
    for _ in range(100):
     sockets=[s for s in runtime.glob('wayland-*') if s.is_socket()]

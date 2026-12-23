@@ -76,7 +76,7 @@ ShellRoot{
    env=dict(os.environ,HOME=tmp,XDG_CONFIG_HOME=tmp+'/.config',XDG_STATE_HOME=tmp+'/.state',XDG_CACHE_HOME=tmp+'/.cache',XDG_RUNTIME_DIR=os.environ[REQUIRED[2]],WAYLAND_DISPLAY=os.environ[REQUIRED[3]],HYPRLAND_INSTANCE_SIGNATURE=os.environ[REQUIRED[4]])
    bus=subprocess.Popen(['dbus-daemon','--session','--nofork','--print-address=1','--address=unix:path='+tmp+'/bus'],stdout=subprocess.PIPE,text=True)
    env['DBUS_SESSION_BUS_ADDRESS']=bus.stdout.readline().strip();env['QA_MEDIA_ART']=(root/'missing-art.png').as_uri();env.pop('DISPLAY',None)
-   python='/nix/store/5rziv4y1hvkimk8d1x20k7afh9p5z1qd-python3-3.14.7-env/bin/python3'
+   python='python3'
    service=subprocess.Popen([python,str(Path(__file__).parent/'fixtures/mpris_player.py'),tmp+'/actions'],env=env,stdout=subprocess.PIPE,stderr=subprocess.DEVNULL,text=True)
    assert service.stdout.readline().strip()=='MPRIS_QA_READY'
    qs=os.environ[REQUIRED[1]]
