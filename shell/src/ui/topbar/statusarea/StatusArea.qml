@@ -101,7 +101,7 @@ RowLayout {
         Item {
             objectName:"menubar-target-volumeOpened"
             HoverHandler {
-                onHoveredChanged: if (hovered && StatusMenuState.switching && !StatusMenuState.openedPanels.volumeOpened) {
+                onHoveredChanged: if (hovered && StatusMenuState.switching && !Panels.volumeOpened) {
                     root.toggleVolume(parent.mapToItem(null,parent.width/2,0).x)
                 }
             }
@@ -110,7 +110,7 @@ RowLayout {
             Layout.alignment:Qt.AlignVCenter
             visible:(ShellConfig.options.topbar.volumeVisible && (!ShellConfig.options.topbar.soundActiveOnly || AudioActivity.busy))
             MouseArea{anchors.fill:parent;onClicked:root.toggleVolume(parent.mapToItem(null,parent.width/2,0).x)}
-            BarMenuHighlight{active:StatusMenuState.openedPanels.volumeOpened===true}
+            BarMenuHighlight{active:Panels.volumeOpened}
         Volume {
             id: volumeIcon
             z:1;anchors.centerIn:parent
@@ -121,7 +121,7 @@ RowLayout {
         Item {
             objectName:"menubar-target-batteryOpened"
             HoverHandler {
-                onHoveredChanged: if (hovered && StatusMenuState.switching && !StatusMenuState.openedPanels.batteryOpened) {
+                onHoveredChanged: if (hovered && StatusMenuState.switching && !Panels.batteryOpened) {
                     root.toggleBattery(parent.mapToItem(null,parent.width/2,0).x)
                 }
             }
@@ -130,7 +130,7 @@ RowLayout {
             Layout.alignment:Qt.AlignVCenter
             visible:batteryIcon.visible
             MouseArea{anchors.fill:parent;onClicked:root.toggleBattery(parent.mapToItem(null,parent.width/2,0).x)}
-            BarMenuHighlight{active:StatusMenuState.openedPanels.batteryOpened===true}
+            BarMenuHighlight{active:Panels.batteryOpened}
         Battery {
             id: batteryIcon
             z:1;anchors.centerIn:parent
@@ -141,7 +141,7 @@ RowLayout {
         Item {
             objectName:"menubar-target-bluetoothOpened"
             HoverHandler {
-                onHoveredChanged: if (hovered && StatusMenuState.switching && !StatusMenuState.openedPanels.bluetoothOpened) {
+                onHoveredChanged: if (hovered && StatusMenuState.switching && !Panels.bluetoothOpened) {
                     root.toggleBluetooth(parent.mapToItem(null,parent.width/2,0).x)
                 }
             }
@@ -150,7 +150,7 @@ RowLayout {
             Layout.alignment:Qt.AlignVCenter
             visible:(ShellConfig.options.topbar.showBluetooth && (!ShellConfig.options.topbar.bluetoothActiveOnly || BluetoothState.devices.some(device => device.connected)))
             MouseArea{anchors.fill:parent;onClicked:root.toggleBluetooth(parent.mapToItem(null,parent.width/2,0).x)}
-            BarMenuHighlight{active:StatusMenuState.openedPanels.bluetoothOpened===true}
+            BarMenuHighlight{active:Panels.bluetoothOpened}
         Bluetooth {
             id: btIcon
             z:1;anchors.centerIn:parent
@@ -165,7 +165,7 @@ RowLayout {
         Item {
             objectName:"menubar-target-wifiOpened"
             HoverHandler {
-                onHoveredChanged: if (hovered && StatusMenuState.switching && !StatusMenuState.openedPanels.wifiOpened) {
+                onHoveredChanged: if (hovered && StatusMenuState.switching && !Panels.wifiOpened) {
                     root.toggleWifi(parent.mapToItem(null,parent.width/2,0).x)
                 }
             }
@@ -174,7 +174,7 @@ RowLayout {
             Layout.alignment:Qt.AlignVCenter
             visible:(ShellConfig.options.topbar.showWifi && (!ShellConfig.options.topbar.wifiActiveOnly || wifiIcon.online)) || NetworkManager.simulating
             MouseArea{anchors.fill:parent;onClicked:root.toggleWifi(parent.mapToItem(null,parent.width/2,0).x)}
-            BarMenuHighlight{active:StatusMenuState.openedPanels.wifiOpened===true}
+            BarMenuHighlight{active:Panels.wifiOpened}
         Wifi {
             id: wifiIcon
             z:1;anchors.centerIn:parent
@@ -190,7 +190,7 @@ RowLayout {
             id: ethernetButton
             objectName: "menubar-target-ethernetOpened"
             HoverHandler {
-                onHoveredChanged: if (hovered && StatusMenuState.switching && !StatusMenuState.openedPanels.ethernetOpened) {
+                onHoveredChanged: if (hovered && StatusMenuState.switching && !Panels.ethernetOpened) {
                     root.toggleEthernet(parent.mapToItem(null,parent.width/2,0).x)
                 }
             }
@@ -200,7 +200,7 @@ RowLayout {
             visible: (ShellConfig.options.topbar.showEthernet && (!ShellConfig.options.topbar.ethernetActiveOnly || !!Wired.first?.connected)) && !!Wired.first
             Accessible.role: Accessible.Button
             Accessible.name: "Ethernet · " + Wired.status(Wired.first)
-            BarMenuHighlight { active: StatusMenuState.openedPanels.ethernetOpened === true }
+            BarMenuHighlight { active: Panels.ethernetOpened }
             ConnectionIcon {
                 anchors.centerIn: parent
                 icon: "ethernet.png"
@@ -277,7 +277,7 @@ RowLayout {
             }
             width:extra+16 + 2 * MenuBarMetrics.controlPadding
             height:MenuBarMetrics.controlHeight
-            BarMenuHighlight{active:StatusMenuState.openedPanels.ccOpened===true}
+            BarMenuHighlight{active:Panels.ccOpened}
             Layout.alignment: Qt.AlignVCenter
             hoverEnabled: true
             cursorShape: Qt.PointingHandCursor

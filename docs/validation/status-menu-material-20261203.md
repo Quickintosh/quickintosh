@@ -63,7 +63,7 @@ Root application global menus participate; cascading submenus stay with their
 parent. Input regions allow the menubar strip through, including during close,
 while preserving the existing gallery input masks.
 
-[`topbar-panel-exclusivity.py`](../../tools/reviews/topbar-panel-exclusivity.py)
+`topbar-panel-exclusivity.py` (since replaced by `tests/check_panels.py`)
 extracts the coordinator verbatim from the compiled shell and renders the actual
 Control/Notification Center components with the real status hosts. In a private
 compositor with native glass and private audio, all 25 native-pointer combinations

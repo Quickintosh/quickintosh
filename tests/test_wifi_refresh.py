@@ -54,12 +54,12 @@ Scope{
   self.assertGreaterEqual(shown,6);self.assertEqual(hidden,0);self.assertGreaterEqual(back,6)
 
  def test_both_panels_say_when_they_are_open(self):
-  self.assertRegex(self.read('shell.qml'),r'CCWifiPanel \{ opened: appRoot\.wifiOpened \}')
+  self.assertRegex(self.read('shell.qml'),r'CCWifiPanel \{ opened: Panels\.wifiOpened \}')
   self.assertRegex(self.read(BAR+'controlcenter/ControlCenter.qml'),r'CCWifiPanel \{\s*opened: root\.wifiOpened\n')
 
  def test_ethernet_menu_keeps_its_own_panel(self):
   text=self.read('shell.qml');self.assertEqual(text.count('CCWifiPanel {'),1)
-  start=text.index('opened: appRoot.ethernetOpened');self.assertIn('EthernetPanel {}',text[start:start+300])
+  start=text.index('opened: Panels.ethernetOpened');self.assertIn('EthernetPanel {}',text[start:start+300])
 
  def test_menu_bar_signal_follows_the_live_source(self):
   text=self.read(BAR+'wifi/Wifi.qml');start=text.index('    readonly property int networkStrength:');block=text[start:text.index('    readonly property bool warning',start)]

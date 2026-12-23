@@ -54,6 +54,7 @@ singleton AppearanceState AppearanceState.qml
 
 singleton BrightnessController BrightnessController.qml
 
+singleton Panels Panels.qml
 singleton ProfileState ProfileState.qml
 
 singleton MenuCoordinator MenuCoordinator.qml

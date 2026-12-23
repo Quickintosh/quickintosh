@@ -30,14 +30,12 @@ ShellRoot {
   Item{id:host;anchors.fill:parent;Widgets.WidgetContextMenu{id:widgetMenu;onChosen:action=>qa.picked++}}
  }
  Global.PopupMenu{id:menu;opened:qa.selected==='global';xPos:200;yPos:40;items:[{label:'Nova aba',shortcut:'⌘T',action:'new'},{label:'Nova janela',shortcut:'⌘N',action:'window'},{separator:true},{label:'Fechar aba',action:'close'}];onCloseRequested:qa.selected=''}
- PanelWindow{anchors{top:true;bottom:true;left:true;right:true}exclusionMode:ExclusionMode.Ignore;color:'transparent';visible:qa.selected==='notification';WlrLayershell.layer:WlrLayer.Overlay;WlrLayershell.namespace:'quickshell:notifcenter'
-  Notifications.NotifContextMenu{anchors.fill:parent;visible_:qa.selected==='notification';menuX:200;menuY:80;notification:({id:1,appName:'QA notification'})}
- }
+
  CC.ControlCenter{opened:qa.selected==='cc' || qa.selected==='privacy';onClosing:qa.selected=''}
  Timer{interval:50;repeat:true;running:qa.selected==='privacy';onTriggered:MediaCaptureState.detected=[{kind:'screen',app:'QA screen sharing'}]}
  Apple.AppleMenuWindow{id:apple;opened:qa.selected==='apple';onCloseRequested:qa.selected=''}
  Status.StatusSubMenuWindow{id:status;opened:qa.selected==='status';xPos:520;onCloseRequested:qa.selected='';contentComponent:Component{Item{signal closeRequested();implicitHeight:180;Text{anchors.centerIn:parent;text:'Saída de áudio';color:'white';font.pixelSize:16}}}}
- function open(name){widgetMenu.close();appmenus.closeMenus();qa.selected=name;if('openedPanels' in StatusMenuState)StatusMenuState.openedPanels=({ccOpened:name==='cc' || name==='privacy',volumeOpened:name==='status'});if(name==='app')appmenus.openMenu(0,60,Global.GlobalMenuService.menus[0].items);if(name==='widget')widgetMenu.openAt(480,45,[{label:'Edit Widget…',action:'configure'},{label:'Remove Widget',action:'remove'},{label:'Estilo',children:[{label:'Pequeno',action:'small'},{label:'Médio',action:'medium'}]},{label:'Move Up',action:'up'}])}
+ function open(name){widgetMenu.close();appmenus.closeMenus();qa.selected=name;Panels.ccOpened=name==='cc' || name==='privacy';Panels.volumeOpened=name==='status';if(name==='app')appmenus.openMenu(0,60,Global.GlobalMenuService.menus[0].items);if(name==='widget')widgetMenu.openAt(480,45,[{label:'Edit Widget…',action:'configure'},{label:'Remove Widget',action:'remove'},{label:'Estilo',children:[{label:'Pequeno',action:'small'},{label:'Médio',action:'medium'}]},{label:'Move Up',action:'up'}])}
  function find(item,name){if(item.objectName===name)return item;for(const child of item.children || []){const found=find(child,name);if(found)return found}return null}
  IpcHandler{target:'tahoeQA'
   function open(name:string):void{qa.open(name)}
@@ -49,7 +47,7 @@ ShellRoot {
 def main():
  p=argparse.ArgumentParser(description=__doc__)
  for name in ['source','bundle','output']:p.add_argument('--'+name,type=Path,required=True)
- p.add_argument('--modes',nargs='+',default=['global','apple','app','status','widget','notification','cc','privacy','']);p.add_argument('--scales',type=float,nargs='+',default=[1,1.25,1.5,2]);p.add_argument('--baseline',action='store_true');p.add_argument('--hyprland',action='store_true');a=p.parse_args();a.output.mkdir(parents=True,exist_ok=True)
+ p.add_argument('--modes',nargs='+',default=['global','apple','app','status','widget','cc','privacy','']);p.add_argument('--scales',type=float,nargs='+',default=[1,1.25,1.5,2]);p.add_argument('--baseline',action='store_true');p.add_argument('--hyprland',action='store_true');a=p.parse_args();a.output.mkdir(parents=True,exist_ok=True)
  wrapper=(a.bundle/'runtime/bin/quickintosh').read_text();imports={}
  for key in ['QML_IMPORT_PATH','QT_PLUGIN_PATH']:
   values=re.findall(r'export '+key+r'="([^"\n]+)"',wrapper)

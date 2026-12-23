@@ -55,7 +55,7 @@ probe = """
                 game:library?.games?.some(g=>g.uid==="manual:0") && !library.busy && !game.startingConsole && game.session.prepared || false,
                 reading:NotifService.readingInGame, popups:NotifService.popupModel.count,
                 unread:NotifService.unreadCount, messages:NotifService.trackedCount,
-                closed:!appRoot.ccOpened && !appRoot.spotlightOpened && !appRoot.notifCenterOpened
+                closed:!Panels.ccOpened && !Panels.spotlightOpened && !Panels.notifCenterOpened
             })
         }
         function act(name:string): void {

@@ -5,15 +5,14 @@ here=Path(__file__).resolve().parent;repo=here.parents[2];root=Path(os.environ['
 source=Path(os.environ.get('QUICKINTOSH_REVIEW_SOURCE',repo/'shell/src/intelligence'))
 (root/'intelligence').symlink_to(source,target_is_directory=True)
 (root/'services/StatusMenuState.qml').write_text((repo/'shell/src/services/StatusMenuState.qml').read_text())
+(root/'services/Panels.qml').write_text((source.parent/'services/Panels.qml').read_text())
+(root/'services/NotchState.qml').write_text('pragma Singleton\nimport QtQml\nQtObject { property bool expanded; function close() {} }')
 (root/'services/MenuCoordinator.qml').write_text((source.parent/'services/MenuCoordinator.qml').read_text())
 popup_source=(source.parent/'services/IntelligencePopupState.qml').read_text().replace('"@@activityMonitorPython@@/bin/python3"',json.dumps(os.environ['QUICKINTOSH_TEST_PYSIDE']))
 popup_source=popup_source.replace('property bool opened: false','property bool opened: false;property int closeCount:0;property int sendCount:0').replace('function dismiss() {','function dismiss() {closeCount++;').replace('channel.write(JSON.stringify(socketRequest)', 'sendCount++;channel.write(JSON.stringify(socketRequest)')
 (root/'services/IntelligencePopupState.qml').write_text(popup_source)
-(root/'services/qmldir').write_text('module qs.services\nsingleton StatusMenuState StatusMenuState.qml\nsingleton IntelligencePopupState IntelligencePopupState.qml\nsingleton MenuCoordinator MenuCoordinator.qml\n')
-# Exactly the coordinator used in production for CC, notifications, Apple,
-# Spotlight and AI. Only those panels' content is omitted from this flow test.
+(root/'services/qmldir').write_text('module qs.services\nsingleton StatusMenuState StatusMenuState.qml\nsingleton IntelligencePopupState IntelligencePopupState.qml\nsingleton MenuCoordinator MenuCoordinator.qml\nsingleton Panels Panels.qml\nsingleton NotchState NotchState.qml\n')
 shell=(source.parent/'shell.qml').read_text()
-a=shell.index('    property var topBarMenuOwners:');b=shell.index('    LazyLoader {',a);coordinator=shell[a:b]
 a=shell.index('    function openAccountAssistant(mode) {');b=shell.index('\n    }',a)+6;helper=shell[a:b]
 (root/'services/EmojiState.qml').write_text('pragma Singleton\nimport QtQml\nQtObject { function close() {} }')
 with (root/'services/qmldir').open('a') as f:f.write('singleton EmojiState EmojiState.qml\n')
@@ -23,24 +22,18 @@ import Quickshell.Io
 import qs.services
 ShellRoot {
  id:appRoot
- property bool ccOpened:false
- property bool notifCenterOpened:false
- property bool appleMenuOpened:false
- property bool spotlightOpened:false
- property bool aiOpened:false
-'''+coordinator+helper+'''
+'''+helper+'''
  property var trayOwner:({closeRequested:()=>{appRoot.tray=false}})
- property bool wifiOpened:false;property bool bluetoothOpened:false;property bool batteryOpened:false;property bool volumeOpened:false
  property var contextOwner:({closeMenus:()=>{appRoot.contextMenu=false}})
  property bool contextMenu:false
  property bool tray:false
  IpcHandler {target:"popupReview"
   function openAssistant(mode:string):void {appRoot.openAccountAssistant(mode)}
   function dismiss():void {IntelligencePopupState.dismiss()}
-  function openPanel(name:string):void {appRoot[name]=true}
+  function openPanel(name:string):void {Panels[name]=true}
   function context():void {appRoot.contextMenu=true;MenuCoordinator.claim(appRoot.contextOwner)}
   function trayMenu():void {appRoot.tray=true;StatusMenuState.activate(appRoot.trayOwner)}
-  function state():string {return JSON.stringify({popup:IntelligencePopupState.opened,cc:appRoot.ccOpened,nc:appRoot.notifCenterOpened,apple:appRoot.appleMenuOpened,spotlight:appRoot.spotlightOpened,ai:appRoot.aiOpened,tray:appRoot.tray,closes:IntelligencePopupState.closeCount,sends:IntelligencePopupState.sendCount,queued:IntelligencePopupState.socketRequest,contextMenu:appRoot.contextMenu})}
+  function state():string {return JSON.stringify({popup:IntelligencePopupState.opened,cc:Panels.ccOpened,nc:Panels.notifCenterOpened,apple:Panels.appleMenuOpened,spotlight:Panels.spotlightOpened,ai:Panels.aiOpened,tray:appRoot.tray,closes:IntelligencePopupState.closeCount,sends:IntelligencePopupState.sendCount,queued:IntelligencePopupState.socketRequest,contextMenu:appRoot.contextMenu})}
  }
 }
 ''')

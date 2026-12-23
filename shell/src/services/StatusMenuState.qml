@@ -9,7 +9,6 @@ QtObject {
         brightnessX = Math.round(x)
         brightnessOpened = !brightnessOpened
     }
-    property var openedPanels:({})
     function activate(menu) {
         if(activeMenu===menu)return
         const previous=activeMenu

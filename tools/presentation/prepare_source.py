@@ -25,7 +25,7 @@ IpcHandler {target:'presentation'
  function basket(on:bool):void{ShelfState.basketOpen=on}
  function transform(on:bool):void{ShelfState.transformPaths=[Quickshell.env('HOME')+'/Downloads/Quickintosh.png'];ShelfState.transformOpen=on}
  function init():void{forecast();appRoot.interfaceShown=true;ShellConfig.options.dockAppearance.stackDisplay='folder';ShellConfig.options.dockAppearance.stackPreferences=[{path:Quickshell.env('HOME')+'/Downloads',display:'folder',view:'grid'}];PresentationIsland.IslandConfig.setStyle('privacy',false);PresentationIsland.IslandConfig.setStyle('srcSys',false)}
- function panel(name:string):void{appRoot.ccOpened=name==='control';appRoot.notifCenterOpened=name==='notifications';appRoot.appleMenuOpened=name==='apple';appRoot.volumeOpened=name==='volume'}
+ function panel(name:string):void{Panels.ccOpened=name==='control';Panels.notifCenterOpened=name==='notifications';Panels.appleMenuOpened=name==='apple';Panels.volumeOpened=name==='volume'}
  function wallpaper(path:string,video:bool):void{ShellConfig.options.wallpaper.videoPath=video ? path:'';ShellConfig.options.wallpaper.path=video ? '':path}
  function floatPlayer(on:bool):void{if(on)presentationFloatingPlayer.content='player';ShelfState.playerOpen=on}
  function preview(path:string):void{QuickLookState.show([path],0,'presentation')}

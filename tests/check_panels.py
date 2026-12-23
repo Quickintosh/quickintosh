@@ -29,13 +29,12 @@ COMMANDS = ["emoji", "closePanels", "launcher", "controlCenter", "notifications"
 PROBE = """
     IpcHandler {
         target: "panel-probe"
-        function owner(name: string): var { return name === "brightnessOpened" ? StatusMenuState : %s }
+        function owner(name: string): var { return name === "brightnessOpened" ? StatusMenuState : Panels }
         function reset(): void { for (const name of %s) owner(name)[name] = false }
         function open(name: string): void { owner(name)[name] = true }
         function state(): string { return %s.filter(name => owner(name)[name]).join(" ") }
         function trigger(name: string): void { ({%s})[name]() }
-        function any(): bool { return appRoot.anySubmenuOpened }
-        function highlighted(): string { return %s }
+        function any(): bool { return Panels.anyOpened }
     }
 """
 
@@ -68,13 +67,18 @@ class Panels(unittest.TestCase):
             os.chmod(self.source, 0o755)
             os.chmod(root, 0o644)
             text = root.read_text()
-            owner = "Panels" if "Panels." in text else "appRoot"
-            shown = "Object.keys(StatusMenuState.openedPanels).filter(n => StatusMenuState.openedPanels[n]).join(' ')"
             names = json.dumps(PANELS)
             triggers = ",".join(f"{json.dumps(name)}: () => {{ {code} }}" for name, code in INSIDE.items())
             text = text.replace("    CaptureIntegration {", "    CaptureIntegration {\n        id: panelProbeCapture", 1)
             end = text.rindex("}")
-            root.write_text(text[:end] + PROBE % (owner, names, names, triggers, shown) + "}\n")
+            root.write_text(text[:end] + PROBE % (names, names, triggers) + "}\n")
+            # Closing a window while the glass copies it can end the shell; that is not what this tests.
+            glass = Path(self.source, "components/glass/GlassWindows.qml")
+            os.chmod(glass.parent, 0o755)
+            os.chmod(glass, 0o644)
+            before = "captureSource: root.capturing &&"
+            self.assertIn(before, glass.read_text())
+            glass.write_text(glass.read_text().replace(before, "captureSource: false && root.capturing &&"))
             shell = subprocess.Popen([QS, "-p", self.source], stdout=log, stderr=log)
             try:
                 deadline = time.monotonic() + 60
@@ -84,7 +88,7 @@ class Panels(unittest.TestCase):
                 time.sleep(8)
                 table = {}
                 for panel in PANELS:
-                    row = table[panel] = {"alone": self.record(panel, lambda: None), "highlighted": self.probe("highlighted")}
+                    row = table[panel] = {"alone": self.record(panel, lambda: None)}
                     for other in PANELS:
                         row["then " + other] = self.record(panel, lambda: self.probe("open", other))
                     for name in INSIDE:

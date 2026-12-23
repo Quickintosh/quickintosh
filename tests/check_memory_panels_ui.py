@@ -15,15 +15,15 @@ for phase,source in [('baseline',Path(os.environ['QI_MEMORY_BASE'])),('candidate
  target:'memoryBench'
  function init():void{appRoot.interfaceShown=true;RenderingState.set('measureFrames',true)}
  function panel(name:string):void{
-  appRoot.ccOpened=false;appRoot.volumeOpened=false;appRoot.appleMenuOpened=false;appRoot.notifCenterOpened=false;appRoot.wifiOpened=false;appRoot.bluetoothOpened=false;appRoot.batteryOpened=false;appRoot.spotlightOpened=false
-  if(name==='control')appRoot.ccOpened=true
-  else if(name==='volume')appRoot.volumeOpened=true
-  else if(name==='apple')appRoot.appleMenuOpened=true
-  else if(name==='notifications')appRoot.notifCenterOpened=true
-  else if(name==='wifi')appRoot.wifiOpened=true
-  else if(name==='bluetooth')appRoot.bluetoothOpened=true
-  else if(name==='battery')appRoot.batteryOpened=true
-  else if(name==='spotlight')appRoot.spotlightOpened=true
+  Panels.ccOpened=false;Panels.volumeOpened=false;Panels.appleMenuOpened=false;Panels.notifCenterOpened=false;Panels.wifiOpened=false;Panels.bluetoothOpened=false;Panels.batteryOpened=false;Panels.spotlightOpened=false
+  if(name==='control')Panels.ccOpened=true
+  else if(name==='volume')Panels.volumeOpened=true
+  else if(name==='apple')Panels.appleMenuOpened=true
+  else if(name==='notifications')Panels.notifCenterOpened=true
+  else if(name==='wifi')Panels.wifiOpened=true
+  else if(name==='bluetooth')Panels.bluetoothOpened=true
+  else if(name==='battery')Panels.batteryOpened=true
+  else if(name==='spotlight')Panels.spotlightOpened=true
  }
  function frames():string{return JSON.stringify(RenderingState.statistics())}
 }

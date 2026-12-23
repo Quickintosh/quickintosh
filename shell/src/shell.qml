@@ -78,36 +78,23 @@ ShellRoot {
     readonly property bool desktopVisible: appRoot.interfaceShown && !quickGaming.immersive
     Binding { target: GameMode; property:"quickGaming"; value:quickGaming.immersive }
     readonly property var inbox: NotifService
-    Gaming { id:quickGaming; active: appRoot.interfaceShown; locked: lockScreen.locked; onRequestPanel: name => { if(name==="notifications") appRoot.notifCenterOpened=true } }
+    Gaming { id:quickGaming; active: appRoot.interfaceShown; locked: lockScreen.locked; onRequestPanel: name => { if(name==="notifications") Panels.notifCenterOpened=true } }
     Connections {
         target: Controllers
-        function onPageChanged() { if (Controllers.page) appRoot.ccOpened = false }
+        function onPageChanged() { if (Controllers.page) Panels.ccOpened = false }
     }
     Connections {
         target: quickGaming
         function onImmersiveChanged() {
-            appRoot.closeDesktopSurfaces()
+            Panels.closeMenus()
+            Panels.aboutOpened = false
             if (quickGaming.immersive) {
                 WidgetState.closeGallery()
                 MenuCoordinator.close()
             }
         }
     }
-    function closeDesktopSurfaces() {
-        appRoot.ccOpened=false
-        appRoot.notifCenterOpened=false
-        appRoot.spotlightOpened=false
-        appRoot.aiOpened=false
-        appRoot.appleMenuOpened=false
-        appRoot.aboutOpened=false
-        appRoot.wifiOpened=false
-        appRoot.ethernetOpened=false
-        appRoot.bluetoothOpened=false
-        appRoot.batteryOpened=false
-        appRoot.volumeOpened=false
-        NotchState.close()
-    }
-ControllerDesktop { shell:appRoot }
+    ControllerDesktop { shell: Panels }
 
     WifiJoinPolicy {}
     property var windowManager:WindowManager
@@ -166,32 +153,6 @@ ControllerDesktop { shell:appRoot }
         onExited: code => { if (code !== 0) retryAudio.restart() }
     }
 
-    function publishMenuButtons(){StatusMenuState.openedPanels=({ccOpened:appRoot.ccOpened,wifiOpened:appRoot.wifiOpened,ethernetOpened:appRoot.ethernetOpened,bluetoothOpened:appRoot.bluetoothOpened,batteryOpened:appRoot.batteryOpened,volumeOpened:appRoot.volumeOpened})}
-    Connections {target:appRoot
-        function onCcOpenedChanged(){appRoot.publishMenuButtons()}
-        function onWifiOpenedChanged(){appRoot.publishMenuButtons()}
-        function onEthernetOpenedChanged(){appRoot.publishMenuButtons()}
-        function onBluetoothOpenedChanged(){appRoot.publishMenuButtons()}
-        function onBatteryOpenedChanged(){appRoot.publishMenuButtons()}
-        function onVolumeOpenedChanged(){appRoot.publishMenuButtons()}
-        Component.onCompleted:appRoot.publishMenuButtons()
-    }
-
-    property var topBarMenuOwners:({})
-    function syncTopBarPanel(name) {
-        let owner=topBarMenuOwners[name]
-        if(!owner){owner={closeRequested:()=>{appRoot[name]=false}};topBarMenuOwners[name]=owner}
-        if(appRoot[name])StatusMenuState.activate(owner)
-        else StatusMenuState.release(owner)
-    }
-    Connections {
-        target:appRoot
-        function onCcOpenedChanged(){appRoot.syncTopBarPanel("ccOpened")}
-        function onNotifCenterOpenedChanged(){appRoot.syncTopBarPanel("notifCenterOpened")}
-        function onAppleMenuOpenedChanged(){appRoot.syncTopBarPanel("appleMenuOpened")}
-        function onSpotlightOpenedChanged(){appRoot.syncTopBarPanel("spotlightOpened")}
-        function onAiOpenedChanged(){appRoot.syncTopBarPanel("aiOpened")}
-    }
     LazyLoader {
         active:appRoot.desktopVisible
         Scope {
@@ -218,7 +179,7 @@ ControllerDesktop { shell:appRoot }
     readonly property var notificationAudio:NotificationAudio
     LazyLoader{active:appRoot.desktopVisible;DesktopMenuLayer{}}
     FullscreenPrivacy{}
-    Binding{target:AudioFeedback;property:"panelOpen";value:appRoot.volumeOpened || appRoot.ccOpened}
+    Binding{target:AudioFeedback;property:"panelOpen";value:Panels.volumeOpened || Panels.ccOpened}
     Binding{target:AudioFeedback;property:"nativeVisible";value:osdLoader.item?.visibleOSD || false}
     SettingsRuntime{enabled:appRoot.interfaceShown;locked:lockScreen.locked;onLockRequested:lockScreen.lock()}
     LazyLoader{active:appRoot.desktopVisible;WidgetSettings{}}
@@ -228,17 +189,16 @@ ControllerDesktop { shell:appRoot }
     CaptureIntegration {
         enabled:appRoot.interfaceShown
         locked:lockScreen.locked
-        onCaptured: {appRoot.spotlightOpened=false;appRoot.aiOpened=false;appRoot.ccOpened=false;appRoot.notifCenterOpened=false;appRoot.appleMenuOpened=false;appRoot.wifiOpened=false;appRoot.ethernetOpened=false;appRoot.bluetoothOpened=false;appRoot.batteryOpened=false;appRoot.volumeOpened=false;NotchState.close()}
+        onCaptured: Panels.closeMenus()
     }
     Connections{
         target:MenuCoordinator
-        function onOpening(){
-            appRoot.ccOpened=false;appRoot.notifCenterOpened=false;appRoot.appleMenuOpened=false
-            appRoot.wifiOpened=false;appRoot.ethernetOpened=false;appRoot.bluetoothOpened=false;appRoot.batteryOpened=false
-            appRoot.volumeOpened=false;appRoot.spotlightOpened=false;appRoot.aiOpened=false;NotchState.close()
-        }
+        function onOpening() { Panels.closeMenus() }
     }
-    onAnySubmenuOpenedChanged:if(appRoot.anySubmenuOpened)MenuCoordinator.close()
+    Connections {
+        target: Panels
+        function onAnyOpenedChanged() { if (Panels.anyOpened) MenuCoordinator.close() }
+    }
     ScreenEdges{enabled:appRoot.desktopVisible && !lockScreen.locked}
     LazyLoader{id:quickNoteLoader;active:appRoot.desktopVisible;QuickNote{}}
     HotCorners{
@@ -246,8 +206,8 @@ ControllerDesktop { shell:appRoot }
         onActionRequested:action=>{
             MenuCoordinator.close()
             if(lockScreen.locked)return
-            if(action==="controlCenter")appRoot.ccOpened=true
-            else if(action==="notifications")appRoot.notifCenterOpened=true
+            if(action==="controlCenter")Panels.ccOpened=true
+            else if(action==="notifications")Panels.notifCenterOpened=true
             else if(action==="launchpad")LauncherState.openApplications()
             else if(action==="spotlight"){LauncherState.pendingAction="spotlight";LauncherState.requested()}
             else if(action==="clipboard"){LauncherState.pendingAction="clipboard";LauncherState.requested()}
@@ -264,7 +224,7 @@ ControllerDesktop { shell:appRoot }
                  && ShellConfig.options.topbar.islandProvider === "rosa"
         locked: lockScreen.locked
         brightness: osdLoader.item?.brightness || 0
-        onSettingsOpening: { appRoot.ccOpened = false; appRoot.notifCenterOpened = false; appRoot.spotlightOpened = false; NotchState.close() }
+        onSettingsOpening: { Panels.ccOpened = false; Panels.notifCenterOpened = false; Panels.spotlightOpened = false; NotchState.close() }
     }
 
     GlobalShortcut {
@@ -324,18 +284,18 @@ ControllerDesktop { shell:appRoot }
             Qt.callLater(appRoot.riceReload)
         }
         function state(): string {
-            return JSON.stringify({ launcher: appRoot.spotlightOpened,
-                controlCenter: appRoot.ccOpened, notifications: appRoot.notifCenterOpened,
-                session: appRoot.appleMenuOpened, bar: appRoot.riceBarVisible,
+            return JSON.stringify({ launcher: Panels.spotlightOpened,
+                controlCenter: Panels.ccOpened, notifications: Panels.notifCenterOpened,
+                session: Panels.appleMenuOpened, bar: appRoot.riceBarVisible,
                 dock: ShellConfig.options.dockAppearance.enable,
                 theme: ShellConfig.options.appearance.mode, widgets: WidgetState.galleryZone,
-                dnd: NotifService.dndEnabled, ai: appRoot.aiOpened,
+                dnd: NotifService.dndEnabled, ai: Panels.aiOpened,
                 gameMode: GameMode.enabled, keepAwake: KeepAwake.enabled,
                 nightlight: NightShift.enabled, locked: lockScreen.locked })
         }
         function prepareStop(): void { if (GameMode.enabled) GameMode.disable() }
         function clipboard(): void { LauncherState.pendingAction = "clipboard"; LauncherState.requested() }
-        function emoji(): void { appRoot.spotlightOpened=false;appRoot.ccOpened=false;appRoot.notifCenterOpened=false;appRoot.appleMenuOpened=false;EmojiState.toggle() }
+        function emoji(): void { Panels.spotlightOpened=false;Panels.ccOpened=false;Panels.notifCenterOpened=false;Panels.appleMenuOpened=false;EmojiState.toggle() }
         function command(): void { LauncherState.pendingAction = "command"; LauncherState.requested() }
         function launchpad(): void { LauncherState.openApplications() }
         function searchOrAsk(): void {
@@ -347,15 +307,15 @@ ControllerDesktop { shell:appRoot }
             LauncherState.requested()
         }
         function spotlight(): void { LauncherState.pendingAction = "spotlight"; LauncherState.requested() }
-        function launcher(): void { appRoot.spotlightOpened = !appRoot.spotlightOpened }
-        function controlCenter(): void { appRoot.ccOpened = !appRoot.ccOpened }
-        function notifications(): void { appRoot.notifCenterOpened = !appRoot.notifCenterOpened }
-        function session(): void { appRoot.appleMenuOpened = !appRoot.appleMenuOpened }
+        function launcher(): void { Panels.spotlightOpened = !Panels.spotlightOpened }
+        function controlCenter(): void { Panels.ccOpened = !Panels.ccOpened }
+        function notifications(): void { Panels.notifCenterOpened = !Panels.notifCenterOpened }
+        function session(): void { Panels.appleMenuOpened = !Panels.appleMenuOpened }
         function bar(): void { appRoot.riceBarVisible = !appRoot.riceBarVisible }
         function dock(): void { ShellConfig.options.dockAppearance.enable = !ShellConfig.options.dockAppearance.enable }
         function quickNote(): void { quickNoteLoader.item?.open() }
         function settings(): void { SettingsLauncher.open("") }
-        function about(): void { appRoot.aboutOpened=true }
+        function about(): void { Panels.aboutOpened=true }
         function applyBackground(target:string,encoded:string):void {
             const path=decodeURIComponent(encoded)
             if(!path.startsWith("/") || !["wallpaper","lockscreen"].includes(target))return
@@ -367,7 +327,7 @@ ControllerDesktop { shell:appRoot }
         function widgetGallery(zone: string): void { WidgetState.galleryZone = ["desktop", "notifCenter"].includes(zone) ? zone : "" }
         function widgets(): void { WidgetState.galleryZone = WidgetState.galleryZone === "desktop" ? "" : "desktop" }
         function dnd(): void { NotifService.dndEnabled = !NotifService.dndEnabled }
-        function ai(): void {if(AiConfig.provider==='chatgpt'){appRoot.openAccountAssistant('voice')}else appRoot.aiOpened=!appRoot.aiOpened}
+        function ai(): void {if(AiConfig.provider==='chatgpt'){appRoot.openAccountAssistant('voice')}else Panels.aiOpened=!Panels.aiOpened}
         function padMenu(): void { if(Controllers.desktop && !Controllers.locked) Controllers.systemAction(109) }
         function gaming(): void { Controllers.openQuickGaming() }
         function controllers(): void { Controllers.open("controllers") }
@@ -376,37 +336,18 @@ ControllerDesktop { shell:appRoot }
         function keepAwake(): void { KeepAwake.toggle() }
         function closePanels(): void {
             EmojiState.close()
-            appRoot.spotlightOpened = false
-            appRoot.ccOpened = false
-            appRoot.notifCenterOpened = false
-            appRoot.appleMenuOpened = false
-            appRoot.aiOpened = false
+            Panels.spotlightOpened = false
+            Panels.ccOpened = false
+            Panels.notifCenterOpened = false
+            Panels.appleMenuOpened = false
+            Panels.aiOpened = false
             WidgetState.galleryZone = ""
         }
     }
 
-    onCcOpenedChanged: { if (ccOpened) notifCenterOpened = false }
-    onNotifCenterOpenedChanged: { if (notifCenterOpened) ccOpened = false }
-    property bool ccOpened:          false
-    property bool appleMenuOpened:   false
-    property bool aboutOpened:       false
-    property bool spotlightOpened:   false
-
     function openAccountAssistant(mode) {
         IntelligencePopupState.present(mode)
     }
-    property bool aiOpened:          false
-    property bool notifCenterOpened: false
-    property bool wifiOpened:        false
-    property bool ethernetOpened:        false
-    property bool bluetoothOpened:   false
-    property int  wifiX:             0
-    property int  ethernetX:             0
-    property int  bluetoothX:        0
-    property bool batteryOpened:     false
-    property int  batteryX:          0
-    property bool volumeOpened:      false
-    property int  volumeX:           0
     property bool interfaceShown:    false
     property bool startupDecided:    false
 
@@ -414,24 +355,10 @@ ControllerDesktop { shell:appRoot }
         target: WorkspaceWatcher
 
         function onChanged() {
-            appRoot.ccOpened          = false
-            appRoot.appleMenuOpened   = false
-            appRoot.spotlightOpened   = false
-            appRoot.aiOpened          = false
-            appRoot.notifCenterOpened = false
-            appRoot.wifiOpened        = false
-            appRoot.ethernetOpened        = false
-            appRoot.bluetoothOpened   = false
-            appRoot.batteryOpened     = false
-            appRoot.volumeOpened      = false
-            StatusMenuState.brightnessOpened=false
-            NotchState.close()
+            Panels.closeMenus()
+            StatusMenuState.brightnessOpened = false
         }
     }
-
-    readonly property bool anySubmenuOpened: ccOpened || appleMenuOpened || aboutOpened ||
-        spotlightOpened || aiOpened || notifCenterOpened || wifiOpened || ethernetOpened || bluetoothOpened ||
-        batteryOpened || volumeOpened || StatusMenuState.brightnessOpened || NotchState.expanded
 
     Variants {
         model: appRoot.desktopVisible && appRoot.riceBarVisible ? Quickshell.screens : []
@@ -476,7 +403,7 @@ ControllerDesktop { shell:appRoot }
             readonly property bool hideBar: MenuBarMetrics.hides(MenuBarMetrics.hideMode,
                 PrivacyPresentation.fullscreen(topBarWindow.screen?.name || ""))
             onHideBarChanged: {
-                if (hideBar && !appRoot.anySubmenuOpened && !_topBarLeaveDetector.hovered)
+                if (hideBar && !Panels.anyOpened && !_topBarLeaveDetector.hovered)
                     _topBarHideTimer.restart()
                 else {
                     _topBarHideTimer.stop()
@@ -488,7 +415,7 @@ ControllerDesktop { shell:appRoot }
                 target: appRoot
                 function onAnySubmenuOpenedChanged() {
                     if (!topBarWindow.hideBar) return
-                    if (appRoot.anySubmenuOpened) {
+                    if (Panels.anyOpened) {
                         _topBarHideTimer.stop()
                         topBarWindow._revealed = true
                     } else if (!_topBarLeaveDetector.hovered) {
@@ -498,7 +425,7 @@ ControllerDesktop { shell:appRoot }
             }
 
             Component.onCompleted: {
-                if (topBarWindow.hideBar && !appRoot.anySubmenuOpened) _topBarHideTimer.restart()
+                if (topBarWindow.hideBar && !Panels.anyOpened) _topBarHideTimer.restart()
             }
 
             MouseArea {
@@ -518,7 +445,7 @@ ControllerDesktop { shell:appRoot }
                 id: _topBarHideTimer
                 interval: 700
                 onTriggered: {
-                    if (topBarWindow.hideBar && !appRoot.anySubmenuOpened) topBarWindow._revealed = false
+                    if (topBarWindow.hideBar && !Panels.anyOpened) topBarWindow._revealed = false
                 }
             }
 
@@ -545,24 +472,24 @@ ControllerDesktop { shell:appRoot }
                         if (!topBarWindow.hideBar) return
                         if (hovered) {
                             _topBarHideTimer.stop()
-                        } else if (!appRoot.anySubmenuOpened) {
+                        } else if (!Panels.anyOpened) {
                             _topBarHideTimer.restart()
                         }
                     }
                 }
-                appleMenuOpened:  appRoot.appleMenuOpened
-                spotlightOpened:  appRoot.spotlightOpened
+                appleMenuOpened:  Panels.appleMenuOpened
+                spotlightOpened:  Panels.spotlightOpened
                 notifUnreadCount: NotifService.unreadCount
-                onToggleCC:           appRoot.ccOpened           = !appRoot.ccOpened
-                onToggleAppleMenu:    appRoot.appleMenuOpened    = !appRoot.appleMenuOpened
-                onToggleSpotlight:    appRoot.spotlightOpened    = !appRoot.spotlightOpened
-                onToggleAI:{if(AiConfig.provider==='chatgpt'){appRoot.openAccountAssistant('text')}else appRoot.aiOpened=!appRoot.aiOpened}
-                onToggleNotifCenter:  appRoot.notifCenterOpened  = !appRoot.notifCenterOpened
-                onToggleWifi:         (x) => { appRoot.wifiX = x; appRoot.wifiOpened = !appRoot.wifiOpened }
-                onToggleEthernet:         (x) => { appRoot.ethernetX = x; appRoot.ethernetOpened = !appRoot.ethernetOpened }
-                onToggleBluetooth:    (x) => { appRoot.bluetoothX = x; appRoot.bluetoothOpened = !appRoot.bluetoothOpened }
-                onToggleBattery:      (x) => { appRoot.batteryX = x; appRoot.batteryOpened = !appRoot.batteryOpened }
-                onToggleVolume:       (x) => { appRoot.volumeX = x; appRoot.volumeOpened = !appRoot.volumeOpened }
+                onToggleCC:           Panels.ccOpened           = !Panels.ccOpened
+                onToggleAppleMenu:    Panels.appleMenuOpened    = !Panels.appleMenuOpened
+                onToggleSpotlight:    Panels.spotlightOpened    = !Panels.spotlightOpened
+                onToggleAI:{if(AiConfig.provider==='chatgpt'){appRoot.openAccountAssistant('text')}else Panels.aiOpened=!Panels.aiOpened}
+                onToggleNotifCenter:  Panels.notifCenterOpened  = !Panels.notifCenterOpened
+                onToggleWifi:         x => Panels.toggleAt("wifi", x)
+                onToggleEthernet:         x => Panels.toggleAt("ethernet", x)
+                onToggleBluetooth:    x => Panels.toggleAt("bluetooth", x)
+                onToggleBattery:      x => Panels.toggleAt("battery", x)
+                onToggleVolume:       x => Panels.toggleAt("volume", x)
             }
         }
     }
@@ -571,9 +498,9 @@ ControllerDesktop { shell:appRoot }
         active:appRoot.desktopVisible
         Scope {
             AppleMenuWindow {
-                opened: appRoot.appleMenuOpened
-                onCloseRequested: appRoot.appleMenuOpened = false
-                onOpenAbout:      appRoot.aboutOpened     = true
+                opened: Panels.appleMenuOpened
+                onCloseRequested: Panels.appleMenuOpened = false
+                onOpenAbout:      Panels.aboutOpened     = true
                 onLockRequested:  lockScreen.lock()
                 onPowerRequested: function(action) { PowerState.request(action) }
             }
@@ -601,12 +528,12 @@ ControllerDesktop { shell:appRoot }
         active:appRoot.desktopVisible
         Scope {
             AboutWindow {
-                opened: appRoot.aboutOpened
-                onCloseRequested: appRoot.aboutOpened = false
+                opened: Panels.aboutOpened
+                onCloseRequested: Panels.aboutOpened = false
             }
             ControlCenter {
-                opened: appRoot.ccOpened
-                onClosing: appRoot.ccOpened = false
+                opened: Panels.ccOpened
+                onClosing: Panels.ccOpened = false
             }
             ControlGallery {}
         }
@@ -623,7 +550,7 @@ ControllerDesktop { shell:appRoot }
             WorkspaceOverview { id: missionControl }
             StageManager {}
             SpotlightWindow {
-                opened: appRoot.spotlightOpened
+                opened: Panels.spotlightOpened
                 onAskAssistant: (draft,voice) => {
                     if (AiConfig.provider === "chatgpt") {
                         if (voice) IntelligencePopupState.present("voice")
@@ -631,21 +558,21 @@ ControllerDesktop { shell:appRoot }
                     } else {
                         assistantWindow.pendingDraft = draft
                         assistantWindow.startVoice = voice
-                        appRoot.aiOpened = true
+                        Panels.aiOpened = true
                     }
                 }
-                onCloseRequested: appRoot.spotlightOpened = false
-            	onOpenRequested:  appRoot.spotlightOpened = true
+                onCloseRequested: Panels.spotlightOpened = false
+            	onOpenRequested:  Panels.spotlightOpened = true
             }
             AiWindow {
                 id: assistantWindow
-                opened: appRoot.aiOpened
-                onClosing: appRoot.aiOpened = false
+                opened: Panels.aiOpened
+                onClosing: Panels.aiOpened = false
             }
             NotifCenter {
-                opened:      appRoot.notifCenterOpened
+                opened:      Panels.notifCenterOpened
                 notifServer: _globalNotifServer
-                onClosing:   appRoot.notifCenterOpened = false
+                onClosing:   Panels.notifCenterOpened = false
             }
             NotifPopup {
                 notifServer: _globalNotifServer
@@ -660,12 +587,12 @@ ControllerDesktop { shell:appRoot }
             readonly property real brightness: _osd.brtValue
             OSD {
                 id: _osd
-                blocked: rosaIsland.osdActive || appRoot.ccOpened
-                         || appRoot.wifiOpened || appRoot.ethernetOpened
-                         || appRoot.bluetoothOpened
-                         || appRoot.aiOpened
-                         || appRoot.notifCenterOpened
-                         || appRoot.spotlightOpened
+                blocked: rosaIsland.osdActive || Panels.ccOpened
+                         || Panels.wifiOpened || Panels.ethernetOpened
+                         || Panels.bluetoothOpened
+                         || Panels.aiOpened
+                         || Panels.notifCenterOpened
+                         || Panels.spotlightOpened
                 batteryShowing: _batteryOSD.isShowing
             }
         
@@ -738,36 +665,36 @@ ControllerDesktop { shell:appRoot }
                 contentComponent: Component { DisplayPanel {} }
             }
             StatusSubMenuWindow {
-                opened: appRoot.wifiOpened
-                xPos: appRoot.wifiX
-                onCloseRequested: appRoot.wifiOpened = false
+                opened: Panels.wifiOpened
+                xPos: Panels.wifiX
+                onCloseRequested: Panels.wifiOpened = false
                 contentComponent: Component {
-                    CCWifiPanel { opened: appRoot.wifiOpened }
+                    CCWifiPanel { opened: Panels.wifiOpened }
                 }
             }
         
             StatusSubMenuWindow {
-                opened: appRoot.ethernetOpened
-                xPos: appRoot.ethernetX
-                onCloseRequested: appRoot.ethernetOpened = false
+                opened: Panels.ethernetOpened
+                xPos: Panels.ethernetX
+                onCloseRequested: Panels.ethernetOpened = false
                 contentComponent: Component {
                     EthernetPanel {}
                 }
             }
         
             StatusSubMenuWindow {
-                opened: appRoot.bluetoothOpened
-                xPos: appRoot.bluetoothX
-                onCloseRequested: appRoot.bluetoothOpened = false
+                opened: Panels.bluetoothOpened
+                xPos: Panels.bluetoothX
+                onCloseRequested: Panels.bluetoothOpened = false
                 contentComponent: Component {
-                    CCBluetoothPanel { panelOpen: appRoot.bluetoothOpened }
+                    CCBluetoothPanel { panelOpen: Panels.bluetoothOpened }
                 }
             }
         
             StatusSubMenuWindow {
-                opened: appRoot.batteryOpened
-                xPos: appRoot.batteryX
-                onCloseRequested: appRoot.batteryOpened = false
+                opened: Panels.batteryOpened
+                xPos: Panels.batteryX
+                onCloseRequested: Panels.batteryOpened = false
                 contentComponent: Component {
                     BatteryPanel {}
                 }
@@ -775,9 +702,9 @@ ControllerDesktop { shell:appRoot }
         
             StatusSubMenuWindow {
                 glassMaterial:true
-                opened: appRoot.volumeOpened
-                xPos: appRoot.volumeX
-                onCloseRequested: appRoot.volumeOpened = false
+                opened: Panels.volumeOpened
+                xPos: Panels.volumeX
+                onCloseRequested: Panels.volumeOpened = false
                 contentComponent: Component {
                     VolumePanel {}
                 }
