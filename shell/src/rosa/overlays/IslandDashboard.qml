@@ -157,7 +157,6 @@ PanelWindow {
                 for (const item of group.items) entries.push(item)
         return entries
     }
-    property int pendingPage: 0
     function pageBodyWidth(index){return Math.min(width,index===0 && IslandConfig.s("shelfAdaptiveWidth") ? Math.min(IslandConfig.s("shelfWidth"),Math.max(380,[1,2,3,4].filter(i=>IslandConfig.s("shelfSlot"+i)!=="none").length*380)):({1:560,2:540,3:460,4:480,5:480,6:720,7:1000,8:1000,9:620,10:440,11:580,12:500,13:(["iconSettings","navigation","batteries","translate","calendar","calculator","developer","teleprompter","vault","breather","terminal","transcribe","ring","selection","jobs","keys","openrouter","aiStats","plane","stocks","sales"].includes(detailWidget) ? 620:380)})[index] || IslandConfig.s("shelfWidth"))}
     function pageBodyHeight(index){return index===0 ? IslandConfig.s("shelfHeight")+(ShelfState.editing ? 118:28):index===8 ? Math.min(output.height-80,ShelfState.editing ? 440:310):({13:panel.detailBodyHeight,14:460,1:336,4:460,5:300,6:260,7:300,9:330,10:panel.audioBodyHeight,11:300,12:216})[index] || IslandConfig.s("shelfHeight")}
     property var visitedPages:({0:true})
@@ -167,11 +166,9 @@ PanelWindow {
     function selectPage(index) {
         if(index<0 || index>14)return;
         if(!visitedPages[index]){const next=Object.assign({},visitedPages);next[index]=true;visitedPages=next}
-        pendingPage=index;page=index;
+        page=index;
     }
     property var selectedHour: null
-    readonly property int displayedCode: selectedHour?.code ?? WeatherState.weatherCode
-    readonly property bool displayedDay: selectedHour?.isDay ?? WeatherState.isDay
     signal dismissed()
     // Some controls retain hover state until Wayland sends a new enter event.
     // Check the actual pointer only while the panel is open.
