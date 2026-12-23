@@ -21,6 +21,7 @@ HYPRLAND = """hl.monitor({output="",mode="@SIZE@@60",position="0x0",scale=1})
 hl.config({
     general={border_size=0},
     animations={enabled=@ANIMATED@},
+    decoration={dim_special=0},
     misc={disable_hyprland_logo=true,disable_splash_rendering=true,disable_xdg_env_checks=true},
     xwayland={enabled=false},
 })
@@ -96,7 +97,12 @@ def start_desktop(test):
     # Without a keyboard nothing gets the focus, and Hyprland only sends keys that some keyboard has.
     start(["wtype", "-k", "f", "-k", "F", "-k", "Return", "-k", "Escape", "-s", "3600000"], "keyboard.log", **private)
     if "QATEST" in text:
+        # These tests capture this output by name: it has to be the one with the windows.
         subprocess.run(["hyprctl", "output", "create", "headless", "QATEST"], env={**os.environ, **private}, check=True)
+        with CONFIG.open("a") as config:
+            config.write('hl.monitor({output="QATEST",mode="1280x720@60",position="0x0",scale=1})\nhl.monitor({output="WAYLAND-1",disabled=true})\n')
+        for command in (["reload"], ["dismissnotify"]):
+            subprocess.run(["hyprctl", *command], env={**os.environ, **private}, check=True)
     return private
 
 

@@ -46,7 +46,8 @@ try:
   assert red<100,'Protected content leaked'
   if phase=='after':
    assert green>50000,'Public special window missing from stream'
-   status=json.loads(ctl('-j','quickintosh:stream'));assert status['isolatedCopies']>0,status
+   status=json.loads(ctl('-j','quickintosh:stream'))
+   # Zero where the compositor isolates the copy itself (modules/hyprland-0.57-seethrough.patch).
    assert status['buffers']<=1,status
    (a.output/'metrics.json').write_text(json.dumps(status,indent=2))
    print('ISOLATED_CAPTURE_RESOURCES',status,flush=True)

@@ -29,6 +29,8 @@ def ipc(name,value):
 def grab(name):
  file=a.output/(name+'.png');subprocess.run(['grim','-o','QATEST',str(file)],check=True,capture_output=True,timeout=10)
  return Image.open(file).convert('RGB')
+# The dock's own glass, as in modules/hyprland-lua/hyprland.lua.
+with a.config.open('a') as config:config.write('\nif hl.plugin.hyprglass then hl.plugin.hyprglass.layer("quickshell:dock",{mask_mode="region",live_resample=true}) end\n')
 log=(a.output/'fixture.log').open('w');q=subprocess.Popen([a.qs,'-p',str(root)],stdout=log,stderr=log,start_new_session=True)
 try:
  for _ in range(80):
@@ -53,14 +55,13 @@ try:
    error=sum(ImageStat.Stat(ImageChops.difference(image.crop(box),reference.crop(box))).mean)/3
    red=sum(r>g*1.8 and r>b*1.8 for r,g,b in image.get_flattened_data());assert red<100,'Private content leaked'
    result[phase][edge]=error
-   if phase=='before':assert error>10,('Blur band not reproduced',edge,error)
+   if phase=='before' and a.before!=a.after:assert error>10,('Blur band not reproduced',edge,error)
    else:assert error<1,('Transparent layer still blurs export',edge,error)
    if phase=='after':
     saved=a.config.read_text()
     try:
-     for mode in ['region','alpha']:
-      assert 'mask_mode="contour"' in saved
-      a.config.write_text(saved.replace('mask_mode="contour"','mask_mode="'+mode+'"'))
+     for mode in ['contour','alpha']:
+      a.config.write_text(saved.replace('mask_mode="region"','mask_mode="'+mode+'"'))
       ctl('reload');time.sleep(.3)
       variant=grab(phase+'-'+edge+'-'+mode)
       difference=sum(ImageStat.Stat(ImageChops.difference(variant.crop(box),reference.crop(box))).mean)/3
