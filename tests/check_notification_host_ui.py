@@ -42,10 +42,10 @@ ShellRoot{PanelWindow{id:win;implicitWidth:400;implicitHeight:420;color:'transpa
     time.sleep(.1)
    rows={}
    fixtures=out.parent/'fixtures'
-   for key,image,body in [('whatsapp-avatar',(fixtures/'avatar.png').as_uri(),'oi'),('broken-image',(fixtures/'missing.png').as_uri(),'Message without a loaded image.'),('long-text','','This longer notification must grow to accommodate the message rather than reserving space in the wrong places or clipping the text after a fixed short height.')]:
+   for key,image,body in [('whatsapp-avatar',(fixtures/'avatar.png').as_uri(),'oi'),('broken-image',(fixtures/'missing.png').as_uri(),'Message without a loaded image.'),('no-image','','Message without a loaded image.'),('long-text','','This longer notification must grow to accommodate the message rather than reserving space in the wrong places or clipping the text after a fixed short height.')]:
     call('fixture',image,body);time.sleep(.25);rows[key]=json.loads(call('state'));assert rows[key]['want']>0;call('save',str(out/(phase+'-'+key+'.png')));time.sleep(.1)
    if phase=='after':
-    installed=(source/'rosa/overlays/IslandWindow.qml').read_text();assert '["media","notif"].includes(win.wideKind) ? wideSpan.target:parent.width' in installed
+    installed=(source/'rosa/overlays/IslandWindow.qml').read_text();assert '(["media","notif"].includes(win.wideKind) || win.hub.controllerEvent ? wideSpan.target:parent.width)-24' in installed
     call('fixture','','A short message.');time.sleep(.2);call('animate');time.sleep(.5);motion=json.loads(call('state'));assert len(motion['frames'])>=3 and all(frame['width']==296 and frame['want']==64 for frame in motion['frames']),motion
     rows['expansion-layout-stable']=motion
    reports[phase]=rows
@@ -53,5 +53,5 @@ ShellRoot{PanelWindow{id:win;implicitWidth:400;implicitHeight:420;color:'transpa
    if app.poll() is None:os.killpg(app.pid,signal.SIGTERM);app.wait()
    log.close()
 assert reports['after']['whatsapp-avatar']['height']==88,reports
-assert reports['after']['broken-image']['height']<reports['before']['broken-image']['height'],reports
+assert reports['after']['broken-image']['height']==reports['after']['no-image']['height'],reports
 (out/'results.json').write_text(json.dumps(reports,indent=2));print('PASS actual IslandBody pipeline with appName and adaptive height',reports,flush=True)

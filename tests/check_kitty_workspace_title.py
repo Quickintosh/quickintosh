@@ -83,5 +83,26 @@ def slide_test(out, scale, count=50):
     print("PASS", scale, count, frames, moving, flush=True)
 
 
+def start_clients():
+    """Two navy terminals side by side over a neutral backdrop."""
+    return [sp.Popen(["kitty", "--config", "NONE", "-o", "background=#202840", "-o", "background_opacity=1",
+                      "-o", "linux_display_server=wayland", "sh", "-c", "printf '\\033[?25l'; exec sleep 600"]) for _ in range(2)]
+
+
 if __name__ == "__main__":
-    slide_test(Path(os.environ["QUICKINTOSH_REVIEW_DIR"]), float(os.environ["QI_SCALE"]))
+    clients = start_clients()
+    try:
+        until, before = time.monotonic() + 20, None
+        while True:
+            now = [(c["at"], c["size"]) for c in json.loads(sp.check_output(["hyprctl", "-j", "clients"]))]
+            if len(now) == 2 and now == before:
+                break
+            assert time.monotonic() < until, "The two terminals never settled"
+            before = now
+            time.sleep(.5)
+        sp.run(["hyprctl", "dismissnotify", "-1"], check=True, capture_output=True)
+        time.sleep(.5)
+        slide_test(Path(os.environ["QUICKINTOSH_REVIEW_DIR"]), float(os.environ.get("QI_SCALE", 1)))
+    finally:
+        for client in clients:
+            client.terminate()
