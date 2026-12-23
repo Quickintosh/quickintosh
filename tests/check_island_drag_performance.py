@@ -19,9 +19,10 @@ with tempfile.TemporaryDirectory(prefix='qi-island-drag-') as tmp:
  (folder/'DragBasket.qml').write_text(text)
  text=(source/'island-shelf/ShelfPanelMaterial.qml').read_text().replace('wallpaper:backdrop.wallpaperPath,','itemVisible:material.visible,hostVisible:!!host?.visible,wallpaper:backdrop.wallpaperPath,',1)
  (folder/'ShelfPanelMaterial.qml').write_text(text)
- text="import qs.components.glass\n"+(source/'shell.qml').read_text();assert text.count('DragBasket {}')==1;text=text.replace('DragBasket {}','DragBasket {id:qaBasket}',1)
+ text="import qs.components.glass\n"+(source/'shell.qml').read_text();assert text.count('DragBasket {}')==1;text=text.replace('DragBasket {}','DragBasket {id:basket;Component.onCompleted:appRoot.qaBasket=basket}',1)
  end=text.rfind('}')
- text=text[:end]+'''property double reviewTick:Date.now()
+ text=text[:end]+'''property var qaBasket:null
+ property double reviewTick:Date.now()
  property real reviewMaxGap:0
  property int reviewStalls:0
  property int reviewTicks:0
