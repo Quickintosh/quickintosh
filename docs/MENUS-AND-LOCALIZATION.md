@@ -56,11 +56,12 @@ are bound to the same live translation API. Catalogs load locally before a langu
 switch, with no online translator or runtime polling. `I18n.tr(text, context)`
 adds optional context without breaking existing callers; number/date helpers use
 the selected UI locale. Date formatting uses the QML Date locale overload with its custom format; singular/plural collection captions select the form before substituting the count. Material “Clear” and action “Clear” use distinct contexts;
-conversation clearing remains the short label “Limpar” / “Limpiar”.
+conversation clearing remains the short label “Limpar” / “Borrar”.
 
 The owned Inteligence frontend follows the shell language instead of login LANG.
-Warm reopens relabel controls without navigating the page, clearing the draft,
-resetting task forms or translating conversation contents. Owned diagnostics and
+A language change relabels controls without navigating the page, clearing the draft,
+resetting task forms or translating conversation contents. Closing the popup clears
+the draft and the answer on screen. Owned diagnostics and
 accessibility labels are localized. No account or provider credentials are copied
 into the catalog or tests.
 

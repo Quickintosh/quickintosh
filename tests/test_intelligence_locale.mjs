@@ -69,8 +69,7 @@ for(const [code,lang] of [['es','es'],['en','en'],['pt_BR','pt']]){
  document.getElementById('errorMessage').textContent=strings[lang].auth;
 }
 sandbox.window.quickintoshSetLanguage('es');assert.equal(document.getElementById('errorMessage').textContent,strings.es.auth);
-// Existing popup reopen retains frontend draft and transcript while initialization
-// is pending. Language change itself never invokes the close/reconnect protocol.
+// A reopened popup starts empty, unlike a language change.
 sandbox.window.quickintoshReopen('text');
-assert.equal(input.value,'unsent draft Settings');assert.equal(messages.children[0],original);
+assert.equal(input.value,'');assert.equal(document.body.dataset.state,'idle');
 console.log('Inteligence locale: dictionaries, exact diagnostics, live DOM/task forms and warm reopen passed');
