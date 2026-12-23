@@ -2,7 +2,7 @@ import os,sys,json
 from pathlib import Path
 from PySide6.QtCore import Qt,QTimer
 from PySide6.QtWidgets import QApplication
-sys.path.insert(0,os.environ.get('QUICKINTOSH_REVIEW_SOURCE',str(Path(__file__).resolve().parents[3]/'modules/quickintosh/intelligence')))
+sys.path.insert(0,os.environ.get('QUICKINTOSH_REVIEW_SOURCE',str(Path(__file__).resolve().parents[3]/'shell/src/intelligence')))
 from app import Window,configurePopupEnvironment
 from control import ensure
 configurePopupEnvironment()

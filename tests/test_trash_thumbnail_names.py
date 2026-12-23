@@ -18,7 +18,7 @@ class TrashThumbnails(unittest.TestCase):
   with tempfile.TemporaryDirectory() as directory:
    home=Path(directory);oldhome=os.environ.get('HOME');olddata=os.environ.get('XDG_DATA_HOME')
    os.environ['HOME']=directory;os.environ['XDG_DATA_HOME']=str(home/'data')
-   source=ROOT/'modules/quickintosh/dock';sys.path.insert(0,str(source))
+   source=ROOT/'shell/src/tahoedock';sys.path.insert(0,str(source))
    spec=importlib.util.spec_from_file_location('trash_thumbnail_backend',source/'backend.py');backend=importlib.util.module_from_spec(spec)
    try:
     spec.loader.exec_module(backend)

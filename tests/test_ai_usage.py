@@ -2,7 +2,7 @@
 from datetime import datetime,timedelta,timezone
 import importlib.util,json,tempfile,unittest
 from pathlib import Path
-spec=importlib.util.spec_from_file_location('ai_usage',Path(__file__).parents[1]/'modules/quickintosh/island-shelf/ai_usage.py');module=importlib.util.module_from_spec(spec);spec.loader.exec_module(module)
+spec=importlib.util.spec_from_file_location('ai_usage',Path(__file__).parents[1]/'shell/src/island-shelf/ai_usage.py');module=importlib.util.module_from_spec(spec);spec.loader.exec_module(module)
 class UsageTest(unittest.TestCase):
  def setUp(self):
   self.temp=tempfile.TemporaryDirectory();self.addCleanup(self.temp.cleanup);self.home=Path(self.temp.name)

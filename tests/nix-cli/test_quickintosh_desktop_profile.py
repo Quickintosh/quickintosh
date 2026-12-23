@@ -21,7 +21,7 @@ class DesktopProfileTests(unittest.TestCase):
    (config/'gtk-3.0/gtk.css').symlink_to(home/'original.css');(home/'original.css').write_text('original')
    before={p.relative_to(config):p.read_bytes() for p in config.rglob('*') if p.is_file()}
    # Gio resolves default apps through XDG paths: never read the host's desktop.
-   env={**os.environ,'HOME':d,'PATH':str(tools)+':'+os.environ['PATH'],
+   env={**os.environ,'HOME':d,'PYTHONPATH':str(SCRIPT.parents[2]/'shell/src'),'PATH':str(tools)+':'+os.environ['PATH'],
         'XDG_CONFIG_HOME':str(config),'XDG_DATA_HOME':str(home/'.local/share'),'XDG_STATE_HOME':str(home/'.local/state'),
         'XDG_CONFIG_DIRS':str(home/'no-config'),'XDG_DATA_DIRS':str(home/'no-data')}
    def run(action,*args):subprocess.run(['python3',str(SCRIPT),action,str(home/'theme'),str(home/'icons'),*args],env=env,check=True)

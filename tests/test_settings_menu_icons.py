@@ -2,39 +2,73 @@
 import hashlib
 import json
 from pathlib import Path
-import sys
+import re
 import unittest
 
 import numpy as np
 from PIL import Image, ImageFilter
 
-MODULES = Path(__file__).resolve().parents[1] / 'modules/quickintosh'
-sys.path.insert(0, str(MODULES / 'tahoe-ui'))
-from menu_icons import BINDINGS, SPECIAL, decorate_menu
-
-ROOT = MODULES / 'settings-icons'
-ASSETS = ROOT / 'assets'
+ROOT = Path(__file__).resolve().parents[1]
+ARTWORK = ROOT / 'artwork/settings-icons'
+ASSETS = ROOT / 'shell/src/assets/icons/settings-png'
+# Match the control's value binding, never a dependency in enabled or visible.
+BINDINGS = {
+    'workspaceNumbers': 'keyboard',
+    'workspaceCustomColor': 'app-icons',
+    'showBluetooth': 'bluetooth',
+    'showWifi': 'wifi',
+    'showEthernet': 'ethernet',
+    'brightnessVisible': 'displays',
+    'volumeVisible': 'sound',
+    'showSystemTray': 'tray',
+    'trayOnArrowOnly': 'reveal-tray',
+    'showControlCenter': 'controlcenter',
+    'showAI': 'siri',
+    'weatherVisible': 'weather',
+    'showSpotlight': 'spotlight',
+    'clockVisible': 'clock',
+    'clockTextVisible': 'calendar',
+    'clockBadgeVisible': 'notifications',
+    'batteryVisible': 'battery',
+    'batteryTextVisible': 'battery-text',
+    'batteryIconVisible': 'battery-icon',
+    'backgroundEnabled': 'background',
+    'liquidGlassEnabled': 'desktop',
+    'backgroundColor': 'bg-color',
+    'backgroundOpacity': 'opacity',
+    'roundMenuBackground': 'corners',
+    'menuCornerRadius': 'radius',
+    'blurEnabled': 'blur',
+    'foregroundColor': 'fg-color',
+    'logoVisible': 'logo-visible',
+}
+SPECIAL = {
+    'checked: MenuBarMetrics.islandInUse': 'island',
+    'modes.indexOf(ShellConfig.options.topbar.workspaceColorMode)': 'wallpaper',
+    'checked: MenuBarMetrics.showWorkspaceManager': 'workspace-manager',
+    'MenuBarMetrics.hideModes.indexOf': 'hide-bar',
+    "inputOverrides['native-glass:menubar:blur_strength']": 'strength',
+    'indexOf(ShellConfig.options.topbar.foregroundMode)': 'appearance',
+    "root.navigate('desktop')": 'logo-select',
+}
+ROW = re.compile(r'\b(?:SettingsRow|MenuIndicatorRow|ConfigSwitch|ConfigSlider|ColorSetting|SettingsFormRow)\s*\{')
+VALUE = re.compile(r'\b(?:checked|value)\s*:\s*ShellConfig\.options\.(?:topbar|edges)\.(\w+)')
 
 
 class MenuIcons(unittest.TestCase):
-    def test_control_bindings_ignore_order_and_dependencies(self):
-        rows = [f'ConfigSwitch {{ enabled: ShellConfig.options.topbar.showWifi; '
-                f'checked: ShellConfig.options.topbar.{key} }}' for key in BINDINGS]
-        rows += [f'SettingsRow {{ value: {marker} }}' for marker in SPECIAL]
-        for order in (rows, rows[::-1]):
-            rendered, icons = decorate_menu('\n'.join(order))
-            self.assertEqual(len(icons), 34)
-            self.assertTrue(rendered.endswith(order[-1].split('{', 1)[1]))
-            for key, expected in [('showAI', 'siri'), ('brightnessVisible', 'displays'),
-                                  ('clockVisible', 'clock'), ('clockTextVisible', 'calendar'),
-                                  ('batteryTextVisible', 'battery-text'), ('blurEnabled', 'blur')]:
-                line, = [line for line in rendered.splitlines() if '.' + key + ' ' in line]
-                self.assertIn(f'/{expected}.png', line)
-            foreground, = [line for line in rendered.splitlines() if '.foregroundMode)' in line]
-            self.assertIn('/appearance.png', foreground)
-        for broken in (rows[:-1], rows + rows[:1], rows + ['ConfigSlider { value: unknown }']):
-            with self.assertRaises(ValueError):
-                decorate_menu('\n'.join(broken))
+    def test_every_menu_bar_control_has_its_own_icon(self):
+        text = (ROOT / 'shell/src/ui/settings/pages/TopBarPage.qml').read_text()
+        starts = [row.end() for row in ROW.finditer(text)]
+        seen = []
+        for start, end in zip(starts, starts[1:] + [len(text)]):
+            body = text[start:end]
+            binding = VALUE.search(body)
+            expected = (BINDINGS.get(binding[1]) if binding else
+                        next((name for marker, name in SPECIAL.items() if marker in body), None))
+            with self.subTest(control=body[:120]):
+                self.assertEqual(re.findall(r'settings-png/([\w-]+)\.png', body), [expected])
+            seen.append(expected)
+        self.assertCountEqual(seen, [*BINDINGS.values(), *SPECIAL.values()])
 
     def test_lock_screen_passcode_is_visible(self):
         with Image.open(ASSETS / 'dark/lock.png') as tile:
@@ -80,7 +114,7 @@ class MenuIcons(unittest.TestCase):
                 self.assertGreater(middle, max(left, right))
 
     def test_matte_settings_edges(self):
-        artwork = json.loads((ROOT / 'settings-artwork.json').read_text())
+        artwork = json.loads((ARTWORK / 'settings-artwork.json').read_text())
         for name, entry in artwork['dark'].items():
             if entry.get('source') != 'apple-appearance':
                 continue
@@ -94,8 +128,8 @@ class MenuIcons(unittest.TestCase):
                     self.assertLessEqual(rim, inside + 6)
 
     def test_reviewed_png_pairs(self):
-        manifest = json.loads((ROOT / 'settings-artwork.json').read_text())
-        artwork = json.loads((ROOT / 'sidebar-alpha-provenance.json').read_text())
+        manifest = json.loads((ARTWORK / 'settings-artwork.json').read_text())
+        artwork = json.loads((ARTWORK / 'sidebar-alpha-provenance.json').read_text())
         standard = {**artwork['icons'], 'energy': artwork['desktopEnergy']}
         original = set(standard)
         sidebar = original | {'audio-share', 'sound-advanced', 'app-icons'}

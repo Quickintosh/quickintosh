@@ -2,7 +2,7 @@
 import json,os,shutil,subprocess,time
 from pathlib import Path
 r=Path(os.environ['QUICKINTOSH_REVIEW_DIR']);repo=Path(__file__).resolve().parents[3];root=r/'desktop-input';root.mkdir();(root/'components/glass').mkdir(parents=True)
-for file in ['DesktopInputMask.qml','DesktopInputGeometry.js']:shutil.copyfile(repo/'modules/quickintosh/finder-menus'/file,root/file)
+for file in ['DesktopInputMask.qml','DesktopInputGeometry.js']:shutil.copyfile(repo/'shell/src/ui/desktop'/file,root/file)
 (root/'components/glass/qmldir').write_text('module qs.components.glass\nsingleton GlassTracker GlassTracker.qml\n')
 monitor=json.loads(subprocess.check_output(['hyprctl','-j','monitors'],text=True))[0];monitor['specialWorkspace']={'id':-99,'name':'special:D'};monitor['activeWorkspace']={'id':1}
 (root/'components/glass/GlassTracker.qml').write_text('pragma Singleton\nimport QtQuick\nQtObject{property var monitorSnapshots:'+json.dumps([monitor])+';property var clientsSnapshot:[{mapped:true,workspace:{id:1},at:[100,50],size:[1100,800]}]}')

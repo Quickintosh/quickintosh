@@ -2,8 +2,8 @@ import importlib.util,json,shutil,subprocess,tempfile,unittest,os
 from pathlib import Path
 ROOT=Path(__file__).resolve().parents[1]
 import sys
-sys.path.insert(0,str(ROOT/'modules/quickintosh/experience'))
-spec=importlib.util.spec_from_file_location('render',ROOT/'modules/quickintosh/live-backdrop/video-render.py');render=importlib.util.module_from_spec(spec);spec.loader.exec_module(render)
+sys.path.insert(0,str(ROOT/'shell/src/tools'))
+spec=importlib.util.spec_from_file_location('render',ROOT/'shell/src/tools/wallpaper-video-render.py');render=importlib.util.module_from_spec(spec);spec.loader.exec_module(render)
 sys.path.pop(0)
 @unittest.skipUnless(shutil.which('ffmpeg') and shutil.which('ffprobe'),'FFmpeg required')
 class Rendering(unittest.TestCase):

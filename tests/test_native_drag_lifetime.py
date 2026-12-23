@@ -16,7 +16,7 @@ class NativeDragLifetime(unittest.TestCase):
   self.assertTrue(str(runtime).startswith('/tmp/'))
   with tempfile.TemporaryDirectory(prefix='qi-native-drag-') as tmp:
    root=Path(tmp);(root/'source').mkdir();(root/'target').mkdir()
-   shutil.copytree(HERE/'modules/quickintosh/file-drag',root/'source/drag')
+   shutil.copytree(HERE/'shell/src/file_drag',root/'source/drag')
    (root/'source/drag/qmldir').write_text('singleton FileDragState 1.0 FileDragState.qml\nSafeFileDrag 1.0 SafeFileDrag.qml\n')
    (root/'source/shell.qml').write_text('''import QtQuick
 import Quickshell

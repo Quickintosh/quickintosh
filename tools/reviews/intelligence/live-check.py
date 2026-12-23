@@ -3,7 +3,7 @@ import os,json,sys
 from pathlib import Path
 from PySide6.QtCore import Qt,QTimer
 from PySide6.QtGui import QGuiApplication
-sys.path.insert(0,str(Path(__file__).resolve().parents[3]/'modules/quickintosh/intelligence'))
+sys.path.insert(0,str(Path(__file__).resolve().parents[3]/'shell/src/intelligence'))
 from app import Window,configurePopupEnvironment
 QGuiApplication.setAttribute(Qt.AA_ShareOpenGLContexts);configurePopupEnvironment();app=QGuiApplication(sys.argv)
 # Read the capability in memory; never print or copy the account credentials.

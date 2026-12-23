@@ -4,10 +4,10 @@ import {readFileSync} from 'node:fs'
 import vm from 'node:vm'
 
 // The production functions, with the compositor and the panel replaced.
-const source = readFileSync(new URL('../modules/quickintosh/window-manager/WindowSwitching.qml.inc',import.meta.url),'utf8')
-const dockSource = readFileSync(new URL('../modules/quickintosh/dock/DockIcons.qml',import.meta.url),'utf8')
+const source = readFileSync(new URL('../shell/src/ui/switcher/WindowSwitcher.qml',import.meta.url),'utf8')
+const dockSource = readFileSync(new URL('../shell/src/tahoedock/DockIcons.qml',import.meta.url),'utf8')
 const windowIcons = dockSource.slice(dockSource.indexOf('function isStudio'),dockSource.lastIndexOf('}'))
-const wm = readFileSync(new URL('../modules/quickintosh/window-manager/WindowManager.qml',import.meta.url),'utf8')
+const wm = readFileSync(new URL('../shell/src/services/WindowManager.qml',import.meta.url),'utf8')
 const functions = [...source.matchAll(/^    function [\s\S]*?^    }$/gm)].map(m=>m[0]).join('\n')
 const rank = vm.runInNewContext('('+wm.slice(wm.indexOf('function rank('),wm.indexOf('    property bool macKeys'))+')')
 const win = (address,appId,title,workspace='1') => ({appId,title,ipc:{address,class:appId,pid:1,workspace:{id:1,name:workspace}}})

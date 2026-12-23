@@ -8,7 +8,7 @@ import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
 MODULES = ROOT / "modules/quickintosh"
-BASE = ROOT / "upstream/quickintosh"
+SHELL = ROOT / "shell/src"
 BUILT = os.environ.get("QUICKINTOSH_TEST_SOURCE")
 
 
@@ -32,7 +32,7 @@ class DistributionNotices(unittest.TestCase):
         self.assertIn(origin["repository"] + "/tree/" + origin["revision"], notice)
 
     def test_widget_fonts(self):
-        folder = MODULES / "widget-review/fonts"
+        folder = SHELL / "assets/fonts/creative"
         manifest = json.loads((folder / "SOURCES.json").read_text())
         for entry in manifest["fonts"]:
             font = folder / entry["family"] / entry["file"]
@@ -46,10 +46,12 @@ class DistributionNotices(unittest.TestCase):
         notices = shell / "THIRD_PARTY_LICENSES"
         files = [(ROOT / "THIRD_PARTY.md", shell / "THIRD_PARTY.md"),
                  (ROOT / "upstream/SOURCES.json", shell / "SOURCES.json"),
-                 (BASE / "LICENSE", shell / "LICENSE")]
-        for folder in (ROOT / "THIRD_PARTY_LICENSES", BASE / "THIRD_PARTY_LICENSES"):
-            files.extend((p, notices / p.relative_to(folder)) for p in folder.rglob("*") if p.is_file()
-                         and not p.is_relative_to(BASE / "THIRD_PARTY_LICENSES/history"))
+                 (SHELL / "LICENSE", shell / "LICENSE")]
+        files.extend((p, notices / p.name) for p in (ROOT / "THIRD_PARTY_LICENSES").iterdir() if p.is_file())
+        for line in (ROOT / "shell/notices.txt").read_text().splitlines():
+            if not line.startswith("#"):
+                installed, name = line.split()
+                files.append((SHELL / name, notices / "quickintosh" / installed))
         for p in MODULES.rglob("*"):
             if p.is_file() and re.search(r"LICENSE|COPYING|NOTICE|OFL\.txt|MIT\.txt|^SOURCES\.", p.name):
                 files.append((p, notices / "quickintosh" / p.relative_to(MODULES)))

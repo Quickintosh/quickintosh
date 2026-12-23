@@ -26,7 +26,8 @@ def panel_layer(source, namespace):
     window = source.rfind('PanelWindow', 0, at)
     following = source.find('PanelWindow', at)
     block = source[window:following if following > 0 else len(source)]
-    found = re.findall(r'WlrLayershell\.layer\s*:\s*(?:\w+\s*\?\s*)?WlrLayer\.(\w+)', block)
+    # A conditional layer names the resting one last.
+    found = re.findall(r'WlrLayershell\.layer\s*:\s*(?:[\w.]+\s*\?\s*WlrLayer\.\w+\s*:\s*)?WlrLayer\.(\w+)', block)
     assert len(found) == 1, (namespace, found)
     return found[0]
 
@@ -71,8 +72,8 @@ class GenieBehindDock(unittest.TestCase):
     dock_ns = 'quickshell:dock'
 
     def setUp(self):
-        self.genie = panel_layer(read('modules/quickintosh/window-manager/WindowGenie.qml'), self.genie_ns)
-        self.dock = panel_layer(read('modules/quickintosh/dock/TahoeDockSurface.qml'), self.dock_ns)
+        self.genie = panel_layer(read('shell/src/services/WindowGenie.qml'), self.genie_ns)
+        self.dock = panel_layer(read('shell/src/tahoedock/TahoeDockSurface.qml'), self.dock_ns)
 
     def test_genie_shares_the_dock_level_above_windows(self):
         # Overlay always paints above Top: no order rule can put it under the Dock.
@@ -82,7 +83,7 @@ class GenieBehindDock(unittest.TestCase):
     def test_genie_renders_below_the_dock_whatever_was_mapped_first(self):
         # The Dock is recreated when it follows the focused monitor; the genie for
         # every minimize or restore. Neither creation order may lift the genie.
-        dock_drag = panel_layer(read('modules/quickintosh/dock/TahoeDockSurface.qml'), 'quickintosh-dock-drag')
+        dock_drag = panel_layer(read('shell/src/tahoedock/TahoeDockSurface.qml'), 'quickintosh-dock-drag')
         others = [(self.dock_ns, self.dock), ('quickintosh:stage-manager', 'Top'), ('quickintosh:dock-inset', 'Top'),
                   ('quickintosh-dock-drag', dock_drag), ('quickshell:dockmenu', 'Overlay')]
         for order in itertools.permutations(others + [(self.genie_ns, self.genie)]):

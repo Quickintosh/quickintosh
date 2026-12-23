@@ -1,5 +1,5 @@
 import {pathToFileURL} from 'node:url';
-const {createService}=await import(process.env.QUICKINTOSH_REVIEW_SOURCE ? pathToFileURL(process.env.QUICKINTOSH_REVIEW_SOURCE+'/server.mjs').href:new URL('../../../modules/quickintosh/intelligence/server.mjs',import.meta.url).href);
+const {createService}=await import(process.env.QUICKINTOSH_REVIEW_SOURCE ? pathToFileURL(process.env.QUICKINTOSH_REVIEW_SOURCE+'/server.mjs').href:new URL('../../../shell/src/intelligence/server.mjs',import.meta.url).href);
 import {readFile,writeFile,mkdir} from 'node:fs/promises';
 import {join} from 'node:path';
 const jwt='x.'+Buffer.from(JSON.stringify({exp:Math.floor(Date.now()/1000)+3600,email:'demo@example.invalid','https://api.openai.com/auth':{chatgpt_account_id:'demo',chatgpt_plan_type:'plus'}})).toString('base64url')+'.x';

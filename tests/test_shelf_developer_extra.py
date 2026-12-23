@@ -8,7 +8,7 @@ import subprocess
 import sys
 import unittest
 
-sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'modules/quickintosh/island-shelf'))
+sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'shell/src/island-shelf'))
 from developer_tools import transform
 
 

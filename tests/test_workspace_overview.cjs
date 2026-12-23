@@ -2,15 +2,15 @@ const assert=require('node:assert/strict');
 const fs=require('node:fs');
 const vm=require('node:vm');
 const path=require('node:path');
-const modules=path.join(__dirname,'../modules/quickintosh');
+const shell=path.join(__dirname,'../shell/src');
 // QML resolves the .import; here both libraries are loaded side by side.
 const load=(file,scope={})=>{
   vm.createContext(scope);
-  vm.runInContext(fs.readFileSync(path.join(modules,file),'utf8').replace(/^\.(import|pragma).*$/gm,''),scope);
+  vm.runInContext(fs.readFileSync(path.join(shell,file),'utf8').replace(/^\.(import|pragma).*$/gm,''),scope);
   return scope;
 };
-const Policy=load('workspace-indicators/WorkspacePolicy.js');
-const overview=load('workspace-overview/OverviewModel.js',{Policy});
+const Policy=load('island-shelf/WorkspacePolicy.js');
+const overview=load('workspaceoverview/OverviewModel.js',{Policy});
 const plain=value=>JSON.parse(JSON.stringify(value));
 const client=(address,id,extra={})=>({address,class:'kitty',title:address,mapped:true,hidden:false,
   workspace:{id,name:String(id),type:'normal'},at:[0,0],size:[800,600],monitor:0,focusHistoryID:0,...extra});
@@ -86,7 +86,7 @@ console.log('PASS workspace overview model');
 
 // A Stage Manager group is local to its original desktop. Other special
 // workspaces, minimized clients and sticky windows must never be adopted.
-const stageModel = load('workspace-overview/StageModel.js')
+const stageModel = load('workspaceoverview/StageModel.js')
 const staged = [
   client('0xa',1), client('0xb',1,{workspace:{id:-21,name:'special:qistage_1'}}),
   client('0xc',2), client('0xd',1,{pinned:true}),

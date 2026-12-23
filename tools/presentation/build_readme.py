@@ -94,8 +94,8 @@ def render(lang, main=False, existing=None, rebuild=False):
     site = f'https://quickintosh.github.io/{lang}.html'
     assets = base + 'website/assets/'
     icons = media + 'icons/'
-    settings_icons = base + 'modules/quickintosh/settings-icons/assets/'
-    apps = base + 'modules/quickintosh/apps-icon/'
+    settings_icons = base + 'shell/src/assets/icons/settings-png/'
+    apps = base + 'shell/src/assets/icons/'
     website, license_label, credits_label, bug_label = LINK_LABELS[lang]
     navigation = centered([
         f'<a href="{href}" title="{escape(tooltip)}"><kbd>&ensp;<strong>{label}</strong>&ensp;</kbd></a>'

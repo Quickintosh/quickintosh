@@ -2,7 +2,7 @@
 import json,shutil,subprocess,unittest
 from pathlib import Path
 
-SCRIPT=Path(__file__).resolve().parents[1]/'modules/quickintosh/appearance-polish/WeatherPlace.js'
+SCRIPT=Path(__file__).resolve().parents[1]/'shell/src/services/WeatherPlace.js'
 
 @unittest.skipUnless(shutil.which('node'),'Node is used only to exercise the standalone JS resolver')
 class WeatherPlaceTests(unittest.TestCase):

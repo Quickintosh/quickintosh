@@ -1,7 +1,7 @@
 """Mobile Hotspot backend: adapter choice, NetworkManager commands, radio and power saving.
 
 The real NetworkManager, kernel and dnsmasq path was checked in a VM with
-mac80211_hwsim (see modules/quickintosh/hotspot/README.md). These tests
+mac80211_hwsim (see docs/HOTSPOT.md). These tests
 replace every command with a fake world, so they run anywhere.
 """
 from pathlib import Path
@@ -10,6 +10,7 @@ import importlib.util
 import io
 import json
 import os
+import re
 import stat
 import struct
 import sys
@@ -18,7 +19,7 @@ import threading
 import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
-spec = importlib.util.spec_from_file_location('hotspot', ROOT / 'modules/quickintosh/hotspot/hotspot.py')
+spec = importlib.util.spec_from_file_location('hotspot', ROOT / 'shell/src/services/hotspot.py')
 hotspot = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(hotspot)
 
@@ -35,6 +36,37 @@ PHY_INFO = '''Wiphy phy0
 			* 5260.0 MHz [52] (20.0 dBm) (radar detection)
 			* 5745.0 MHz [149] (20.0 dBm)%s
 '''
+
+
+# What the Settings page says besides the texts of services/Hotspot.qml.
+PAGE_TEXTS = (
+    "Mobile Hotspot",
+    "Share over",
+    "Network name",
+    "Network password",
+    "Network band",
+    "Any available",
+    "2.4 GHz",
+    "5 GHz",
+    "5 GHz isn't available on this adapter here.",
+    "Devices connected",
+    "No devices connected",
+    "Unknown device",
+    "Power Saving",
+    "Turn off when no devices are connected",
+    "The hotspot turns off after 5 minutes without connected devices.",
+    "Properties",
+    "Sharing",
+    "Required Component",
+    "Install…",
+    "Install dnsmasq",
+    "Install the package in the terminal that opens, then come back to this page.",
+    "Sharing over Bluetooth isn't available.",
+    "Other devices join with this name and password. Changes apply at once; connected devices need to reconnect.",
+    "Currently %1",
+    "If this connection drops, devices on the hotspot have no internet until it's back.",
+    "Automatic follows this computer's internet connection. Sharing over Bluetooth isn't available.",
+)
 
 
 class World:
@@ -541,7 +573,7 @@ class BuiltShell(unittest.TestCase):
 
     def test_backend_and_service_are_installed(self):
         self.assertEqual(self.read('services/hotspot.py'),
-                         (ROOT / 'modules/quickintosh/hotspot/hotspot.py').read_text())
+                         (ROOT / 'shell/src/services/hotspot.py').read_text())
         self.assertIn('singleton Hotspot Hotspot.qml', self.read('services/qmldir'))
         self.assertIn('Hotspot.refresh()', self.read('services/NetworkManager.qml'))
         self.assertTrue((Path(SOURCE) / 'assets/control-gallery/hotspot.png').is_file())
@@ -578,10 +610,10 @@ class BuiltShell(unittest.TestCase):
             self.assertIn(f"name==='{action}'", content)
         self.assertNotIn("nav('hotspot')", content)
         self.assertIn('root.navigate("hotspot")', self.read('ui/settings/pages/WifiPage.qml'))
-        translations = json.loads((ROOT / 'modules/quickintosh/hotspot/translations.json').read_text())
+        texts = set(re.findall(r'"([A-Z0-9%][^"]*)"', self.read('services/Hotspot.qml'))) - {'Wi-Fi · '}
         for code in ('pt_BR', 'es'):
             catalog = json.loads(self.read(f'assets/i18n/{code}.json'))
-            for key in translations:
+            for key in (*texts, *PAGE_TEXTS):
                 self.assertIn(key, catalog, (code, key))
 
 

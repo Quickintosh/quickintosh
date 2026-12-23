@@ -5,7 +5,7 @@ from pathlib import Path
 import tempfile
 import unittest
 
-spec=importlib.util.spec_from_file_location('breather',Path(__file__).parents[1]/'modules/quickintosh/island-shelf/breather.py')
+spec=importlib.util.spec_from_file_location('breather',Path(__file__).parents[1]/'shell/src/island-shelf/breather.py')
 mod=importlib.util.module_from_spec(spec);spec.loader.exec_module(mod)
 class BreaksTest(unittest.TestCase):
  def setUp(self):

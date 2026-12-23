@@ -4,7 +4,7 @@ import tempfile
 import unittest
 import test_qml_interface as qml
 
-VOICE = Path(__file__).resolve().parents[1]/'modules/quickintosh/voice'
+VOICE = Path(__file__).resolve().parents[1]/'shell/src/rosa/overlays'
 
 
 @unittest.skipUnless(qml.QS, 'Set QUICKINTOSH_TEST_QS')
@@ -14,9 +14,15 @@ class CallControls(unittest.TestCase):
             root = Path(directory)
             for name in ('VoiceView.qml', 'VoiceAvatar.qml', 'VoiceWave.qml'):
                 (root/name).write_bytes((VOICE/name).read_bytes())
+            shared = root/'services'
+            shared.mkdir()
+            (shared/'qmldir').write_text('module qs.services\nsingleton ShellMotion ShellMotion.qml\nsingleton RenderingState RenderingState.qml\n')
+            (shared/'ShellMotion.qml').write_text('pragma Singleton\nimport QtQuick\nQtObject{function duration(ms){return ms}}')
+            (shared/'RenderingState.qml').write_text('pragma Singleton\nimport QtQuick\nQtObject{property bool ambientAnimations:true}')
             services = root/'rosa/services'
             services.mkdir(parents=True)
-            (services/'qmldir').write_text('module qs.rosa.services\nsingleton IslandConfig IslandConfig.qml\nsingleton VoiceCalls VoiceCalls.qml\n')
+            (services/'qmldir').write_text('module qs.rosa.services\nsingleton IslandConfig IslandConfig.qml\nsingleton VoiceCalls VoiceCalls.qml\nsingleton I18n I18n.qml\n')
+            (services/'I18n.qml').write_text('pragma Singleton\nimport QtQuick\nQtObject{function tr(text){return text}function date(value,format){return Qt.formatDateTime(value,format)}}')
             (services/'IslandConfig.qml').write_text('''pragma Singleton
 import QtQuick
 QtObject {

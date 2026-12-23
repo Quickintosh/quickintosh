@@ -9,7 +9,7 @@ with tempfile.TemporaryDirectory(prefix='qi-upgrade-') as d:
   for _ in range(100):
    if (target/'connection.json').exists():break
    time.sleep(.05)
-  spec=importlib.util.spec_from_file_location('qi_control',str(Path(__file__).resolve().parents[1]/'modules/quickintosh/intelligence/control.py'));control=importlib.util.module_from_spec(spec);spec.loader.exec_module(control)
+  spec=importlib.util.spec_from_file_location('qi_control',str(Path(__file__).resolve().parents[1]/'shell/src/intelligence/control.py'));control=importlib.util.module_from_spec(spec);spec.loader.exec_module(control)
   c=control.ensure();assert control.request(c,'/health')['pid']==old.pid;assert old.poll() is None
   active.write_text('false');c=control.ensure();health=control.request(c,'/health');new=health['pid'];assert new!=old.pid;assert health['revision']==control.runtime_revision()
   print('PASS stale service retained during active task, replaced while idle; loaded revision verified')

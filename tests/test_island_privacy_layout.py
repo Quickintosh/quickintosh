@@ -1,10 +1,12 @@
-import importlib.util,os,time,unittest
+import shutil,tempfile,time,unittest
 from pathlib import Path
 ROOT=Path(__file__).resolve().parents[1]
 class PrivacyPlacement(unittest.TestCase):
  def test_interrupted_slide_and_endpoints(self):
   from PySide6 import QtWidgets as W,QtQml as Q
-  app=W.QApplication.instance() or W.QApplication([]);engine=Q.QQmlEngine();component=Q.QQmlComponent(engine,str(ROOT/'modules/quickintosh/island-shelf/PrivacyPlacement.qml'));obj=component.create();self.assertIsNotNone(obj,str(component.errors()))
+  app=W.QApplication.instance() or W.QApplication([]);engine=Q.QQmlEngine();folder=tempfile.TemporaryDirectory();self.addCleanup(folder.cleanup)
+  # Alone in a folder, the component does not import the rest of the island.
+  component=Q.QQmlComponent(engine,shutil.copy(ROOT/'shell/src/island-shelf/PrivacyPlacement.qml',folder.name));obj=component.create();self.assertIsNotNone(obj,str(component.errors()))
   obj.setProperty('insideX',160);obj.setProperty('outsideX',188);self.assertEqual(obj.property('dotX'),160)
   obj.setProperty('active',True)
   def wait(ms):

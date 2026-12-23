@@ -1,4 +1,5 @@
 """Applications grid columns and rows: More menu, Settings and keyboard stride, offscreen."""
+import json
 from pathlib import Path
 import re
 import tempfile
@@ -6,9 +7,9 @@ import unittest
 
 import test_qml_interface as qml
 
-BROWSER = qml.ROOT / "modules/quickintosh/spotlight-search/browser"
-INTEGRATE = (BROWSER / "integrate.py").read_text()
-LOCALIZATION = qml.ROOT / "modules/quickintosh/localization/authored.tsv"
+SHELL_SOURCE = qml.ROOT / "shell/src"
+SPOTLIGHT = SHELL_SOURCE / "ui/topbar/statusarea/spotlight"
+CONFIG = (SHELL_SOURCE / "services/ShellConfig.qml").read_text()
 
 
 def between(text, start, end):
@@ -198,10 +199,10 @@ class GridColumns(unittest.TestCase):
         spot = root / "ui/topbar/statusarea/spotlight"
         spot.mkdir(parents=True)
         for name in ("SpotlightBrowser.qml", "SpotlightMenu.qml", "SpotlightButton.qml", "Library.js"):
-            (spot / name).write_text((BROWSER / name).read_text())
+            (spot / name).write_text((SPOTLIGHT / name).read_text())
         services = root / "services"
         services.mkdir()
-        spotlight = between(INTEGRATE, "save(config, once(config.read_text(), anchor, anchor + '''", "'''))")
+        spotlight = between(CONFIG, "property JsonObject spotlight: JsonObject {", "property string hotkey")
         SINGLETONS["ShellConfig"] = ("property QtObject options: QtObject {\n property QtObject spotlight: QtObject {"
                                      + spotlight + "\n  property var sources: ({applications: true, files: true, actions: true})\n }\n}")
         for name, body in SINGLETONS.items():
@@ -209,15 +210,16 @@ class GridColumns(unittest.TestCase):
         for name, text in STUBS.items():
             (root / name).parent.mkdir(parents=True, exist_ok=True)
             (root / name).write_text(text)
-        section = between(INTEGRATE, "save(settings, ", "    ContentSection {\n        title: I18n.tr(\"Spotlight\")")
-        imports = re.findall(r"'(import [^']+)\\n'", section)
-        body = between(INTEGRATE, "settings.read_text().replace(anchor, '''", "''' + anchor, 1)")
+        page = (SHELL_SOURCE / "ui/settings/pages/SpotlightPage.qml").read_text()
+        library = page[:page.index("\n") + 1]
+        title = '    ContentSection {\n        title: I18n.tr("Spotlight")'
+        body = title + between(page, title, "\n    ContentSection {")
         pages = root / "ui/settings/pages"
         pages.mkdir(parents=True)
-        (pages / "SpotlightPage.qml").write_text("\n".join(imports) + "\nimport QtQuick\nimport QtQuick.Layouts\n"
+        (pages / "SpotlightPage.qml").write_text(library + "import QtQuick\nimport QtQuick.Layouts\n"
                                                  "import Quickshell\nimport qs.services\nimport qs.components\n"
                                                  "ColumnLayout {\n" + body + "\n}\n")
-        columns = (qml.ROOT / "modules/quickintosh/optimize.py").read_text()
+        columns = (SPOTLIGHT / "SpotlightCategoryGrid.qml").read_text()
         columns = re.search(r"readonly property int columns: .*", columns)[0].replace("root.", "grid.")
         return SHELL.replace("GRID_COLUMNS_FORMULA", columns)
 
@@ -230,21 +232,20 @@ class GridColumns(unittest.TestCase):
         self.assertIn("COLUMNS_OK", output)
 
 
-class Integration(unittest.TestCase):
+class Wiring(unittest.TestCase):
     def test_spotlight_sizes_follow_the_columns(self):
-        self.assertIn("? nav.panelWidth : 680", INTEGRATE)
+        window = (SPOTLIGHT / "SpotlightWindow.qml").read_text()
+        self.assertIn("? nav.panelWidth : 680", window)
         # Row estimation uses the grid's own column count rather than a copy of its formula.
-        self.assertIn("win.answers.length / grid.columns", INTEGRATE)
-        self.assertIn("property int gridColumns: 7", INTEGRATE)
+        self.assertIn("win.answers.length / grid.columns", window)
+        self.assertIn("property int gridColumns: 7", CONFIG)
 
     def test_labels_are_localized(self):
-        rows = {line.split("|")[0]: line.split("|")[1:] for line in LOCALIZATION.read_text().splitlines()
-                if line and not line.startswith("#")}
-        for key in ("Columns", "Visible rows", "Applications grid columns", "Applications grid rows"):
-            with self.subTest(key=key):
-                self.assertTrue(key in rows, key)
-                self.assertEqual(len(rows[key]), 2)
-                self.assertTrue(all(rows[key]))
+        for language in ("pt_BR", "es"):
+            catalog = json.loads((SHELL_SOURCE / f"assets/i18n/{language}.json").read_text())
+            for key in ("Columns", "Visible rows", "Applications grid columns", "Applications grid rows"):
+                with self.subTest(language=language, key=key):
+                    self.assertTrue(catalog.get(key))
 
 
 if __name__ == "__main__":

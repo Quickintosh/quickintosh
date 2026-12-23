@@ -13,7 +13,7 @@ try:
 except ImportError:
     Image = None
 
-TOOL = Path(__file__).resolve().parents[1] / "modules/quickintosh/logo/logo_import.py"
+TOOL = Path(__file__).resolve().parents[1] / "shell/src/tools/logo-import.py"
 
 
 @unittest.skipUnless(Image, "Pillow is required")
@@ -23,6 +23,8 @@ class LogoImport(unittest.TestCase):
         self.addCleanup(temporary.cleanup)
         self.home = Path(temporary.name)
         self.store = self.home / ".config/quickintosh/logo"
+        self.tool = self.home / "logo-import.py"
+        self.tool.write_text(TOOL.read_text().replace("@@librsvg@@/bin/rsvg-convert", "rsvg-convert"))
 
     def draw(self, name, size, mode="RGBA", color=(255, 0, 0, 255)):
         path = self.home / name
@@ -30,7 +32,7 @@ class LogoImport(unittest.TestCase):
         return path
 
     def run_tool(self, path):
-        result = subprocess.run([sys.executable, str(TOOL), str(path)], capture_output=True, text=True,
+        result = subprocess.run([sys.executable, str(self.tool), str(path)], capture_output=True, text=True,
                                 env=dict(os.environ, HOME=str(self.home)))
         self.assertEqual(result.returncode, 0, result.stderr)
         return json.loads(result.stdout)

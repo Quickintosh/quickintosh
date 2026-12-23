@@ -1,6 +1,6 @@
 import sys,threading,time,unittest
 from pathlib import Path
-sys.path.insert(0,str(Path(__file__).parents[1]/'modules/quickintosh/island-shelf'))
+sys.path.insert(0,str(Path(__file__).parents[1]/'shell/src/island-shelf'))
 from spotify_bridge import SpotifyBridge
 BUS='org.mpris.MediaPlayer2.spotify'
 def item(uid,uri='spotify:track:0123456789AB'):return {'uid':uid,'uri':uri,'title':uid,'length':120}

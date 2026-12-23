@@ -53,7 +53,7 @@ with tempfile.TemporaryDirectory(prefix='qi-voice-share-') as folder:
   assistant_capture,assistant_pcm=capture('org.quickintosh.Intelligence')
   voice=player('org.quickintosh.Intelligence');foreign=player('org.fixture.Music');physical=player('org.fixture.Physical','physical_pcm');processed=player('org.fixture.Processed','processed_pcm')
   until(lambda:source_of('org.fixture.ProcessedCall')=='processed_microphone')
-  router=os.environ.get('QUICKINTOSH_VOICE_ROUTER',str(repo/'modules/quickintosh/intelligence/voice_share.py'))
+  router=os.environ.get('QUICKINTOSH_VOICE_ROUTER',str(repo/'shell/src/intelligence/voice_share.py'))
   share=start([sys.executable,router,str(os.getpid())]+(['--listen'] if '--listen' in sys.argv else []),stdout=subprocess.DEVNULL)
   tag='quickintosh_voice_'+str(os.getpid())
   if direct:

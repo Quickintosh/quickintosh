@@ -8,10 +8,10 @@ class TrayColors(unittest.TestCase):
  def test_monochrome_and_colored_icons(self):
   with tempfile.TemporaryDirectory() as directory:
    root=Path(directory);(root/'components').mkdir();(root/'services').mkdir()
-   (root/'components/TrayIcon.qml').write_text((ROOT/'modules/quickintosh/tray-colors/TrayIcon.qml').read_text())
+   (root/'components/TrayIcon.qml').write_text((ROOT/'shell/src/components/TrayIcon.qml').read_text())
    compiler=os.environ.get('QUICKINTOSH_TEST_QSB') or shutil.which('qsb')
    self.assertTrue(compiler,'Set QUICKINTOSH_TEST_QSB')
-   subprocess.run([compiler,'--glsl','100 es,120,150','--hlsl','50','--msl','12','-o',str(root/'components/tray-tint.frag.qsb'),str(ROOT/'modules/quickintosh/tray-colors/tray-tint.frag')],check=True,capture_output=True)
+   subprocess.run([compiler,'--glsl','100 es,120,150','--hlsl','50','--msl','12','-o',str(root/'components/tray-tint.frag.qsb'),str(ROOT/'shell/src/components/tray-tint.frag')],check=True,capture_output=True)
    (root/'components/qmldir').write_text('module qs.components\nTrayIcon TrayIcon.qml\n')
    (root/'services/qmldir').write_text('module qs.services\nsingleton TopBarStyle TopBarStyle.qml\n')
    (root/'services/TopBarStyle.qml').write_text('pragma Singleton\nimport QtQuick\nimport Quickshell\nSingleton{property color ink:"#111111";function colorFor(screen,side){return ink}}')

@@ -6,7 +6,7 @@ subprocess.run(['hyprctl','dismissnotify','-1'],check=True,stdout=subprocess.DEV
 r=Path(os.environ['QUICKINTOSH_REVIEW_DIR']);own=Path(os.environ['QUICKINTOSH_REVIEW_SOURCE']);qs=os.environ['QUICKINTOSH_TEST_QS'];images=[]
 for kind,source,count in [('before',Path(os.environ['QUICKINTOSH_GLOW_BEFORE']),4),('after',own,1)]:
  root=r/('visual-'+kind);(root/'services').mkdir(parents=True);(root/'components').mkdir();(root/'intelligence').mkdir()
- text=(source/'IntelligenceEdgeGlow.qml').read_text().replace("NumberAnimation on progress{from:0;to:1;duration:root.duration;running:root.playing}","Component.onCompleted:glow.progress=.3")
+ text=(source.parent/'components/IntelligenceEdgeGlow.qml').read_text().replace("NumberAnimation on progress{from:0;to:1;duration:root.duration;running:root.playing}","Component.onCompleted:glow.progress=.3")
  (root/'components/IntelligenceEdgeGlow.qml').write_text(text);shutil.copyfile(own/'edge-glow.frag.qsb',root/'intelligence/edge-glow.frag.qsb')
  (root/'components/qmldir').write_text('module qs.components\nIntelligenceEdgeGlow IntelligenceEdgeGlow.qml\n')
  (root/'services/qmldir').write_text('module qs.services\nsingleton IntelligenceState IntelligenceState.qml\nsingleton IntelligencePopupState IntelligencePopupState.qml\n')

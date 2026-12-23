@@ -8,7 +8,7 @@ import time
 import unittest
 from unittest.mock import Mock, patch
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'modules/quickintosh/intelligence'))
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'shell/src/intelligence'))
 import share_audio as audio
 
 

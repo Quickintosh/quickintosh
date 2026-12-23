@@ -6,12 +6,8 @@ ROOT=Path(__file__).resolve().parents[1]
 @unittest.skipUnless(qml.QS,'Quickshell required')
 class Batch(unittest.TestCase):
  def test_burst_retains_results_and_publishes_once(self):
-  source=(ROOT/'modules/quickintosh/live-backdrop/integrate.py').read_text()
-  # Exercise the production function from the assembly fixture, not a copy.
-  namespace={'__name__':'not_main'}
-  import ast
-  tree=ast.parse(source)
-  fn=next(n for n in ast.walk(tree) if isinstance(n,ast.Constant) and isinstance(n.value,str) and 'function flushCompleted' in n.value).value
+  source=(ROOT/'shell/src/services/LayeredIcons.qml').read_text()
+  start=source.index(' property var origins:({})');fn=source[start:source.index('\n }\n',source.index('function flushCompleted()'))+3]
   with tempfile.TemporaryDirectory() as directory:
    out=qml.Interface.run_qml(self,directory,'''import QtQuick
 import Quickshell

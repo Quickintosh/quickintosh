@@ -1,5 +1,5 @@
-import test from 'node:test';import assert from 'node:assert/strict';import {voiceOutput} from '../modules/quickintosh/intelligence/voice-output.mjs';
-import {validateFeatures} from '../modules/quickintosh/intelligence/features.mjs';
+import test from 'node:test';import assert from 'node:assert/strict';import {voiceOutput} from '../shell/src/intelligence/voice-output.mjs';
+import {validateFeatures} from '../shell/src/intelligence/features.mjs';
 test('maximum and legacy amplified settings keep native voice audible without an audio graph',async()=>{
  const old=globalThis.AudioContext;globalThis.AudioContext=class{constructor(){throw Error('No auxiliary audio graph is allowed')}};
  try{

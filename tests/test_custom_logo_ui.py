@@ -14,18 +14,18 @@ except ImportError:
     Image = None
 
 ROOT = Path(__file__).resolve().parents[1]
-LOGO = ROOT / "modules/quickintosh/logo"
+LOGO = ROOT / "shell/src/components/logo"
 SOURCE = os.environ.get("QUICKINTOSH_TEST_SOURCE")
 
 
 class Wiring(unittest.TestCase):
     def test_startup_screen_uses_the_chosen_logo(self):
-        screen = (ROOT / "modules/quickintosh/BootScreen.qml").read_text()
+        screen = (ROOT / "shell/src/BootScreen.qml").read_text()
         self.assertIn("StartupLogo", screen)
         self.assertNotIn("uf179", screen)
 
     def test_custom_image_replaces_text(self):
-        text = (LOGO / "LogoSettings.qml").read_text()
+        text = (ROOT / "shell/src/ui/settings/pages/LogoSettings.qml").read_text()
         self.assertIn("FileDialog", text)
         self.assertNotIn("DontUseNativeDialog", text)
         self.assertIn("parentWindow: root.Window.window", text)

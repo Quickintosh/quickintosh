@@ -1,6 +1,6 @@
 import importlib.util,unittest
 from pathlib import Path
-p=Path(__file__).resolve().parents[1]/'modules/quickintosh/intelligence/recognize_music.py';spec=importlib.util.spec_from_file_location('music',p);music=importlib.util.module_from_spec(spec);spec.loader.exec_module(music)
+p=Path(__file__).resolve().parents[1]/'shell/src/intelligence/recognize_music.py';spec=importlib.util.spec_from_file_location('music',p);music=importlib.util.module_from_spec(spec);spec.loader.exec_module(music)
 class MusicRecognition(unittest.TestCase):
  def test_no_match(self):self.assertIsNone(music.track_result({}));self.assertIsNone(music.track_result({'track':None}))
  def test_dictionary_response(self):self.assertEqual(music.track_result({'track':{'title':'Song','subtitle':'Artist','url':'https://www.shazam.com/track/123'}}),{'title':'Song','artist':'Artist','url':'https://www.shazam.com/track/123'})

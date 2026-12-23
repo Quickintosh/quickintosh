@@ -11,7 +11,7 @@ import time
 import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
-COMPONENT = ROOT / 'modules/quickintosh/runtime-efficiency/CompositorQuery.qml'
+COMPONENT = ROOT / 'shell/src/services/CompositorQuery.qml'
 QS = os.environ.get('QUICKINTOSH_TEST_QS') or shutil.which('quickshell') or shutil.which('qs')
 CLIENTS = '[[BATCH]]j/clients;cursorpos'
 FOCUS = '[[BATCH]]j/activewindow;j/monitors;cursorpos'

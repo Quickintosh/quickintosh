@@ -1,11 +1,11 @@
 const fs=require('fs'),vm=require('vm'),assert=require('assert');
-const qml=fs.readFileSync('modules/quickintosh/layered-icons/LayeredIcons.qml','utf8');
+const qml=fs.readFileSync('shell/src/services/LayeredIcons.qml','utf8');
 const body=qml.slice(qml.indexOf(' function resolve('),qml.indexOf(' function request('));
 function setup(appearance,native='') {
  const jobs=[];
  const root={customIcon:()=>'',importedIcon:()=>'',origins:{},requested:{},bank:{vectors:{}},lookup:()=>native,request:job=>jobs.push(job)};
  const scope={root,appearance,customStore:"",lookup:root.lookup,signature:'test',files:{},colors:{container:'#333333',ink:'#eeeeee'},
-  AppearanceState:{iconDark:true,strength:1},Qt:{callLater:callback=>callback()}};
+  WallpaperFiles:{forSource:()=>'',resolve:()=>''},AppearanceState:{iconDark:true,strength:1},Qt:{callLater:callback=>callback()}};
  vm.createContext(scope);vm.runInContext(body,scope);
  return {scope,jobs};
 }

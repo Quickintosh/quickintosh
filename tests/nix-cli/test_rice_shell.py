@@ -432,7 +432,7 @@ class StaleSettingsTests(unittest.TestCase):
              mock.patch.object(rice_shell, 'LOCK_FILE', Path(state)/'lock'), mock.patch.object(rice_shell, 'close_stale_settings') as close:
             self.assertEqual(rice_shell.main(['settings-closed']), 0)
         close.assert_called_once_with()
-        window = (SOURCE_ROOT.parent/'quickintosh/settings/SettingsRoot.qml').read_text()
+        window = (SOURCE_ROOT.parents[1]/'shell/src/settings.qml').read_text()
         self.assertIn("['rice-shell','settings-closed']", window)
 
     def test_cleanup_failure_never_fails_a_start(self):

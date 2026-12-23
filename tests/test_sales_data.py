@@ -3,7 +3,7 @@ from datetime import datetime,timezone,timedelta
 from pathlib import Path
 import importlib.util,tempfile,unittest
 from unittest.mock import patch
-ROOT=Path(__file__).parents[1]/'modules/quickintosh/island-shelf'
+ROOT=Path(__file__).parents[1]/'shell/src/island-shelf'
 def module(name):
  spec=importlib.util.spec_from_file_location(name,ROOT/(name+'.py'));m=importlib.util.module_from_spec(spec);spec.loader.exec_module(m);return m
 sales=module('sales_data');dashboard=module('dashboard_tools')

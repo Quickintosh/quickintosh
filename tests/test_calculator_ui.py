@@ -18,8 +18,8 @@ class CalculatorUI(unittest.TestCase):
    p=app/'components';original=p.resolve();p.unlink();p.mkdir()
    for e in original.iterdir():(p/e.name).symlink_to(e,target_is_directory=e.is_dir())
    p=app/'components/CalculatorApp.qml'
-   text=p.read_text() if os.environ.get('QUICKINTOSH_TEST_CALCULATOR_COMPILED')=='1' else (ROOT/'modules/quickintosh/calculator/CalculatorApp.qml').read_text()
-   p.unlink();text=text.replace('@PYTHON@',shutil.which('python3'))
+   text=p.read_text() if os.environ.get('QUICKINTOSH_TEST_CALCULATOR_COMPILED')=='1' else (ROOT/'shell/src/components/CalculatorApp.qml').read_text()
+   p.unlink();text=text.replace('@@quickLookPython@@/bin/python3',shutil.which('python3'))
    text='import QtTest\nimport QtQuick.Window\n'+text
    text=text.replace(' id:app',''' id:app
  readonly property var testWindow:window

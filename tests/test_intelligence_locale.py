@@ -7,7 +7,7 @@ import tempfile
 import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
-UI = ROOT / 'modules/quickintosh/intelligence'
+UI = ROOT / 'shell/src/intelligence'
 spec = importlib.util.spec_from_file_location('intelligence_ui_locale', UI / 'ui_locale.py')
 locale = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(locale)
@@ -71,11 +71,8 @@ class IntelligenceLocale(unittest.TestCase):
         subprocess.run(['node', str(ROOT / 'tests/test_intelligence_locale.mjs')], cwd=ROOT, check=True)
 
     def test_reviewed_original_catalog_structure(self):
-        reviewed = json.loads((ROOT / 'modules/quickintosh/localization/catalogs.json').read_text())['en']
+        reviewed = json.loads((ROOT / 'shell/src/assets/i18n/en.json').read_text())
         self.assertGreaterEqual(len(reviewed), 4475)
-        # The main task may add keys concurrently; this review targets original keys.
-        current = json.loads((ROOT / 'modules/quickintosh/localization/catalogs.json').read_text())['en']
-        self.assertTrue(set(reviewed) <= set(current))
         import re
         token = r'%(?:L?\d+|n|[sd])|\{[a-zA-Z_][\w.]*\}'
         for key, value in reviewed.items():

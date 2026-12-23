@@ -32,7 +32,7 @@ def main():
     for source, name in [(root / 'modules/rice/rice-shell.py', 'rice-shell.py'),
                          (root / 'modules/rice/browser_bind.py', 'browser_bind.py'),
                          (root / 'modules/rice/legacy_glass.py', 'legacy_glass.py'),
-                         (root / 'modules/quickintosh/appearance-polish/brightness.py', 'brightness.py')]:
+                         (root / 'shell/src/tools/brightness.py', 'brightness.py')]:
         shutil.copy2(source, private / name)
     manifest = json.loads(Path('/etc/nixos-rice/shells.json').read_text())
     manifest['shells']['quickintosh'] = {'label': 'Quickintosh', 'version': 'session-package'}

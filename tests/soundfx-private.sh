@@ -2,7 +2,7 @@
 # Uses only the private daemon and synthetic audio. Optional Zam plugins via LADSPA_PATH/LV2_PATH.
 set -euo pipefail
 script=$(realpath "$0")
-cd "$(dirname "$script")/../modules/quickintosh/sound-polish"
+cd "$(dirname "$script")/../shell/src/settingsapp"
 if [[ ${1:-} != --session ]]; then
     home=$(mktemp -d)
     mkdir -m700 "$home/run"

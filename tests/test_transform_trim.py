@@ -5,7 +5,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1]/'modules/quickintosh/island-shelf'))
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]/'shell/src/island-shelf'))
 from media_ops import MediaOperations
 
 

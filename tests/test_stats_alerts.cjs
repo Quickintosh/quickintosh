@@ -1,5 +1,5 @@
 const fs=require('fs'),vm=require('vm'),assert=require('assert');
-const source=fs.readFileSync('modules/quickintosh/island-shelf/StatsAlerts.js','utf8').replace(/^\.pragma library\s*/,'');const box={};vm.createContext(box);vm.runInContext(source,box);
+const source=fs.readFileSync('shell/src/island-shelf/StatsAlerts.js','utf8').replace(/^\.pragma library\s*/,'');const box={};vm.createContext(box);vm.runInContext(source,box);
 function sample(state,now,value=94,on=true){return box.step(state,{cpu:value},now,on)}
 let state={},events=[];for(let t=0;t<=120000;t+=2000){const next=sample(state,t);state=next.state;events.push(...next.events)}assert.equal(events.length,1);assert.equal(events[0].key,'cpu');
 for(let t=122000;t<=240000;t+=2000){const next=sample(state,t);state=next.state;assert.equal(next.events.length,0)}

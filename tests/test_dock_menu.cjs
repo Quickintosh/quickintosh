@@ -5,7 +5,7 @@ const vm = require('node:vm');
 
 const root = path.join(__dirname, '..');
 const context = vm.createContext({});
-vm.runInContext(fs.readFileSync(path.join(root, 'modules/quickintosh/dock/DockMenuModel.js'), 'utf8').replace(/^\.pragma library\r?\n/, ''), context);
+vm.runInContext(fs.readFileSync(path.join(root, 'shell/src/tahoedock/DockMenuModel.js'), 'utf8').replace(/^\.pragma library\r?\n/, ''), context);
 const build = input => JSON.parse(JSON.stringify(context.build(input)));
 const find = (items, id) => items.flatMap(i => [i, ...(i.submenu || [])]).find(i => i.id === id);
 const labels = items => items.map(i => i.separator ? '-' : i.label);
@@ -61,9 +61,7 @@ assert.equal(find(build({mode: 'trash', trashCount: 2}), 'trash-empty').enabled,
 assert.deepEqual(labels(build({mode: 'file'})), ['Open', 'Show in Finder', 'Copy Path', '-', 'Remove from Dock']);
 
 // Dividers only ever stand between two groups, and every label is translated.
-const tables = JSON.parse(fs.readFileSync(path.join(root, 'modules/quickintosh/localization/catalogs.json')));
-const authored = fs.readFileSync(path.join(root, 'modules/quickintosh/localization/authored.tsv'), 'utf8').split('\n').map(l => l.split('|')[0]);
-const known = new Set([...Object.keys(tables.pt_BR), ...authored]);
+const known = new Set(Object.keys(JSON.parse(fs.readFileSync(path.join(root, 'shell/src/assets/i18n/pt_BR.json')))));
 const keys = ['launchpad', 'settings-app', 'org.gnome.nautilus', 'org.quickintosh.calculator', 'ardia', 'other'];
 for (const key of keys) for (const list of [[], windows]) for (const recent of [false, true]) {
     const items = build({key, name: 'X', windows: list, recent, newWindow: true, desktopId: 'x', player: {playing: false}});

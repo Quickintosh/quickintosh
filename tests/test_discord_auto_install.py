@@ -14,7 +14,7 @@ class AutoInstall(unittest.TestCase):
    for _ in range(2):subprocess.run(['bash',str(script)],env=env,check=True,capture_output=True)
    payload=home/'.local/share/quickintosh/discord-repair'
    for name in ['guard.py','install-clients.py','main-hook.cjs','electron-menu.cjs','discord-bridge.js']:
-    self.assertEqual((payload/name).read_bytes(),(repo/'modules/quickintosh/voice'/name).read_bytes())
+    self.assertEqual((payload/name).read_bytes(),(repo/'shell/src/rosa'/name).read_bytes())
    commands=calls.read_text().splitlines()
    self.assertEqual(commands.count('--user enable --now quickintosh-discord-watch.service'),2)
    self.assertEqual(commands.count('--user start quickintosh-discord-repair.service'),2)

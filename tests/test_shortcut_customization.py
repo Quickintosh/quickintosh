@@ -2,7 +2,7 @@ from pathlib import Path
 import importlib.util,json,os,tempfile,unittest
 from unittest.mock import patch
 ROOT=Path(__file__).resolve().parents[1]
-spec=importlib.util.spec_from_file_location('settings',ROOT/'modules/quickintosh/settings/backend.py');backend=importlib.util.module_from_spec(spec);spec.loader.exec_module(backend)
+spec=importlib.util.spec_from_file_location('settings',ROOT/'shell/src/settingsapp/backend.py');backend=importlib.util.module_from_spec(spec);spec.loader.exec_module(backend)
 class Shortcuts(unittest.TestCase):
  def setUp(self):
   self.tmp=tempfile.TemporaryDirectory();self.root=Path(self.tmp.name)

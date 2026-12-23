@@ -1,6 +1,6 @@
 // Pure geometry of the display arrangement: magnet, collisions and resizing.
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path')
-const file=path.join(__dirname,'../modules/quickintosh/display-wallpaper/DisplayLayout.js')
+const file=path.join(__dirname,'../shell/src/services/DisplayLayout.js')
 const source=fs.readFileSync(file,'utf8').replace('.pragma library','')
 const L=new Function(source+';return {intersects,effectiveScale,magnet,separate,resize}')()
 const r=(id,x,y,w=1920,h=1080)=>({id,x,y,w,h})

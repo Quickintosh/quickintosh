@@ -2,7 +2,7 @@
 import os,sys,json,tempfile,subprocess,time,signal
 from pathlib import Path
 here=Path(__file__).parent.resolve();output=Path(tempfile.mkdtemp(prefix='qi-popup-bench-'));print('BENCH_OUTPUT',output,flush=True)
-for kind,source in [('before',Path(sys.argv[1])),('after',here.parents[2]/'modules/quickintosh/intelligence')]:
+for kind,source in [('before',Path(sys.argv[1])),('after',here.parents[2]/'shell/src/intelligence')]:
  if len(sys.argv)>2 and kind!=sys.argv[2]:continue
  root=output/kind;(root/'runtime').mkdir(parents=True,mode=0o700);(root/'home').mkdir()
  env=dict(os.environ,HOME=str(root/'home'),XDG_RUNTIME_DIR=str(root/'runtime'),XDG_STATE_HOME=str(root/'home/state'),XDG_CONFIG_HOME=str(root/'home/config'),XDG_CACHE_HOME=str(root/'home/cache'),XDG_DATA_HOME=str(root/'home/data'),DBUS_SESSION_BUS_ADDRESS='unix:path=/nonexistent',QT_QPA_PLATFORM='wayland',QTWEBENGINE_CHROMIUM_FLAGS='--use-fake-device-for-media-stream --disable-features=WebRtcHideLocalIpsWithMdns',WLR_BACKENDS='headless',WLR_HEADLESS_OUTPUTS='1',WLR_RENDERER='gles2',WLR_RENDER_DRM_DEVICE='/dev/dri/renderD128',QUICKINTOSH_REVIEW_SOURCE=str(source),QUICKINTOSH_REVIEW_DIR=str(root),QUICKINTOSH_BENCH_KIND=kind,QUICKINTOSH_REVIEW_IDLE_MS='4000')

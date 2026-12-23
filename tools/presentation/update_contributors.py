@@ -144,7 +144,7 @@ def render(lang, main, code, feedback):
     title, single, plural, thanks, guide, bug, feature, authors, ideas = COPY[lang]
     base = '' if main else '../../'
     media = 'docs/presentation/' if main else ''
-    icon = base + 'modules/quickintosh/settings-icons/assets/users.png'
+    icon = base + 'shell/src/assets/icons/settings-png/users.png'
     count = len(code) + len(feedback)
     guide_path = 'CONTRIBUTING.md' if lang == 'en' else f'docs/contributing/{lang}.md'
     new = f'https://github.com/{REPO}/issues/new?title='

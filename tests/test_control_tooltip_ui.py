@@ -38,14 +38,14 @@ ShellRoot {
  }
 }'''
 source = inspect.getsource(base.main)
-source = source.replace("  (app/'ReviewSettings.qml').write_text", "  (app/'ControlTooltip.qml').write_text(((a.source/'ui/topbar/statusarea/controlcenter/ControlTooltip.qml') if os.environ.get('QI_TOOLTIP_COMPILED') else (Path(__file__).resolve().parents[1]/'modules/quickintosh/control-gallery/ControlTooltip.qml')).read_text())\n  (app/'ReviewSettings.qml').write_text", 1)
+source = source.replace("  (app/'ReviewSettings.qml').write_text", "  (app/'ControlTooltip.qml').write_text(((a.source/'ui/topbar/statusarea/controlcenter/ControlTooltip.qml') if os.environ.get('QI_TOOLTIP_COMPILED') else (Path(__file__).resolve().parents[1]/'shell/src/ui/topbar/statusarea/controlcenter/ControlTooltip.qml')).read_text())\n  (app/'ReviewSettings.qml').write_text", 1)
 source = source.replace("ReviewSettings ReviewSettings.qml\\n", "ReviewSettings ReviewSettings.qml\\nControlTooltip ControlTooltip.qml\\n")
 source = source.replace("  for key in ['DISPLAY'", "  e['GIO_USE_VFS']='local';e['GIO_USE_VOLUME_MONITOR']='unix';e['QT_NO_XDG_DESKTOP_PORTAL']='1'\n  for key in ['DISPLAY'",1)
 source=source.replace('Locale Tool QA)$','Locale Tool QA|Tooltip Private QA)$')
 a = source.index("    wait(lambda s:s['ready']);")
 b = source.index('    os.killpg(proc.pid', a)
 source = source[:a] + '''    wait(lambda s:s['ready'])
-    labels=json.loads((Path(__file__).resolve().parents[1]/'modules/quickintosh/control-gallery/action-labels.json').read_text())
+    labels={lang:json.loads((Path(__file__).resolve().parents[1]/f'shell/src/assets/i18n/{lang}.json').read_text()) for lang in ['en','pt_BR','es']}
     for lang in (['pt_BR'] if os.environ.get('QI_TOOLTIP_SMOKE') else ['en','pt_BR','es']):
      ipc('language',lang);wait(lambda s:s['lang']==lang)
      for label in ['Open KDE Connect','Capture Region','Capture Monitor']:
@@ -66,7 +66,7 @@ source = source[:a] + '''    wait(lambda s:s['ready'])
        actualPointer=max(14,min(state['pointerWidth']-14,state['pointerX']))
        assert abs(actualPointer-expectedPointer)<1,state
        assert state['inputFocus'] and state['focus']=='focus-sentinel',state
-       expected=labels.get(lang,{}).get(label,label);assert state['text']==expected,(expected,state)
+       expected=labels[lang][label];assert state['text']==expected,(expected,state)
        # Includes the padded tooltip contour, not merely its label.
        assert state['x']>=0 and state['y']>=0 and state['x']+state['width']<=state['hostWidth']+.5 and state['y']+state['height']<=state['hostHeight']+.5,state
        subprocess.run(['grim',str(a.output/f'{lang}-{label.replace(" ","-")}-{edge}-{scale}.png')],env=e,check=True,stderr=subprocess.DEVNULL,timeout=8)

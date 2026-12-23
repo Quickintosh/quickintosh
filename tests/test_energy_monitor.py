@@ -6,8 +6,8 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-SOURCE = Path(__file__).resolve().parents[1] / "modules/quickintosh/settings-polish"
-spec = importlib.util.spec_from_file_location("energy_usage", SOURCE / "energy_usage.py")
+SOURCE = Path(__file__).resolve().parents[1] / "shell/src"
+spec = importlib.util.spec_from_file_location("energy_usage", SOURCE / "tools/energy-usage/sample-processes.py")
 energy = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(energy)
 
@@ -38,7 +38,7 @@ class EnergyTest(unittest.TestCase):
 
     @unittest.skipUnless(shutil.which("node"), "requires node")
     def test_history_bins(self):
-        script = (SOURCE / "BatteryBuckets.js").read_text() + """
+        script = (SOURCE / "ui/settings/pages/BatteryBuckets.js").read_text() + """
 const assert=require('node:assert/strict')
 const now=new Date(2026,11,15,12).getTime()
 const entries=[60,10,5].map((m,i)=>({timestamp:now/1000-m*60,percent:[90,80,75][i],screenOn:i===1,state:'charging'}))

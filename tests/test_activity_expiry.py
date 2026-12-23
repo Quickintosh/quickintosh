@@ -9,7 +9,7 @@ import test_qml_interface as qml
 @unittest.skipUnless(qml.QS, "requires QuickShell")
 class ActivityExpiry(unittest.TestCase):
     def test_clock_advances_without_invalidating_unchanged_lists(self):
-        path = qml.ROOT / "modules/quickintosh/island-shelf/ShelfState.qml"
+        path = qml.ROOT / "shell/src/services/ShelfState.qml"
         source = path.read_text()
         start = source.index(" function tickActivities(")
         tick = source[start:source.index("\n Timer {", start)]

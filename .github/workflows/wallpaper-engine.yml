@@ -7,7 +7,7 @@ on:
     paths:
       - 'packages/wallpaper-engine/**'
       - 'packages/wallpaper-engine.nix'
-      - 'modules/quickintosh/engine/**'
+      - 'shell/src/tools/engine/**'
       - 'modules/quickintosh/rendering/native/**'
       - 'tests/test_wallpaper_engine*.py'
       - '.github/workflows/wallpaper-engine.yml'

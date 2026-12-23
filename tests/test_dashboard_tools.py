@@ -7,7 +7,7 @@ import tempfile
 import unittest
 from unittest.mock import patch
 
-SPEC=importlib.util.spec_from_file_location('dashboard_tools',Path(__file__).resolve().parents[1]/'modules/quickintosh/island-shelf/dashboard_tools.py')
+SPEC=importlib.util.spec_from_file_location('dashboard_tools',Path(__file__).resolve().parents[1]/'shell/src/island-shelf/dashboard_tools.py')
 mod=importlib.util.module_from_spec(SPEC);SPEC.loader.exec_module(mod)
 
 class ToolsTest(unittest.TestCase):

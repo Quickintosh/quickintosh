@@ -84,10 +84,10 @@ class InventoryQuery(unittest.TestCase):
 
     def test_dock_combines_real_shell_and_finder_records(self):
         root = Path(self.env["HOME"])
-        modules = SOURCE.parent.parent
+        shell = SOURCE.parents[3] / "shell/src"
         script = root / "window_state.py"
-        shutil.copyfile(modules / "window-controls/window_state.py", script)
-        shutil.copyfile(modules / "finder/window_control.py", root / "finder_windows.py")
+        shutil.copyfile(shell / "window-controls/window_state.py", script)
+        shutil.copyfile(shell / "tahoedock/finder_windows.py", root / "finder_windows.py")
         self.env["PYTHONDONTWRITEBYTECODE"] = "1"
         cmd = [sys.executable, str(script)]
         record = dict(pid=os.getpid(), title="Settings", token="wc_1", target="wc_1",

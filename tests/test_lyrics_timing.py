@@ -1,7 +1,7 @@
 """Parse real LRC/Enhanced LRC without fabricating per-word timestamps."""
 from pathlib import Path
 import json,shutil,subprocess,unittest
-SCRIPT=Path(__file__).resolve().parents[1]/'modules/quickintosh/island-shelf/LyricsTiming.js'
+SCRIPT=Path(__file__).resolve().parents[1]/'shell/src/island-shelf/LyricsTiming.js'
 
 @unittest.skipUnless(shutil.which('node'),'Node exercises the shared Qt JavaScript library')
 class LyricsTimingTests(unittest.TestCase):

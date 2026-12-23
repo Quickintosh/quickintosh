@@ -103,7 +103,7 @@ def main():
         manifest_files += ['assets/window-controls/titlebutton-'+kind+state+'-dark@2.png' for kind in ['close','minimize','maximize','restore'] for state in ['','-hover','-active']]
         missing=[name for name in manifest_files if not (args.source/name).is_file()]
         if missing:parser.error('Compiled source is missing: '+', '.join(missing))
-        if '@PYTHON@' in (args.source/'components/WindowControls.qml').read_text():parser.error('Compiled controller still has an unsubstituted Python placeholder')
+        if '@@' in (args.source/'components/WindowControls.qml').read_text():parser.error('Compiled controller still has an unsubstituted Python placeholder')
     reports = []
     with tempfile.TemporaryDirectory(prefix='qwc-',dir='/tmp') as temp:
         root = Path(temp); runtime = root/'r'; runtime.mkdir(mode=0o700)
@@ -116,8 +116,8 @@ def main():
                 detach(app/name)
             component = app/'components/WindowControls.qml'
             if component.exists(): component.unlink()
-            component.write_text((ROOT/'modules/quickintosh/window-controls/WindowControls.qml').read_text().replace('@PYTHON@',sys.executable))
-            module=ROOT/'modules/quickintosh/window-controls'
+            component.write_text((ROOT/'shell/src/components/WindowControls.qml').read_text().replace('@@capturePython@@/bin/python3',sys.executable))
+            module=ROOT/'shell/src/window-controls'
             directory=app/'window-controls'
             if directory.is_symlink():directory.unlink()
             directory.mkdir(exist_ok=True)

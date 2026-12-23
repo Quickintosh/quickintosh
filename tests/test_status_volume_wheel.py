@@ -14,7 +14,7 @@ class VolumeWheel(unittest.TestCase):
     def test_status_wheel(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
-            shutil.copy(Path(__file__).resolve().parents[1] / "modules/quickintosh/sound-polish/VolumeWheel.qml", root)
+            shutil.copy(Path(__file__).resolve().parents[1] / "shell/src/ui/topbar/statusarea/volume/VolumeWheel.qml", root)
             (root / "tst_volume.qml").write_text("""
 import QtQuick
 import QtTest

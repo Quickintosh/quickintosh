@@ -2,9 +2,9 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
-const dir = path.join(__dirname, '../modules/quickintosh/tahoe-ui');
+const shell = path.join(__dirname, '../shell/src');
 const ctx = {};
-vm.runInNewContext(fs.readFileSync(path.join(dir, 'BatteryStatus.js'), 'utf8').replace('.pragma library', ''), ctx);
+vm.runInNewContext(fs.readFileSync(path.join(shell, 'ui/topbar/statusarea/battery/BatteryStatus.js'), 'utf8').replace('.pragma library', ''), ctx);
 const device = {isLaptopBattery:true, isPresent:true};
 for (const d of [null, {}, {...device, isPresent:false}]) {
     assert.equal(ctx.read(d, false, false).present, false);
@@ -22,7 +22,7 @@ for (const state of [0,1,2,3,4,5,6]) {
                 assert.equal(result.charging, state === 1 && !onBattery);
                 assert.equal(result.icon.includes('charging'), result.charging);
                 assert.equal(result.tint, result.charging ? '' : i<=10 ? '#ff453a' : saver || i<=20 ? '#ffcc00' : '');
-                assert.ok(fs.existsSync(path.join(dir, 'battery', result.icon)));
+                assert.ok(fs.existsSync(path.join(shell, 'assets/icons/battery', result.icon)));
             }
         }
     }

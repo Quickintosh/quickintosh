@@ -2,7 +2,7 @@
 import importlib.util,json,tempfile,time,unittest
 from pathlib import Path
 from unittest.mock import patch
-ROOT=Path(__file__).parents[1]/'modules/quickintosh/island-shelf'
+ROOT=Path(__file__).parents[1]/'shell/src/island-shelf'
 def module(name):
  s=importlib.util.spec_from_file_location(name,ROOT/(name+'.py'));m=importlib.util.module_from_spec(s);s.loader.exec_module(m);return m
 market=module('market_data');dashboard=module('dashboard_tools')

@@ -16,7 +16,7 @@ import tempfile
 import time
 import unittest
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1]/'modules/quickintosh/engine'))
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]/'shell/src/tools/engine'))
 import player
 
 ENGINE = os.environ.get('QUICKINTOSH_TEST_ENGINE','')

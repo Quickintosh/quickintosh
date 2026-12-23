@@ -9,7 +9,7 @@ def lua(value):
  return json.dumps(value)
 
 def main():
- p=argparse.ArgumentParser(description=__doc__);p.add_argument('--environment',type=Path,required=True);p.add_argument('--output',type=Path,required=True);p.add_argument('--policy',type=Path,default=Path(__file__).resolve().parents[1]/'modules/quickintosh/compositor/native_glass.py');a=p.parse_args()
+ p=argparse.ArgumentParser(description=__doc__);p.add_argument('--environment',type=Path,required=True);p.add_argument('--output',type=Path,required=True);p.add_argument('--policy',type=Path,default=Path(__file__).resolve().parents[1]/'shell/src/settingsapp/native_glass.py');a=p.parse_args()
  env=dict(os.environ,**json.loads(a.environment.read_text()));assert Path(env['XDG_RUNTIME_DIR']).resolve().is_relative_to('/tmp');a.output.mkdir(parents=True,exist_ok=True);env.pop('DISPLAY',None)
  spec=importlib.util.spec_from_file_location('baseline',a.policy);glass=importlib.util.module_from_spec(spec);spec.loader.exec_module(glass)
  config=Path(env['QUICKINTOSH_TEST_CONFIG']);original=config.read_text();process=None

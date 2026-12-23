@@ -7,7 +7,7 @@ import tempfile
 import unittest
 
 RUNNER = os.environ.get('QUICKINTOSH_TEST_QMLTESTRUNNER') or shutil.which('qmltestrunner')
-DOCK = Path(__file__).resolve().parents[1] / 'modules/quickintosh/dock'
+DOCK = Path(__file__).resolve().parents[1] / 'shell/src/tahoedock'
 
 
 @unittest.skipUnless(RUNNER, 'qmltestrunner required')

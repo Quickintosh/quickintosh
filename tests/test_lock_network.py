@@ -3,7 +3,7 @@ import importlib.util
 from pathlib import Path
 import unittest
 
-spec = importlib.util.spec_from_file_location('lock_network', Path(__file__).resolve().parents[1] / 'modules/quickintosh/lock-network/status.py')
+spec = importlib.util.spec_from_file_location('lock_network', Path(__file__).resolve().parents[1] / 'shell/src/services/lock-network-status.py')
 network = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(network)
 

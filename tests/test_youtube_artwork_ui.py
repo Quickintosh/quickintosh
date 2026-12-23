@@ -1,6 +1,5 @@
 """Offscreen generated MPRIS service: native priority, fallbacks and stale work."""
 from pathlib import Path
-import importlib.util
 import os
 import shutil
 import subprocess
@@ -8,47 +7,30 @@ import tempfile
 import unittest
 
 ROOT=Path(__file__).resolve().parents[1]
-SPEC=importlib.util.spec_from_file_location('browser_art_integration',ROOT/'modules/quickintosh/island-shelf/browser_favicon_integrate.py')
-integration=importlib.util.module_from_spec(SPEC);SPEC.loader.exec_module(integration)
+SOURCE=(ROOT/'shell/src/services/MprisState.qml').read_text()
 QS=os.environ.get('QUICKINTOSH_TEST_QS')
 
 
-class Assembly(unittest.TestCase):
-    def setup_bundle(self,root):
-        (root/'services').mkdir();(root/'rosa/services').mkdir(parents=True)
-        (root/'rosa/services/Media.qml').write_text('    readonly property string art:    has && player.trackArtUrl ? player.trackArtUrl : ""')
-        source=(ROOT/'upstream/quickintosh/services/MprisState.qml').read_text()
-        source=source.replace('readonly property var players: Mpris.players.values','property var players: []').replace('readonly property MprisPlayer activePlayer:', 'readonly property var activePlayer:')
-        (root/'services/MprisState.qml').write_text(source)
-        (root/'services/ShelfState.qml').write_text("property string pythonExecutable: '"+shutil.which('python3')+"'")
-        integration.integrate(root)
-
-    def test_upgrade_and_idempotence(self):
-        with tempfile.TemporaryDirectory() as tmp:
-            root=Path(tmp);self.setup_bundle(root)
-            path=root/'services/MprisState.qml';before=path.read_text()
-            integration.integrate(root);self.assertEqual(path.read_text(),before)
-            self.assertEqual(before.count('import Quickshell.Io'),1)
-            self.assertIn('root.nativeArtUrl || root.expandedFallbackArtUrl',before)
-            self.assertIn('root.browserPlayer && !root.nativeArtUrl',before)
-            self.assertNotIn('expandedNativeArtwork',before)
-            self.assertIn('generation===root.youtubeGeneration',before)
-            # Previously shipped browser/favicon-only service can be upgraded in place.
-            old=before.replace('readonly property string artUrl: expandedArtUrl','readonly property string artUrl: nativeArtUrl').replace('readonly property string compactArtUrl: root.browserPlayer ? root.applicationArtUrl : root.nativeArtUrl || root.applicationArtUrl','readonly property string compactArtUrl: root.browserPlayer ? root.applicationArtUrl : root.nativeArtUrl')
-            path.write_text(old);integration.integrate(root)
-            self.assertIn('property int youtubeGeneration:',path.read_text())
-            self.assertTrue((root/'island-shelf/youtube_thumbnail.py').is_file())
+class Artwork(unittest.TestCase):
+    def test_native_artwork_wins_and_stale_thumbnails_are_dropped(self):
+        self.assertIn('root.nativeArtUrl || root.expandedFallbackArtUrl',SOURCE)
+        self.assertIn('root.browserPlayer && !root.nativeArtUrl',SOURCE)
+        self.assertNotIn('expandedNativeArtwork',SOURCE)
+        self.assertIn('generation===root.youtubeGeneration',SOURCE)
 
     @unittest.skipUnless(QS,'Set QUICKINTOSH_TEST_QS')
     def test_service_priorities_and_track_switch(self):
         with tempfile.TemporaryDirectory(prefix='qi-artwork-service-') as tmp:
-            root=Path(tmp);self.setup_bundle(root)
+            root=Path(tmp)
+            for name in ['services','island-shelf']:(root/name).mkdir()
             (root/'runtime').mkdir(mode=0o700)
+            service=SOURCE.replace('readonly property var players: Mpris.players.values','property var players: []').replace('readonly property MprisPlayer activePlayer:','readonly property var activePlayer:').replace('@@shelfPython@@/bin/python3',shutil.which('python3'))
+            (root/'services/MprisState.qml').write_text(service)
             (root/'services/qmldir').write_text('module qs.services\nsingleton MprisState MprisState.qml\nsingleton AppRegistry AppRegistry.qml\nsingleton IconResolver IconResolver.qml\n')
             (root/'services/AppRegistry.qml').write_text("pragma Singleton\nimport QtQuick\nQtObject{function lookup(name){return {categories:name==='qa-audio' ? []:['WebBrowser']}}}")
             (root/'services/IconResolver.qml').write_text("pragma Singleton\nimport QtQuick\nQtObject{property bool missing:false;function forApp(app){return missing ? 'image://icon/missing':'file:///browser.png'}function byName(name){return missing ? 'image://icon/missing':'file:///browser.png'}}")
             (root/'island-shelf/youtube_thumbnail.py').write_text("import json,sys,time\nr=sys.argv[1];v=json.loads(r);time.sleep(.12);print(json.dumps({'request':r,'art':'file:///'+v[1]+'.png'}))\n")
-            # Stub only the network/profile workers; execute the real generated QML.
+            # Stub only the network/profile workers; execute the real QML.
             (root/'island-shelf/browser_favicon.py').write_text("import sys,json\nprint(json.dumps({'request':sys.argv[1],'art':'file:///favicon.png'}))\n")
             (root/'shell.qml').write_text('''import QtQuick
 import Quickshell

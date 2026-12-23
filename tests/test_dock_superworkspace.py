@@ -15,7 +15,7 @@ class DockSuperworkspace(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             base = Path(directory)
             script = base / 'window_navigation.py'
-            shutil.copy(ROOT / 'modules/quickintosh/dock/window_navigation.py', script)
+            shutil.copy(ROOT / 'shell/src/tahoedock/window_navigation.py', script)
             shutil.copy(ROOT / 'modules/infinite-desktop/special-toggle.sh', base)
             ctl = base / 'hyprctl'
             ctl.write_text('''#!/bin/sh

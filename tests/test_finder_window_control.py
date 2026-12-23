@@ -3,7 +3,7 @@ import importlib.util,json,tempfile,unittest
 from pathlib import Path
 from unittest.mock import patch
 ROOT=Path(__file__).resolve().parents[1]
-spec=importlib.util.spec_from_file_location('finder_window_control',ROOT/'modules/quickintosh/finder/window_control.py');control=importlib.util.module_from_spec(spec);spec.loader.exec_module(control)
+spec=importlib.util.spec_from_file_location('finder_window_control',ROOT/'shell/src/tahoedock/finder_windows.py');control=importlib.util.module_from_spec(spec);spec.loader.exec_module(control)
 class FinderWindowControl(unittest.TestCase):
  def setUp(self):
   self.enterContext(patch.dict(control.os.environ,{"QUICKINTOSH_CLI":""}))

@@ -9,7 +9,7 @@ import tempfile
 import time
 import unittest
 
-ENGINE = Path(__file__).resolve().parents[1]/'modules/quickintosh/engine'
+ENGINE = Path(__file__).resolve().parents[1]/'shell/src/tools/engine'
 CORE = '/nix/store/'+'a'*32+'-quickintosh-wallpaper-engine-core-1'
 # Both commands log their arguments. "offline" makes the cache unreachable.
 NIX = '''#!/bin/sh

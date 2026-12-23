@@ -70,7 +70,7 @@ def main():
    include=Path(e['XDG_STATE_HOME'])/'quickintosh/settings/native-glass-config.lua'
    config='hl.monitor({output="",mode="2560x1600@60",position="auto",scale=1})\nhl.config({misc={disable_hyprland_logo=true,disable_splash_rendering=true,disable_xdg_env_checks=true},animations={enabled=false}})\n'
    config+='hl.workspace_rule({workspace="2",default=true,persistent=true})\n'
-   config+='dofile('+json.dumps(str(Path(__file__).resolve().parents[1]/'modules/quickintosh/menu-bar/layout/session-start.lua'))+')\n'
+   config+='dofile('+json.dumps(str(Path(__file__).resolve().parents[1]/'scripts/session-start.lua'))+')\n'
    config+='hl.plugin.load('+json.dumps(library)+')\nhl.plugin.hyprglass.config({enabled=true,layers={enabled=true}})\n'
    config+='local f=io.open('+json.dumps(str(include))+',"r");if f then f:close();dofile('+json.dumps(str(include))+') end\n'
    (root/'hyprland.lua').write_text(config)
@@ -110,7 +110,7 @@ def main():
     assert monitors,ctl('systeminfo')
     ctl('eval','hl.dispatch(hl.dsp.focus({workspace=2}))');ctl('reload');time.sleep(.3)
     assert json.loads(ctl('-j','monitors'))[0]['activeWorkspace']['id']==2,'Reload stole workspace focus'
-    spec=importlib.util.spec_from_file_location('glass',Path(__file__).resolve().parents[1]/'modules/quickintosh/compositor/native_glass.py');glass=importlib.util.module_from_spec(spec);spec.loader.exec_module(glass)
+    spec=importlib.util.spec_from_file_location('glass',Path(__file__).resolve().parents[1]/'shell/src/settingsapp/native_glass.py');glass=importlib.util.module_from_spec(spec);spec.loader.exec_module(glass)
     def lua(v):
      if isinstance(v,dict):return '{'+','.join('['+json.dumps(k)+']='+lua(value) for k,value in v.items())+'}'
      if isinstance(v,bool):return 'true' if v else 'false'

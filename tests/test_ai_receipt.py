@@ -3,7 +3,7 @@ from pathlib import Path
 from datetime import datetime,timezone
 import importlib.util,tempfile,unittest
 from unittest.mock import patch
-ROOT=Path(__file__).parents[1]/'modules/quickintosh/island-shelf'
+ROOT=Path(__file__).parents[1]/'shell/src/island-shelf'
 spec=importlib.util.spec_from_file_location('dashboard_receipt',ROOT/'dashboard_tools.py');mod=importlib.util.module_from_spec(spec);spec.loader.exec_module(mod)
 class Clock(datetime):
  @classmethod

@@ -9,21 +9,22 @@ import test_qml_interface as qml
 @unittest.skipUnless(qml.QS, "requires QuickShell")
 class Ranking(unittest.TestCase):
     def test_results_and_calls(self):
-        directory = qml.ROOT / "modules/quickintosh/spotlight-search"
-        original = (qml.ROOT / "upstream/quickintosh/ui/topbar/statusarea/spotlight/SpotlightWindow.qml").read_text()
-
-        def baseline(prefix, limit):
-            start = original.index(prefix) + prefix.index("DesktopEntries")
-            end = original.index(f".slice(0, {limit})", start) + len(f".slice(0, {limit})")
-            return original[start:end].replace("DesktopEntries.applications.values", "apps")
-
+        directory = qml.ROOT / "shell/src/ui/topbar/statusarea/spotlight"
         program = """import QtQuick
 import Quickshell
 import "ApplicationSearch.js" as Ranking
 Scope {
  id:root
  property var appUsage: ({})
- function before(apps, t, tl, n) {return n===5 ? UNIFIED : CATEGORY}
+ // The order that the original Spotlight gives: by use in the overview, by position in Applications.
+ function before(apps, t, tl, n) {
+    return apps.filter(a => a.name.toLowerCase().indexOf(tl) !== -1).sort((a, b) => {
+        const ca = root.appUsage[a.name] || 0, cb = root.appUsage[b.name] || 0
+        if (n===5 && ca !== cb) return cb - ca
+        const ai = a.name.toLowerCase().indexOf(tl), bi = b.name.toLowerCase().indexOf(tl)
+        return ai !== bi ? ai - bi : a.name.localeCompare(b.name)
+    }).slice(0, n)
+ }
  function after(apps, t, tl, n) {return Ranking.matches(apps,tl,n===5 ? root.appUsage : null,n)}
  Component.onCompleted:{
     const names = ["Editor","Terminal","Mail","Mail","Éditeur","视频","Çalışma","Apple","Map","mail"]
@@ -61,8 +62,6 @@ Scope {
     Qt.callLater(Qt.quit)
  }
 }"""
-        program = program.replace("UNIFIED", baseline("? DesktopEntries.applications.values\n", 5))
-        program = program.replace("CATEGORY", baseline("return DesktopEntries.applications.values\n", 12))
         with tempfile.TemporaryDirectory() as folder:
             (Path(folder) / "ApplicationSearch.js").write_text((directory / "ApplicationSearch.js").read_text())
             output = qml.Interface.run_qml(self, folder, program)

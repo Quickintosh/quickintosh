@@ -10,12 +10,12 @@ class EnginePackage(unittest.TestCase):
    with self.subTest(name):self.assertNotRegex((ROOT/name).read_text(),r'(?m)(^|\s)linux-wallpaperengine(\s|$)')
 
  def test_wallpapers_run_the_pinned_package(self):
-  engine=ROOT/'modules/quickintosh/engine'
+  engine=ROOT/'shell/src/tools/engine'
   self.assertIn("binary/'linux-wallpaperengine'",(engine/'player.py').read_text())
   # One pin for the compiled engine, its ready-made fallback and the laptops.
   pin=json.loads((ROOT/'packages/wallpaper-engine/pin.json').read_text())
   self.assertRegex(pin['version'],r'^\d+(\.\d+)+$');self.assertRegex(pin['rev'],r'^[0-9a-f]{40}$');self.assertRegex(pin['readyMade'],r'^sha256-')
-  for name in ('packages/wallpaper-engine.nix','packages/wallpaper-engine/engine.nix','modules/quickintosh/engine/prepare.py'):
+  for name in ('packages/wallpaper-engine.nix','packages/wallpaper-engine/engine.nix','shell/src/tools/engine/prepare.py'):
    with self.subTest(name):self.assertNotIn(pin['version'],(ROOT/name).read_text())
 
  def test_laptops_never_compile_the_engine(self):

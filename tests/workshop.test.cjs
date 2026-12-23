@@ -1,6 +1,6 @@
 const test = require('node:test')
 const assert = require('node:assert/strict')
-const transact = require('../modules/quickintosh/engine/steam-host.cjs')
+const transact = require('../shell/src/tools/engine/steam-host.cjs')
 
 test('Search sends filters for 431960 and preserves 64-bit IDs', async () => {
     const ugc = {

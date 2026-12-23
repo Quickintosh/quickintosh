@@ -3,7 +3,7 @@ from pathlib import Path
 import importlib.util,subprocess,unittest
 from unittest.mock import patch
 ROOT=Path(__file__).resolve().parents[1]
-spec=importlib.util.spec_from_file_location('actions',ROOT/'modules/quickintosh/menu-actions/backend.py');a=importlib.util.module_from_spec(spec);spec.loader.exec_module(a)
+spec=importlib.util.spec_from_file_location('actions',ROOT/'shell/src/services/menu-actions.py');a=importlib.util.module_from_spec(spec);spec.loader.exec_module(a)
 class MenuActions(unittest.TestCase):
  def target(self):return {'address':'0xabc','pid':42}
  def test_shortcut_focuses_and_validates_original_client(self):
@@ -76,5 +76,5 @@ class MenuActions(unittest.TestCase):
    process.return_value.poll.return_value=0;a.reap_detached()
    self.assertNotIn(process.return_value,a.detached)
  def test_help_routes_are_web_documents_not_unhandled_help_scheme(self):
-  source=(ROOT/'modules/quickintosh/menu-actions/integrate.py').read_text();self.assertIn('https://github.com/Quickintosh/quickintosh/tree/main/modules/quickintosh/finder',source);self.assertIn('https://github.com/Quickintosh/quickintosh',source)
+  source=(ROOT/'shell/src/ui/topbar/menubar/globalmenu/PopupMenu.qml').read_text();self.assertIn('https://github.com/Quickintosh/quickintosh/tree/main/modules/quickintosh/finder',source);self.assertIn('https://github.com/Quickintosh/quickintosh',source)
 if __name__=='__main__':unittest.main()

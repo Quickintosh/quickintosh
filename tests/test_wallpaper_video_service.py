@@ -10,14 +10,14 @@ class VideoService(unittest.TestCase):
    glass=root/'components/glass';glass.mkdir(parents=True)
    (glass/'qmldir').write_text('module qs.components.glass\nsingleton GlassTracker GlassTracker.qml\n')
    (glass/'GlassTracker.qml').write_text('pragma Singleton\nimport QtQuick\nQtObject{property int inventoryUsers:0}')
-   shutil.copyfile(ROOT/'modules/quickintosh/live-backdrop/playback-policy.js',services/'playback-policy.js')
+   shutil.copyfile(ROOT/'shell/src/services/playback-policy.js',services/'playback-policy.js')
    path=root/'source.mp4'
    subprocess.run(['ffmpeg','-nostdin','-v','error','-f','lavfi','-i','color=blue:size=320x180:rate=30:duration=0.3','-c:v','libx264','-threads','1',str(path)],check=True)
    (services/'qmldir').write_text('module qs.services\nsingleton ShellConfig ShellConfig.qml\nsingleton WallpaperVideo WallpaperVideo.qml\n')
    (services/'ShellConfig.qml').write_text('pragma Singleton\nimport QtQuick\nQtObject{property QtObject options:QtObject{property QtObject wallpaper:QtObject{property int videoHeight:0;property int videoFps:0}}}')
-   (services/'WallpaperVideo.qml').write_text((ROOT/'modules/quickintosh/live-backdrop/WallpaperVideo.qml').read_text().replace('@PYTHON@',sys.executable))
-   shutil.copyfile(ROOT/'modules/quickintosh/experience/wallpaper_cache.py',root/'tools/wallpaper_cache.py')
-   shutil.copyfile(ROOT/'modules/quickintosh/live-backdrop/video-render.py',root/'tools/wallpaper-video-render.py')
+   (services/'WallpaperVideo.qml').write_text((ROOT/'shell/src/services/WallpaperVideo.qml').read_text().replace('@@python@@/bin/python3',sys.executable))
+   shutil.copyfile(ROOT/'shell/src/tools/wallpaper_cache.py',root/'tools/wallpaper_cache.py')
+   shutil.copyfile(ROOT/'shell/src/tools/wallpaper-video-render.py',root/'tools/wallpaper-video-render.py')
    output=qml.Interface.run_qml(self,directory,'''import QtQuick
 import Quickshell
 import qs.services

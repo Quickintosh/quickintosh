@@ -13,8 +13,8 @@ import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
 TERMINAL = (ROOT / 'modules/quickintosh/window-manager/terminal.cpp').read_text()
-SHELL = (ROOT / 'modules/quickintosh/dock/integrate.py').read_text()
-PAGE = (ROOT / 'modules/quickintosh/compositor/CompositorPage.qml').read_text()
+SHELL = (ROOT / 'shell/src/services/ShellConfig.qml').read_text()
+PAGE = (ROOT / 'shell/src/settingsapp/CompositorPage.qml').read_text()
 PATCH = (ROOT / 'modules/quickintosh/compositor/hyprglass-terminal.patch').read_text()
 
 

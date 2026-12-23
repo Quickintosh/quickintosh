@@ -37,7 +37,7 @@ class NativeActions(unittest.TestCase):
         self.environment = patch.dict(os.environ, XDG_RUNTIME_DIR=str(self.runtime),
                                       QUICKINTOSH_CLI='',
                                       XDG_STATE_HOME=str(self.root/'state'),
-                                      QUICKINTOSH_WINDOW_STATE=str(ROOT/'modules/quickintosh/window-controls/window_state.py'))
+                                      QUICKINTOSH_WINDOW_STATE=str(ROOT/'shell/src/window-controls/window_state.py'))
         self.environment.start()
         self.window = W.QWidget(); self.window.setWindowTitle('Activity Monitor'); self.window.show()
         self.control = NativeWindow(self.window)

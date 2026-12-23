@@ -4,7 +4,7 @@ from pathlib import Path
 from PySide6.QtCore import QTimer
 from PySide6.QtWidgets import QApplication
 from PySide6.QtWebEngineCore import QWebEngineProfile
-sys.path.insert(0,str(Path(__file__).resolve().parents[3]/'modules/quickintosh/intelligence'))
+sys.path.insert(0,str(Path(__file__).resolve().parents[3]/'shell/src/intelligence'))
 import web_login
 app=QApplication([]);saved=[]
 def store(connection,path,value):

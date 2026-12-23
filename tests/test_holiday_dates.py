@@ -4,7 +4,7 @@ import sys
 import unittest
 from importlib.util import find_spec
 
-sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'modules/quickintosh/island-shelf'))
+sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'shell/src/island-shelf'))
 
 
 @unittest.skipUnless(find_spec('holidays'), 'requires shelfPython')

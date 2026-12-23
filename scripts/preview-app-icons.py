@@ -12,7 +12,7 @@ parser.add_argument('source', type=Path)
 parser.add_argument('--output', type=Path, required=True)
 parser.add_argument('--rsvg', default='rsvg-convert')
 args = parser.parse_args()
-folder = Path(__file__).resolve().parents[1] / 'modules/quickintosh/layered-icons'
+folder = Path(__file__).resolve().parents[1] / 'shell/src/layered-icons'
 sys.path.insert(0, str(folder))
 sys.argv = ['preview', args.rsvg]
 spec = importlib.util.spec_from_file_location('materials', folder / 'fast-renderer.py')

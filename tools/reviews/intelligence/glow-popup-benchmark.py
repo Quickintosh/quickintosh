@@ -4,11 +4,11 @@ from pathlib import Path
 r=Path(os.environ['QUICKINTOSH_REVIEW_DIR']);own=Path(os.environ['QUICKINTOSH_REVIEW_SOURCE']);qs=os.environ['QUICKINTOSH_TEST_QS'];here=Path(__file__).parent;results={}
 for kind,source in [('before',Path(os.environ['QUICKINTOSH_GLOW_BEFORE'])),('after',own)]:
  root=r/('popup-'+kind);(root/'services').mkdir(parents=True);(root/'components').mkdir();(root/'intelligence').mkdir()
- shutil.copyfile(source/'IntelligenceEdgeGlow.qml',root/'components/IntelligenceEdgeGlow.qml');shutil.copyfile(own/'edge-glow.frag.qsb',root/'intelligence/edge-glow.frag.qsb');shutil.copyfile(own/'popup_state_init.py',root/'intelligence/popup_state_init.py')
+ shutil.copyfile(source.parent/'components/IntelligenceEdgeGlow.qml',root/'components/IntelligenceEdgeGlow.qml');shutil.copyfile(own/'edge-glow.frag.qsb',root/'intelligence/edge-glow.frag.qsb');shutil.copyfile(own/'popup_state_init.py',root/'intelligence/popup_state_init.py')
  (root/'components/qmldir').write_text('module qs.components\nIntelligenceEdgeGlow IntelligenceEdgeGlow.qml\n')
  (root/'services/qmldir').write_text('module qs.services\nsingleton IntelligenceState IntelligenceState.qml\nsingleton IntelligencePopupState IntelligencePopupState.qml\n')
  (root/'services/IntelligenceState.qml').write_text('pragma Singleton\nimport QtQuick\nQtObject{property var features:({edgeGlow:true,edgeDuration:1600,edgeIntensity:.7})}')
- (root/'services/IntelligencePopupState.qml').write_text((own/'IntelligencePopupState.qml').read_text().replace('@PYTHON@',json.dumps(os.environ['QUICKINTOSH_TEST_PYSIDE'])))
+ (root/'services/IntelligencePopupState.qml').write_text((own.parent/'services/IntelligencePopupState.qml').read_text().replace('"@@activityMonitorPython@@/bin/python3"',json.dumps(os.environ['QUICKINTOSH_TEST_PYSIDE'])))
  (root/'shell.qml').write_text('import QtQuick\nimport Quickshell\nimport qs.components\nShellRoot{IntelligenceEdgeGlow{}}')
  log=r/('popup-'+kind+'.log');glow=subprocess.Popen([qs,'-p',str(root),'--no-duplicate'],env=os.environ,stdout=(r/('glow-'+kind+'.log')).open('w'),stderr=subprocess.STDOUT)
  try:

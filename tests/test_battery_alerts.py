@@ -1,6 +1,6 @@
 from pathlib import Path
 import json,sys,unittest
-sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'modules/quickintosh/island-shelf'))
+sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'shell/src/island-shelf'))
 from battery_alerts import step,settings
 
 class BatteryAlerts(unittest.TestCase):

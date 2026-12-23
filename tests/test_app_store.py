@@ -98,7 +98,7 @@ class Flathub(unittest.TestCase):
             icon.parent.mkdir()
             config.write_text(json.dumps({'appearance': {'appStoreIconSource': str(icon)}}))
             self.assertEqual(self.launch.custom_icon(config), 'app-store')
-            icon.write_bytes((STORE.parent/'apps-icon/app-store.png').read_bytes())
+            icon.write_bytes((STORE.parents[2]/'shell/src/assets/icons/app-store.png').read_bytes())
             self.assertEqual(self.launch.custom_icon(config), icon.stem)
             config.write_text(json.dumps({'appearance': {'appStoreIconSource': '/tmp/icon.png'}}))
             self.assertEqual(self.launch.custom_icon(config), 'app-store')

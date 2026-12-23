@@ -8,7 +8,7 @@ import time
 import unittest
 from unittest.mock import patch
 
-PATH = Path(__file__).resolve().parents[1] / "modules/quickintosh/experience/wallpaper_cache.py"
+PATH = Path(__file__).resolve().parents[1] / "shell/src/tools/wallpaper_cache.py"
 spec = importlib.util.spec_from_file_location("cache", PATH)
 cache = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(cache)

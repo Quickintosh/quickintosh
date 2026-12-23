@@ -2,7 +2,7 @@
 from pathlib import Path
 import ast,re,json,unittest
 from PIL import Image
-ROOT=Path(__file__).parents[1]/'modules/quickintosh/island-shelf'
+ROOT=Path(__file__).parents[1]/'shell/src/island-shelf'
 class IconBounds(unittest.TestCase):
  def test_every_mapping_has_bounded_bitmap(self):
   text=(ROOT/'ShelfIcon.qml').read_text();mapping=ast.literal_eval(re.search(r'generated:\((\{.*?\})\)',text)[1])

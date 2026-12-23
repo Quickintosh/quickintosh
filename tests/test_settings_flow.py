@@ -7,14 +7,14 @@ import tempfile
 import unittest
 from unittest.mock import patch
 
-FLOW = Path(__file__).resolve().parents[1] / "modules/quickintosh/settings-flow"
-sys.path.insert(0, str(FLOW))
+SERVICES = Path(__file__).resolve().parents[1] / "shell/src/services"
+sys.path.insert(0, str(SERVICES))
 import wifi_profiles as wifi
 
 
 class WifiPolicies(unittest.TestCase):
     def test_join_policy(self):
-        script = (FLOW / "wifi-policy.js").read_text()
+        script = (SERVICES / "wifi-policy.js").read_text()
         subprocess.run(["node", "-e", script + """
 const assert = require('node:assert/strict')
 const cafe = {ssid:'Cafe:Guest', strength:90}

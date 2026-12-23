@@ -8,7 +8,7 @@ from unittest.mock import patch
 
 import test_qml_interface as qml
 
-ENGINE = Path(__file__).resolve().parents[1] / 'modules/quickintosh/engine'
+SERVICES = Path(__file__).resolve().parents[1] / 'shell/src/services'
 
 
 @unittest.skipUnless(qml.QS, 'Set QUICKINTOSH_TEST_QS')
@@ -23,7 +23,7 @@ class WorkshopRemoval(unittest.TestCase):
             (services/'qmldir').write_text('module qs.services\n' + ''.join(
                 f'singleton {name} {name}.qml\n' for name in ('WorkshopWallpapers','WallpaperSettings','I18n')))
             (services/'WorkshopWallpapers.qml').write_text(
-                (ENGINE/'WorkshopWallpapers.qml').read_text().replace('@PYTHON@',sys.executable))
+                (SERVICES/'WorkshopWallpapers.qml').read_text().replace('@@quickLookPython@@/bin/python3',sys.executable))
             (services/'I18n.qml').write_text('pragma Singleton\nimport QtQuick\nQtObject { function tr(s){return s} }')
             (services/'WallpaperSettings.qml').write_text('''pragma Singleton
 import QtQuick

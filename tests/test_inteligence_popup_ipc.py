@@ -2,7 +2,7 @@ import importlib.util,tempfile,unittest,json,os,socket,threading
 from pathlib import Path
 from unittest.mock import patch,Mock
 ROOT=Path(__file__).resolve().parents[1]
-spec=importlib.util.spec_from_file_location('popup_ipc',ROOT/'modules/quickintosh/intelligence/popup_ipc.py');ipc=importlib.util.module_from_spec(spec);spec.loader.exec_module(ipc)
+spec=importlib.util.spec_from_file_location('popup_ipc',ROOT/'shell/src/intelligence/popup_ipc.py');ipc=importlib.util.module_from_spec(spec);spec.loader.exec_module(ipc)
 class PopupCommands(unittest.TestCase):
  def setUp(self):
   self.temp=tempfile.TemporaryDirectory(prefix='qi-ipc-');self.root=Path(self.temp.name);self.override=patch.object(ipc,'RUNTIME',self.root);self.override.start()

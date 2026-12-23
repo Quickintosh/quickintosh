@@ -1,6 +1,6 @@
 // Which picture and colour a logo setting resolves to, in the bar and at startup.
 const fs = require('fs'), vm = require('vm'), assert = require('assert'), path = require('path');
-const file = path.join(__dirname, '../modules/quickintosh/logo/LogoCatalog.js');
+const file = path.join(__dirname, '../shell/src/components/logo/LogoCatalog.js');
 const logo = {};
 vm.createContext(logo);
 vm.runInContext(fs.readFileSync(file, 'utf8').replace(/^\.pragma library$/m, ''), logo);

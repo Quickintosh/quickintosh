@@ -49,24 +49,8 @@ def inspect_file(path, label, dom):
     lang = ALIASES.get(ext, ext)
     try:
         if lang == "qml":
-            # Some inputs are fragments or templates. Reproduce only the
-            # syntax substitutions required to parse them, keeping provenance.
-            source = data.decode()
-            if label.endswith(("/intelligence/IntelligenceState.qml", "/intelligence/IntelligencePopupState.qml")):
-                source = source.replace("@PYTHON@", '"python3"')
-            elif label.endswith("/island-shelf/ActivityIconPolicy.qml"):
-                source = source.replace("@ICON_SPEC@", "({})")
-            elif label.endswith(("/display-wallpaper/MonitorsPage.qml", "/notification-polish/NotifPopup.qml")):
-                source = source.replace("};", "}\n")
-            elif label == "source/modules/quickintosh/ipc.qml":
-                source = "import QtQuick\nItem {\n" + source + "\n}"
             with tempfile.TemporaryDirectory() as directory:
-                target = path
-                if source.encode() != data:
-                    target = Path(directory) / path.name
-                    target.write_text(source)
-                    entry["template"] = True
-                output = subprocess.run([dom, "-D", "none", "-d", "-f", FILTER, str(target)],
+                output = subprocess.run([dom, "-D", "none", "-d", "-f", FILTER, str(path)],
                                         capture_output=True, timeout=30, check=True)
                 document = json.loads(output.stdout)["currentItem"]
                 if not document["isValid"]:
@@ -76,7 +60,7 @@ def inspect_file(path, label, dom):
                         raise ValueError("invalid QML")
                     compiler = Path(shutil.which(dom) or dom).parent.parent / "libexec/qmlcachegen"
                     subprocess.run([str(compiler), "-o", str(Path(directory) / "check.qmlc"),
-                                    str(target)], capture_output=True,
+                                    str(path)], capture_output=True,
                                    timeout=30, check=True)
                     entry["verified_by"] = "qmlcachegen"
                 entry.update(parser="qmldom", symbols=list(elements(document["components"])))
@@ -101,7 +85,7 @@ def files(bundle):
             if file.suffix[1:] in SUFFIXES and file.is_file():
                 yield file, "installed/" + str(file.relative_to(bundle))
     tracked = subprocess.check_output(["git", "ls-files", "-z", "--", "arch", "installer",
-        "modules", "nix", "packages", "scripts", "profiles", "flake.nix"], cwd=ROOT)
+        "modules", "nix", "packages", "scripts", "shell", "profiles", "flake.nix"], cwd=ROOT)
     for name in tracked.decode().split("\0"):
         path = ROOT / name
         if path.suffix[1:] in SUFFIXES:

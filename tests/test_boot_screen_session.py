@@ -38,7 +38,7 @@ class BootReadiness(unittest.TestCase):
 
         if not qml.QS:
             self.skipTest("Set QUICKINTOSH_TEST_QS to run QML")
-        source = (qml.ROOT / "modules/quickintosh/boot-ready.py").read_text()
+        source = (qml.ROOT / "shell/src/shell.qml").read_text()
         logic = source.split("    readonly property bool dockReady:", 1)[1].split("    Process {", 1)[0]
         for outcome in ("dock.active = true", "dockEnabled = false", "lockScreen.locked = true"):
             with self.subTest(outcome=outcome), tempfile.TemporaryDirectory() as tmp:

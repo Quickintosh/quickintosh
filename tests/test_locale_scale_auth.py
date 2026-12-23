@@ -14,7 +14,7 @@ def load(name,path):
     return module
 
 scale=load('interface_scale',ROOT/'modules/quickintosh/interface-scale.py')
-auth=load('arch_host_pam',ROOT/'modules/quickintosh/arch-pam.py')
+auth=load('arch_host_pam',ROOT/'shell/src/tools/arch-pam.py')
 
 class InterfaceScale(unittest.TestCase):
     def test_safe_default_and_allowed_values(self):
@@ -30,7 +30,7 @@ class InterfaceScale(unittest.TestCase):
 
 class Portuguese(unittest.TestCase):
     def test_core_labels_and_placeholders(self):
-        table=dict(line.split('|',1) for line in (ROOT/'modules/quickintosh/i18n/pt-BR.txt').read_text().splitlines() if '|' in line)
+        table=json.loads((ROOT/'shell/src/assets/i18n/pt_BR.json').read_text())
         for english in ['Settings','Language & Region','Shell Scale','Wrong Password','Control Center','Notifications','Dynamic Island','Wallpaper','Copy','Move to Trash']:
             self.assertIn(english,table)
             self.assertNotEqual(table[english],english)

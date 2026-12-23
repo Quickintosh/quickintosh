@@ -29,7 +29,7 @@ class FinderSidebar(unittest.TestCase):
                 subprocess.run([sys.executable, '-c',
                     "import runpy,sys; runpy.run_path(sys.argv[1])['restore_sidebar'](True)",
                     str(PROFILE), 'noop'], cwd=PROFILE.parent,
-                    env=dict(os.environ, HOME=temp, XDG_CONFIG_HOME=str(config)), check=True)
+                    env=dict(os.environ, HOME=temp, PYTHONPATH=str(PROFILE.parents[2]/'shell/src'), XDG_CONFIG_HOME=str(config)), check=True)
             enter()
             expected = [(home/name).as_uri() for name in names]
             expected[1] += ' Custom'

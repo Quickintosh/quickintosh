@@ -1,5 +1,5 @@
 import {test} from 'node:test';import assert from 'node:assert/strict';
-import {cleanAnswer,answerRuns,renderAnswerInto} from '../modules/quickintosh/intelligence/answer-renderer.js';
+import {cleanAnswer,answerRuns,renderAnswerInto} from '../shell/src/intelligence/answer-renderer.js';
 test('website citation and URL controls never appear as private-use glyphs or reference IDs',()=>{
  const raw='O **Quickintosh** está em urlhttps://github.com/Quickintosh/quickintosh. Veja citeturn703791view1';
  const clean=cleanAnswer(raw);assert.ok(!/[\uE200-\uE20F]/.test(clean));assert.ok(!clean.includes('turn703791'));assert.ok(clean.includes('https://github.com/Quickintosh/quickintosh'));

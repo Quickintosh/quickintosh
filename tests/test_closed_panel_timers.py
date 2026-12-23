@@ -8,7 +8,7 @@ ROOT=Path(__file__).resolve().parents[1]
 @unittest.skipUnless(qml.QS,'Set QUICKINTOSH_TEST_QS')
 class ClosedPanels(unittest.TestCase):
  def test_calendar_reads_only_while_its_window_is_open(self):
-  text=(ROOT/'modules/quickintosh/island-shelf/ShelfCalendar.qml').read_text()
+  text=(ROOT/'shell/src/island-shelf/ShelfCalendar.qml').read_text()
   lines=[l for l in text.splitlines() if re.match(r' (readonly property bool shown:|onShownChanged:|onVisibleChanged:|Timer\{interval:\d+;repeat:true)',l)]
   with tempfile.TemporaryDirectory() as directory:
    output=qml.Interface.run_qml(self,directory,'''import QtQuick
@@ -38,7 +38,7 @@ Scope{
   self.assertIn('OPENED 1 1',output)
 
  def test_wifi_switch_follows_signals_without_polling(self):
-  source=(ROOT/'modules/quickintosh/wifi/state.qml.inc').read_text()
+  source=(ROOT/'shell/src/services/NetworkManager.qml').read_text()
   block=source[source.index('    Process {\n        id: radioEvents'):source.index('    readonly property bool wifiEnabled:')]
   with tempfile.TemporaryDirectory() as directory:
    root=Path(directory)

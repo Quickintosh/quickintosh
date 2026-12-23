@@ -4,7 +4,7 @@ from pathlib import Path
 
 def main():
  base=Path(tempfile.mkdtemp(prefix='qi-cloud-live-'));home=base/'home';home.mkdir();runtime=base/'run';runtime.mkdir(mode=0o700)
- source=Path(__file__).resolve().parents[1]/'modules/quickintosh/cloud-drives/cloud.py';rclone=os.environ['QUICKINTOSH_TEST_RCLONE']
+ source=Path(__file__).resolve().parents[1]/'shell/src/settingsapp/cloud.py';rclone=os.environ['QUICKINTOSH_TEST_RCLONE']
  launcher=base/'quickintosh-cloud';launcher.write_text('#!/bin/sh\nexec '+subprocess.check_output(['which','python3'],text=True).strip()+' '+str(source)+' "$@"\n');launcher.chmod(0o700)
  os.environ.update(HOME=str(home),XDG_CONFIG_HOME=str(home/'.config'),XDG_STATE_HOME=str(home/'.local/state'),XDG_CACHE_HOME=str(home/'.cache'),XDG_RUNTIME_DIR=str(runtime),QUICKINTOSH_RCLONE=rclone,QUICKINTOSH_CLOUD_COMMAND=str(launcher),QUICKINTOSH_CLOUD_NO_SYSTEMD='1')
  with socket.socket() as s:s.bind(('127.0.0.1',0));port=s.getsockname()[1]

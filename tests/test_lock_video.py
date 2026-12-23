@@ -7,7 +7,7 @@ import tempfile
 import unittest
 
 ROOT=Path(__file__).resolve().parents[1]
-spec=importlib.util.spec_from_file_location('poster',ROOT/'modules/quickintosh/lock-video/poster.py')
+spec=importlib.util.spec_from_file_location('poster',ROOT/'shell/src/tools/lock-video-poster.py')
 poster=importlib.util.module_from_spec(spec);spec.loader.exec_module(poster)
 
 @unittest.skipUnless(shutil.which('ffmpeg'),'ffmpeg required')

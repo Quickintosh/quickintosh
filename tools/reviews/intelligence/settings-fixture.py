@@ -15,11 +15,8 @@ if os.environ.get('QUICKINTOSH_REVIEW_CONTROL_SOURCE'):
         (root/directory).unlink();shutil.copytree(source/directory,root/directory)
         for entry in (root/directory).rglob('*'):
             if not entry.is_symlink():entry.chmod(0o755 if entry.is_dir() else 0o644)
-    (root/'services/IntelligenceState.qml').write_text((own/'IntelligenceState.qml').read_text().replace('@PYTHON@',json.dumps(os.environ['QUICKINTOSH_TEST_PYSIDE'])))
-    page=root/'ui/settings/pages/AiSettingsPage.qml';old=page.read_text();begin=old.index(" SettingsCard{title:I18n.tr('ChatGPT Account')");end=old.index(" readonly property var providers:",begin) if " readonly property var providers:" in old[begin:] else -1
-    # New card block precedes the original provider cards; replace by boundaries.
-    boundary=old.index("\n SettingsCard",old.index('id:intelligenceDeleteChat',begin)) if 'id:intelligenceDeleteChat' in old else -1
-    if boundary>begin:page.write_text(old[:begin]+(own/'Settings.qml.inc').read_text()+old[boundary:])
+    (root/'services/IntelligenceState.qml').write_text((own.parent/'services/IntelligenceState.qml').read_text().replace('"@@activityMonitorPython@@/bin/python3"',json.dumps(os.environ['QUICKINTOSH_TEST_PYSIDE'])))
+    shutil.copyfile(own.parent/'ui/settings/pages/AiSettingsPage.qml',root/'ui/settings/pages/AiSettingsPage.qml')
 page=root/'ui/settings/pages/AiSettingsPage.qml'
 # Expose only references inside the isolated copy, leaving production layout intact.
 if (root/'ui').is_symlink():

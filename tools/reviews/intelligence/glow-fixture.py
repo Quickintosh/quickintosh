@@ -2,9 +2,9 @@
 import os,json,subprocess,time,shutil
 from pathlib import Path
 r=Path(os.environ['QUICKINTOSH_REVIEW_DIR']);own=Path(os.environ['QUICKINTOSH_REVIEW_SOURCE']);root=r/'glow-review';(root/'services').mkdir(parents=True);(root/'components').mkdir();(root/'intelligence').mkdir()
-if (own.parent/'components/qmldir').exists():assert 'IntelligenceEdgeGlow IntelligenceEdgeGlow.qml' in (own.parent/'components/qmldir').read_text(),'Glow is not registered in the production module'
-shutil.copyfile(own/'IntelligenceEdgeGlow.qml',root/'components/IntelligenceEdgeGlow.qml')
-expectedLayers=1 if 'id:overlay' in (own/'IntelligenceEdgeGlow.qml').read_text() else 4
+assert 'IntelligenceEdgeGlow IntelligenceEdgeGlow.qml' in (own.parent/'components/qmldir').read_text(),'Glow is not registered in the production module'
+shutil.copyfile(own.parent/'components/IntelligenceEdgeGlow.qml',root/'components/IntelligenceEdgeGlow.qml')
+expectedLayers=1 if 'id:overlay' in (own.parent/'components/IntelligenceEdgeGlow.qml').read_text() else 4
 assert (own/'edge-glow.frag.qsb').is_file(),'Production glow shader is missing'
 shutil.copyfile(own/'edge-glow.frag.qsb',root/'intelligence/edge-glow.frag.qsb')
 (root/'components/qmldir').write_text('module qs.components\nIntelligenceEdgeGlow IntelligenceEdgeGlow.qml\n')
@@ -12,7 +12,7 @@ shutil.copyfile(own/'edge-glow.frag.qsb',root/'intelligence/edge-glow.frag.qsb')
 stress=os.environ.get('QUICKINTOSH_REVIEW_GLOW_STRESS')=='1'
 (root/'services/IntelligenceState.qml').write_text('pragma Singleton\nimport QtQuick\nQtObject{property var features:({edgeGlow:true,edgeDuration:1600,edgeIntensity:.8})}')
 if os.environ.get('QUICKINTOSH_REVIEW_GLOW_BOOT')=='1':
- text=(own/'IntelligencePopupState.qml').read_text().replace('@PYTHON@',json.dumps(os.environ['QUICKINTOSH_TEST_PYSIDE']))
+ text=(own.parent/'services/IntelligencePopupState.qml').read_text().replace('"@@activityMonitorPython@@/bin/python3"',json.dumps(os.environ['QUICKINTOSH_TEST_PYSIDE']))
  (root/'services/IntelligencePopupState.qml').write_text(text)
  shutil.copyfile(own/'popup_state_init.py',root/'intelligence/popup_state_init.py')
 else:(root/'services/IntelligencePopupState.qml').write_text('pragma Singleton\nimport QtQuick\nQtObject{property bool opened:false}')

@@ -12,7 +12,7 @@ import unittest
 from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[1]
-THEMING = ROOT/'modules/quickintosh/theming'
+THEMING = ROOT/'shell/src/theming'
 
 
 class PaletteHook(unittest.TestCase):

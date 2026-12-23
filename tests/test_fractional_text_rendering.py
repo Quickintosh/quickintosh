@@ -13,15 +13,15 @@ import tempfile
 import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
-UPSTREAM = ROOT/'upstream/quickintosh'
-CFTEXT = UPSTREAM/'components/CFText.qml'
-PANELS = {
-    'ui/topbar/statusarea/controlcenter/panels/CCWifiPanel.qml': UPSTREAM,
-    'ui/topbar/statusarea/controlcenter/panels/CCBluetoothPanel.qml': UPSTREAM,
-    'ui/topbar/statusarea/battery/BatteryPanel.qml': UPSTREAM,
-    'ui/topbar/statusarea/volume/VolumePanel.qml': UPSTREAM,
-    'EthernetPanel.qml': ROOT/'modules/quickintosh/ethernet',
-}
+SHELL = ROOT/'shell/src'
+CFTEXT = SHELL/'components/CFText.qml'
+PANELS = [
+    'ui/topbar/statusarea/controlcenter/panels/CCWifiPanel.qml',
+    'ui/topbar/statusarea/controlcenter/panels/CCBluetoothPanel.qml',
+    'ui/topbar/statusarea/battery/BatteryPanel.qml',
+    'ui/topbar/statusarea/volume/VolumePanel.qml',
+    'ui/topbar/statusarea/controlcenter/panels/EthernetPanel.qml',
+]
 POLICY = re.compile(r'Math\.abs\((\w+)\s*-\s*Math\.round\(\1\)\)\s*<\s*0?\.01\s*\?\s*Text\.NativeRendering\s*:\s*Text\.QtRendering')
 RUNNER = os.environ.get('QUICKINTOSH_TEST_QML') or shutil.which('qml6') or next(
     (p for p in ['/usr/lib/qt6/bin/qml'] if Path(p).is_file()), None)
@@ -39,18 +39,18 @@ class SharedPolicy(unittest.TestCase):
         self.assertTrue(POLICY.search(text), text)
         self.assertIn('renderTypeQuality: Text.VeryHighRenderTypeQuality', text)
 
-    def check_panels(self, base_for):
-        for name, base in base_for.items():
+    def check_panels(self, base):
+        for name in PANELS:
             path = base/name
             for value in render_types(path.read_text()):
                 # Every explicit choice must follow the shared pixel-ratio policy.
                 self.assertTrue(POLICY.search(value), (str(path), value))
 
     def test_status_popovers_follow_pixel_ratio_policy(self):
-        self.check_panels(PANELS)
+        self.check_panels(SHELL)
 
     def test_ethernet_panel_inherits_shared_policy(self):
-        text = (ROOT/'modules/quickintosh/ethernet/EthernetPanel.qml').read_text()
+        text = (SHELL/'ui/topbar/statusarea/controlcenter/panels/EthernetPanel.qml').read_text()
         self.assertNotIn('Text.QtRendering', text)
         self.assertIn('textFormat: Text.PlainText', text)
 
@@ -58,8 +58,7 @@ class SharedPolicy(unittest.TestCase):
     def test_assembled_status_popovers(self):
         source = Path(os.environ['QUICKINTOSH_TEST_SOURCE'])
         self.assertTrue(POLICY.search((source/'components/CFText.qml').read_text()))
-        panels = {name if '/' in name else 'ui/topbar/statusarea/controlcenter/panels/'+name: source for name in PANELS}
-        self.check_panels(panels)
+        self.check_panels(source)
 
 
 @unittest.skipUnless(RUNNER, 'requires a Qt Quick runtime')

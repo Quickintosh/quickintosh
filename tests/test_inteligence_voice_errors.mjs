@@ -1,6 +1,6 @@
 import {test} from 'node:test';import assert from 'node:assert/strict';
-import {createService} from '../modules/quickintosh/intelligence/server.mjs';
-const {ChatGPTRealtimeAppServerSession}=await import('../modules/quickintosh/intelligence/vendor/server/src/realtime-app-server.ts');
+import {createService} from '../shell/src/intelligence/server.mjs';
+const {ChatGPTRealtimeAppServerSession}=await import('../shell/src/intelligence/vendor/server/src/realtime-app-server.ts');
 for(const [message,code] of [['You have hit your usage limit. private account detail','usage_limit_reached'],['Token revoked','authentication_required'],['Unexpected upstream failure','voice_unavailable']])test('realtime rejection cancels SDP wait: '+code,async()=>{
  const session=new ChatGPTRealtimeAppServerSession({tokens:{accessToken:'fixture',accountId:'fixture'},tools:[],executeTool:async()=>({output:{}})});
  const pending=session.waitForNotification('thread/realtime/sdp',30000);

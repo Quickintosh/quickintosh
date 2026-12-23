@@ -2,7 +2,7 @@
 from pathlib import Path
 import importlib.util,json,os,subprocess,sys,unittest
 from unittest.mock import patch
-SOURCE=Path(__file__).parents[1]/'modules/quickintosh/island-shelf/awake_inhibit.py'
+SOURCE=Path(__file__).parents[1]/'shell/src/island-shelf/awake_inhibit.py'
 spec=importlib.util.spec_from_file_location('awake_inhibit',SOURCE);mod=importlib.util.module_from_spec(spec);spec.loader.exec_module(mod)
 class InhibitTest(unittest.TestCase):
  def setUp(self):self.r,self.w=os.pipe();self.addCleanup(os.close,self.w);self.owner=mod.Inhibitor(lambda:os.dup(self.r));self.addCleanup(self.owner.close);self.addCleanup(os.close,self.r)

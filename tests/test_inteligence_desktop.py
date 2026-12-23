@@ -1,7 +1,7 @@
 import unittest,tempfile,os,json,time,importlib.util,sys
 from pathlib import Path
 from unittest.mock import patch
-SOURCE=Path(__file__).resolve().parents[1]/'modules/quickintosh/intelligence/harness/desktop_mcp.py'
+SOURCE=Path(__file__).resolve().parents[1]/'shell/src/intelligence/harness/desktop_mcp.py'
 class Desktop(unittest.TestCase):
  def setUp(self):
   self.tmp=tempfile.TemporaryDirectory();self.root=Path(self.tmp.name)

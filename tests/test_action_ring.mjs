@@ -4,7 +4,7 @@ import {readFileSync} from 'node:fs'
 import vm from 'node:vm'
 
 const geometry = {}
-vm.runInNewContext(readFileSync(new URL('../modules/quickintosh/island-shelf/RingGeometry.js', import.meta.url), 'utf8'), geometry)
+vm.runInNewContext(readFileSync(new URL('../shell/src/island-shelf/RingGeometry.js', import.meta.url), 'utf8'), geometry)
 test('all visible slots select clockwise from north', () => {
     for (let count=1; count<=3; count++) {
         for (let index=0; index<count*6; index++) {

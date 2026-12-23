@@ -46,7 +46,7 @@ class Wallpapers(unittest.TestCase):
         return data['wallpaper']
 
     def test_installer_seeds_and_keeps_animated_wallpaper(self):
-        assets = ROOT/'modules/quickintosh/wallpapers'
+        assets = ROOT/'shell/src/assets/wallpapers'
         files = ['1760340810.jpg', '1760340810.mp4']
         for name in files:
             (self.new/'wallpapers'/name).symlink_to(assets/name)
@@ -112,7 +112,7 @@ class Wallpapers(unittest.TestCase):
 
     @unittest.skipUnless(shutil.which('node'), 'node required')
     def test_settings_still_marks_the_kept_wallpaper(self):
-        qml = (ROOT/'modules/quickintosh/display-wallpaper/WallpaperSettings.qml').read_text()
+        qml = (ROOT/'shell/src/services/WallpaperSettings.qml').read_text()
         functions = re.findall(r'^ (function (?:bundledName|sameWallpaper)\(.*)$', qml, re.M)
         self.assertEqual(len(functions), 2)
         store = '/nix/store/hash-quickintosh-source-1/assets/'
@@ -125,7 +125,7 @@ class Wallpapers(unittest.TestCase):
         result = json.loads(subprocess.check_output(['node', '-e', script], text=True))
         self.assertEqual(result, [c[2] for c in cases])
         self.assertIn('WallpaperSettings.sameWallpaper(root.currentPath,p.path)',
-                      (ROOT/'modules/quickintosh/engine/WallpaperPage.qml').read_text())
+                      (ROOT/'shell/src/ui/settings/pages/WallpaperPage.qml').read_text())
 
 
 class Login(unittest.TestCase):

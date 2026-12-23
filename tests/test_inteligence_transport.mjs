@@ -1,5 +1,5 @@
 import {test} from 'node:test';import assert from 'node:assert/strict';
-import {installedClientVersion,publicModels,publicFailure,accountFetch} from '../modules/quickintosh/intelligence/transport.mjs';
+import {installedClientVersion,publicModels,publicFailure,accountFetch} from '../shell/src/intelligence/transport.mjs';
 test('uses installed CLI version and excludes internal-only models',()=>{
  assert.match(installedClientVersion(),/^\d+\.\d+\.\d+$/);
  const raw={models:[{slug:'internal-reserve',visibility:'hide'},{slug:'codex-auto-review',visibility:'hide'},{slug:'public-model',visibility:'list',supported_in_api:true},{slug:'not-supported',visibility:'list',supported_in_api:false}]};

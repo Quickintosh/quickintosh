@@ -1,22 +1,21 @@
-"""Settings transforms preserve routes and actions while fixing layout ownership."""
-import importlib.util,os,re,unittest
+"""Island settings keep their actions, and a late reply cannot show an error on another page."""
+import unittest
 from pathlib import Path
-spec=importlib.util.spec_from_file_location('audit',Path(__file__).parents[1]/'modules/quickintosh/island-shelf/settings_audit.py');audit=importlib.util.module_from_spec(spec);spec.loader.exec_module(audit)
-BASE=Path(os.environ.get("QI_SETTINGS_BASE_SOURCE","/nix/store/3f39p07cv6iny38szjbkcy2h9j1vsrl9-quickintosh-source-reference-shelf"))
-@unittest.skipUnless(BASE.exists(),"Set QI_SETTINGS_BASE_SOURCE to the pre-audit assembled source")
+SHELL=Path(__file__).resolve().parents[1]/'shell/src'
 class AuditStructure(unittest.TestCase):
  def test_island_keeps_existing_actions_and_groups(self):
-  before=(BASE/'ui/settings/pages/RosaPage.qml').read_text()
-  after=audit.island_page(before)
-  for expression in re.findall(r'(?:Rosa\.IslandConfig\.setStyle\([^\n]+|SettingsPreferences\.[\w.]+)',before):self.assertIn(expression,after)
-  for section in ['Shape & Material','Navigation & Favorites','Contextual Icons','Calls & Privacy','Advanced']:self.assertIn(section,after)
-  self.assertIn('root.advancedOptions ? Rosa.IslandConfig.groups:[]',after)
-  self.assertIn('["auto","focus","minimized"]',after)
+  page=(SHELL/'ui/settings/pages/RosaPage.qml').read_text()
+  for key in ['commandShowClock','commandShowMedia','idleAutoHide','idleHideSeconds','mediaColorMode','mediaCustomColor','mediaGradientCustom','mediaGradientEnd','mediaGradient','privacy','reserveClockSpace','voiceClassic','voiceDuration','voiceLayout','workspaceIndicators']:
+   self.assertIn('Rosa.IslandConfig.setStyle("'+key+'"',page)
+  self.assertIn('SettingsPreferences.focus.autoDndSharing',page)
+  for section in ['Shape & Material','Navigation & Favorites','Contextual Icons','Calls & Privacy','Advanced']:self.assertIn('I18n.tr("'+section+'")',page)
+  self.assertIn('root.advancedOptions ? Rosa.IslandConfig.groups:[]',page)
+  self.assertIn('["auto","focus","minimized"]',page)
  def test_late_query_error_is_scoped_to_page(self):
-  original=(BASE/'services/SettingsState.qml').read_text();after=audit.error_scope(original)
-  self.assertIn('epoch:pageEpoch',after);self.assertIn("request.kind==='action' || request.epoch===root.pageEpoch",after)
-  self.assertIn("root.error=event.message",after)
+  state=(SHELL/'services/SettingsState.qml').read_text()
+  self.assertIn('epoch:pageEpoch',state);self.assertIn("request.kind==='action' || request.epoch===root.pageEpoch",state)
+  self.assertIn('root.failed(request?.name || event.name || \'\',event.message)',state)
  def test_paths_keep_action_and_dialog(self):
-  source=(Path(__file__).resolve().parents[1]/'modules/quickintosh/settings-review/SettingsPathRow.qml').read_text();after=audit.path_row(source)
-  self.assertEqual(source.count('root.edited('),after.count('root.edited('));self.assertIn('FolderDialog',after);self.assertNotIn('Layout.maximumWidth:root.width*.47',after)
+  row=(SHELL/'settingsapp/SettingsPathRow.qml').read_text()
+  self.assertIn('root.edited(',row);self.assertIn('FolderDialog',row);self.assertNotIn('Layout.maximumWidth:root.width*.47',row)
 if __name__=='__main__':unittest.main()

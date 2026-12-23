@@ -1,5 +1,5 @@
 import json,os,pathlib,subprocess,sys,tempfile,unittest
-SCRIPT=pathlib.Path(__file__).resolve().parents[1]/'modules/quickintosh/intelligence/harness/observe.py'
+SCRIPT=pathlib.Path(__file__).resolve().parents[1]/'shell/src/intelligence/harness/observe.py'
 class ObserveTest(unittest.TestCase):
  def test_xdg_folder_count_is_exact_and_ignores_hidden_items(self):
   with tempfile.TemporaryDirectory() as tmp:

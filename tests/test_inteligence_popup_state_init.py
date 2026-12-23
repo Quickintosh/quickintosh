@@ -1,6 +1,6 @@
 import importlib.util,tempfile,unittest,json
 from pathlib import Path
-spec=importlib.util.spec_from_file_location('init',Path(__file__).resolve().parents[1]/'modules/quickintosh/intelligence/popup_state_init.py');module=importlib.util.module_from_spec(spec);spec.loader.exec_module(module)
+spec=importlib.util.spec_from_file_location('init',Path(__file__).resolve().parents[1]/'shell/src/intelligence/popup_state_init.py');module=importlib.util.module_from_spec(spec);spec.loader.exec_module(module)
 class PopupState(unittest.TestCase):
  def test_clean_boot_creates_state_and_preserves_running_popup(self):
   with tempfile.TemporaryDirectory() as root:

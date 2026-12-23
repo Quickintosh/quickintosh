@@ -3,7 +3,7 @@ import json,sys,tempfile,unittest
 from pathlib import Path
 from unittest.mock import patch
 from types import SimpleNamespace
-sys.path.insert(0,str(Path(__file__).parents[1]/'modules/quickintosh/island-shelf'))
+sys.path.insert(0,str(Path(__file__).parents[1]/'shell/src/island-shelf'))
 from spotify_flatpak import prepare,register
 class FlatpakCompanion(unittest.TestCase):
  def test_atomic_private_assets_no_profile_copy_idempotence_and_update(self):

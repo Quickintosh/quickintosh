@@ -11,7 +11,7 @@ import tempfile
 import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0,str(ROOT/'modules/quickintosh/island-shelf'))
+sys.path.insert(0,str(ROOT/'shell/src/island-shelf'))
 import youtube_thumbnail as youtube
 
 

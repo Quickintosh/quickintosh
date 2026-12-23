@@ -8,30 +8,20 @@ import unittest
 import test_qml_interface as qml
 
 SOURCE=os.environ.get('QUICKINTOSH_TEST_SOURCE','')
-ROOT=Path(__file__).resolve().parents[1]
-MODULES=ROOT/'modules/quickintosh'
+SHELL=Path(__file__).resolve().parents[1]/'shell/src'
 
 class Sources(unittest.TestCase):
-    def test_placement_pass_runs_after_the_last_widget_state_rewrite(self):
-        nix=(ROOT/'modules/rice.nix').read_text()
-        tahoe=nix.index('${./quickintosh/tahoe-ui}/integrate.py $out')
-        placement=nix.index('${./quickintosh/widgets/placement}/integrate.py $out')
-        self.assertGreater(placement,tahoe)
-
     def test_widgets_settings_offer_a_localized_grid_choice(self):
-        page=(MODULES/'settings-organization/WidgetsPage.qml').read_text()
+        page=(SHELL/'ui/settings/pages/WidgetsPage.qml').read_text()
         row=next(line for line in page.splitlines() if "I18n.tr('Placement Grid')" in line)
         self.assertIn("kind:'choice'",row)
         self.assertIn("choices:['Coarse','Fine','Finer']",row)
         self.assertIn("['coarse','fine','finer']",row)
         self.assertIn('WidgetState.widgetGrid',row)
-        authored={}
-        for line in (MODULES/'localization/authored.tsv').read_text().splitlines():
-            if line and not line.startswith('#'):
-                key,pt,es=line.split('|');authored[key]=(pt,es)
-        for key in ['Placement Grid','Coarse','Fine','Finer']:
-            self.assertIn(key,authored)
-            self.assertTrue(all(authored[key]),key)
+        for language in ('pt_BR','es'):
+            catalog=json.loads((SHELL/f'assets/i18n/{language}.json').read_text())
+            for key in ['Placement Grid','Coarse','Fine','Finer']:
+                self.assertTrue(catalog.get(key),(language,key))
 
 @unittest.skipUnless(qml.QS and SOURCE,'Set QUICKINTOSH_TEST_SOURCE to a built shell and QUICKINTOSH_TEST_QS')
 class GridPrecision(unittest.TestCase):

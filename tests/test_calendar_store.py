@@ -2,7 +2,7 @@
 from pathlib import Path
 from datetime import date
 import sys,tempfile,unittest
-sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'modules/quickintosh/island-shelf'))
+sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'shell/src/island-shelf'))
 from calendar_store import CalendarStore
 class CalendarTests(unittest.TestCase):
  def setUp(self):self.tmp=tempfile.TemporaryDirectory();self.store=CalendarStore(self.tmp.name)

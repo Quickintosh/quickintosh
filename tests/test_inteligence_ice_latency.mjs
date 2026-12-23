@@ -1,6 +1,6 @@
 import {test} from 'node:test';import assert from 'node:assert/strict';import {performance} from 'node:perf_hooks';
-import '../modules/quickintosh/intelligence/server.mjs';
-const {connectChatGPTRealtime}=await import('../modules/quickintosh/intelligence/vendor/core/src/realtime-browser.ts');
+import '../shell/src/intelligence/server.mjs';
+const {connectChatGPTRealtime}=await import('../shell/src/intelligence/vendor/core/src/realtime-browser.ts');
 test('signaling starts at first usable candidate, without waiting on remaining interfaces',async()=>{
  const timers=[];let signaledAt=0;const start=performance.now();
  class Peer extends EventTarget{

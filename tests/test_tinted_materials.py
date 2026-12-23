@@ -10,7 +10,7 @@ from unittest.mock import patch
 import numpy as np
 from PIL import Image
 
-DIRECTORY = Path(__file__).resolve().parents[1] / 'modules/quickintosh/layered-icons'
+DIRECTORY = Path(__file__).resolve().parents[1] / 'shell/src/layered-icons'
 sys.path.insert(0, str(DIRECTORY))
 SPEC = importlib.util.spec_from_file_location('materials', DIRECTORY / 'fast-renderer.py')
 renderer = importlib.util.module_from_spec(SPEC)

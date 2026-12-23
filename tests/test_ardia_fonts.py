@@ -9,7 +9,7 @@ from pathlib import Path
 ROOT=Path(__file__).resolve().parents[1]
 SOURCE=(ROOT/'nix/ardia/default.nix').read_text()
 PACKAGE=os.environ.get('QUICKINTOSH_ARDIA_TEST_PACKAGE')
-WIDGET_FONTS=ROOT/'modules/quickintosh/widget-review/fonts'
+WIDGET_FONTS=ROOT/'shell/src/assets/fonts/creative'
 
 class ArdiaFontSource(unittest.TestCase):
     def test_sandbox_replaces_the_inherited_font_configuration(self):

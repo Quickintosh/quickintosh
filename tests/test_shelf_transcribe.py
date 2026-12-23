@@ -7,7 +7,7 @@ import sys
 import tempfile
 import unittest
 
-sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'modules/quickintosh/island-shelf'))
+sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'shell/src/island-shelf'))
 from transcribe_backend import LANGUAGES, Transcriber
 
 
@@ -46,7 +46,7 @@ class TranscribeTests(unittest.TestCase):
             fake=root/'ffmpeg'
             fake.write_text('#!'+sys.executable+'\nimport time\ntime.sleep(60)\n')
             fake.chmod(0o755)
-            script=Path(__file__).resolve().parents[1]/'modules/quickintosh/island-shelf/transcribe_backend.py'
+            script=Path(__file__).resolve().parents[1]/'shell/src/island-shelf/transcribe_backend.py'
             env=dict(os.environ,PATH=str(root)+':'+os.environ['PATH'],QUICKINTOSH_WHISPER_MODEL=str(model),TMPDIR=tmp)
             # Real subprocess also verifies main()'s finally path on a closed pipe.
             whisper=root/'whisper-cli';whisper.symlink_to(fake)

@@ -1,7 +1,7 @@
 from pathlib import Path
 import tempfile,runpy,unittest,os,json
 from unittest.mock import patch
-installer=runpy.run_path(str(Path(__file__).resolve().parents[1]/'modules/quickintosh/voice/install-clients.py'))
+installer=runpy.run_path(str(Path(__file__).resolve().parents[1]/'shell/src/rosa/install-clients.py'))
 class CompanionInstall(unittest.TestCase):
  def official_fixture(self,home,channel='discord'):
   core=home/'.config'/channel/'app-1.2.3/modules/discord_desktop_core-1/discord_desktop_core';core.mkdir(parents=True)

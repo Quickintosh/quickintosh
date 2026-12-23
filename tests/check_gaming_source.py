@@ -1,4 +1,4 @@
-"""Verify late Nix integrators preserved gaming registrations and translations."""
+"""Verify the assembled shell keeps the gaming registrations and translations."""
 from pathlib import Path
 import json
 import re
@@ -44,7 +44,7 @@ for filename, fragments in expected.items():
     for fragment in fragments:
         assert fragment in text, (filename, fragment)
 # Verify every shipped component, including ones only loaded on a rare route.
-# A developer may have added a file without updating the integrator.
+# A developer may have added a file without listing it in shell/gaming.txt.
 unresolved = re.compile(r"@(manager|photos|total|titles|python|gio|toxcore)@")
 services = {"GameMode", "ControllerPower", "Controllers", "ControllerPhotos", "ControllerTimer"}
 direct = {"ControllerBatteries": "ui/widgets/types", "ControllerSettings": "."}

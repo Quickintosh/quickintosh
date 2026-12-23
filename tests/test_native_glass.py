@@ -1,6 +1,6 @@
 from pathlib import Path
 import importlib.util,json,unittest,tempfile,types
-spec=importlib.util.spec_from_file_location('glass',Path(__file__).resolve().parents[1]/'modules/quickintosh/compositor/native_glass.py')
+spec=importlib.util.spec_from_file_location('glass',Path(__file__).resolve().parents[1]/'shell/src/settingsapp/native_glass.py')
 glass=importlib.util.module_from_spec(spec);spec.loader.exec_module(glass)
 class Api:
  @staticmethod
@@ -20,9 +20,9 @@ class GlassTests(unittest.TestCase):
   # The shell can run beside the plugin of the previous version until the next login.
   root=Path(__file__).resolve().parents[1]
   self.assertIn('background_cache=true',(root/'modules/hyprland-lua/hyprland.lua').read_text())
-  for name in ('load-plugin.py','native_glass.py'):
-   self.assertNotRegex((root/'modules/quickintosh/compositor'/name).read_text(),'background_cache *=')
-  self.assertNotIn("background_cache':",(root/'modules/quickintosh/compositor/NativeGlassPage.qml').read_text())
+  for name in ('modules/quickintosh/compositor/load-plugin.py','shell/src/settingsapp/native_glass.py'):
+   self.assertNotRegex((root/name).read_text(),'background_cache *=')
+  self.assertNotIn("background_cache':",(root/'shell/src/settingsapp/NativeGlassPage.qml').read_text())
  def test_background_source_is_typed_and_persistent(self):
   for xray in [False,True]:
    values={'native-glass:windows:xray':xray}

@@ -3,12 +3,12 @@ import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import vm from 'node:vm'
 
-const source = name => readFileSync(new URL('../modules/quickintosh/'+name,import.meta.url),'utf8')
-const dock = source('dock/TahoeDockSurface.qml')
-const wm = source('window-manager/WindowManager.qml')
+const source = name => readFileSync(new URL('../shell/src/'+name,import.meta.url),'utf8')
+const dock = source('tahoedock/TahoeDockSurface.qml')
+const wm = source('services/WindowManager.qml')
 const rank = vm.runInNewContext('('+wm.slice(wm.indexOf('function rank('),wm.indexOf('    property bool macKeys'))+')')
 const Policy = vm.createContext({})
-vm.runInContext(source('dock/DockPolicy.js'),Policy)
+vm.runInContext(source('tahoedock/DockPolicy.js'),Policy)
 function click(instances,clickAction='default',focusedAddress='') {
     const calls = []
     const context = {
@@ -36,7 +36,7 @@ test('unhide without restoring minimized siblings',()=>{
     assert.match(calls[0][1],/unhide\("0xc"\)/)
 })
 test('a filtered utility stays restorable without duplicating an existing Dock item',()=>{
-    const context = {minimizedWindows:[], WindowManager:{rank}, send(){}, appIcon:()=>'/icon',
+    const context = {identitySignature:'', minimizedWindows:[], WindowManager:{rank}, send(){}, appIcon:()=>'/icon',
         clients:[first,last,{address:'0xc',wsName:'1'}].map(w=>({...w,pid:1,workspace:{name:w.wsName}}))}
     const tiles=vm.runInNewContext(dock.slice(dock.indexOf('function identifyClients('),dock.indexOf(' onProcessIdentitiesChanged:'))+
         '\nidentifyClients(clients); ungroupedMinimized([{instances:[clients[0]]}])',context)
@@ -45,7 +45,8 @@ test('a filtered utility stays restorable without duplicating an existing Dock i
 })
 
 test('running icons keep their place when windows are raised, opened or closed',()=>{
-    const order=vm.runInNewContext('('+source('window-manager/DockOrder.qml.inc').trim()+')')
+    const original=source('ui/dock/Dock.qml')
+    const order=vm.runInNewContext('('+original.slice(original.indexOf('function stableOrder('),original.indexOf('    function _rebuildGroupedClients'))+')')
     const plain=value=>Array.from(value)
     assert.deepEqual(plain(order([],['a','b'])),['a','b'])
     assert.deepEqual(plain(order(['a','b'],['b','a'])),['a','b'])

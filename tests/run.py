@@ -21,7 +21,7 @@ import threading
 import time
 
 REPO = Path(__file__).resolve().parents[1]
-PATTERNS = ("tests/**/test_*", "tests/check_*.py", "tests/*_test.lua", "tests/*.test.cjs", "tests/tst_*.qml", "modules/**/test_*")
+PATTERNS = ("tests/**/test_*", "tests/check_*.py", "tests/*_test.lua", "tests/*.test.cjs", "tests/tst_*.qml")
 RUNNERS = {".py": ["python3"], ".cjs": ["node"], ".mjs": ["node"], ".js": ["node"], ".lua": ["lua"], ".qml": ["qmltestrunner", "-input"]}
 # Suites that already bring their own Nix sandbox. They test this checkout, not --bundle or --source.
 NIX_CHECKS = {"checks/gaming": "gaming", "checks/gaming-shell": "gaming-shell"}

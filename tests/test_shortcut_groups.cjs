@@ -3,7 +3,7 @@ const assert = require('node:assert/strict')
 const fs = require('node:fs')
 const vm = require('node:vm')
 const path = require('node:path')
-const script = fs.readFileSync(path.join(__dirname, '../modules/quickintosh/settings/ShortcutGroups.js'), 'utf8')
+const script = fs.readFileSync(path.join(__dirname, '../shell/src/settingsapp/ShortcutGroups.js'), 'utf8')
 const group = vm.runInNewContext(script + '\nsections')
 const rows = [
     {name: 'Command S', key: 'Super+S', editable: true},

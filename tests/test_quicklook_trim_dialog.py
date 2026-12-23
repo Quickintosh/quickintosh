@@ -9,7 +9,7 @@ class TrimDialog(unittest.TestCase):
  def test_portuguese_layout_range_save_cancel_and_empty_media(self):
   with tempfile.TemporaryDirectory() as directory:
    root=Path(directory);services=root/'services';services.mkdir()
-   (root/'TrimDialog.qml').write_bytes((ROOT/'modules/quickintosh/quicklook/TrimDialog.qml').read_bytes())
+   (root/'TrimDialog.qml').write_bytes((ROOT/'shell/src/quicklook/TrimDialog.qml').read_bytes())
    (services/'qmldir').write_text('module qs.services\nsingleton Theme Theme.qml\nsingleton I18n I18n.qml\n')
    (services/'Theme.qml').write_text('pragma Singleton\nimport QtQuick\nQtObject{property bool isLight:false}')
    (services/'I18n.qml').write_text('''pragma Singleton

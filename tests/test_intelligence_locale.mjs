@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import vm from 'node:vm';
-import {uiLanguage,strings,taskLabels,localizeMessage} from '../modules/quickintosh/intelligence/ui-locale.mjs';
-const base=new URL('../modules/quickintosh/intelligence/',import.meta.url);
+import {uiLanguage,strings,taskLabels,localizeMessage} from '../shell/src/intelligence/ui-locale.mjs';
+const base=new URL('../shell/src/intelligence/',import.meta.url);
 for(const [code,expected] of [['pt_BR','pt'],['pt-BR','pt'],['es_ES','es'],['en_US','en'],['auto','en'],['unknown','en']])assert.equal(uiLanguage(code),expected);
 for(const language of ['en','pt','es']){
  assert.deepEqual(Object.keys(strings[language]).sort(),Object.keys(strings.en).sort());

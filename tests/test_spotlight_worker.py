@@ -7,7 +7,7 @@ import unittest
 
 import test_qml_interface as qml
 
-SOURCE = Path(__file__).resolve().parents[1] / 'modules/quickintosh/island-dashboard'
+SOURCE = Path(__file__).resolve().parents[1] / 'shell/src'
 
 
 @unittest.skipUnless(qml.QS, 'Quickshell is required')
@@ -16,9 +16,9 @@ class SpotlightWorker(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
             (root / 'tools').mkdir()
-            shutil.copyfile(SOURCE / 'spotlight_search.py', root / 'tools/spotlight_search.py')
-            component = (SOURCE / 'SpotlightSearch.qml').read_text()
-            (root / 'SpotlightSearch.qml').write_text(component.replace('@PYTHON@', sys.executable))
+            shutil.copyfile(SOURCE / 'tools/spotlight_search.py', root / 'tools/spotlight_search.py')
+            component = (SOURCE / 'ui/topbar/statusarea/spotlight/SpotlightSearch.qml').read_text()
+            (root / 'SpotlightSearch.qml').write_text(component.replace('@@python@@/bin/python3', sys.executable))
             index = root / '.cache/quickintosh/spotlight_file_index.txt'
             index.parent.mkdir(parents=True)
             index.write_text(''.join(f'/home/test/file-{i}.txt\n' for i in range(60000))
@@ -55,7 +55,7 @@ ShellRoot {
 class FilteredIndex(unittest.TestCase):
     def test_filter_before_limit_and_exclude_stale_paths(self):
         import runpy
-        worker = runpy.run_path(str(SOURCE/'spotlight_search.py'))
+        worker = runpy.run_path(str(SOURCE/'tools/spotlight_search.py'))
         with tempfile.TemporaryDirectory() as directory:
             index = Path(directory)/'index'
             index.write_text(''.join(f'/home/test/Café-{i}.txt\n' for i in range(180))

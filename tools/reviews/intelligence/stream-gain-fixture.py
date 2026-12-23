@@ -3,7 +3,7 @@ import importlib.util,json,math,os,struct,subprocess,tempfile,time,wave
 from pathlib import Path
 from PySide6.QtCore import QCoreApplication
 repo=Path(__file__).resolve().parents[3]
-spec=importlib.util.spec_from_file_location('gain',repo/'modules/quickintosh/intelligence/stream_gain.py');module=importlib.util.module_from_spec(spec);spec.loader.exec_module(module)
+spec=importlib.util.spec_from_file_location('gain',repo/'shell/src/intelligence/stream_gain.py');module=importlib.util.module_from_spec(spec);spec.loader.exec_module(module)
 with tempfile.TemporaryDirectory(prefix='qi-private-gain-') as folder:
  root=Path(folder);runtime=root/'runtime';runtime.mkdir(mode=0o700);home=root/'home';home.mkdir()
  env=dict(os.environ,HOME=str(home),XDG_RUNTIME_DIR=str(runtime),XDG_CONFIG_HOME=str(home/'config'),PULSE_SERVER='unix:'+str(root/'pulse.sock'),DBUS_SESSION_BUS_ADDRESS='unix:path=/nonexistent')

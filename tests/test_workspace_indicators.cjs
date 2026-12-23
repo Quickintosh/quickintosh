@@ -3,7 +3,7 @@ const fs=require('node:fs');
 const vm=require('node:vm');
 const path=require('node:path');
 const policy={};vm.createContext(policy);
-vm.runInContext(fs.readFileSync(path.join(__dirname,'../modules/quickintosh/workspace-indicators/WorkspacePolicy.js'),'utf8'),policy);
+vm.runInContext(fs.readFileSync(path.join(__dirname,'../shell/src/island-shelf/WorkspacePolicy.js'),'utf8'),policy);
 const model=(workspaces,current)=>JSON.parse(JSON.stringify(policy.model(workspaces,current)));
 const work=(id,count=1)=>({id,name:String(id),count});
 let rows=model([work(1),work(2),work(3),work(9),work(4,0)],work(9));

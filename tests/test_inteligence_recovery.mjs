@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {mkdtemp,rm} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
-import {createService} from '../modules/quickintosh/intelligence/server.mjs';
+import {createService} from '../shell/src/intelligence/server.mjs';
 const expiry=Math.floor(Date.now()/1000)+3600;
 const jwt=label=>'x.'+Buffer.from(JSON.stringify({exp:expiry,label,'https://api.openai.com/auth':{chatgpt_account_id:'fixture-account'}})).toString('base64url')+'.x';
 for(const canRefresh of [true,false])test(canRefresh?'revoked access token refreshes once for concurrent model requests':'rejected refresh produces a persistent expired state, never an empty model success',async()=>{

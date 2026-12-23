@@ -6,7 +6,7 @@ class Watcher(unittest.TestCase):
   with tempfile.TemporaryDirectory() as folder:
    home=Path(folder);core=home/'.config/discord/app-1.2.3/modules/discord_desktop_core-1/discord_desktop_core';core.mkdir(parents=True)
    entry=core/'index.js';entry.write_text('initial core')
-   source=Path(__file__).resolve().parents[1]/'modules/quickintosh/voice/guard.py';shutil.copy2(source,home/'guard.py')
+   source=Path(__file__).resolve().parents[1]/'shell/src/rosa/guard.py';shutil.copy2(source,home/'guard.py')
    log=home/'calls';(home/'install-clients.py').write_text('from pathlib import Path\np=Path.home()/"calls"\np.write_text((p.read_text() if p.exists() else "")+"repair\\n")\n')
    # Hold the helper open until after the simulated client replacement.
    with (home/'install-clients.py').open('a') as helper:
@@ -25,7 +25,7 @@ class Watcher(unittest.TestCase):
   with tempfile.TemporaryDirectory() as folder:
    home=Path(folder);(home/'.config').mkdir();core=home/'.config/discord/0.0.118/modules/discord_desktop_core'
    entry=core/'index.js'
-   source=Path(__file__).resolve().parents[1]/'modules/quickintosh/voice/guard.py';shutil.copy2(source,home/'guard.py')
+   source=Path(__file__).resolve().parents[1]/'shell/src/rosa/guard.py';shutil.copy2(source,home/'guard.py')
    log=home/'calls';(home/'install-clients.py').write_text('from pathlib import Path\np=Path.home()/"calls"\np.write_text((p.read_text() if p.exists() else "")+"repair\\n")\n')
    app=subprocess.Popen([os.sys.executable,str(home/'guard.py')],env=dict(os.environ,HOME=folder,QI_DISCORD_WATCH_OWNER='1'))
    def count(expected):
@@ -41,7 +41,7 @@ class Watcher(unittest.TestCase):
   with tempfile.TemporaryDirectory() as folder:
    home=Path(folder);root=home/'.local/share/test/clients';resources=root/'v1/resources';resources.mkdir(parents=True)
    archive=resources/'app.asar';archive.write_text('old')
-   source=Path(__file__).resolve().parents[1]/'modules/quickintosh/voice/guard.py';shutil.copy2(source,home/'guard.py')
+   source=Path(__file__).resolve().parents[1]/'shell/src/rosa/guard.py';shutil.copy2(source,home/'guard.py')
    log=home/'calls';(home/'install-clients.py').write_text('from pathlib import Path\np=Path.home()/"calls"\np.write_text((p.read_text() if p.exists() else "")+"repair\\n")\n')
    env=dict(os.environ,HOME=str(home),QI_DISCORD_WATCH_OWNER='1')
    p=subprocess.Popen([os.sys.executable,str(home/'guard.py')],env=env)

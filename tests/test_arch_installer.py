@@ -189,7 +189,7 @@ class Install(unittest.TestCase):
   import shutil
   payload=self.bundle/'discord-repair';payload.mkdir()
   for name in ('guard.py','install-clients.py','main-hook.cjs','electron-menu.cjs','discord-bridge.js'):
-   shutil.copy2(ROOT/'modules/quickintosh/voice'/name,payload/name)
+   shutil.copy2(ROOT/'shell/src/rosa'/name,payload/name)
   shutil.copytree(ROOT/'modules/quickintosh/voice/systemd',payload/'systemd')
   old=self.home/'.local/bin/quickintosh-discord-watch';old.parent.mkdir(parents=True);old.write_text('previous watcher')
   a=mod.Activation(self.home);a.activate(self.bundle)

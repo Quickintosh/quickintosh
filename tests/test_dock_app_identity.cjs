@@ -4,7 +4,7 @@ const path = require('node:path');
 const vm = require('node:vm');
 
 // Execute the actual QML library, removing only its QML-specific pragma.
-const source = fs.readFileSync(path.join(__dirname, '../modules/quickintosh/dock/AppIdentity.js'), 'utf8');
+const source = fs.readFileSync(path.join(__dirname, '../shell/src/tahoedock/AppIdentity.js'), 'utf8');
 const identity = vm.createContext({});
 vm.runInContext(source.replace(/^\.pragma library\r?\n/, ''), identity);
 const { same } = identity;

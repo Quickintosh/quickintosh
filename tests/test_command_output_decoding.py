@@ -37,22 +37,22 @@ class CommandOutputDecoding(unittest.TestCase):
         self.assertIn('�', text)
 
     def test_wired_profile_name(self):
-        wired = load('wired', 'modules/quickintosh/ethernet/wired.py')
+        wired = load('wired', 'shell/src/services/wired.py')
         self.emit(b'GENERAL.DEVICE:eth0\nGENERAL.TYPE:wifi\nGENERAL.STATE:100 (connected)\nGENERAL.CONNECTION:' + INVALID + b'\n')
         self.assertEqual(wired.snapshot()['wifi']['device'], 'eth0')
 
     def test_lock_screen_network_query(self):
-        status = load('lock_network', 'modules/quickintosh/lock-network/status.py')
+        status = load('lock_network', 'shell/src/services/lock-network-status.py')
         self.emit(b'wlan0:wifi:connected:' + INVALID + b'\n')
         self.assertReplaced(status.query(['nmcli', '-t', 'device', 'status']))
 
     def test_hotspot_command(self):
-        hotspot = load('hotspot', 'modules/quickintosh/hotspot/hotspot.py')
+        hotspot = load('hotspot', 'shell/src/services/hotspot.py')
         self.emit(b'uuid:' + INVALID + b'\n')
         self.assertReplaced(hotspot.run(['nmcli', '-t', 'connection', 'show']))
 
     def test_settings_network_command(self):
-        backend = load('settings_backend', 'modules/quickintosh/settings/backend.py')
+        backend = load('settings_backend', 'shell/src/settingsapp/backend.py')
         self.emit(b'uuid:' + INVALID + b':802-11-wireless:wlan0\n')
         self.assertReplaced(backend.run(['nmcli', '-t', 'connection', 'show']))
 

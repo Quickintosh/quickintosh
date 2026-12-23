@@ -3,7 +3,7 @@ const vm = require('node:vm')
 const fs = require('node:fs')
 const path = require('node:path')
 const policy = vm.createContext({})
-vm.runInContext(fs.readFileSync(path.join(__dirname,'../modules/quickintosh/dock/DockPolicy.js'),'utf8'),policy)
+vm.runInContext(fs.readFileSync(path.join(__dirname,'../shell/src/tahoedock/DockPolicy.js'),'utf8'),policy)
 const prefs={innerPadding:8,iconSpacing:3,edgeDistance:4,clickAction:'toggle',clickOverrides:[]}
 for (const room of [600,768,1080,1366,1920,2560,3840]) {
   for (const count of [4,12,25,40]) for (const pad of [4,8,24]) for (const gap of [0,3,20]) {

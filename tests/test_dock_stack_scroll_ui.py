@@ -5,7 +5,7 @@ RUNNER=os.environ.get('QUICKINTOSH_TEST_QMLTESTRUNNER') or shutil.which('qmltest
 @unittest.skipUnless(RUNNER,'qmltestrunner required')
 class StackScroll(unittest.TestCase):
  def test_grid_and_list_gutter(self):
-  source=(Path(__file__).resolve().parents[1]/'modules/quickintosh/dock/DockStack.qml').read_text()
+  source=(Path(__file__).resolve().parents[1]/'shell/src/tahoedock/DockStack.qml').read_text()
   snippets=[]
   for current,next_view in [('gridView','listView'),('listView','fanView')]:
    a=source.index('   Component{\n    id:'+current);b=source.index('   Component{\n    id:'+next_view,a);snippets.append(source[a:b])

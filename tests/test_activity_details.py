@@ -9,7 +9,7 @@ import time
 import unittest
 from unittest.mock import patch
 
-spec=importlib.util.spec_from_file_location('activity',Path(__file__).resolve().parents[1]/'modules/quickintosh/activity/activity.py')
+spec=importlib.util.spec_from_file_location('activity',Path(__file__).resolve().parents[1]/'shell/src/settingsapp/activity.py')
 a=importlib.util.module_from_spec(spec);spec.loader.exec_module(a)
 
 class ActivityTests(unittest.TestCase):

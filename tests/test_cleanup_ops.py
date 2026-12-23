@@ -9,7 +9,7 @@ import time
 import unittest
 from unittest.mock import patch
 
-SOURCE = Path(__file__).resolve().parents[1] / 'modules/quickintosh/island-shelf/cleanup_ops.py'
+SOURCE = Path(__file__).resolve().parents[1] / 'shell/src/island-shelf/cleanup_ops.py'
 spec = importlib.util.spec_from_file_location('cleanup_ops', SOURCE)
 module = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(module)

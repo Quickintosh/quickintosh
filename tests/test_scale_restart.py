@@ -3,7 +3,8 @@ from pathlib import Path
 import re
 import unittest
 
-SOURCE = (Path(__file__).resolve().parents[1] / 'modules/quickintosh/locale-auth-integrate.py').read_text()
+SHELL = Path(__file__).resolve().parents[1] / 'shell/src'
+SOURCE = ''.join(path.read_text() for path in sorted(SHELL.rglob('*.qml')))
 
 
 class ScaleRestart(unittest.TestCase):

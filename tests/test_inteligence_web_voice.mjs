@@ -1,8 +1,8 @@
 import {test} from 'node:test';import assert from 'node:assert/strict';import {mkdtemp,rm,readFile,stat} from 'node:fs/promises';import {join} from 'node:path';import {tmpdir} from 'node:os';
 import {execFile} from 'node:child_process';import {promisify} from 'node:util';
-import {createService} from '../modules/quickintosh/intelligence/server.mjs';
-import {webVoiceSession,signalWebVoice,voices} from '../modules/quickintosh/intelligence/web-voice.mjs';
-import {captionDelta} from '../modules/quickintosh/intelligence/web-captions.js';
+import {createService} from '../shell/src/intelligence/server.mjs';
+import {webVoiceSession,signalWebVoice,voices} from '../shell/src/intelligence/web-voice.mjs';
+import {captionDelta} from '../shell/src/intelligence/web-captions.js';
 test('web voice preserves timezone, maps all nine voices and does not pin a Codex model',()=>{
  for(const voice of voices){const session=webVoiceSession({voice,timezone:'America/Sao_Paulo',timezoneOffsetMinutes:180,language:'pt',model:'codex'});assert.equal(session.timezone_offset_min,180);assert.equal(session.timezone,'America/Sao_Paulo');assert.equal(session.language_code,'pt');assert.equal(session.model_slug,'');assert.equal(session.voice,({arbor:'fathom',sol:'glimmer',spruce:'orbit'})[voice]||voice);assert.deepEqual(session.client_tools,[])}
  assert.equal(webVoiceSession({conversationId:'conversation-id',parentMessageId:'message-id'}).conversation_id,'conversation-id');assert.equal(webVoiceSession({conversationId:'../../bad'}).conversation_id,undefined);
@@ -19,7 +19,7 @@ test('single-account web session is encrypted, capability/origin protected, revo
   assert.equal((await call('realtime/web','POST',{sdp:'v=0\r\n'})).status,401);assert.equal(upstream.length,0);
   assert.equal((await fetch(base+'/api/web-account',{method:'POST',headers:{...headers,origin:'https://example.invalid'},body:JSON.stringify({accessToken:secretToken})})).status,403);
   const logged=await (await call('web-account','POST',{accessToken:secretToken,expires:new Date(Date.now()+3600000).toISOString()})).json();assert.deepEqual(logged,{status:'authenticated',transport:'chatgpt-web',browserReady:false});
-  const cli=await promisify(execFile)('python3',['modules/quickintosh/intelligence/control.py','web-status'],{env:{...process.env,HOME:root,XDG_RUNTIME_DIR:join(root,'runtime')}});assert.equal(JSON.parse(cli.stdout).status,'authenticated');
+  const cli=await promisify(execFile)('python3',['shell/src/intelligence/control.py','web-status'],{env:{...process.env,HOME:root,XDG_RUNTIME_DIR:join(root,'runtime')}});assert.equal(JSON.parse(cli.stdout).status,'authenticated');
   assert.ok(!(await readFile(join(root,'state/web-account.enc'),'utf8')).includes(secretToken));assert.equal((await stat(join(root,'state/web-account.enc'))).mode&0o777,0o600);
   assert.equal((await call('realtime/web','POST',{sdp:'bad'})).status,400);assert.equal(upstream.length,0);
   const answer=await call('realtime/web','POST',{sdp:'v=0\r\n',session:{voice:'arbor'}});assert.equal(answer.status,200);assert.equal(await answer.text(),'v=0\r\n');

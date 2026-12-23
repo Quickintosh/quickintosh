@@ -12,7 +12,7 @@ import subprocess
 import tempfile
 import time
 
-SOURCE=Path(__file__).resolve().parents[1]/'modules/quickintosh/cloud-drives/cloud.py'
+SOURCE=Path(__file__).resolve().parents[1]/'shell/src/settingsapp/cloud.py'
 
 def main():
     base=Path(tempfile.mkdtemp(prefix='qi-cloud-auth-'));(base/'home').mkdir();(base/'run').mkdir(mode=0o700)

@@ -4,7 +4,7 @@ from unittest.mock import patch
 import io,sqlite3,sys,tempfile,unittest
 from pathlib import Path
 from PIL import Image
-sys.path.insert(0,str(Path(__file__).parents[1]/'modules/quickintosh/island-shelf'))
+sys.path.insert(0,str(Path(__file__).parents[1]/'shell/src/island-shelf'))
 from browser_favicon import lookup,profiles,save_png,origin,remote_icon,fetch_origin_icon
 
 def png():

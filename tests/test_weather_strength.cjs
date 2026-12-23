@@ -1,5 +1,5 @@
 const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
-const scope=vm.createContext({});vm.runInContext(fs.readFileSync('modules/quickintosh/personalization/WeatherStrength.js','utf8').replace('.pragma library',''),scope);
+const scope=vm.createContext({});vm.runInContext(fs.readFileSync('shell/src/ui/widgets/types/WeatherStrength.js','utf8').replace('.pragma library',''),scope);
 for(const codes of [[51,53,55],[61,63,65],[80,81,82],[95,96,99]]){
  const values=codes.map(code=>scope.rain(code,code>=95?'storm':'rain'));
  assert(values.every(v=>v>0&&v<=1));assert(values[0]<values[1]&&values[1]<values[2]);

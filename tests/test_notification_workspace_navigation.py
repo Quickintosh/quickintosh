@@ -1,9 +1,10 @@
 """Verify notification workspace routing without changing the user's compositor."""
-import importlib.util,unittest
+import importlib.util,sys,unittest
 from pathlib import Path
 from unittest.mock import patch
 ROOT=Path(__file__).resolve().parents[1]
-spec=importlib.util.spec_from_file_location('notification_navigation',ROOT/'modules/quickintosh/dock/window_navigation.py');nav=importlib.util.module_from_spec(spec);spec.loader.exec_module(nav)
+sys.path.insert(0,str(ROOT/'shell/src/tahoedock'))
+spec=importlib.util.spec_from_file_location('notification_navigation',ROOT/'shell/src/tahoedock/window_navigation.py');nav=importlib.util.module_from_spec(spec);spec.loader.exec_module(nav)
 
 class Navigation(unittest.TestCase):
  def navigate(self,workspace,visible='',active=1,shown_elsewhere=False,address='0xabc'):

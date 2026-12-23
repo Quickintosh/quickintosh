@@ -1,7 +1,7 @@
 """Queue failures must complete the request, including a vanished bus owner."""
 import sys,unittest
 from pathlib import Path
-sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'modules/quickintosh/island-shelf'))
+sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'shell/src/island-shelf'))
 from media_queue import MediaQueue,GLib,Gio
 
 class QueueStates(unittest.TestCase):

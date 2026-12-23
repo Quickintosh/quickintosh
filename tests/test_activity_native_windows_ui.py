@@ -50,7 +50,7 @@ def main():
                    WLR_RENDER_DRM_DEVICE='/dev/dri/renderD128', WLR_LIBINPUT_NO_DEVICES='1',
                    AQ_DRM_DEVICES='/dev/dri/renderD128', AQ_NO_KMS_REQUIRE='1', HYPRLAND_CMD='1',
                    QT_QPA_PLATFORM='wayland', QT_QPA_PLATFORMTHEME='',
-                   QUICKINTOSH_WINDOW_STATE=str(ROOT/'modules/quickintosh/window-controls/window_state.py'),
+                   QUICKINTOSH_WINDOW_STATE=str(ROOT/'shell/src/window-controls/window_state.py'),
                    QUICKINTOSH_TRAFFIC_ASSETS=str(args.traffic_assets),
                    PYTHONPATH=str(args.source/'tahoedock'))
         for key in ['DISPLAY', 'WAYLAND_DISPLAY', 'SWAYSOCK', 'HYPRLAND_INSTANCE_SIGNATURE', 'QUICKINTOSH_CLI', 'LD_PRELOAD',

@@ -1,4 +1,5 @@
 """Clipboard retention, action identity and destination safety with synthetic data."""
+import importlib.util
 import json
 import os
 from pathlib import Path
@@ -9,8 +10,10 @@ import time
 import unittest
 from unittest.mock import patch
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1]/'modules/quickintosh/runtime-efficiency'))
-import clipboard_history as clipboard
+TOOL = Path(__file__).resolve().parents[1]/'shell/src/tools/clipboard-history.py'
+spec = importlib.util.spec_from_file_location('clipboard_history', TOOL)
+clipboard = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(clipboard)
 
 
 class Clipboard(unittest.TestCase):

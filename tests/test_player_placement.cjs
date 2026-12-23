@@ -1,6 +1,6 @@
 const assert=require('node:assert/strict');
 const fs=require('node:fs'),vm=require('node:vm');
-const scope={};vm.createContext(scope);vm.runInContext(fs.readFileSync('modules/quickintosh/island-shelf/PlayerPlacement.js','utf8').replace(/^\.pragma library\s*/,''),scope);
+const scope={};vm.createContext(scope);vm.runInContext(fs.readFileSync('shell/src/island-shelf/PlayerPlacement.js','utf8').replace(/^\.pragma library\s*/,''),scope);
 const monitor={name:'QA',x:320,y:80,width:1920,height:1080,scale:1,reserved:[0,30,0,80]};
 const anchor={screen:'QA',screenWidth:1920,x:390,width:1140,bottom:280};
 let p=scope.plan(anchor,monitor,360,554);assert.equal(p.x,1100);assert.equal(p.y,376);assert.equal(p.height,554);assert.equal(p.y-p.islandBottom,16);

@@ -1,6 +1,6 @@
 const fs=require('fs'),vm=require('vm'),assert=require('assert');
 const scope={};vm.createContext(scope);
-vm.runInContext(fs.readFileSync('modules/quickintosh/layered-icons/IconAliases.js','utf8').replace('.pragma library',''),scope);
+vm.runInContext(fs.readFileSync('shell/src/layered-icons/IconAliases.js','utf8').replace('.pragma library',''),scope);
 const bank={chromium:'chromium-tahoe',anydesk:'anydesk-tahoe',steam:'steam-tahoe','org.gnome.nautilus':'finder-tahoe',settings:'settings-tahoe',nvidia:'nvidia-tahoe'};
 assert.equal(scope.lookup(bank,'file:///icons/org.chromium.Chromium.png','org.chromium.Chromium'),'chromium-tahoe');
 assert.equal(scope.lookup(bank,'image://icon/chromium-browser',''),'chromium-tahoe');
@@ -16,7 +16,7 @@ assert.equal(scope.lookup(bank,'','com.nvidia.UnrelatedApp'),'');
 console.log('13 ICON_ALIAS_CASES_OK');
 
 // Exercise the same lookup as the compiled service with both user choices.
-const service=fs.readFileSync('modules/quickintosh/layered-icons/LayeredIcons.qml','utf8');
+const service=fs.readFileSync('shell/src/services/LayeredIcons.qml','utf8');
 const appearance={classicAppsIcon:false};
 const classic={'app-store':'/Light/App Store.png',bazaar:'/Light/App Store.png',finder:'/Light/Finder.png'};
 const icons={IconAliases:scope,bank:{light:classic,dark:classic,clear:classic},ShellConfig:{options:{appearance}},Quickshell:{shellDir:'/shell'}};

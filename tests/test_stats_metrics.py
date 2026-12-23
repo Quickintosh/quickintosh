@@ -2,7 +2,7 @@
 from pathlib import Path
 from unittest import mock
 import sys,tempfile,unittest,subprocess
-sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'modules/quickintosh/island-shelf'))
+sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'shell/src/island-shelf'))
 import gpu_stats
 from backend import Shelf
 

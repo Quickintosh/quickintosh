@@ -1,5 +1,5 @@
 const fs=require('fs'),vm=require('vm'),assert=require('assert');
-const context=vm.createContext({});vm.runInContext(fs.readFileSync('modules/quickintosh/island-shelf/ActivityPriority.js','utf8').replace('.pragma library',''),context);
+const context=vm.createContext({});vm.runInContext(fs.readFileSync('shell/src/island-shelf/ActivityPriority.js','utf8').replace('.pragma library',''),context);
 const choose=context.choose,ticker={id:'stock-ticker'},sales={id:'sales-ticker'},job={id:'job-build'},alert={id:'stock-alert-123'},sale={id:'sale-event-123'};
 assert.strictEqual(choose([]),null);assert.strictEqual(choose(null),null);
 assert.strictEqual(choose([ticker]),ticker);assert.strictEqual(choose([ticker,job]),job);

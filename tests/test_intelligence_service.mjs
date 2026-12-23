@@ -1,5 +1,5 @@
 import {test} from 'node:test';import assert from 'node:assert/strict';import {mkdtemp,rm,readdir,readFile,stat} from 'node:fs/promises';import {tmpdir} from 'node:os';import {join} from 'node:path';
-import {createService} from '../modules/quickintosh/intelligence/server.mjs';
+import {createService} from '../shell/src/intelligence/server.mjs';
 test('private local service rejects unauthenticated, cross-origin and traversal requests; persistent encrypted sessions',async()=>{
  const root=await mkdtemp(join(tmpdir(),'qi-intelligence-'));let calls=0;
  const fetchImpl=async()=>{calls++;return new Response(JSON.stringify({device_auth_id:'test-device',user_code:'TEST-CODE',interval:5}),{headers:{'content-type':'application/json'}})};
@@ -23,7 +23,7 @@ test('private local service rejects unauthenticated, cross-origin and traversal 
   const loggedOut=await (await fetch(base+'/api/logout',{method:'POST',headers})).json();assert.equal(loggedOut.status,'unauthenticated');
   assert.equal((await (await fetch(base+'/api/session',{headers})).json()).status,'unauthenticated');
   // Stored tokens are the SDK's AES-GCM ciphertext, never a UI payload.
-  const {encryptJson}=await import('../modules/quickintosh/intelligence/vendor/server/src/crypto.ts');
+  const {encryptJson}=await import('../shell/src/intelligence/vendor/server/src/crypto.ts');
   const secret=await readFile(join(root,'state/secret'),'utf8');const cipher=await encryptJson({accessToken:'TEST-ACCESS-NOT-REAL',refreshToken:'TEST-REFRESH-NOT-REAL'},secret);
   await service.store.set('encrypted-test',{tokensCipher:cipher,status:'authenticated'});
   const stored=await readFile(join(root,'state/session-encrypted-test.json'),'utf8');assert.ok(!stored.includes('TEST-ACCESS'));assert.ok(!stored.includes('TEST-REFRESH'));
@@ -80,7 +80,7 @@ test('voice signaling uses the isolated account and closes its app-server sessio
 });
 
 test('conversation clock supplies actual local date and forbids empty promises',async()=>{
- const {conversationInstructions}=await import('../modules/quickintosh/intelligence/server.mjs');
+ const {conversationInstructions}=await import('../shell/src/intelligence/server.mjs');
  const prompt=conversationInstructions(new Date('2026-12-04T12:00:00Z'));
  assert.match(prompt,/4 December 2026/);assert.match(prompt,/timezone:/);
  assert.match(prompt,/No browsing/);assert.match(prompt,/Never promise/);
