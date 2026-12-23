@@ -5,6 +5,7 @@ import assert from 'node:assert/strict'
 import {createHash} from 'node:crypto'
 import {readFileSync, writeFileSync} from 'node:fs'
 import vm from 'node:vm'
+import {library} from './library.mjs'
 
 const fixture = new URL('fixtures/widget-placement.json', import.meta.url)
 const source = name => readFileSync(new URL(`../shell/src/${name}`, import.meta.url), 'utf8')
@@ -19,6 +20,7 @@ function methods(qml, root, context) {
     }
     return root
 }
+const Placement = library('services/WidgetPlacement.js')
 const I18n = {tr:text => text}
 const registry = source('services/WidgetRegistry.qml')
 const WidgetRegistry = methods(registry, {
@@ -32,7 +34,7 @@ function desktopOf({width, height, grid, icons, widgets}) {
         desktop:widgets, notifCenter:[], pendingConfiguration:{}, insertOrigins:{}, galleryDrag:null, resizingId:'', editingId:'',
         cell:153, gap:14, step:167, placementStep:step, desktopOffsetX:4, desktopOffsetY:44, badgeOutset:7, widgetLeft:7,
         areaWidth:width, areaHeight:height, allowCtrlFreePlacement:true, avoidDesktopIcons:!!icons.length
-    }, {WidgetRegistry, DesktopFiles:{layout:icons}, widgetLeft:7, areaWidth:width, areaHeight:height, expireOrigins:{restart() {}}, Date:{now:() => 1}})
+    }, {WidgetRegistry, DesktopFiles:{layout:icons}, Placement, expireOrigins:{restart() {}}, Date:{now:() => 1}})
 }
 
 function random(seed) {
@@ -66,7 +68,7 @@ function digests() {
             const x = (next() * 1.4 - .2) * width, y = (next() * 1.4 - .2) * height, free = next() < .3
             answers.push([state.sizeOf(one), state.sizeOf(one.size), state.desktopSize(one), state.desktopSize(one.size), state.resizeLimits(one),
                 state.widgetX(x, one.customWidth || 153), state.widgetY(y, one.customHeight || 153),
-                state.snap(one, x, y, free), state.freeSlot(state.desktop, id, one), state.nearestFree(state.desktop, id, one, x, y),
+                state.snap(one, x, y, free), state.freeSlot(state.desktop, id, one), Placement.nearestFree(state.area(), state.obstacles(state.desktop, id), state.desktopSize(one), x, y),
                 state.collides(state.desktop, id, x, y, 200, 100)])
             const before = state.desktop
             state.moveWidget(id, x, y, free)

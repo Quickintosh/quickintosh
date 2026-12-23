@@ -3,6 +3,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import vm from 'node:vm'
+import {library} from './library.mjs'
 
 const root = process.env.QUICKINTOSH_TEST_SOURCE
 test('desktop keeps saved slots and only previews new snap targets', {skip: !root}, () => {
@@ -13,12 +14,12 @@ test('desktop keeps saved slots and only previews new snap targets', {skip: !roo
     ]}
     let previews = 0
     const stage = {
-        iconCols:4, iconRows:2, fileNames:()=>names,
-        cellFromCenter:(x,y)=>({col:Math.floor(x/10),row:Math.floor(y/10)}),
+        grid:()=>({cols:4,rows:2}),
         computeDrop(){previews++;return {}}
     }
     const DesktopFiles = {model:{count:names.length,get:i=>names[i]}}
-    const context = vm.createContext({stage,WidgetState,DesktopFiles})
+    const Grid = {...library('ui/desktop/DesktopGrid.js'), cellAt:(grid,x,y)=>({col:Math.floor(x/10),row:Math.floor(y/10)})}
+    const context = vm.createContext({stage,WidgetState,DesktopFiles,Grid})
     for (const name of ['relayout','updatePreview']) {
         const start = qml.indexOf('function '+name+'(')
         assert.ok(start>=0)

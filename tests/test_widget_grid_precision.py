@@ -28,7 +28,7 @@ class GridPrecision(unittest.TestCase):
     def test_finer_default_grid_keeps_widgets_apart_and_saved_positions(self):
         with tempfile.TemporaryDirectory() as directory:
             root=Path(directory);services=root/'services';services.mkdir()
-            shutil.copyfile(Path(SOURCE)/'services/WidgetState.qml',services/'WidgetState.qml')
+            for name in ('WidgetState.qml','WidgetPlacement.js'):shutil.copyfile(Path(SOURCE)/'services'/name,services/name)
             stubs={
                 'AppearanceState':"property color iconColor:'#0088ff'",
                 'DesktopFiles':'property var layout:[]',

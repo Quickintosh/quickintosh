@@ -5,6 +5,7 @@ import QtQuick
 import Quickshell
 import Quickshell.Io
 import qs.services
+import "WidgetPlacement.js" as Placement
 
 Singleton {
     id: root
@@ -70,25 +71,25 @@ Singleton {
     property int areaWidth: 1280
     property int areaHeight: 720
 
-    readonly property int cell: 153
-    readonly property int gap: 14
-    readonly property int step: root.cell + root.gap
+    readonly property int cell: Placement.CELL
+    readonly property int gap: Placement.GAP
+    readonly property int step: Placement.STEP
     // Positions snap to this pitch in logical pixels. Coarse is the original
     // one-cell grid; every grid shares the same origin.
     readonly property var gridSteps: ({coarse:root.step, fine:16, finer:4})
     readonly property string placementGrid: root.gridSteps[root.widgetGrid] ? root.widgetGrid : "fine"
     readonly property int placementStep: root.gridSteps[root.placementGrid]
-    function gridAlign(value) {
-        return Math.round(value / root.placementStep) * root.placementStep
+    function area() {
+        return { width: root.areaWidth, height: root.areaHeight, left: root.widgetLeft, step: root.placementStep }
     }
     readonly property int desktopOffsetX: 4
     readonly property int badgeOutset: 7
     readonly property int widgetLeft: Math.max(0, badgeOutset + 4 - desktopOffsetX)
     function widgetY(y, h) {
-        return Math.max(0, Math.min(y, areaHeight - h))
+        return Placement.within(0, y, root.areaHeight - h)
     }
     function widgetX(x, w) {
-        return Math.max(widgetLeft, Math.min(x, areaWidth - w))
+        return Placement.within(root.widgetLeft, x, root.areaWidth - w)
     }
     readonly property int desktopOffsetY: 44
 
@@ -139,30 +140,15 @@ Singleton {
         }
     }
 
-    // Dimensions are logical pixels. Keep the registry as the authority for
-    // allowed presets, including variant-specific and extended sizes.
+    // Keep the registry as the authority for allowed presets, including
+    // variant-specific and extended sizes.
     function resizeLimits(entry) {
         const kind = WidgetRegistry.resolve(entry)
-        const sizes = WidgetRegistry.sizesOf(kind.type, kind.variant)
-        let minW = Infinity, minH = Infinity, maxW = 0, maxH = 0
-        for (const size of sizes) {
-            const d = root.sizeOf(size)
-            minW = Math.min(minW, d.w)
-            minH = Math.min(minH, d.h)
-            maxW = Math.max(maxW, d.w)
-            maxH = Math.max(maxH, d.h)
-        }
-        if (kind.type === "musicsticker") minW = minH = 180
-        maxW = Math.min(Math.floor(maxW * 1.5), Math.max(1, root.areaWidth - root.widgetLeft))
-        maxH = Math.min(Math.floor(maxH * 1.5), Math.max(1, root.areaHeight))
-        return {minW:Math.min(minW,maxW), minH:Math.min(minH,maxH), maxW, maxH}
+        return Placement.resizeLimits(WidgetRegistry.sizesOf(kind.type, kind.variant), kind.type === "musicsticker" ? 180 : 0, root.area())
     }
 
     function boundedSize(limits, width, height) {
-        return {
-            w:Math.max(limits.minW, Math.min(limits.maxW, Math.round(width))),
-            h:Math.max(limits.minH, Math.min(limits.maxH, Math.round(height)))
-        }
+        return Placement.bounded(limits, width, height)
     }
 
     function desktopSize(entry) {
@@ -172,16 +158,7 @@ Singleton {
     }
 
     function sizeOf(size) {
-        if(typeof size==='object' && size){
-            const preset=root.sizeOf(size.size)
-            return {w:size.customWidth>0 ? size.customWidth:preset.w,h:size.customHeight>0 ? size.customHeight:preset.h}
-        }
-        const extended={portrait:{w:153,h:320},banner:{w:487,h:153},wide:{w:487,h:320},tall:{w:320,h:487},square:{w:487,h:487}}
-        if(extended[size])return extended[size]
-        var wide = root.cell * 2 + root.gap
-        if (size === "m") return { w: wide, h: root.cell }
-        if (size === "l") return { w: wide, h: wide }
-        return { w: root.cell, h: root.cell }
+        return Placement.sizeOf(size)
     }
 
     function listOf(zone) {
@@ -215,69 +192,17 @@ Singleton {
         return rects
     }
 
-    function blocked(rects, x, y, w, h, spacing) {
-        const s = spacing || 0
-        for (const r of rects) {
-            if (x < r.x + r.w + s && x + w + s > r.x && y < r.y + r.h + s && y + h + s > r.y) return true
-        }
-        return false
+    function collides(list, skipId, x, y, w, h) {
+        return Placement.blocked(root.obstacles(list, skipId), x, y, w, h)
     }
 
-    function collides(list, skipId, x, y, w, h) {
-        return root.blocked(root.obstacles(list, skipId), x, y, w, h)
+    function placed(list, skipId, shape, x, y, free) {
+        if (free) return { x: root.widgetX(x, shape.w), y: root.widgetY(y, shape.h) }
+        return Placement.snapped(root.area(), root.obstacles(list, skipId), shape, x, y)
     }
 
     function freeSlot(list, skipId, size) {
-        const d = root.desktopSize(size)
-        const rects = root.obstacles(list, skipId)
-        // New widgets fill whole cells first, keeping the standard spacing.
-        const cols = Math.max(1, Math.floor(root.areaWidth / root.step))
-        const rows = Math.max(1, Math.floor(root.areaHeight / root.step))
-        for (let c = 0; c < cols; c++) {
-            for (let r = 0; r < rows; r++) {
-                const x = Math.max(root.widgetLeft, c * root.step), y = r * root.step
-                if (x + d.w > root.areaWidth || y + d.h > root.areaHeight) continue
-                if (!root.blocked(rects, x, y, d.w, d.h)) return { x: x, y: y }
-            }
-        }
-        // Then any space left between freely arranged widgets.
-        return root.nearestFree(list, skipId, size, root.widgetLeft, 0)
-    }
-
-    function nearestFree(list, skipId, size, x, y) {
-        const d = root.desktopSize(size), p = root.placementStep
-        const rects = root.obstacles(list, skipId)
-        const cols = Math.max(1, Math.floor(root.areaWidth / p))
-        const rows = Math.max(1, Math.floor(root.areaHeight / p))
-        const lastCol = Math.min(cols - 1, Math.floor((root.areaWidth - d.w) / p))
-        const lastRow = Math.min(rows - 1, Math.floor((root.areaHeight - d.h) / p))
-        if (lastCol < 0 || lastRow < 0) return { x: root.widgetLeft, y: 0 }
-        function axis(target, last, origin, size, extent, low, high, spacing) {
-            const positions = new Set()
-            const add = index => {
-                const at = Math.max(origin, Math.max(0, Math.min(last, index)) * p)
-                if (at + size <= extent) positions.add(at)
-            }
-            add(Math.floor(target / p)); add(Math.ceil(target / p)); add(0); add(last)
-            for (const r of rects) {
-                add(Math.ceil((high(r) + spacing) / p))
-                add(Math.floor((low(r) - spacing - size) / p))
-            }
-            return Array.from(positions)
-        }
-        for (const spacing of [root.gap, 0]) {
-            const xs = axis(x, lastCol, root.widgetLeft, d.w, root.areaWidth, r => r.x, r => r.x + r.w, spacing)
-            const ys = axis(y, lastRow, 0, d.h, root.areaHeight, r => r.y, r => r.y + r.h, spacing)
-            const candidates = []
-            for (const cx of xs) {
-                for (const cy of ys) candidates.push({ x: cx, y: cy, dist: (cx - x) * (cx - x) + (cy - y) * (cy - y) })
-            }
-            candidates.sort((a, b) => a.dist - b.dist || a.x - b.x || a.y - b.y)
-            for (const c of candidates) {
-                if (!root.blocked(rects, c.x, c.y, d.w, d.h, spacing)) return { x: c.x, y: c.y }
-            }
-        }
-        return { x: root.widgetLeft, y: 0 }
+        return Placement.freeSlot(root.area(), root.obstacles(list, skipId), root.desktopSize(size))
     }
 
     function hasWidget(zone, type, size, variant, theme) {
@@ -314,13 +239,7 @@ Singleton {
     }
 
     function snap(size, x, y, free) {
-        var list = root.listOf("desktop")
-        var d = root.desktopSize(size)
-        if(free && root.allowCtrlFreePlacement)return {x:root.widgetX(x, d.w),y:Math.max(0,Math.min(y,root.areaHeight-d.h))}
-        var nx = root.widgetX(root.gridAlign(x), d.w)
-        var ny = Math.max(0, Math.min(root.gridAlign(y), root.areaHeight - d.h))
-        if (root.collides(list, "", nx, ny, d.w, d.h)) return root.nearestFree(list, "", size, nx, ny)
-        return { x: nx, y: ny }
+        return root.placed(root.listOf("desktop"), "", root.desktopSize(size), x, y, free && root.allowCtrlFreePlacement)
     }
 
     function addWidgetAt(zone, type, size, variant, x, y, theme, free) {
@@ -356,18 +275,9 @@ Singleton {
         var list = root.listOf("desktop")
         var i = root.indexOfId(list, id)
         if (i < 0) return
-        var d = root.desktopSize(list[i])
         free=!!free && root.allowCtrlFreePlacement
-        var nx = free ? x : root.gridAlign(x)
-        var ny = free ? y : root.gridAlign(y)
-        nx = root.widgetX(nx, d.w)
-        ny = Math.max(0, Math.min(ny, root.areaHeight - d.h))
-        if (!free && root.collides(list, id, nx, ny, d.w, d.h)) {
-            var p = root.nearestFree(list, id, list[i], nx, ny)
-            nx = p.x
-            ny = p.y
-        }
-        list[i] = Object.assign({}, list[i], { x: nx, y: ny, freePosition:free })
+        const spot = root.placed(list, id, root.desktopSize(list[i]), x, y, free)
+        list[i] = Object.assign({}, list[i], { x: spot.x, y: spot.y, freePosition:free })
         root.setList("desktop", list)
     }
 

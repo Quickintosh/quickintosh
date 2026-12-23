@@ -16,7 +16,7 @@ class DesktopPolish(unittest.TestCase):
             root=Path(directory);services=root/'services';services.mkdir()
             names=['WidgetState','PrivacyPresentation']
             for name in names:shutil.copyfile(Path(SOURCE)/'services'/f'{name}.qml',services/f'{name}.qml')
-            shutil.copyfile(Path(SOURCE)/'services/CompositorQuery.qml',services/'CompositorQuery.qml')
+            for name in ('CompositorQuery.qml','WidgetPlacement.js'):shutil.copyfile(Path(SOURCE)/'services'/name,services/name)
             stubs={
                 'SettingsPreferences':'property bool locked:false',
                 'GameMode':'property bool quickGaming:false',

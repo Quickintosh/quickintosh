@@ -12,6 +12,7 @@ class WidgetEdits(unittest.TestCase):
    (root/'.config/quickintosh/core/widgets.json').write_text('{"desktop":[],"notifCenter":[]}')
    source=(Path(SOURCE)/'services/WidgetState.qml').read_text().replace('interval: 100\n        onTriggered: widgetsFile.writeAdapter()','interval: 10000\n        onTriggered: widgetsFile.writeAdapter()')
    (services/'WidgetState.qml').write_text(source)
+   (services/'WidgetPlacement.js').write_text((Path(SOURCE)/'services/WidgetPlacement.js').read_text())
    stubs={'WidgetRegistry':"function resolve(e){return e} function sizesOf(){return ['s','m','l']}",'AppearanceState':"property color iconColor:'#08f'",'DesktopFiles':'property var layout:[]'}
    for name,body in stubs.items():(services/(name+'.qml')).write_text('pragma Singleton\nimport QtQuick\nQtObject{'+body+'}')
    (services/'qmldir').write_text('module qs.services\nsingleton WidgetState WidgetState.qml\n'+''.join('singleton '+n+' '+n+'.qml\n' for n in stubs))

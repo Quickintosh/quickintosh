@@ -9,6 +9,7 @@ import qs.services
 import qs.ui.widgets
 import qs.components
 import qs.components.glass
+import "DesktopGrid.js" as Grid
 
 Scope {
     id: root
@@ -71,15 +72,8 @@ PadUI.ControllerScope {
             Connections{target:DesktopFiles;function onDesktopFocusedChanged(){if(DesktopFiles.desktopFocused)stage.forceActiveFocus()}}
             property var pendingFileDrops:({})
             function placeImported(paths,point) {
-                const names=paths.map(path=>DesktopFiles.nameOfPath(path));const taken=[];const overrides={}
-const skip={}
-                for(const name of names)skip[name]=true
-                for(const name of names){
-                    const col=Math.min(stage.iconCols-1,Math.max(0,Math.round((stage.width-stage.iconPad-point.x)/stage.iconW-.5)))
-                    const row=Math.min(stage.iconRows-1,Math.max(0,Math.round((point.y-stage.iconPad-stage.iconH/2)/stage.iconH)))
-                    const spot=stage.nearestFreeCell(skip,col,row,taken);taken.push(spot);overrides[name]=spot
-                }
-                stage.commitCells(overrides);if(paths.length)DesktopFiles.selectMany(paths)
+                stage.commitCells(Grid.planArrivals(stage.grid(),stage.iconCells,paths.map(path=>DesktopFiles.nameOfPath(path)),point))
+                if(paths.length)DesktopFiles.selectMany(paths)
             }
             Connections {
                 target:QuickLookState
@@ -162,7 +156,7 @@ const skip={}
             function updatePreview(name, x, y) {
                 // In free mode selected icons follow groupDX/Y directly.
                 if (!WidgetState.snapDesktopIcons) return
-                const target = stage.cellFromCenter(x,y)
+                const target = Grid.cellAt(stage.grid(), x, y)
                 const key = target.col + "," + target.row + ":" + name
                 if (stage.previewTarget === key) return
                 stage.previewTarget = key
@@ -172,72 +166,25 @@ const skip={}
             property real groupDX: 0
             property real groupDY: 0
 
-            function fileNames() {
-                var names = []
-                for (var i = 0; i < DesktopFiles.model.count; i++) names.push(DesktopFiles.model.get(i, "fileName"))
-                return names
-            }
-
             function relayout() {
-                var names = stage.fileNames()
-                var paths = {}
-                for (var n = 0; n < DesktopFiles.model.count; n++) paths[DesktopFiles.model.get(n, "fileName")] = DesktopFiles.model.get(n, "filePath")
+                const names = [], paths = {}
+                for (let i = 0; i < DesktopFiles.model.count; i++) {
+                    const name = DesktopFiles.model.get(i, "fileName")
+                    names.push(name)
+                    paths[name] = DesktopFiles.model.get(i, "filePath")
+                }
                 stage.iconPaths = paths
                 stage.previewTarget = ""
-                const saved = new Map()
-                for (const position of WidgetState.iconPositions) {
-                    if (!saved.has(position.name)) saved.set(position.name, position)
-                }
-                const snap = WidgetState.snapDesktopIcons
-                const taken = new Set()
-                const result = Object.create(null)
-                for (const name of names) {
-                    const p = saved.get(name)
-                    if (!p || p.col < 0 || p.row < 0) continue
-                    const col = Math.min(stage.iconCols-1, snap ? Math.round(p.col) : p.col)
-                    const row = Math.min(stage.iconRows-1, snap ? Math.round(p.row) : p.row)
-                    const key = col + "," + row
-                    if (snap && taken.has(key)) continue
-                    taken.add(key)
-                    result[name] = {col, row}
-                }
-                // Walk empty slots once, preserving the original column order.
-                const rows = Math.max(1,stage.iconRows)
-                let next = 0
-                for (const name of names) {
-                    if (result[name]) continue
-                    while (taken.has(Math.floor(next/rows) + "," + next%rows)) ++next
-                    result[name] = {col:Math.floor(next/rows), row:next%rows}
-                    ++next
-                }
-                stage.iconCells = result
+                stage.iconCells = Grid.layout(stage.grid(), names, WidgetState.iconPositions, WidgetState.snapDesktopIcons)
             }
 
-            function cellX(col) {
-                return stage.width-stage.iconPad-stage.iconW-col*stage.iconStepX
-            }
-
-            function cellY(row) {
-                return stage.iconPad+row*stage.iconStepY
-            }
-
-            function cellFromCenter(centerX, centerY) {
-                return {
-                    col: Math.min(stage.iconCols - 1, Math.max(0, Math.round((stage.width-stage.iconPad-stage.iconW/2-centerX)/stage.iconStepX))),
-                    row: Math.min(stage.iconRows - 1, Math.max(0, Math.round((centerY-stage.iconPad-stage.iconH/2)/stage.iconStepY)))
-                }
+            // A property here could still hold the old size when one of these handlers runs.
+            function grid() {
+                return {cols:stage.iconCols, rows:stage.iconRows, width:stage.width, pad:stage.iconPad, iconW:stage.iconW, iconH:stage.iconH, stepX:stage.iconStepX, stepY:stage.iconStepY}
             }
 
             function commitCells(overrides) {
-                var list = []
-                for (var name in stage.iconCells) {
-                    var cell = overrides[name] || stage.iconCells[name]
-                    list.push({ name: name, col: cell.col, row: cell.row })
-                }
-                for (var extra in overrides) {
-                    if (stage.iconCells[extra] === undefined) list.push({ name: extra, col: overrides[extra].col, row: overrides[extra].row })
-                }
-                WidgetState.setIconPositions(list)
+                WidgetState.setIconPositions(Grid.positions(stage.iconCells, overrides))
             }
 
             function selectedNames() {
@@ -248,68 +195,10 @@ const skip={}
                 return names
             }
 
-            function nearestAvoiding(blocked, col, row) {
-                var best = null
-                for (var c = 0; c < stage.iconCols; c++) {
-                    for (var r = 0; r < stage.iconRows; r++) {
-                        if (blocked[c + "," + r]) continue
-                        var dist = (c - col) * (c - col) + (r - row) * (r - row)
-                        if (best === null || dist < best.dist) best = { col: c, row: r, dist: dist }
-                    }
-                }
-                return best || { col: col, row: row }
-            }
-
             function computeDrop(name, centerX, centerY) {
-                var group = stage.selectedNames()
+                let group = stage.selectedNames()
                 if (group.indexOf(name) < 0) group = [name]
-                var inGroup = {}
-                group.forEach(function(member) { inGroup[member] = true })
-                var origin = stage.iconCells[name]
-                if(!WidgetState.snapDesktopIcons){
-                    const origin=stage.iconCells[name],result={}
-                    let dx=(stage.cellX(origin.col)+stage.iconW/2-centerX)/stage.iconStepX
-                    let dy=(centerY-stage.cellY(origin.row)-stage.iconH/2)/stage.iconStepY
-                    let minCol=Infinity,maxCol=-Infinity,minRow=Infinity,maxRow=-Infinity
-                    for(const member of group){const from=stage.iconCells[member];minCol=Math.min(minCol,from.col);maxCol=Math.max(maxCol,from.col);minRow=Math.min(minRow,from.row);maxRow=Math.max(maxRow,from.row)}
-                    dx=Math.max(-minCol,Math.min(stage.iconCols-1-maxCol,dx))
-                    dy=Math.max(-minRow,Math.min(stage.iconRows-1-maxRow,dy))
-                    for(const member of group){const from=stage.iconCells[member];result[member]={col:from.col+dx,row:from.row+dy}}
-                    return result
-                }
-                var target = stage.cellFromCenter(centerX, centerY)
-                var occupant = {}
-                for (var other in stage.iconCells) {
-                    if (inGroup[other]) continue
-                    occupant[stage.iconCells[other].col + "," + stage.iconCells[other].row] = other
-                }
-                var claimed = {}
-                var overrides = {}
-                var displaced = []
-                var ordered = [name].concat(group.filter(function(member) { return member !== name }))
-                ordered.forEach(function(member) {
-                    var from = stage.iconCells[member]
-                    var col = member === name ? target.col : Math.min(stage.iconCols - 1, Math.max(0, from.col + target.col - origin.col))
-                    var row = member === name ? target.row : Math.min(stage.iconRows - 1, Math.max(0, from.row + target.row - origin.row))
-                    var spot = claimed[col + "," + row] ? stage.nearestAvoiding(claimed, col, row) : { col: col, row: row }
-                    var key = spot.col + "," + spot.row
-                    claimed[key] = true
-                    overrides[member] = { col: spot.col, row: spot.row }
-                    if (occupant[key] !== undefined) {
-                        displaced.push({ name: occupant[key], prefer: from })
-                        delete occupant[key]
-                    }
-                })
-                var blocked = {}
-                for (var key in claimed) blocked[key] = true
-                for (var k in occupant) blocked[k] = true
-                displaced.forEach(function(entry) {
-                    var home = stage.iconCells[entry.name]
-                    var spot = !blocked[entry.prefer.col + "," + entry.prefer.row] ? { col: entry.prefer.col, row: entry.prefer.row } : stage.nearestAvoiding(blocked, home.col, home.row)
-                    blocked[spot.col + "," + spot.row] = true
-                    overrides[entry.name] = spot
-                })
-                return overrides
+                return Grid.planDrop(stage.grid(), stage.iconCells, name, centerX, centerY, group, WidgetState.snapDesktopIcons)
             }
 
             function dropIcon(name, centerX, centerY) {
@@ -322,24 +211,6 @@ const skip={}
                 stage.groupDY = 0
             }
 
-            function nearestFreeCell(skip, col, row, extra) {
-                var occupied = {}
-                for (var other in stage.iconCells) {
-                    if (skip[other]) continue
-                    occupied[stage.iconCells[other].col + "," + stage.iconCells[other].row] = true
-                }
-                for (var k = 0; k < extra.length; k++) occupied[extra[k].col + "," + extra[k].row] = true
-                var best = null
-                for (var c = 0; c < stage.iconCols; c++) {
-                    for (var r = 0; r < stage.iconRows; r++) {
-                        if (occupied[c + "," + r]) continue
-                        var dist = (c - col) * (c - col) + (r - row) * (r - row)
-                        if (best === null || dist < best.dist) best = { col: c, row: r, dist: dist }
-                    }
-                }
-                return best || { col: col, row: row }
-            }
-
             property bool settled: false
 
             Timer {
@@ -349,6 +220,7 @@ const skip={}
             }
 
             function publishLayout() {
+                const grid = stage.grid()
                 var out = []
                 for (var i = 0; i < DesktopFiles.model.count; i++) {
                     var name = DesktopFiles.model.get(i, "fileName")
@@ -358,8 +230,8 @@ const skip={}
                         name: name,
                         path: DesktopFiles.model.get(i, "filePath"),
                         isDir: DesktopFiles.model.get(i, "fileIsDir"),
-                        x: stage.x + stage.cellX(cell.col),
-                        y: stage.y + stage.cellY(cell.row),
+                        x: stage.x + Grid.cellX(grid, cell.col),
+                        y: stage.y + Grid.cellY(grid, cell.row),
                         w: stage.iconW,
                         h: stage.iconH
                     })
@@ -425,11 +297,12 @@ const skip={}
                     band.y = y1
                     band.width = x2 - x1
                     band.height = y2 - y1
+                    const grid = stage.grid()
                     var picked = backdrop.baseSelection.slice()
                     for (var name in stage.iconCells) {
                         var cell = stage.iconCells[name]
-                        var left = stage.cellX(cell.col) + 6
-                        var top = stage.cellY(cell.row) + 4
+                        var left = Grid.cellX(grid, cell.col) + 6
+                        var top = Grid.cellY(grid, cell.row) + 4
                         var hit = left < x2 && left + stage.iconW - 12 > x1 && top < y2 && top + stage.iconH - 8 > y1
                         var path = stage.iconPaths[name]
                         if (hit && picked.indexOf(path) < 0) picked.push(path)
@@ -477,8 +350,8 @@ onWheel: function(event) {
 
                     readonly property var shownCell: (!icon.selected && stage.preview[icon.fileName]) ? stage.preview[icon.fileName] : (stage.iconCells[icon.fileName] || ({ col: 0, row: 0 }))
 
-                    cellX: stage.cellX(icon.shownCell.col)
-                    cellY: stage.cellY(icon.shownCell.row)
+                    cellX: Grid.cellX(stage.grid(), icon.shownCell.col)
+                    cellY: Grid.cellY(stage.grid(), icon.shownCell.row)
                     cellWidth: stage.iconW
                     cellHeight: stage.iconH
                     instant: icon.selected && stage.groupDragging

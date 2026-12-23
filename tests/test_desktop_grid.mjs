@@ -5,49 +5,36 @@ import assert from 'node:assert/strict'
 import {createHash} from 'node:crypto'
 import {readFileSync, writeFileSync} from 'node:fs'
 import vm from 'node:vm'
+import {library} from './library.mjs'
 
 const fixture = new URL('fixtures/desktop-grid.json', import.meta.url)
 const qml = readFileSync(new URL('../shell/src/ui/desktop/DesktopLayer.qml', import.meta.url), 'utf8')
 
-// Drives the functions of DesktopLayer.qml on a desktop of this size.
+const Grid = library('ui/desktop/DesktopGrid.js')
+
+// Asks the grid what the desktop asks, on a desktop of this size.
 function desktopOf({width, height, iconSize, iconSpacing, snap}) {
-    const WidgetState = {iconSize, iconSpacing, snapDesktopIcons:snap, iconPositions:[], setIconPositions(list) { this.iconPositions = list }}
-    const stage = {width, height}
-    const DesktopFiles = {
-        names:[], selection:[], selectMany() {},
-        model:{get count() { return DesktopFiles.names.length }, get:(i, role) => role === 'fileName' ? DesktopFiles.names[i] : '/' + DesktopFiles.names[i]},
-        isSelected:path => DesktopFiles.selection.includes(path), nameOfPath:path => path.slice(1)
+    const grid = {}
+    const context = vm.createContext({stage:Object.assign(grid, {width, height}), WidgetState:{iconSize, iconSpacing}})
+    for (const [property, name] of Object.entries({iconW:'iconW', iconH:'iconH', iconPad:'pad', iconCols:'cols', iconRows:'rows', iconStepX:'stepX', iconStepY:'stepY'})) {
+        const [, expression] = qml.match(new RegExp(`readonly property \\w+ ${property}: (.*)`))
+        grid[name] = grid[property] = vm.runInContext(expression, context)
     }
-    const context = vm.createContext({stage, WidgetState, DesktopFiles})
-    for (const name of ['iconW','iconH','iconPad','iconCols','iconRows','iconStepX','iconStepY']) {
-        const [, expression] = qml.match(new RegExp(`readonly property \\w+ ${name}: (.*)`))
-        stage[name] = vm.runInContext(expression, context)
-    }
-    for (const name of ['fileNames','relayout','cellX','cellY','cellFromCenter','commitCells','selectedNames','nearestAvoiding','computeDrop','nearestFreeCell','placeImported']) {
-        const start = qml.indexOf(`function ${name}(`), end = qml.indexOf('\n            }', start)
-        stage[name] = vm.runInContext('(' + qml.slice(start, end) + '\n})', context)
-    }
+    let cells = {}, paths = {}
     return {
-        cols:stage.iconCols, rows:stage.iconRows,
+        cols:grid.cols, rows:grid.rows,
         layout(names, positions) {
-            DesktopFiles.names = names
-            WidgetState.iconPositions = positions
-            stage.relayout()
-            return stage.iconCells
+            paths = {}
+            for (const name of names) paths[name] = '/' + name
+            return cells = Grid.layout(grid, names, positions, snap)
         },
-        corner:cell => [stage.cellX(cell.col), stage.cellY(cell.row)],
+        corner:cell => [Grid.cellX(grid, cell.col), Grid.cellY(grid, cell.row)],
         plan(name, x, y, selected) {
-            DesktopFiles.selection = selected.map(name => '/' + name)
-            return stage.computeDrop(name, x, y)
+            const group = Object.keys(paths).filter(name => selected.includes(name))
+            return Grid.planDrop(grid, cells, name, x, y, group.includes(name) ? group : [name], snap)
         },
-        merged(overrides) {
-            stage.commitCells(overrides)
-            return WidgetState.iconPositions
-        },
-        imported(names, point) {
-            stage.placeImported(names.map(name => '/' + name), point)
-            return WidgetState.iconPositions
-        }
+        merged:overrides => Grid.positions(cells, overrides),
+        imported:(names, point) => Grid.positions(cells, Grid.planArrivals(grid, cells, names, point))
     }
 }
 

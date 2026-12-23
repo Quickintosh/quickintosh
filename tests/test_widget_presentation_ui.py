@@ -23,13 +23,16 @@ class WidgetPresentation(unittest.TestCase):
    put('qs/services/ShellMotion.qml','pragma Singleton\nimport QtQuick\nQtObject{function duration(ms){return 0} function effects(ms){return 0} function fade(){return 0} function spatial(){return 0} property var spatialCurve:[0,0,1,1,1,1]}')
    put('qs/services/Theme.qml','pragma Singleton\nimport QtQuick\nQtObject{function popup(c){return c} property color accent:"blue";property bool isLight:false;property color textPrimary:"white";property color textSecondary:"gray";function ink(item,secondary){return "white"} function themed(item){return false}}')
    state=(source/'services/WidgetState.qml').read_text()
-   limits=state[state.index('    function resizeLimits('):state.index('    function sizeOf(')]
+   limits=state[state.index('    function area('):state.index('    readonly property int desktopOffsetX')]+state[state.index('    function resizeLimits('):state.index('    function sizeOf(')]
+   put('qs/services/WidgetPlacement.js',(source/'services/WidgetPlacement.js').read_text())
    put('qs/services/WidgetState.qml','''pragma Singleton
 import QtQuick
 import qs.services
+import "WidgetPlacement.js" as Placement
 QtObject{
  id:root
  property int areaWidth:1366
+ property int placementStep:16
  property int areaHeight:900
  property var desktop:[]
  property bool allowCtrlFreePlacement:true
