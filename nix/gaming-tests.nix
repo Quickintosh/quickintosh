@@ -10,6 +10,7 @@ let
         (f: builtins.match "(test_gam(e_.*|ing)|gaming-.*|check_gaming_source)\\.py" f.name != null)
         ../tests)
       ../tests/controller-layouts.cjs
+      ../tests/fixtures/controllers
       ../tests/gaming-xbox-session.cjs
       ../tests/test_display_transactions.py
       ../tests/tst_AccessoryPower.qml

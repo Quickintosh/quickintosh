@@ -1,7 +1,7 @@
 import QtQuick
 import QtTest
 import QtQuick.Controls.Basic
-import "../shell/src"
+import "fixtures/controllers" // Links: beside the rest of the shell a component also loads its neighbours.
 
 Item {
     id: root

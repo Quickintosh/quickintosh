@@ -1,6 +1,6 @@
 import QtQuick
 import QtTest
-import "../shell/src/services"
+import "fixtures/controllers" // Links: beside the rest of the shell a component also loads its neighbours.
 
 Item {
     id: root
