@@ -68,6 +68,6 @@ Item{width:200;height:100
    result=subprocess.run([RUNNER,'-input',td],env=env,capture_output=True,text=True,timeout=15)
    self.assertEqual(result.returncode,0,result.stdout+result.stderr);self.assertNotIn('QWARN',result.stdout+result.stderr)
   state=(source/'services/WidgetState.qml').read_text();self.assertIn('property alias showDesktopIcons: widgetsAdapter.showDesktopIcons',state);self.assertIn('property bool showDesktopIcons:true',state)
-  self.assertIn('WidgetState.showDesktopIcons ? DesktopFiles.model:null',(source/'ui/desktop/DesktopLayer.qml').read_text())
+  self.assertIn('WidgetState.showDesktopIcons ? DesktopFiles.model:null',(source/'ui/desktop/DesktopIconGrid.qml').read_text())
   self.assertIn('root.snapshotRetained && WidgetState.showDesktopIcons ? DesktopFiles.layout',(source/'components/glass/DesktopSnapshot.qml').read_text())
 if __name__=='__main__':unittest.main()

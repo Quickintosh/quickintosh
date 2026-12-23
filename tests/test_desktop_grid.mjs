@@ -8,7 +8,7 @@ import vm from 'node:vm'
 import {library} from './library.mjs'
 
 const fixture = new URL('fixtures/desktop-grid.json', import.meta.url)
-const qml = readFileSync(new URL('../shell/src/ui/desktop/DesktopLayer.qml', import.meta.url), 'utf8')
+const qml = readFileSync(new URL('../shell/src/ui/desktop/DesktopIconGrid.qml', import.meta.url), 'utf8')
 
 const Grid = library('ui/desktop/DesktopGrid.js')
 

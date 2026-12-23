@@ -5,7 +5,7 @@ SOURCE=os.getenv('QUICKINTOSH_TEST_SHELL_SOURCE');RUNNER=os.getenv('QUICKINTOSH_
 @unittest.skipUnless(SOURCE and RUNNER,'Compiled source and Qt test runner required')
 class GridSpacing(unittest.TestCase):
  def test_selected_cells_always_have_a_gutter(self):
-  text=(Path(SOURCE)/'ui/desktop/DesktopLayer.qml').read_text();names=['iconW','iconH','iconPad','iconCols','iconRows','iconStepX','iconStepY']
+  text=(Path(SOURCE)/'ui/desktop/DesktopIconGrid.qml').read_text();names=['iconW','iconH','iconPad','iconCols','iconRows','iconStepX','iconStepY']
   declarations=[]
   for name in names:
    line=next(line.strip() for line in text.splitlines() if 'property ' in line and ' '+name+':' in line)

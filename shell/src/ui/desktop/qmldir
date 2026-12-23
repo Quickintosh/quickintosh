@@ -4,3 +4,7 @@ DesktopLayer DesktopLayer.qml
 DesktopMenuLayer DesktopMenuLayer.qml
 
 DesktopInputMask DesktopInputMask.qml
+
+DesktopIconGrid DesktopIconGrid.qml
+DesktopWidgetSlot DesktopWidgetSlot.qml
+DesktopInfoCard DesktopInfoCard.qml

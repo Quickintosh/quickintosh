@@ -7,7 +7,7 @@ import {library} from './library.mjs'
 
 const root = process.env.QUICKINTOSH_TEST_SOURCE
 test('desktop keeps saved slots and only previews new snap targets', {skip: !root}, () => {
-    const qml = readFileSync(root + '/ui/desktop/DesktopLayer.qml', 'utf8')
+    const qml = readFileSync(root + '/ui/desktop/DesktopIconGrid.qml', 'utf8')
     const names = ['a','b','c','d']
     const WidgetState = {snapDesktopIcons:true, iconPositions:[
         {name:'a',col:0,row:1}, {name:'b',col:0,row:1}, {name:'d',col:1,row:0}
@@ -23,7 +23,7 @@ test('desktop keeps saved slots and only previews new snap targets', {skip: !roo
     for (const name of ['relayout','updatePreview']) {
         const start = qml.indexOf('function '+name+'(')
         assert.ok(start>=0)
-        const end = qml.indexOf('\n            }',start)
+        const end = qml.indexOf('\n    }',start)
         assert.ok(end>start)
         stage[name] = vm.runInContext('('+qml.slice(start,end)+'\n})',context)
     }
