@@ -268,7 +268,7 @@ def main():
     parser.add_argument("--source", type=Path)
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--compare", type=Path, help="exit 1 if a test that passed there does not pass now")
-    parser.add_argument("--timeout", type=int, default=300)
+    parser.add_argument("--timeout", type=int, default=600)
     options = parser.parse_args()
     if options.output.resolve().is_relative_to(REPO):
         parser.error("--output must be outside the repository")

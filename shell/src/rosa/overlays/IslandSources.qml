@@ -151,11 +151,11 @@ Scope {
                 live: live
             };
             if (IslandConfig.on("call") && src.isCall(e, live)) {
-                src.hub.startCall({ name: e.summary, app: e.app, image: e.image,
+                src.hub.calls.startCall({ name: e.summary, app: e.app, image: e.image,
                                     icon: e.icon, live: live });
                 return;
             }
-            src.hub.arrive(e);
+            src.hub.notices.arrive(e);
         }
     }
 

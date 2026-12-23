@@ -20,7 +20,7 @@ Item {
     anchors.fill: parent
 
     readonly property string screenName: em.win && em.win.screen ? em.win.screen.name : ""
-    readonly property int barH: BarConfig.s("barHeight", em.screenName)
+    readonly property int barH: RenderPolicy.MenuBarMetrics.barHeight
     readonly property bool underBar: em.win ? em.win.exclusiveZone >= 0 : true
     readonly property real pillH: IslandConfig.s("pillHeight")
     readonly property real islandCy: em.barH / 2 - (em.underBar ? em.barH : 0)

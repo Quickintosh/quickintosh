@@ -1,3 +1,4 @@
+import "IslandKinds.js" as IslandKinds
 import qs as PadUI
 import qs.services as PadServices
 import Quickshell
@@ -34,8 +35,7 @@ Item {
     property var cmd: ({})
     property string shotPath: ""
     property bool shotPresented:false
-    function transient(kind){return ["shot","notif","clip","cmd","weather","bt","peri","power","net","vpn","done","fail","desk","keys"].includes(kind)}
-    onKindChanged:if(body.transient(body.kind))body.shotPresented=true
+    onKindChanged:if(IslandKinds.passing.includes(body.kind))body.shotPresented=true
 
     signal dismissed()
     signal notifReply(bool on)
@@ -91,7 +91,7 @@ Item {
 
     onWideChanged: {
         if (body.wide) {
-            if(!body.transient(body.kind))body.shotPresented=false;
+            if(!IslandKinds.passing.includes(body.kind))body.shotPresented=false;
             unmount.stop();
             body.alive = true;
         } else {

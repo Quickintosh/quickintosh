@@ -48,7 +48,7 @@ HOST_QML = '''
  property var transientBuckets:({})
  function transientState(){
   const w=transientHub.qaWindow,stage=named(w?.contentItem,'qa-transient-stage'),body=named(stage,'qa-transient-body'),surface=named(stage,'qa-transient-surface'),glass=named(stage,'qa-transient-glass'),presentation=named(w?.contentItem,'activity-media-presentation')
-  return {ready:!!w && !!stage,playing:MprisState.isPlaying,mediaBig:transientHub.mediaBig,kind:transientHub.kind,pinned:transientHub.pinned,cmd:transientHub.cmd.line,
+  return {ready:!!w && !!stage,playing:MprisState.isPlaying,mediaBig:transientHub.mediaBig,kind:transientHub.kind,pinned:transientHub.pinned,cmd:transientHub.terminal.cmd.line,
    wide:w?.wide,opened:w?.opened,visible:w?.visible,dashboard:w?.dashboardCover,progress:presentation?.progress,hidden:presentation?.hidden,
    stageOpacity:stage?.opacity,stageWidth:stage?.width,stageHeight:stage?.height,shift:stage ? stage.transform[2].x-stage.qaBaseShift:0,
    surfaceOpacity:qa.effectiveOpacity(surface),glassOpacity:qa.effectiveOpacity(glass),bodyOpacity:qa.effectiveOpacity(body),
@@ -72,12 +72,12 @@ IPC_QML = '''
    Rosa.IslandConfig.setStyle('idleAutoHide',false);Rosa.IslandConfig.setStyle('sfx',false);Rosa.IslandConfig.setStyle('privacy',false)
    win.visible=false;homeWindow.visible=false;ShelfState.playerOpen=false
   }
-  function transientOpen():void{transientHub.demoKind='';transientHub.demoWide=false;transientHub.pinned=false;transientHub.mediaBig=true}
+  function transientOpen():void{transientHub.demos.demoKind='';transientHub.demos.demoWide=false;transientHub.pinned=false;transientHub.mediaBig=true}
   function transientCapture(active:bool,images:bool):void{qa.transientCapturing=active;qa.transientImages=images;if(active){qa.transientFrames=[];qa.transientBuckets=({})}}
   function transientFrames():string{return JSON.stringify(qa.transientFrames)}
   function transientSnapshot(path:string):void{qa.grabTransient(path)}
-  function transientOther():void{transientHub.cmd={ok:true,code:0,secs:12,line:'Other activity must remain visible',win:'',big:true};transientHub.mediaBig=false;transientHub.demoKind='cmd';transientHub.demoWide=true;transientHub.pinned=true}
-  function transientCleanup():void{transientHub.demoKind='';transientHub.demoWide=false;transientHub.pinned=false;transientHub.qaWindow.collapseActivity();Rosa.IslandConfig.setStyle('enabled',false);win.visible=true;homeWindow.visible=true}
+  function transientOther():void{transientHub.terminal.cmd={ok:true,code:0,secs:12,line:'Other activity must remain visible',win:'',big:true};transientHub.mediaBig=false;transientHub.demos.demoKind='cmd';transientHub.demos.demoWide=true;transientHub.pinned=true}
+  function transientCleanup():void{transientHub.demos.demoKind='';transientHub.demos.demoWide=false;transientHub.pinned=false;transientHub.qaWindow.collapseActivity();Rosa.IslandConfig.setStyle('enabled',false);win.visible=true;homeWindow.visible=true}
 '''
 
 

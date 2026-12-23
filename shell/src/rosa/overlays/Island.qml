@@ -1,7 +1,5 @@
-import "MessageSequence.js" as MessageSequence
 import qs.services
 import Quickshell
-import Quickshell.Hyprland
 import Quickshell.Io
 import QtQuick
 import "../design"
@@ -13,12 +11,11 @@ Scope {
     property int activityTrayCount:ShelfState.items.length
     Connections{target:ShelfState;function onItemsChanged(){const count=ShelfState.items.length;if(count>root.activityTrayCount && !VoiceCalls.active)root.flash("tray","",String(count),-1,true);root.activityTrayCount=count}}
 
-
     Connections {
         target: IslandConfig
         function onStyleChanged() {
             if (root.flashKind && !IslandConfig.on(root.flashKind)) root.dismiss();
-            if (!IslandConfig.on("call") && root.callState !== "") root.endCall();
+            if (!IslandConfig.on("call") && root.callState !== "") calls.endCall();
         }
     }
     property string flashKind: ""
@@ -39,7 +36,7 @@ Scope {
         id: flashLife
         interval: root.flashKind === "notif" ? SettingsPreferences.notifications.duration : IslandConfig.s("dwellMs")
         onTriggered: {
-            if (root.hoverHold || demoLife.running || root.replyOn !== "") {
+            if (root.hoverHold || demos.showing || notices.replyOn !== "") {
                 flashLife.restart();
                 return;
             }
@@ -63,6 +60,10 @@ Scope {
         root.flashFraction = fraction === undefined ? -1 : fraction;
         flashLife.restart();
         root.flashed(kind);
+    }
+
+    function prolong() {
+        flashLife.restart();
     }
 
     property var holds: ({})
@@ -89,8 +90,8 @@ Scope {
         if (VoiceCalls.active && root.voicePeek) return "voice";
         if (root.mediaBig)
             return "media";
-        if (root.demoKind !== "")
-            return root.demoKind;
+        if (demos.demoKind !== "")
+            return demos.demoKind;
         if (root.flashKind !== "")
             return root.flashKind;
         if (VoiceCalls.showIncoming) return "voice";
@@ -125,7 +126,7 @@ Scope {
             return "download";
         if (IslandConfig.on("print") && Printing.jobs.length > 0)
             return "print";
-        if (IslandConfig.on("task") && (root.taskShown || root.taskResult !== ""))
+        if (IslandConfig.on("task") && (terminal.taskShown || terminal.taskResult !== ""))
             return "task";
         if (IslandConfig.on("timer") && Timers.anyRunning)
             return "timer";
@@ -227,157 +228,6 @@ Scope {
         function onFinished(glyph, text) { root.done(glyph, text); }
     }
 
-    property var cmd: ({ ok: true, code: 0, secs: 0, line: "", win: "", big: false })
-
-    function took(secs) {
-        const m = Math.floor(secs / 60);
-        const h = Math.floor(m / 60);
-        if (h > 0)
-            return h + ":" + String(m % 60).padStart(2, "0") + ":"
-                 + String(secs % 60).padStart(2, "0");
-        return m > 0 ? m + ":" + String(secs % 60).padStart(2, "0") : secs + "s";
-    }
-
-    function bareAddr(a) {
-        return String(a || "").toLowerCase().replace(/^0x/, "");
-    }
-
-    function watching(win) {
-        const t = Hyprland.activeToplevel;
-        return win !== "" && t && root.bareAddr(t.address) === root.bareAddr(win);
-    }
-
-    function focusWindow(win) {
-        if (win === "")
-            return;
-        Quickshell.execDetached(["hyprdo", "dispatch", "focuswindow",
-                                 "address:0x" + root.bareAddr(win)]);
-    }
-
-    function shellDone(id, code, secs, line, win) {
-        root.taskEnd(id, code, secs);
-        if (!IslandConfig.on("shell"))
-            return;
-        if (code === 130 || code === 141 || code === 148)
-            return;
-        const ok = code === 0;
-        if (ok && secs < 10)
-            return;
-        const what = line.trim().replace(/\s+/g, " ");
-        const short = what.length > 42 ? what.slice(0, 41) + "…" : what;
-        root.cmd = {
-            ok: ok, code: code, secs: secs, line: what, win: win,
-            big: secs >= 10 && !root.watching(win)
-        };
-        root.flash("cmd", ok ? "󰄬" : "󰅙",
-                   short + " · " + (ok ? root.took(secs) : code), -1, true);
-        if (ok) {
-            if (!root.cmd.big)
-                root.sparked();
-        } else {
-            root.shook();
-        }
-    }
-
-    property var tasks: ({})
-    property bool taskShown: false
-    property bool taskLong: false
-    property string taskResult: ""
-    property string taskGlyph: "󰣪"
-    property string taskWin: ""
-    property string taskLine: ""
-
-    function taskGlyphFor(line) {
-        const w = line.trim().split(/\s+/);
-        const first = w[0] === "sudo" ? (w[1] || "") : w[0];
-        if (first === "git")
-            return "󰊢";
-        if (/^(yay|paru|pacman|makepkg|pip3?|uv|poetry|npm|pnpm|yarn|bun)$/.test(first)
-            && /(^|\s)(install|add|sync|-S\S*)(\s|$)/.test(line))
-            return "󰏗";
-        if (/^(docker|podman)$/.test(first))
-            return "󰡨";
-        if (/^(rsync|scp|wget|curl)$/.test(first))
-            return "󰇚";
-        if (/^(pytest|cargo)$/.test(first) && /\btest\b/.test(line) || first === "pytest")
-            return "󰙨";
-        return "󰣪";
-    }
-
-    function taskBegin(id, win, line) {
-        if (!IslandConfig.s("enabled") || !IslandConfig.on("task"))
-            return;
-        const next = Object.assign({}, root.tasks);
-        next[id] = { line: line, win: win, at: Date.now() };
-        root.tasks = next;
-        root.taskGlyph = root.taskGlyphFor(line);
-        root.taskWin = win;
-        root.taskLine = line;
-        root.taskResult = "";
-        taskResultLife.stop();
-        taskReveal.restart();
-        taskLongWait.restart();
-    }
-
-    function taskEnd(id, code, secs) {
-        if (!(id in root.tasks))
-            return;
-        const next = Object.assign({}, root.tasks);
-        delete next[id];
-        root.tasks = next;
-        const any = Object.keys(next).length > 0;
-        if (root.taskShown && !any) {
-            if (code === 130 || code === 148) {
-                root.taskShown = false;
-                return;
-            }
-            root.taskResult = code === 0 ? "ok" : "bad";
-            taskResultLife.restart();
-        }
-        if (!any) {
-            taskReveal.stop();
-            taskLongWait.stop();
-            root.taskShown = false;
-            root.taskLong = false;
-        }
-    }
-
-    Timer {
-        interval: 30000
-        repeat: true
-        running: Object.keys(root.tasks).length > 0
-        onTriggered: {
-            const alive = {};
-            for (const t of Hyprland.toplevels.values)
-                alive[root.bareAddr(t.address)] = true;
-            const now = Date.now();
-            for (const id of Object.keys(root.tasks)) {
-                const t = root.tasks[id];
-                if ((t.win !== "" && !alive[root.bareAddr(t.win)])
-                    || now - t.at > 6 * 3600 * 1000)
-                    root.taskEnd(id, 130, 0);
-            }
-        }
-    }
-
-    Timer {
-        id: taskReveal
-        interval: 1200
-        onTriggered: root.taskShown = Object.keys(root.tasks).length > 0
-    }
-
-    Timer {
-        id: taskLongWait
-        interval: 8000
-        onTriggered: root.taskLong = Object.keys(root.tasks).length > 0
-    }
-
-    Timer {
-        id: taskResultLife
-        interval: 1700
-        onTriggered: root.taskResult = ""
-    }
-
     property bool remindLanded: false
 
     Connections {
@@ -443,9 +293,7 @@ Scope {
             root.flash("shot", "󰹑", shotLand.name, -1, shotLand.force);
             root.snapped();
             if (shotLand.force) {
-                root.demoKind = "shot";
-                root.demoWide = true;
-                demoLife.restart();
+                demos.hold("shot");
             }
         }
     }
@@ -493,7 +341,7 @@ Scope {
         switch (kind) {
         case "done": return "hi";
         case "fail": return "lo";
-        case "cmd":  return root.cmd.ok ? "hi" : "lo";
+        case "cmd":  return terminal.cmd.ok ? "hi" : "lo";
         case "bt":   return root.btOn ? "hi" : "lo";
         case "power": return Power.plugged ? "hi" : "lo";
         case "peri": return "lo";
@@ -524,249 +372,7 @@ Scope {
         root.stacked = 0;
     }
 
-    property string notifSummary: ""
-    property string notifBody: ""
-    property string notifApp: ""
-    property color notifTint: Colors.accent
-    property string notifImage: ""
-    property string notifIcon: ""
-    property int notifCount: 1
-    property var notifMsgs: []
-    property bool notifCritical: false
-
-    readonly property string notifIconUrl:
-        root.notifIcon === "" ? ""
-        : root.notifIcon.startsWith("/") || root.notifIcon.startsWith("file:")
-          || root.notifIcon.startsWith("image:")
-          ? root.notifIcon : Quickshell.iconPath(root.notifIcon, true)
-
-    property var notifLive: null
-    property string replyOn: ""
-
-    property var notifStack: []
-    property int notifIndex: 0
-    readonly property int notifTotal: root.notifStack.length
-
-    property string lastNotifKey: ""
-    property real lastNotifAt: 0
-    property int lastNotifCount: 0
-    property var lastNotifMsgs: []
-
-    function pushNotif(e) {
-        const key = e.app + "\n" + e.summary;
-        const now = Date.now();
-        const next = root.notifStack.slice();
-        const at = next.findIndex(x => x.key === key);
-        let count = 1;
-        let msgs = [e.body];
-        if (at >= 0) {
-            const old = next.splice(at, 1)[0];
-            const replacement = e.id !== undefined && old.id === e.id;
-            count = old.count + (replacement ? 0 : 1);
-            msgs = MessageSequence.merge(old.msgs || [old.body], e.body, replacement);
-            if (old.live && old.live !== e.live && old.live.tracked)
-                old.live.expire();
-        } else if (key === root.lastNotifKey && now - root.lastNotifAt < 15000) {
-            count = root.lastNotifCount + 1;
-            msgs = root.lastNotifMsgs.concat([e.body]).slice(-3);
-        }
-        e.key = key;
-        e.count = count;
-        e.msgs = msgs;
-        root.lastNotifMsgs = msgs;
-        next.unshift(e);
-        while (next.length > 5) {
-            const gone = next.pop();
-            if (gone.live && gone.live.tracked)
-                gone.live.expire();
-        }
-        root.lastNotifKey = key;
-        root.lastNotifAt = now;
-        root.lastNotifCount = count;
-        root.notifStack = next;
-        root.notifIndex = 0;
-        root.showNotif();
-    }
-
-    property var cometQueue: []
-    property bool demoAfterComet: false
-
-    function arrive(e) {
-        if (!IslandConfig.s("comet") || !IslandConfig.s("enabled") || !IslandConfig.on("notif")) {
-            root.pushNotif(e);
-            root.flash("notif", "󰂚", root.notifSummary, -1);
-            return;
-        }
-        root.cometQueue = root.cometQueue.concat([e]);
-        root.incoming(e);
-        if (!cometLand.running || root.cometQueue.length >= 3)
-            cometLand.restart();
-    }
-
-    Timer {
-        id: cometLand
-        interval: Motion.isleCometMs
-        onTriggered: {
-            const q = root.cometQueue;
-            root.cometQueue = [];
-            if (q.length === 0)
-                return;
-            for (const e of q)
-                root.pushNotif(e);
-            root.absorbed();
-            root.flash("notif", "󰂚", root.notifSummary, -1, root.demoAfterComet);
-            if (root.demoAfterComet) {
-                root.demoAfterComet = false;
-                root.demoKind = "notif";
-                root.demoWide = true;
-                demoLife.restart();
-            }
-        }
-    }
-
-    function showNotif() {
-        const e = root.notifStack[root.notifIndex];
-        if (!e)
-            return;
-        root.notifSummary = e.summary;
-        root.notifBody = e.body;
-        root.notifApp = e.app;
-        root.notifTint = NotifHistory.appColor(e.app);
-        root.notifImage = e.image;
-        root.notifIcon = e.icon;
-        root.notifCount = e.count;
-        root.notifMsgs = e.msgs || [e.body];
-        root.notifCritical = e.critical === true;
-        root.notifLive = e.live || null;
-        root.replyOn = "";
-    }
-
-    function scrollNotif(step) {
-        const n = Math.max(0, Math.min(root.notifTotal - 1, root.notifIndex + step));
-        if (n === root.notifIndex)
-            return;
-        root.notifIndex = n;
-        root.showNotif();
-        flashLife.restart();
-    }
-
-    function doneNotif() {
-        const next = root.notifStack.slice();
-        next.splice(root.notifIndex, 1);
-        root.notifStack = next;
-        if (next.length === 0) {
-            root.dismiss();
-            return;
-        }
-        root.notifIndex = Math.min(root.notifIndex, next.length - 1);
-        root.showNotif();
-        flashLife.restart();
-    }
-
-    function dropNotif() {
-        for (const e of root.notifStack) {
-            if (e.live && e.live.tracked)
-                e.live.expire();
-        }
-        root.notifStack = [];
-        root.notifIndex = 0;
-        root.notifLive = null;
-        root.replyOn = "";
-    }
-
-    onFlashKindChanged: if (root.flashKind !== "notif" && root.notifStack.length > 0) root.dropNotif()
-
-    Connections {
-        target: root.notifLive
-        ignoreUnknownSignals: true
-        function onClosed() {
-            root.notifLive = null;
-            root.replyOn = "";
-        }
-    }
-
-    property var call: null
-    property string callState: ""
-    property real callStart: 0
-    property int callSecs: 0
-
-    Timer {
-        running: root.callState === "live"
-        interval: 1000
-        repeat: true
-        onTriggered: root.callSecs = Math.floor((Date.now() - root.callStart) / 1000)
-    }
-
-    Timer {
-        running: root.callState === "ring"
-        interval: 60000
-        onTriggered: root.endCall()
-    }
-
-    Connections {
-        target: root.call ? root.call.live : null
-        ignoreUnknownSignals: true
-        function onClosed() {
-            if (root.callState === "ring")
-                root.endCall();
-        }
-    }
-
-    readonly property string callIconUrl: {
-        const i = root.call ? root.call.icon : "";
-        return i === "" ? "" : i.startsWith("/") || i.startsWith("image:")
-            ? i : Quickshell.iconPath(i, true);
-    }
-
-    readonly property string callClock: {
-        const t = root.callSecs;
-        const h = Math.floor(t / 3600), m = Math.floor(t / 60) % 60, s2 = t % 60;
-        const pad = (n) => (n < 10 ? "0" : "") + n;
-        return (h > 0 ? h + ":" + pad(m) : pad(m)) + ":" + pad(s2);
-    }
-
-    function startCall(c) {
-        root.call = c;
-        root.callSecs = 0;
-        root.callState = "ring";
-    }
-
-    function callAction(re) {
-        const n = root.call ? root.call.live : null;
-        const a = n ? n.actions : null;
-        for (let i = 0; a && i < a.length; i++) {
-            if (re.test(a[i].identifier) || re.test(a[i].text || "")) {
-                a[i].invoke();
-                return true;
-            }
-        }
-        return false;
-    }
-
-    function acceptCall() {
-        if (!root.callAction(/accept|answer|pick|принять|ответить/i))
-            root.callAction(/^default$/);
-        root.callStart = Date.now();
-        root.callSecs = 0;
-        root.callState = "live";
-    }
-
-    function declineCall() {
-        if (!root.callAction(/decline|reject|hang|отклон|сбросить/i)) {
-            const n = root.call ? root.call.live : null;
-            if (n && n.tracked)
-                n.dismiss();
-        }
-        root.endCall();
-    }
-
-    function endCall() {
-        const n = root.call ? root.call.live : null;
-        root.callState = "";
-        root.call = null;
-        if (n && n.tracked)
-            n.expire();
-    }
+    onFlashKindChanged: if (root.flashKind !== "notif" && notices.notifStack.length > 0) notices.dropNotif()
 
     property string clipImage: ""
     property bool btOn: false
@@ -775,7 +381,16 @@ Scope {
     readonly property bool charging: Power.plugged
     readonly property int batteryPct: Power.percent
 
+    property alias notices: notices
+    property alias calls: calls
+    property alias terminal: terminal
+    property alias demos: demos
+    property alias callState: calls.callState
     property alias controllerEvents: sources.controllerEvents
+    IslandNotices { id: notices; hub: root }
+    IslandCall { id: calls; hub: root }
+    IslandTerminal { id: terminal; hub: root }
+    IslandDemo { id: demos; hub: root }
     IslandSources { id:sources; hub: root }
 
     property bool gtaOn: false
@@ -785,17 +400,17 @@ Scope {
     IpcHandler {
         target: "island"
 
-        function demo(kind: string): string { return root.runDemo(kind); }
-        function play(kind: string): void { root.runDemo(kind); }
+        function demo(kind: string): string { return demos.runDemo(kind); }
+        function play(kind: string): void { demos.runDemo(kind); }
         function pin(on: bool): void { root.pinned = on; }
         function sys(on: bool): void { root.sysHot = on && root.sysWatch; }
         function media(): string { root.toggleMedia(); return root.mediaBig ? "open" : "closed"; }
         function call(action: string): string {
             if (root.callState === "")
                 return "no call";
-            if (action === "accept" && root.callState === "ring") root.acceptCall();
-            else if (action === "decline" && root.callState === "ring") root.declineCall();
-            else if (action === "end") root.endCall();
+            if (action === "accept" && root.callState === "ring") calls.acceptCall();
+            else if (action === "decline" && root.callState === "ring") calls.declineCall();
+            else if (action === "end") calls.endCall();
             else return "ring: accept|decline, live: end";
             return root.callState === "" ? "ended" : root.callState;
         }
@@ -806,11 +421,11 @@ Scope {
         }
         function untimer(id: string): void { Timers.cancel(isNaN(parseInt(id)) ? id : parseInt(id)); }
 
-        function begin(id: string, win: string, line: string): void { root.taskBegin(id, win, line); }
+        function begin(id: string, win: string, line: string): void { terminal.taskBegin(id, win, line); }
         function end(id: string, code: int, secs: int, win: string, line: string): void {
-            root.shellDone(id, code, secs, line, win);
+            terminal.shellDone(id, code, secs, line, win);
         }
-        function cmd(code: int, secs: int, line: string): void { root.shellDone("", code, secs, line, ""); }
+        function cmd(code: int, secs: int, line: string): void { terminal.shellDone("", code, secs, line, ""); }
 
         function shot(path: string): string { return root.shot(path) ? "ok" : "off"; }
 
@@ -831,288 +446,7 @@ Scope {
         return name + " = " + v;
     }
 
-    property var demo: ({})
-    property string demoKind: ""
-    property bool demoWide: false
     property bool pinned: false
-
-    readonly property var demoKinds: [
-        "media", "osd", "notif", "timer", "alarm", "record", "bt", "btoff",
-        "peri", "power", "low", "net", "vpn", "print", "clip", "clipimg",
-        "keys", "desk", "route", "focus", "cmd", "cmdfail", "task", "taskfail",
-        "shot", "fail", "done", "gta", "rain", "snow", "stack", "call", "chat", "urgent", "photo"
-    ]
-
-    Timer {
-        id: demoLife
-        interval: 5200
-        onTriggered: root.endDemo()
-    }
-
-    function endDemo() {
-        root.demo = ({});
-        root.demoKind = "";
-        root.demoWide = false;
-    }
-
-    property int tourAt: -1
-
-    Timer {
-        id: tour
-        interval: 4400
-        repeat: true
-        onTriggered: {
-            root.tourAt++;
-            if (root.tourAt >= root.demoKinds.length) {
-                tour.stop();
-                root.tourAt = -1;
-                root.endDemo();
-                return;
-            }
-            root.showDemo(root.demoKinds[root.tourAt]);
-        }
-    }
-
-    function runDemo(kind) {
-        switch (kind) {
-        case "list":
-            return root.demoKinds.join(" ") + "  |  all stop";
-        case "all":
-            root.tourAt = -1;
-            tour.restart();
-            tour.triggered();
-            return "tour: " + root.demoKinds.length + " kinds, "
-                 + Math.round(tour.interval / 1000) + " s each";
-        case "stop":
-            tour.stop();
-            root.tourAt = -1;
-            demoLife.stop();
-            root.endDemo();
-            root.dismiss();
-            root.endCall();
-            return "stopped";
-        }
-        if (root.demoKinds.indexOf(kind) < 0)
-            return "unknown: " + kind + " (try: demo list)";
-        root.showDemo(kind);
-        return "ok";
-    }
-
-    function showDemo(kind) {
-        root.endDemo();
-        root.dismiss();
-        let card = true;
-        let held = kind;
-        switch (kind) {
-        case "media":
-            root.demo = { media: { title: "Night Express", artist: "Island · Demo",
-                                   art: "", progress: 0.36, length: 214 } };
-            break;
-        case "osd":
-            Feedback.pulse++;
-            held = "";
-            break;
-        case "notif":
-            root.demoAfterComet = IslandConfig.s("comet");
-            root.arrive({ app: "Telegram", summary: "Quickintosh", image: "",
-                          body: "A notification with a title, two lines of text and an app color.",
-                          icon: "org.telegram.desktop", live: null });
-            if (root.demoAfterComet) {
-                held = "";
-                card = false;
-            }
-            break;
-        case "stack":
-            root.pushNotif({ app: "Mail", summary: "GitHub", image: "", icon: "",
-                             body: "Review requested on #5708", live: null });
-            root.pushNotif({ app: "discord", summary: "#general · Alex", image: "", icon: "discord",
-                             body: "Who is joining the raid at nine?", live: null });
-            root.pushNotif({ app: "Telegram", summary: "Sam", image: "", icon: "org.telegram.desktop",
-                             body: "We are here already. Where are you?", live: null });
-            root.flash("notif", "󰂚", root.notifSummary, -1, true);
-            held = "notif";
-            break;
-        case "chat":
-            root.pushNotif({ app: "Telegram", summary: "Sam", image: "", icon: "org.telegram.desktop",
-                             body: "Hey! Are you free today?", live: null });
-            root.flash("notif", "󰂚", root.notifSummary, -1, true);
-            chatDemo.step = 0;
-            chatDemo.restart();
-            held = "notif";
-            break;
-        case "urgent":
-            root.pushNotif({ app: "System", summary: "Low battery",
-                             image: "", icon: "battery-caution", critical: true,
-                             body: "4% remaining. Connect your charger.", live: null });
-            root.flash("notif", "󰂚", root.notifSummary, -1, true);
-            held = "notif";
-            break;
-        case "photo":
-            root.pushNotif({ app: "Telegram", summary: "Alex sent a photo", icon: "org.telegram.desktop",
-                             image: Quickshell.shellDir + "/rosa/assets/demo-photo.jpg",
-                             body: "Look at that sunset!", live: null });
-            root.flash("notif", "󰂚", root.notifSummary, -1, true);
-            held = "notif";
-            break;
-        case "call":
-            root.startCall({ name: "Mom", app: "Telegram", image: "",
-                             icon: "org.telegram.desktop", live: null });
-            held = "";
-            card = false;
-            break;
-        case "timer":
-            root.demo = { timer: { label: "Tea", left: 173, progress: 0.58 } };
-            break;
-        case "alarm":
-        case "gta":
-            break;
-        case "record":
-            root.demo = { record: { clock: "01:24" } };
-            break;
-        case "bt":
-            root.demo = { bt: { name: "Sony Pulse Elite", battery: 0.82, on: true } };
-            root.btOn = true;
-            root.flash("bt", "󰋋", "Sony Pulse Elite", -1, true);
-            break;
-        case "btoff":
-            root.demo = { bt: { name: "Sony Pulse Elite", battery: -1, on: false } };
-            root.btOn = false;
-            root.flash("bt", "󰂲", I18n.t("isle.bt.gone"), -1, true);
-            held = "bt";
-            break;
-        case "power":
-            root.demo = { power: { pct: 64, charging: true } };
-            root.flash("power", "󰂄", "64%", 0.64, true);
-            root.poured(0.64);
-            break;
-        case "rain":
-        case "snow":
-            root.sky(kind, Date.now() + (kind === "rain" ? 40 : 130) * 60000,
-                     kind === "rain" ? 72 : 64, true);
-            held = "weather";
-            break;
-        case "low":
-            root.demo = { power: { pct: 9, charging: false } };
-            root.flash("power", "󰂃", "9%", 0.09, true);
-            held = "power";
-            break;
-        case "peri":
-            root.demo = { peri: { pct: 12, model: "MX Master 3S" } };
-            root.flash("peri", "󰍽", "MX Master 3S  12%", 0.12, true);
-            break;
-        case "net":
-            root.flash("net", "󰤨", Network.ssid !== "" ? Network.ssid : "Home", -1, true);
-            break;
-        case "vpn":
-            root.flash("vpn", "󰦝", "wg0", -1, true);
-            break;
-        case "print":
-            root.demo = { print: { queue: 2, printer: "Canon LBP6000" } };
-            break;
-        case "clip":
-            root.clipImage = "";
-            root.flash("clip", "󰅌", "git push origin main", -1, true);
-            card = false;
-            break;
-        case "clipimg":
-            root.clipImage = "file://" + Quickshell.shellDir + "/rosa/assets/grain.png";
-            root.flash("clip", "󰋩", I18n.t("isle.clip.image"), -1, true);
-            held = "clip";
-            break;
-        case "keys":
-            root.flash("keys", "󰌌", Keyboard.code.toUpperCase(), -1, true);
-            card = false;
-            break;
-        case "desk": {
-            const w = Hyprland.focusedWorkspace;
-            root.deskDir = 1;
-            root.deskMoved(1);
-            root.flash("desk", "󰧨", w ? String(w.id) : "1", -1, true);
-            card = false;
-            break;
-        }
-        case "route":
-            root.flash("route", "󰋋", "Sony Pulse Elite", -1, true);
-            card = false;
-            break;
-        case "focus":
-            root.flash("focus", "󰂛", I18n.t("isle.focus.on"), -1, true);
-            card = false;
-            break;
-        case "cmd":
-            root.cmd = { ok: true, code: 0, secs: 252, line: "cargo build --release",
-                         win: "", big: true };
-            root.flash("cmd", "󰄬", "cargo build --release · 4:12", -1, true);
-            break;
-        case "cmdfail":
-            root.cmd = { ok: false, code: 2, secs: 37, line: "make -j8 install",
-                         win: "", big: true };
-            root.flash("cmd", "󰅙", "make -j8 install · 2", -1, true);
-            root.shook();
-            held = "cmd";
-            break;
-        case "task":
-        case "taskfail": {
-            const id = "demo";
-            root.taskBegin(id, "", kind === "task" ? "cargo build" : "git push origin main");
-            root.taskShown = true;
-            root.taskLong = true;
-            taskReveal.stop();
-            taskLongWait.stop();
-            demoTaskEnd.code = kind === "task" ? 0 : 1;
-            demoTaskEnd.restart();
-            card = false;
-            held = "";
-            break;
-        }
-        case "shot":
-            root.shotPath = Quickshell.shellDir + "/rosa/assets/grain.png";
-            root.shotAt = Date.now();
-            root.takeShot("2026-10-07_12-00-00.png", true);
-            if (IslandConfig.s("suck")) {
-                held = "";
-                card = false;
-            }
-            break;
-        case "fail":
-            root.fail("󰅙", "polkit · wrong password");
-            card = false;
-            break;
-        case "done":
-            root.done("󰄬", "yay -Syu · 4:12");
-            card = false;
-            break;
-        }
-        root.demoKind = held;
-        root.demoWide = card && held !== "";
-        demoLife.restart();
-    }
-
-    Timer {
-        id: chatDemo
-        property int step: 0
-        interval: 1600
-        repeat: true
-        onTriggered: {
-            const lines = ["How about a movie at eight?", "I already got tickets. See you there!"];
-            if (chatDemo.step >= lines.length || root.demoKind !== "notif") {
-                chatDemo.stop();
-                return;
-            }
-            root.pushNotif({ app: "Telegram", summary: "Sam", image: "", icon: "org.telegram.desktop",
-                             body: lines[chatDemo.step], live: null });
-            root.flash("notif", "󰂚", root.notifSummary, -1, true);
-            demoLife.restart();
-            chatDemo.step++;
-        }
-    }
-
-    Timer {
-        id: demoTaskEnd
-        property int code: 0
-        interval: 4800
-        onTriggered: root.taskEnd("demo", demoTaskEnd.code, 3)
-    }
 
     Variants {
         model: Quickshell.screens

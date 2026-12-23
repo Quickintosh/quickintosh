@@ -1,3 +1,4 @@
+import "IslandKinds.js" as IslandKinds
 import qs.startup as Startup
 import qs as PadUI
 import qs.services as PadServices
@@ -57,7 +58,7 @@ property bool padRequested:false
         const now = Date.now()
         if (win.wide || win.hub.kind !== 'notif' || now - notificationDismissAt < 350) return
         notificationDismissAt = now
-        win.hub.doneNotif()
+        win.hub.notices.doneNotif()
     }
 
     required property var modelData
@@ -86,7 +87,7 @@ property bool padRequested:false
     readonly property bool idleEligible:
         !win.dashboardRequested && !win.dashboardCover && (win.hub.kind === "clock" || win.hub.kind === "")
         && !win.hub.miniMedia && win.hub.leftKind === ""
-        && !win.hub.pinned && !win.hub.demoWide
+        && !win.hub.pinned && !win.hub.demos.demoWide
         && !comet.on && !suck.on
         && !win.pointerIn && !win.hovering && !win.wide
         && !(IslandConfig.s("privacy") && Privacy.active && !(NativeSettings.PrivacyPreferences.hideFullscreen && Hyprland.monitorFor(win.screen)?.activeWorkspace?.hasFullscreen))
@@ -237,21 +238,15 @@ property bool padRequested:false
     }
 
     readonly property bool bigEvent:
-        win.hub.kind === "notif" || win.hub.kind === "alarm"
-        || win.hub.kind === "remind"
-        || win.hub.kind === "bt" || win.hub.kind === "peri"
-        || win.hub.kind === "power"
-        || win.hub.kind === "net" || win.hub.kind === "vpn"
+        IslandKinds.opening.includes(win.hub.kind)
         || (win.hub.kind === "clip" && win.hub.clipImage !== "")
-        || win.hub.kind === "shot"
-        || (win.hub.kind === "cmd" && win.hub.cmd.big)
-        || win.hub.kind === "weather"
+        || (win.hub.kind === "cmd" && win.hub.terminal.cmd.big)
         || win.ringing
 
     Connections {
         target: win.hub
         function onKindChanged() {
-            if(["shot","notif","clip","cmd","weather","bt","peri","power","net","vpn","done","fail","desk","keys"].includes(win.previousKind) && win.hub.kind !== win.previousKind) {force.stop();win.forced=false;win.hushed=true;}
+            if(IslandKinds.passing.includes(win.previousKind) && win.hub.kind !== win.previousKind) {force.stop();win.forced=false;win.hushed=true;}
             win.previousKind=win.hub.kind;
             if (win.hub.kind === "")
                 return;
@@ -266,27 +261,17 @@ property bool padRequested:false
     readonly property bool big: win.hub.mediaBig && win.lead
 
     readonly property string wideKind: {
-        if(!["clock","voice","media","sys","shot","gta",""].includes(win.hub.kind))return win.hub.kind;
+        if (!IslandKinds.builtIn.includes(win.hub.kind))
+            return win.hub.kind;
         if (win.big)
             return "media";
-        if (win.hub.demoWide)
+        if (win.hub.demos.demoWide || ["shot", "gta", "voice"].includes(win.hub.kind))
             return win.hub.kind;
-        if (win.bigEvent || win.hub.kind === "gta")
-            return win.hub.kind;
-        if (win.hub.kind === "voice") return "voice";
-        if (win.hub.kind === "timer" || win.hub.kind === "record"
-            || win.hub.kind === "osd"
-            || win.hub.kind === "net" || win.hub.kind === "vpn"
-            || win.hub.kind === "print"
-            || win.hub.kind === "cmd" || win.hub.kind === "shot")
-            return win.hub.kind;
-        if (Media.has)
-            return "media";
-        return "";
+        return Media.has ? "media" : "";
     }
 
     readonly property bool replying:
-        win.hub.replyOn !== "" && win.hub.replyOn === win.modelData.name
+        win.hub.notices.replyOn !== "" && win.hub.notices.replyOn === win.modelData.name
         && win.wideKind === "notif"
 
     WlrLayershell.keyboardFocus: win.replying ? WlrKeyboardFocus.Exclusive
@@ -326,13 +311,13 @@ property bool padRequested:false
     }
 
     readonly property bool notifTools: {
-        if (win.wideKind !== "notif" || !win.hub.notifLive)
+        if (win.wideKind !== "notif" || !win.hub.notices.notifLive)
             return false;
         if (win.replying)
             return true;
         if (!win.hovering)
             return false;
-        const n = win.hub.notifLive;
+        const n = win.hub.notices.notifLive;
         if (n.hasInlineReply)
             return true;
         const a = n.actions;
@@ -350,7 +335,7 @@ property bool padRequested:false
     readonly property bool wide:
         !(VoiceCalls.incoming && !VoiceCalls.showIncoming) &&
         win.wideKind !== "" && !win.dashboardCover
-        && ((win.hub.kind === "shot" || (win.hub.flashKind !== "" && win.bigEvent && IslandConfig.s("autoWide") && !win.hub.controllerEvent)) || win.hub.pinned || win.forced || win.hub.demoWide || win.hub.voicePeek || VoiceCalls.showIncoming || win.replying
+        && ((win.hub.kind === "shot" || (win.hub.flashKind !== "" && win.bigEvent && IslandConfig.s("autoWide") && !win.hub.controllerEvent)) || win.hub.pinned || win.forced || win.hub.demos.demoWide || win.hub.voicePeek || VoiceCalls.showIncoming || win.replying
             || win.big
             || win.ringing)
 
@@ -446,7 +431,7 @@ PadUI.ControllerScope {
         case "alarm":  return Colors.bad;
         case "remind": return Colors.warn;
         case "record": return Colors.bad;
-        case "notif":  return iconTint.found ? iconTint.color : win.hub.notifTint;
+        case "notif":  return iconTint.found ? iconTint.color : win.hub.notices.notifTint;
         case "call":   return win.hub.callState === "live" ? Colors.good
                             : callTint.found ? callTint.color : Colors.accent;
         case "osd":    return Feedback.channel === "source" ? Colors.accentAlt
@@ -471,7 +456,7 @@ PadUI.ControllerScope {
         case "caps":   return Colors.warn;
         case "keys":   return Keyboard.code === "RU" ? Colors.accentAlt : Colors.accent;
         case "fail":   return Colors.bad;
-        case "cmd":    return win.hub.cmd.ok ? Colors.good : Colors.bad;
+        case "cmd":    return win.hub.terminal.cmd.ok ? Colors.good : Colors.bad;
         case "shot":   return Colors.fg;
         case "weather": return win.hub.skyInfo.kind === "snow" ? Qt.rgba(0.75, 0.85, 1, 1)
                                                                : Colors.accentAlt;
@@ -501,7 +486,7 @@ PadUI.ControllerScope {
                 win.sounded = false;
                 return;
             }
-            Sfx.isleOpen(win.hub.tone(win.hub.kind), !win.forced && !win.hub.demoWide);
+            Sfx.isleOpen(win.hub.tone(win.hub.kind), !win.forced && !win.hub.demos.demoWide);
             win.sounded = true;
         } else if (win.sounded) {
             Sfx.isleClose();
@@ -518,9 +503,9 @@ PadUI.ControllerScope {
             }
             if (!win.loud)
                 return;
-            if (kind === "done" || (kind === "cmd" && win.hub.cmd.ok && !win.hub.cmd.big))
+            if (kind === "done" || (kind === "cmd" && win.hub.terminal.cmd.ok && !win.hub.terminal.cmd.big))
                 Sfx.isleOk();
-            else if (kind === "fail" || (kind === "cmd" && !win.hub.cmd.ok && !win.hub.cmd.big))
+            else if (kind === "fail" || (kind === "cmd" && !win.hub.terminal.cmd.ok && !win.hub.terminal.cmd.big))
                 Sfx.isleFail();
         }
         function onSnapped() {
@@ -1299,7 +1284,7 @@ PadUI.ControllerScope {
             height: comet.dh * (1 - comet.stretch * 0.55)
             radius: Math.min(18, height / 2)
             blur: 18
-            color: Colors.alpha(win.hub.notifTint, 0.45 * comet.lift * (1 - comet.shrink * 0.6))
+            color: Colors.alpha(win.hub.notices.notifTint, 0.45 * comet.lift * (1 - comet.shrink * 0.6))
             z: -1
         }
 
@@ -1411,9 +1396,9 @@ PadUI.ControllerScope {
         readonly property real dotShow: stage.detach
 
         readonly property int gap: win.attachedNotch ? 0 : pill.controllerNotice ?
-            Math.max(IslandConfig.s("offsetY"),BarConfig.s("barHeight",win.modelData.name)+14) : win.inBar
+            Math.max(IslandConfig.s("offsetY"),NativeSettings.MenuBarMetrics.barHeight+14) : win.inBar
             ? Math.max(4, Math.round(
-                (BarConfig.s("barHeight", win.modelData.name)
+                (NativeSettings.MenuBarMetrics.barHeight
                  - stage.pillH) / 2))
             : IslandConfig.s("offsetY")
 
@@ -1526,7 +1511,7 @@ PadUI.ControllerScope {
             id: callTint
             x: stage.head + 4
             y: 4
-            source: win.hub.callIconUrl
+            source: win.hub.calls.callIconUrl
             fallback: Colors.accent
         }
 
@@ -1534,8 +1519,8 @@ PadUI.ControllerScope {
             id: iconTint
             x: stage.head + 4
             y: 4
-            source: win.hub.notifIconUrl
-            fallback: win.hub.notifTint
+            source: win.hub.notices.notifIconUrl
+            fallback: win.hub.notices.notifTint
         }
 
         RectangularShadow {
@@ -1613,7 +1598,7 @@ PadUI.ControllerScope {
             id: dropHost
             visible:!pill.newEvent
             readonly property int rest: win.wide && win.wideKind === "notif"
-                ? Math.max(0, win.hub.notifTotal - win.hub.notifIndex - 1) : 0
+                ? Math.max(0, win.hub.notices.notifTotal - win.hub.notices.notifIndex - 1) : 0
             x: surface.x + surface.width / 2 - 60
             y: surface.y + surface.height - 16
             width: 120
@@ -1761,8 +1746,8 @@ PadUI.ControllerScope {
                 busy: win.rimBusy
                 shimmer: win.ringing || win.chiming
                          || (Timers.anyRinging && IslandConfig.s("tide"))
-                         || (IslandConfig.s("shimmer") && win.hub.taskLong
-                             && win.hub.leftKind === "task" && win.hub.taskResult === "")
+                         || (IslandConfig.s("shimmer") && win.hub.terminal.taskLong
+                             && win.hub.leftKind === "task" && win.hub.terminal.taskResult === "")
                 shimmerMs: win.ringing ? 1800
                          : win.chiming ? 2600 : 5200
             }
@@ -1792,13 +1777,13 @@ PadUI.ControllerScope {
                         }
                     }
                     const dy = ev.angleDelta.y;
-                    if (win.wide && win.wideKind === "notif" && win.hub.notifTotal > 1
-                        && !(dy > 0 && win.hub.notifIndex === 0)) {
+                    if (win.wide && win.wideKind === "notif" && win.hub.notices.notifTotal > 1
+                        && !(dy > 0 && win.hub.notices.notifIndex === 0)) {
                         const now = Date.now();
                         if (now - win.wheelAt < 240)
                             return;
                         win.wheelAt = now;
-                        win.hub.scrollNotif(dy < 0 ? 1 : -1);
+                        win.hub.notices.scrollNotif(dy < 0 ? 1 : -1);
                         return;
                     }
                     if (dy > 0 && win.wide) {
@@ -2222,16 +2207,16 @@ PadUI.ControllerScope {
 
                 IslandPill {
                     id: pill
-                    activityDemo:win.hub.demo
+                    activityDemo:win.hub.demos.demo
                     controllerMaxWidth:Math.max(1,win.modelData.width-32)
                     activityContext:win.hub.kind==="peri" && win.hub.controllerEvent ? win.hub.controllerEvent :
-                        win.hub.kind==="bt" && win.hub.bluetoothEvent ? win.hub.bluetoothEvent : win.hub.shelfActivity || ({title:win.hub.kind==="download" ? win.hub.downloadPath:win.hub.taskLine,result:win.hub.kind==="download" ? win.hub.downloadPhase:win.hub.taskResult})
-                    activityNotification:({title:win.hub.notifSummary,appName:win.hub.notifApp,body:win.hub.notifBody,image:win.hub.notifImage,icon:win.hub.notifIconUrl,count:win.hub.notifCount,messages:win.hub.notifMsgs})
+                        win.hub.kind==="bt" && win.hub.bluetoothEvent ? win.hub.bluetoothEvent : win.hub.shelfActivity || ({title:win.hub.kind==="download" ? win.hub.downloadPath:win.hub.terminal.taskLine,result:win.hub.kind==="download" ? win.hub.downloadPhase:win.hub.terminal.taskResult})
+                    activityNotification:({title:win.hub.notices.notifSummary,appName:win.hub.notices.notifApp,body:win.hub.notices.notifBody,image:win.hub.notices.notifImage,icon:win.hub.notices.notifIconUrl,count:win.hub.notices.notifCount,messages:win.hub.notices.notifMsgs})
                     anchors.centerIn: parent
                     height: stage.pillH
                     maxWidth: surface.width
-                    notifApp: win.hub.notifApp
-                    notifIconUrl: win.hub.notifIconUrl
+                    notifApp: win.hub.notices.notifApp
+                    notifIconUrl: win.hub.notices.notifIconUrl
                     clipImage: win.hub.flashKind === "shot" && win.hub.shotPath !== ""
                         ? "file://" + win.hub.shotPath : win.hub.clipImage
                     deskDir: win.hub.deskDir
@@ -2244,8 +2229,8 @@ PadUI.ControllerScope {
                     flashKind: gta ? "gta" : talk ? "call" : win.hub.flashKind
                     flashGlyph: gta ? "󰔛" : talk ? "󰏲" : win.hub.flashGlyph
                     flashText: gta ? win.hub.gtaShort
-                             : talk ? (win.hub.callState === "live" ? win.hub.callClock
-                                                                    : (win.hub.call ? win.hub.call.name : ""))
+                             : talk ? (win.hub.callState === "live" ? win.hub.calls.callClock
+                                                                    : (win.hub.calls.call ? win.hub.calls.call.name : ""))
                              : win.hub.flashKind==="shot" ? "":win.hub.flashText
                     flashFraction: gta || talk ? -1 : win.hub.flashFraction
                     kind: win.hub.kind
@@ -2317,19 +2302,19 @@ PadUI.ControllerScope {
                         const k = Math.max(0, Math.min(1, (morph.value - 0.6) / 0.3));
                         return k * k * (3 - 2 * k);
                     }
-                    notifSummary: win.hub.notifSummary
-                    notifBody: win.hub.notifBody
-                    notifApp: win.hub.notifApp
-                    notifImage: win.hub.notifImage
-                    notifIcon: win.hub.notifIcon
-                    notifCount: win.hub.notifCount
-                    notifMsgs: win.hub.notifMsgs
-                    notifLive: win.hub.notifLive
-                    onNotifReply: (on) => win.hub.replyOn = on ? win.modelData.name : ""
-                    onNotifDone: win.hub.doneNotif()
+                    notifSummary: win.hub.notices.notifSummary
+                    notifBody: win.hub.notices.notifBody
+                    notifApp: win.hub.notices.notifApp
+                    notifImage: win.hub.notices.notifImage
+                    notifIcon: win.hub.notices.notifIcon
+                    notifCount: win.hub.notices.notifCount
+                    notifMsgs: win.hub.notices.notifMsgs
+                    notifLive: win.hub.notices.notifLive
+                    onNotifReply: (on) => win.hub.notices.replyOn = on ? win.modelData.name : ""
+                    onNotifDone: win.hub.notices.doneNotif()
                     clipText: win.hub.flashKind === "clip" ? win.hub.flashText : ""
-                    demo: win.hub.demo
-                    cmd: win.hub.cmd
+                    demo: win.hub.demos.demo
+                    cmd: win.hub.terminal.cmd
                     shotPath: win.hub.shotPath
                     onDismissed: win.hub.dismiss()
                 }
@@ -2387,7 +2372,7 @@ PadUI.ControllerScope {
                         if (k === "osd" || k === "desk" || k === "keys")
                             return null;
                         if (k === "notif")
-                            return { mode: win.hub.notifIconUrl !== "" ? "icon" : "letter",
+                            return { mode: win.hub.notices.notifIconUrl !== "" ? "icon" : "letter",
                                      src: pill.markItem };
                         if (pill.thumbFlash)
                             return { mode: "thumb", src: pill.markItem };
@@ -2615,7 +2600,7 @@ PadUI.ControllerScope {
                         Text {
                             anchors.centerIn: parent
                             visible: hero.mode === "letter"
-                            text: NotifHistory.appLetter(win.hub.notifApp)
+                            text: NotifHistory.appLetter(win.hub.notices.notifApp)
                             color: "white"
                             font.family: Fonts.display
                             font.features: { "tnum": 1 }
@@ -2660,15 +2645,15 @@ PadUI.ControllerScope {
                             IconImage {
                                 anchors.fill: parent
                                 visible: hero.mode === "icon"
-                                source: hero.mode === "icon" ? win.hub.notifIconUrl : ""
+                                source: hero.mode === "icon" ? win.hub.notices.notifIconUrl : ""
                                 asynchronous: true
                             }
 
                             Image {
                                 anchors.fill: parent
-                                visible: hero.mode === "icon" && win.hub.notifImage !== ""
+                                visible: hero.mode === "icon" && win.hub.notices.notifImage !== ""
                                 opacity: hero.k
-                                source: hero.mode === "icon" ? win.hub.notifImage : ""
+                                source: hero.mode === "icon" ? win.hub.notices.notifImage : ""
                                 fillMode: Image.PreserveAspectCrop
                                 asynchronous: true
                                 sourceSize.width: 84
@@ -2683,7 +2668,7 @@ PadUI.ControllerScope {
         Item {
             id: trail
             anchors.fill: parent
-            readonly property bool collapsing: !win.wide && !win.opened && !win.hub.demoWide
+            readonly property bool collapsing: !win.wide && !win.opened && !win.hub.demos.demoWide
                 && win.wideKind !== "media" && win.hub.kind !== "media" && !win.bigMotion
                 && IslandConfig.s("trail") && win.visible
                 && ((morph.running && morph.velocity < 0) || (pillWidth.running && pillWidth.velocity < 0 && pillWidth.target < pillWidth.value))
@@ -2907,8 +2892,8 @@ PadUI.ControllerScope {
                     return Colors.mix(Colors.warn, Colors.bad,
                                       Math.max(0, Math.min(1, (win.hub.sysHeat - 0.75) / 0.2)));
                 case "task":
-                    return win.hub.taskResult === "ok" ? Colors.good
-                         : win.hub.taskResult === "bad" ? Colors.bad
+                    return win.hub.terminal.taskResult === "ok" ? Colors.good
+                         : win.hub.terminal.taskResult === "bad" ? Colors.bad
                          : Colors.accentAlt;
                 case "download":
                     return win.hub.downloadPhase === "ok" ? Colors.good : Colors.accent;
@@ -2935,10 +2920,10 @@ PadUI.ControllerScope {
                 context:win.hub.leftKind=== "download" && win.hub.shelfActivity?.kind=== "download" ? win.hub.shelfActivity:({})
                 tint: task.hue
                 live: task.visible
-                taskGlyph: win.hub.taskGlyph
+                taskGlyph: win.hub.terminal.taskGlyph
                 result: win.hub.leftKind === "download"
                     ? (win.hub.downloadPhase === "ok" ? "ok" : "")
-                    : win.hub.taskResult
+                    : win.hub.terminal.taskResult
                 load: win.hub.sysLoad
             }
 
@@ -2961,11 +2946,11 @@ PadUI.ControllerScope {
             }
 
             TapHandler {
-                enabled: win.hub.leftKind === "task" && win.hub.taskWin !== ""
-                onTapped: win.hub.focusWindow(win.hub.taskWin)
+                enabled: win.hub.leftKind === "task" && win.hub.terminal.taskWin !== ""
+                onTapped: win.hub.terminal.focusWindow(win.hub.terminal.taskWin)
             }
             HoverHandler {
-                enabled: win.hub.leftKind === "task" && win.hub.taskWin !== ""
+                enabled: win.hub.leftKind === "task" && win.hub.terminal.taskWin !== ""
                 cursorShape: Qt.PointingHandCursor
             }
         }

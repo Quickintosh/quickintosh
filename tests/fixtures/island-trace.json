@@ -1,0 +1,5023 @@
+{
+ "demo media": {
+  "bigEvent": [
+   false
+  ],
+  "bodyFraction": [
+   -1
+  ],
+  "bt": [
+   false
+  ],
+  "cmd": [
+   {
+    "ok": true,
+    "code": 0,
+    "secs": 0,
+    "line": "",
+    "win": "",
+    "big": false
+   }
+  ],
+  "critical": [
+   false
+  ],
+  "demo": [
+   {},
+   {
+    "media": {
+     "title": "Night Express",
+     "artist": "Island · Demo",
+     "art": "",
+     "progress": 0.36,
+     "length": 214
+    }
+   }
+  ],
+  "demoKind": [
+   "media"
+  ],
+  "demoWide": [
+   false,
+   true
+  ],
+  "forced": [
+   false
+  ],
+  "fraction": [
+   -1
+  ],
+  "index": [
+   0
+  ],
+  "kind": [
+   "clock",
+   "media"
+  ],
+  "live": [
+   false
+  ],
+  "messages": [
+   []
+  ],
+  "notifCount": [
+   1
+  ],
+  "open": [
+   [
+    0,
+    0.46,
+    0.86,
+    300
+   ],
+   [
+    1,
+    0.46,
+    0.86,
+    300
+   ]
+  ],
+  "pill": [
+   92
+  ],
+  "ringing": [
+   false
+  ],
+  "sky": [
+   "rain"
+  ],
+  "span": [
+   [
+    420,
+    0.28,
+    0.74
+   ]
+  ],
+  "stacked": [
+   0
+  ],
+  "tall": [
+   [
+    96,
+    0.38,
+    0.78
+   ],
+   [
+    158,
+    0.38,
+    0.78
+   ]
+  ],
+  "task": [
+   false
+  ],
+  "taskGlyph": [
+   "󰣪"
+  ],
+  "taskLong": [
+   false
+  ],
+  "tint": [
+   "#1c7aff"
+  ],
+  "total": [
+   0
+  ],
+  "wide": [
+   false,
+   true
+  ],
+  "wideKind": [
+   "media"
+  ]
+ },
+ "end of media": {
+  "demo": [
+   {}
+  ],
+  "demoKind": [
+   ""
+  ],
+  "demoWide": [
+   false
+  ],
+  "kind": [
+   "clock"
+  ],
+  "open": [
+   [
+    0,
+    0.46,
+    0.86,
+    300
+   ]
+  ],
+  "tall": [
+   [
+    96,
+    0.38,
+    0.78
+   ]
+  ],
+  "wide": [
+   false
+  ],
+  "wideKind": [
+   ""
+  ]
+ },
+ "demo osd": {
+  "bodyFraction": [
+   0
+  ],
+  "flash": [
+   "osd"
+  ],
+  "fraction": [
+   0
+  ],
+  "glyph": [
+   "󰕾"
+  ],
+  "headline": [
+   "0%"
+  ],
+  "kind": [
+   "osd"
+  ],
+  "open": [
+   [
+    0,
+    0.18,
+    0.86,
+    300
+   ]
+  ],
+  "pill": [
+   118
+  ],
+  "span": [
+   [
+    320,
+    0.28,
+    0.74
+   ]
+  ],
+  "tall": [
+   [
+    64,
+    0.38,
+    0.78
+   ]
+  ],
+  "text": [
+   "0%"
+  ],
+  "wideKind": [
+   "osd"
+  ]
+ },
+ "end of osd": {
+  "bodyFraction": [
+   -1
+  ],
+  "flash": [
+   ""
+  ],
+  "fraction": [
+   -1
+  ],
+  "glyph": [
+   ""
+  ],
+  "headline": [
+   ""
+  ],
+  "kind": [
+   "clock"
+  ],
+  "open": [
+   [
+    0,
+    0.46,
+    0.86,
+    300
+   ]
+  ],
+  "pill": [
+   92
+  ],
+  "span": [
+   [
+    420,
+    0.28,
+    0.74
+   ]
+  ],
+  "tall": [
+   [
+    96,
+    0.38,
+    0.78
+   ]
+  ],
+  "text": [
+   ""
+  ],
+  "wideKind": [
+   ""
+  ]
+ },
+ "demo notif": {
+  "app": [
+   "Telegram"
+  ],
+  "bigEvent": [
+   true
+  ],
+  "body": [
+   "A notification with a title, two lines of text and an app color."
+  ],
+  "demoKind": [
+   "notif"
+  ],
+  "demoWide": [
+   true
+  ],
+  "flash": [
+   "notif"
+  ],
+  "forced": [
+   true,
+   false
+  ],
+  "glyph": [
+   "󰂚"
+  ],
+  "headline": [
+   "Quickintosh"
+  ],
+  "kind": [
+   "notif"
+  ],
+  "messages": [
+   [
+    "A notification with a title, two lines of text and an app color."
+   ]
+  ],
+  "notif": [
+   "Quickintosh"
+  ],
+  "open": [
+   [
+    1,
+    0.46,
+    0.86,
+    300
+   ]
+  ],
+  "pill": [
+   119
+  ],
+  "span": [
+   [
+    320,
+    0.28,
+    0.74
+   ]
+  ],
+  "tall": [
+   [
+    88,
+    0.38,
+    0.78
+   ],
+   [
+    101,
+    0.38,
+    0.78
+   ]
+  ],
+  "text": [
+   "Quickintosh"
+  ],
+  "tint": [
+   "#31b5f6"
+  ],
+  "total": [
+   1
+  ],
+  "wide": [
+   true
+  ],
+  "wideKind": [
+   "notif"
+  ]
+ },
+ "end of notif": {
+  "bigEvent": [
+   false
+  ],
+  "demoKind": [
+   ""
+  ],
+  "demoWide": [
+   false
+  ],
+  "flash": [
+   ""
+  ],
+  "glyph": [
+   ""
+  ],
+  "headline": [
+   ""
+  ],
+  "kind": [
+   "clock"
+  ],
+  "open": [
+   [
+    0,
+    0.46,
+    0.86,
+    300
+   ]
+  ],
+  "pill": [
+   92
+  ],
+  "span": [
+   [
+    420,
+    0.28,
+    0.74
+   ]
+  ],
+  "tall": [
+   [
+    96,
+    0.38,
+    0.78
+   ]
+  ],
+  "text": [
+   ""
+  ],
+  "tint": [
+   "#1c7aff"
+  ],
+  "total": [
+   0
+  ],
+  "wide": [
+   false
+  ],
+  "wideKind": [
+   ""
+  ]
+ },
+ "demo timer": {
+  "demo": [
+   {
+    "timer": {
+     "label": "Tea",
+     "left": 173,
+     "progress": 0.58
+    }
+   }
+  ],
+  "demoKind": [
+   "timer"
+  ],
+  "demoWide": [
+   true
+  ],
+  "kind": [
+   "timer"
+  ],
+  "open": [
+   [
+    1,
+    0.46,
+    0.86,
+    300
+   ]
+  ],
+  "pill": [
+   118
+  ],
+  "span": [
+   [
+    320,
+    0.28,
+    0.74
+   ]
+  ],
+  "tall": [
+   [
+    64,
+    0.38,
+    0.78
+   ]
+  ],
+  "tint": [
+   "#c8cc7a"
+  ],
+  "wide": [
+   true
+  ],
+  "wideKind": [
+   "timer"
+  ]
+ },
+ "end of timer": {
+  "demo": [
+   {}
+  ],
+  "demoKind": [
+   ""
+  ],
+  "demoWide": [
+   false
+  ],
+  "kind": [
+   "clock"
+  ],
+  "open": [
+   [
+    0,
+    0.46,
+    0.86,
+    300
+   ]
+  ],
+  "pill": [
+   92
+  ],
+  "span": [
+   [
+    420,
+    0.28,
+    0.74
+   ]
+  ],
+  "tall": [
+   [
+    96,
+    0.38,
+    0.78
+   ]
+  ],
+  "tint": [
+   "#1c7aff"
+  ],
+  "wide": [
+   false
+  ],
+  "wideKind": [
+   ""
+  ]
+ },
+ "demo alarm": {
+  "bigEvent": [
+   true
+  ],
+  "demoKind": [
+   "alarm"
+  ],
+  "demoWide": [
+   true
+  ],
+  "forced": [
+   true,
+   false
+  ],
+  "headline": [
+   "Alarm"
+  ],
+  "kind": [
+   "alarm"
+  ],
+  "open": [
+   [
+    1,
+    0.46,
+    0.86,
+    300
+   ]
+  ],
+  "pill": [
+   118
+  ],
+  "span": [
+   [
+    320,
+    0.28,
+    0.74
+   ]
+  ],
+  "tall": [
+   [
+    64,
+    0.38,
+    0.78
+   ]
+  ],
+  "tint": [
+   "#ff453a"
+  ],
+  "wide": [
+   true
+  ],
+  "wideKind": [
+   "alarm"
+  ]
+ },
+ "end of alarm": {
+  "bigEvent": [
+   false
+  ],
+  "demoKind": [
+   ""
+  ],
+  "demoWide": [
+   false
+  ],
+  "headline": [
+   ""
+  ],
+  "kind": [
+   "clock"
+  ],
+  "open": [
+   [
+    0,
+    0.46,
+    0.86,
+    300
+   ]
+  ],
+  "pill": [
+   92
+  ],
+  "span": [
+   [
+    420,
+    0.28,
+    0.74
+   ]
+  ],
+  "tall": [
+   [
+    96,
+    0.38,
+    0.78
+   ]
+  ],
+  "tint": [
+   "#1c7aff"
+  ],
+  "wide": [
+   false
+  ],
+  "wideKind": [
+   ""
+  ]
+ },
+ "demo record": {
+  "demo": [
+   {
+    "record": {
+     "clock": "01:24"
+    }
+   }
+  ],
+  "demoKind": [
+   "record"
+  ],
+  "demoWide": [
+   true
+  ],
+  "headline": [
+   "0:00"
+  ],
+  "kind": [
+   "record"
+  ],
+  "open": [
+   [
+    1,
+    0.46,
+    0.86,
+    300
+   ]
+  ],
+  "pill": [
+   118
+  ],
+  "span": [
+   [
+    320,
+    0.28,
+    0.74
+   ]
+  ],
+  "tall": [
+   [
+    64,
+    0.38,
+    0.78
+   ]
+  ],
+  "tint": [
+   "#ff453a"
+  ],
+  "wide": [
+   true
+  ],
+  "wideKind": [
+   "record"
+  ]
+ },
+ "end of record": {
+  "demo": [
+   {}
+  ],
+  "demoKind": [
+   ""
+  ],
+  "demoWide": [
+   false
+  ],
+  "headline": [
+   ""
+  ],
+  "kind": [
+   "clock"
+  ],
+  "open": [
+   [
+    0,
+    0.46,
+    0.86,
+    300
+   ]
+  ],
+  "pill": [
+   92
+  ],
+  "span": [
+   [
+    420,
+    0.28,
+    0.74
+   ]
+  ],
+  "tall": [
+   [
+    96,
+    0.38,
+    0.78
+   ]
+  ],
+  "tint": [
+   "#1c7aff"
+  ],
+  "wide": [
+   false
+  ],
+  "wideKind": [
+   ""
+  ]
+ },
+ "demo bt": {
+  "bigEvent": [
+   true
+  ],
+  "bt": [
+   true
+  ],
+  "demo": [
+   {
+    "bt": {
+     "name": "Sony Pulse Elite",
+     "battery": 0.82,
+     "on": true
+    }
+   }
+  ],
+  "demoKind": [
+   "bt"
+  ],
+  "demoWide": [
+   true
+  ],
+  "flash": [
+   "bt"
+  ],
+  "forced": [
+   true,
+   false
+  ],
+  "glyph": [
+   "󰋋"
+  ],
+  "headline": [
+   "disconnected"
+  ],
+  "kind": [
+   "bt"
+  ],
+  "open": [
+   [
+    1,
+    0.46,
+    0.86,
+    300
+   ]
+  ],
+  "pill": [
+   175
+  ],
+  "span": [
+   [
+    320,
+    0.28,
+    0.74
+   ]
+  ],
+  "tall": [
+   [
+    64,
+    0.38,
+    0.78
+   ]
+  ],
+  "text": [
+   "Sony Pulse Elite"
+  ],
+  "tint": [
+   "#30d158"
+  ],
+  "wide": [
+   true
+  ],
+  "wideKind": [
+   "bt"
+  ]
+ },
+ "end of bt": {
+  "bigEvent": [
+   false
+  ],
+  "demo": [
+   {}
+  ],
+  "demoKind": [
+   ""
+  ],
+  "demoWide": [
+   false
+  ],
+  "flash": [
+   ""
+  ],
+  "glyph": [
+   ""
+  ],
+  "headline": [
+   ""
+  ],
+  "kind": [
+   "clock"
+  ],
+  "open": [
+   [
+    0,
+    0.46,
+    0.86,
+    300
+   ]
+  ],
+  "pill": [
+   92
+  ],
+  "span": [
+   [
+    420,
+    0.28,
+    0.74
+   ]
+  ],
+  "tall": [
+   [
+    96,
+    0.38,
+    0.78
+   ]
+  ],
+  "text": [
+   ""
+  ],
+  "tint": [
+   "#1c7aff"
+  ],
+  "wide": [
+   false
+  ],
+  "wideKind": [
+   ""
+  ]
+ },
+ "demo btoff": {
+  "bigEvent": [
+   true
+  ],
+  "bt": [
+   false
+  ],
+  "demo": [
+   {
+    "bt": {
+     "name": "Sony Pulse Elite",
+     "battery": -1,
+     "on": false
+    }
+   }
+  ],
+  "demoKind": [
+   "bt"
+  ],
+  "demoWide": [
+   true
+  ],
+  "flash": [
+   "bt"
+  ],
+  "forced": [
+   true,
+   false
+  ],
+  "glyph": [
+   "󰂲"
+  ],
+  "headline": [
+   "disconnected"
+  ],
+  "kind": [
+   "bt"
+  ],
+  "open": [
+   [
+    1,
+    0.46,
+    0.86,
+    300
+   ]
+  ],
+  "pill": [
+   142
+  ],
+  "span": [
+   [
+    320,
+    0.28,
+    0.74
+   ]
+  ],
+  "tall": [
+   [
+    64,
+    0.38,
+    0.78
+   ]
+  ],
+  "text": [
+   "disconnected"
+  ],
+  "tint": [
+   "#aeaeb2"
+  ],
+  "wide": [
+   true
+  ],
+  "wideKind": [
+   "bt"
+  ]
+ },
+ "end of btoff": {
+  "bigEvent": [
+   false
+  ],
+  "demo": [
+   {}
+  ],
+  "demoKind": [
+   ""
+  ],
+  "demoWide": [
+   false
+  ],
+  "flash": [
+   ""
+  ],
+  "glyph": [
+   ""
+  ],
+  "headline": [
+   ""
+  ],
+  "kind": [
+   "clock"
+  ],
+  "open": [
+   [
+    0,
+    0.46,
+    0.86,
+    300
+   ]
+  ],
+  "pill": [
+   92
+  ],
+  "span": [
+   [
+    420,
+    0.28,
+    0.74
+   ]
+  ],
+  "tall": [
+   [
+    96,
+    0.38,
+    0.78
+   ]
+  ],
+  "text": [
+   ""
+  ],
+  "tint": [
+   "#1c7aff"
+  ],
+  "wide": [
+   false
+  ],
+  "wideKind": [
+   ""
+  ]
+ },
+ "demo peri": {
+  "bigEvent": [
+   true
+  ],
+  "bodyFraction": [
+   0
+  ],
+  "demo": [
+   {
+    "peri": {
+     "pct": 12,
+     "model": "MX Master 3S"
+    }
+   }
+  ],
+  "demoKind": [
+   "peri"
+  ],
+  "demoWide": [
+   true
+  ],
+  "flash": [
+   "peri"
+  ],
+  "forced": [
+   true,
+   false
+  ],
+  "fraction": [
+   0.12
+  ],
+  "glyph": [
+   "󰍽"
+  ],
+  "headline": [
+   "Device battery"
+  ],
+  "kind": [
+   "peri"
+  ],
+  "open": [
+   [
+    1,
+    0.46,
+    0.86,
+    300
+   ]
+  ],
+  "pill": [
+   163
+  ],
+  "span": [
+   [
+    320,
+    0.28,
+    0.74
+   ]
+  ],
+  "tall": [
+   [
+    64,
+    0.38,
+    0.78
+   ]
+  ],
+  "text": [
+   "MX Master 3S  12%"
+  ],
+  "tint": [
+   "#ff9f0a"
+  ],
+  "wide": [
+   true
+  ],
+  "wideKind": [
+   "peri"
+  ]
+ },
+ "end of peri": {
+  "bigEvent": [
+   false
+  ],
+  "bodyFraction": [
+   -1
+  ],
+  "demo": [
+   {}
+  ],
+  "demoKind": [
+   ""
+  ],
+  "demoWide": [
+   false
+  ],
+  "flash": [
+   ""
+  ],
+  "fraction": [
+   -1
+  ],
+  "glyph": [
+   ""
+  ],
+  "headline": [
+   ""
+  ],
+  "kind": [
+   "clock"
+  ],
+  "open": [
+   [
+    0,
+    0.46,
+    0.86,
+    300
+   ]
+  ],
+  "pill": [
+   92
+  ],
+  "span": [
+   [
+    420,
+    0.28,
+    0.74
+   ]
+  ],
+  "tall": [
+   [
+    96,
+    0.38,
+    0.78
+   ]
+  ],
+  "text": [
+   ""
+  ],
+  "tint": [
+   "#1c7aff"
+  ],
+  "wide": [
+   false
+  ],
+  "wideKind": [
+   ""
+  ]
+ },
+ "demo power": {
+  "bigEvent": [
+   true
+  ],
+  "bodyFraction": [
+   0
+  ],
+  "demo": [
+   {
+    "power": {
+     "pct": 64,
+     "charging": true
+    }
+   }
+  ],
+  "demoKind": [
+   "power"
+  ],
+  "demoWide": [
+   true
+  ],
+  "flash": [
+   "power"
+  ],
+  "forced": [
+   true,
+   false
+  ],
+  "fraction": [
+   0.64
+  ],
+  "glyph": [
+   "󰂄"
+  ],
+  "headline": [
+   "0%"
+  ],
+  "kind": [
+   "power"
+  ],
+  "open": [
+   [
+    1,
+    0.46,
+    0.86,
+    300
+   ]
+  ],
+  "pill": [
+   131
+  ],
+  "span": [
+   [
+    320,
+    0.28,
+    0.74
+   ]
+  ],
+  "tall": [
+   [
+    64,
+    0.38,
+    0.78
+   ]
+  ],
+  "text": [
+   "64%"
+  ],
+  "tint": [
+   "#30d158"
+  ],
+  "wide": [
+   true
+  ],
+  "wideKind": [
+   "power"
+  ]
+ },
+ "end of power": {
+  "bigEvent": [
+   false
+  ],
+  "bodyFraction": [
+   -1
+  ],
+  "demo": [
+   {}
+  ],
+  "demoKind": [
+   ""
+  ],
+  "demoWide": [
+   false
+  ],
+  "flash": [
+   ""
+  ],
+  "fraction": [
+   -1
+  ],
+  "glyph": [
+   ""
+  ],
+  "headline": [
+   ""
+  ],
+  "kind": [
+   "clock"
+  ],
+  "open": [
+   [
+    0,
+    0.46,
+    0.86,
+    300
+   ]
+  ],
+  "pill": [
+   92
+  ],
+  "span": [
+   [
+    420,
+    0.28,
+    0.74
+   ]
+  ],
+  "tall": [
+   [
+    96,
+    0.38,
+    0.78
+   ]
+  ],
+  "text": [
+   ""
+  ],
+  "tint": [
+   "#1c7aff"
+  ],
+  "wide": [
+   false
+  ],
+  "wideKind": [
+   ""
+  ]
+ },
+ "demo low": {
+  "bigEvent": [
+   true
+  ],
+  "bodyFraction": [
+   0
+  ],
+  "demo": [
+   {
+    "power": {
+     "pct": 9,
+     "charging": false
+    }
+   }
+  ],
+  "demoKind": [
+   "power"
+  ],
+  "demoWide": [
+   true
+  ],
+  "flash": [
+   "power"
+  ],
+  "forced": [
+   true,
+   false
+  ],
+  "fraction": [
+   0.09
+  ],
+  "glyph": [
+   "󰂃"
+  ],
+  "headline": [
+   "0%"
+  ],
+  "kind": [
+   "power"
+  ],
+  "open": [
+   [
+    1,
+    0.46,
+    0.86,
+    300
+   ]
+  ],
+  "pill": [
+   118
+  ],
+  "span": [
+   [
+    320,
+    0.28,
+    0.74
+   ]
+  ],
+  "tall": [
+   [
+    64,
+    0.38,
+    0.78
+   ]
+  ],
+  "text": [
+   "9%"
+  ],
+  "tint": [
+   "#30d158"
+  ],
+  "wide": [
+   true
+  ],
+  "wideKind": [
+   "power"
+  ]
+ },
+ "end of low": {
+  "bigEvent": [
+   false
+  ],
+  "bodyFraction": [
+   -1
+  ],
+  "demo": [
+   {}
+  ],
+  "demoKind": [
+   ""
+  ],
+  "demoWide": [
+   false
+  ],
+  "flash": [
+   ""
+  ],
+  "fraction": [
+   -1
+  ],
+  "glyph": [
+   ""
+  ],
+  "headline": [
+   ""
+  ],
+  "kind": [
+   "clock"
+  ],
+  "open": [
+   [
+    0,
+    0.46,
+    0.86,
+    300
+   ]
+  ],
+  "pill": [
+   92
+  ],
+  "span": [
+   [
+    420,
+    0.28,
+    0.74
+   ]
+  ],
+  "tall": [
+   [
+    96,
+    0.38,
+    0.78
+   ]
+  ],
+  "text": [
+   ""
+  ],
+  "tint": [
+   "#1c7aff"
+  ],
+  "wide": [
+   false
+  ],
+  "wideKind": [
+   ""
+  ]
+ },
+ "demo net": {
+  "bigEvent": [
+   true
+  ],
+  "demoKind": [
+   "net"
+  ],
+  "demoWide": [
+   true
+  ],
+  "flash": [
+   "net"
+  ],
+  "forced": [
+   true,
+   false
+  ],
+  "glyph": [
+   "󰤨"
+  ],
+  "headline": [
+   "No network"
+  ],
+  "kind": [
+   "net"
+  ],
+  "open": [
+   [
+    1,
+    0.46,
+    0.86,
+    300
+   ]
+  ],
+  "pill": [
+   129
+  ],
+  "span": [
+   [
+    320,
+    0.28,
+    0.74
+   ]
+  ],
+  "tall": [
+   [
+    64,
+    0.38,
+    0.78
+   ]
+  ],
+  "text": [
+   "Home"
+  ],
+  "tint": [
+   "#aeaeb2"
+  ],
+  "wide": [
+   true
+  ],
+  "wideKind": [
+   "net"
+  ]
+ },
+ "end of net": {
+  "bigEvent": [
+   false
+  ],
+  "demoKind": [
+   ""
+  ],
+  "demoWide": [
+   false
+  ],
+  "flash": [
+   ""
+  ],
+  "glyph": [
+   ""
+  ],
+  "headline": [
+   ""
+  ],
+  "kind": [
+   "clock"
+  ],
+  "open": [
+   [
+    0,
+    0.46,
+    0.86,
+    300
+   ]
+  ],
+  "pill": [
+   92
+  ],
+  "span": [
+   [
+    420,
+    0.28,
+    0.74
+   ]
+  ],
+  "tall": [
+   [
+    96,
+    0.38,
+    0.78
+   ]
+  ],
+  "text": [
+   ""
+  ],
+  "tint": [
+   "#1c7aff"
+  ],
+  "wide": [
+   false
+  ],
+  "wideKind": [
+   ""
+  ]
+ },
+ "demo vpn": {
+  "bigEvent": [
+   true
+  ],
+  "demoKind": [
+   "vpn"
+  ],
+  "demoWide": [
+   true
+  ],
+  "flash": [
+   "vpn"
+  ],
+  "forced": [
+   true,
+   false
+  ],
+  "glyph": [
+   "󰦝"
+  ],
+  "headline": [
+   "Tunnel down"
+  ],
+  "kind": [
+   "vpn"
+  ],
+  "open": [
+   [
+    1,
+    0.46,
+    0.86,
+    300
+   ]
+  ],
+  "pill": [
+   118
+  ],
+  "span": [
+   [
+    320,
+    0.28,
+    0.74
+   ]
+  ],
+  "tall": [
+   [
+    64,
+    0.38,
+    0.78
+   ]
+  ],
+  "text": [
+   "wg0"
+  ],
+  "tint": [
+   "#aeaeb2"
+  ],
+  "wide": [
+   true
+  ],
+  "wideKind": [
+   "vpn"
+  ]
+ },
+ "end of vpn": {
+  "bigEvent": [
+   false
+  ],
+  "demoKind": [
+   ""
+  ],
+  "demoWide": [
+   false
+  ],
+  "flash": [
+   ""
+  ],
+  "glyph": [
+   ""
+  ],
+  "headline": [
+   ""
+  ],
+  "kind": [
+   "clock"
+  ],
+  "open": [
+   [
+    0,
+    0.46,
+    0.86,
+    300
+   ]
+  ],
+  "pill": [
+   92
+  ],
+  "span": [
+   [
+    420,
+    0.28,
+    0.74
+   ]
+  ],
+  "tall": [
+   [
+    96,
+    0.38,
+    0.78
+   ]
+  ],
+  "text": [
+   ""
+  ],
+  "tint": [
+   "#1c7aff"
+  ],
+  "wide": [
+   false
+  ],
+  "wideKind": [
+   ""
+  ]
+ },
+ "demo print": {
+  "demo": [
+   {
+    "print": {
+     "queue": 2,
+     "printer": "Canon LBP6000"
+    }
+   }
+  ],
+  "demoKind": [
+   "print"
+  ],
+  "demoWide": [
+   true
+  ],
+  "headline": [
+   "Printing"
+  ],
+  "kind": [
+   "print"
+  ],
+  "open": [
+   [
+    1,
+    0.46,
+    0.86,
+    300
+   ]
+  ],
+  "pill": [
+   118
+  ],
+  "span": [
+   [
+    320,
+    0.28,
+    0.74
+   ]
+  ],
+  "tall": [
+   [
+    64,
+    0.38,
+    0.78
+   ]
+  ],
+  "tint": [
+   "#c8cc7a"
+  ],
+  "wide": [
+   true
+  ],
+  "wideKind": [
+   "print"
+  ]
+ },
+ "end of print": {
+  "demo": [
+   {}
+  ],
+  "demoKind": [
+   ""
+  ],
+  "demoWide": [
+   false
+  ],
+  "headline": [
+   ""
+  ],
+  "kind": [
+   "clock"
+  ],
+  "open": [
+   [
+    0,
+    0.46,
+    0.86,
+    300
+   ]
+  ],
+  "pill": [
+   92
+  ],
+  "span": [
+   [
+    420,
+    0.28,
+    0.74
+   ]
+  ],
+  "tall": [
+   [
+    96,
+    0.38,
+    0.78
+   ]
+  ],
+  "tint": [
+   "#1c7aff"
+  ],
+  "wide": [
+   false
+  ],
+  "wideKind": [
+   ""
+  ]
+ },
+ "demo clip": {
+  "demoKind": [
+   "clip"
+  ],
+  "kind": [
+   "clip"
+  ],
+  "pill": [
+   118
+  ],
+  "span": [
+   [
+    320,
+    0.28,
+    0.74
+   ]
+  ],
+  "tall": [
+   [
+    64,
+    0.38,
+    0.78
+   ]
+  ],
+  "tint": [
+   "#c8cc7a"
+  ],
+  "wideKind": [
+   "clip"
+  ]
+ },
+ "end of clip": {
+  "demoKind": [
+   ""
+  ],
+  "kind": [
+   "clock"
+  ],
+  "pill": [
+   92
+  ],
+  "span": [
+   [
+    420,
+    0.28,
+    0.74
+   ]
+  ],
+  "tall": [
+   [
+    96,
+    0.38,
+    0.78
+   ]
+  ],
+  "tint": [
+   "#1c7aff"
+  ],
+  "wideKind": [
+   ""
+  ]
+ },
+ "demo clipimg": {
+  "bigEvent": [
+   true
+  ],
+  "demoKind": [
+   "clip"
+  ],
+  "demoWide": [
+   true
+  ],
+  "forced": [
+   true,
+   false
+  ],
+  "kind": [
+   "clip"
+  ],
+  "open": [
+   [
+    1,
+    0.46,
+    0.86,
+    300
+   ]
+  ],
+  "pill": [
+   118
+  ],
+  "span": [
+   [
+    320,
+    0.28,
+    0.74
+   ]
+  ],
+  "tall": [
+   [
+    64,
+    0.38,
+    0.78
+   ]
+  ],
+  "tint": [
+   "#c8cc7a"
+  ],
+  "wide": [
+   true
+  ],
+  "wideKind": [
+   "clip"
+  ]
+ },
+ "end of clipimg": {
+  "bigEvent": [
+   false
+  ],
+  "demoKind": [
+   ""
+  ],
+  "demoWide": [
+   false
+  ],
+  "kind": [
+   "clock"
+  ],
+  "open": [
+   [
+    0,
+    0.46,
+    0.86,
+    300
+   ]
+  ],
+  "pill": [
+   92
+  ],
+  "span": [
+   [
+    420,
+    0.28,
+    0.74
+   ]
+  ],
+  "tall": [
+   [
+    96,
+    0.38,
+    0.78
+   ]
+  ],
+  "tint": [
+   "#1c7aff"
+  ],
+  "wide": [
+   false
+  ],
+  "wideKind": [
+   ""
+  ]
+ },
+ "demo keys": {
+  "demoKind": [
+   "keys"
+  ],
+  "flash": [
+   "keys"
+  ],
+  "glyph": [
+   "󰌌"
+  ],
+  "kind": [
+   "keys"
+  ],
+  "pill": [
+   118
+  ],
+  "span": [
+   [
+    320,
+    0.28,
+    0.74
+   ]
+  ],
+  "tall": [
+   [
+    64,
+    0.38,
+    0.78
+   ]
+  ],
+  "text": [
+   "ER"
+  ],
+  "wideKind": [
+   "keys"
+  ]
+ },
+ "end of keys": {
+  "demoKind": [
+   ""
+  ],
+  "flash": [
+   ""
+  ],
+  "glyph": [
+   ""
+  ],
+  "kind": [
+   "clock"
+  ],
+  "pill": [
+   92
+  ],
+  "span": [
+   [
+    420,
+    0.28,
+    0.74
+   ]
+  ],
+  "tall": [
+   [
+    96,
+    0.38,
+    0.78
+   ]
+  ],
+  "text": [
+   ""
+  ],
+  "wideKind": [
+   ""
+  ]
+ },
+ "demo desk": {
+  "demoKind": [
+   "desk"
+  ],
+  "kind": [
+   "desk"
+  ],
+  "pill": [
+   118
+  ],
+  "span": [
+   [
+    320,
+    0.28,
+    0.74
+   ]
+  ],
+  "tall": [
+   [
+    64,
+    0.38,
+    0.78
+   ]
+  ],
+  "tint": [
+   "#c8cc7a"
+  ],
+  "wideKind": [
+   "desk"
+  ]
+ },
+ "end of desk": {
+  "demoKind": [
+   ""
+  ],
+  "kind": [
+   "clock"
+  ],
+  "pill": [
+   92
+  ],
+  "span": [
+   [
+    420,
+    0.28,
+    0.74
+   ]
+  ],
+  "tall": [
+   [
+    96,
+    0.38,
+    0.78
+   ]
+  ],
+  "tint": [
+   "#1c7aff"
+  ],
+  "wideKind": [
+   ""
+  ]
+ },
+ "demo route": {
+  "demoKind": [
+   "route"
+  ],
+  "flash": [
+   "route"
+  ],
+  "glyph": [
+   "󰋋"
+  ],
+  "kind": [
+   "route"
+  ],
+  "pill": [
+   142
+  ],
+  "span": [
+   [
+    320,
+    0.28,
+    0.74
+   ]
+  ],
+  "tall": [
+   [
+    64,
+    0.38,
+    0.78
+   ]
+  ],
+  "text": [
+   "Sony Pulse Elite"
+  ],
+  "wideKind": [
+   "route"
+  ]
+ },
+ "end of route": {
+  "demoKind": [
+   ""
+  ],
+  "flash": [
+   ""
+  ],
+  "glyph": [
+   ""
+  ],
+  "kind": [
+   "clock"
+  ],
+  "pill": [
+   92
+  ],
+  "span": [
+   [
+    420,
+    0.28,
+    0.74
+   ]
+  ],
+  "tall": [
+   [
+    96,
+    0.38,
+    0.78
+   ]
+  ],
+  "text": [
+   ""
+  ],
+  "wideKind": [
+   ""
+  ]
+ },
+ "demo focus": {
+  "demoKind": [
+   "focus"
+  ],
+  "flash": [
+   "focus"
+  ],
+  "glyph": [
+   "󰂛"
+  ],
+  "kind": [
+   "focus"
+  ],
+  "pill": [
+   136
+  ],
+  "span": [
+   [
+    320,
+    0.28,
+    0.74
+   ]
+  ],
+  "tall": [
+   [
+    64,
+    0.38,
+    0.78
+   ]
+  ],
+  "text": [
+   "Do Not Disturb"
+  ],
+  "tint": [
+   "#aeaeb2"
+  ],
+  "wideKind": [
+   "focus"
+  ]
+ },
+ "end of focus": {
+  "demoKind": [
+   ""
+  ],
+  "flash": [
+   ""
+  ],
+  "glyph": [
+   ""
+  ],
+  "kind": [
+   "clock"
+  ],
+  "pill": [
+   92
+  ],
+  "span": [
+   [
+    420,
+    0.28,
+    0.74
+   ]
+  ],
+  "tall": [
+   [
+    96,
+    0.38,
+    0.78
+   ]
+  ],
+  "text": [
+   ""
+  ],
+  "tint": [
+   "#1c7aff"
+  ],
+  "wideKind": [
+   ""
+  ]
+ },
+ "demo cmd": {
+  "bigEvent": [
+   true
+  ],
+  "cmd": [
+   {
+    "ok": true,
+    "code": 0,
+    "secs": 252,
+    "line": "cargo build --release",
+    "win": "",
+    "big": true
+   }
+  ],
+  "demoKind": [
+   "cmd"
+  ],
+  "demoWide": [
+   true
+  ],
+  "flash": [
+   "cmd"
+  ],
+  "forced": [
+   true,
+   false
+  ],
+  "glyph": [
+   "󰄬"
+  ],
+  "kind": [
+   "cmd"
+  ],
+  "open": [
+   [
+    1,
+    0.46,
+    0.86,
+    300
+   ]
+  ],
+  "pill": [
+   207
+  ],
+  "span": [
+   [
+    320,
+    0.28,
+    0.74
+   ]
+  ],
+  "tall": [
+   [
+    64,
+    0.38,
+    0.78
+   ]
+  ],
+  "text": [
+   "cargo build --release · 4:12"
+  ],
+  "tint": [
+   "#30d158"
+  ],
+  "wide": [
+   true
+  ],
+  "wideKind": [
+   "cmd"
+  ]
+ },
+ "end of cmd": {
+  "bigEvent": [
+   false
+  ],
+  "demoKind": [
+   ""
+  ],
+  "demoWide": [
+   false
+  ],
+  "flash": [
+   ""
+  ],
+  "glyph": [
+   ""
+  ],
+  "kind": [
+   "clock"
+  ],
+  "open": [
+   [
+    0,
+    0.46,
+    0.86,
+    300
+   ]
+  ],
+  "pill": [
+   92
+  ],
+  "span": [
+   [
+    420,
+    0.28,
+    0.74
+   ]
+  ],
+  "tall": [
+   [
+    96,
+    0.38,
+    0.78
+   ]
+  ],
+  "text": [
+   ""
+  ],
+  "tint": [
+   "#1c7aff"
+  ],
+  "wide": [
+   false
+  ],
+  "wideKind": [
+   ""
+  ]
+ },
+ "demo cmdfail": {
+  "bigEvent": [
+   true
+  ],
+  "cmd": [
+   {
+    "ok": false,
+    "code": 2,
+    "secs": 37,
+    "line": "make -j8 install",
+    "win": "",
+    "big": true
+   }
+  ],
+  "demoKind": [
+   "cmd"
+  ],
+  "demoWide": [
+   true
+  ],
+  "flash": [
+   "cmd"
+  ],
+  "forced": [
+   true,
+   false
+  ],
+  "glyph": [
+   "󰅙"
+  ],
+  "kind": [
+   "cmd"
+  ],
+  "open": [
+   [
+    1,
+    0.46,
+    0.86,
+    300
+   ]
+  ],
+  "pill": [
+   156
+  ],
+  "span": [
+   [
+    320,
+    0.28,
+    0.74
+   ]
+  ],
+  "tall": [
+   [
+    64,
+    0.38,
+    0.78
+   ]
+  ],
+  "text": [
+   "make -j8 install · 2"
+  ],
+  "tint": [
+   "#ff453a"
+  ],
+  "wide": [
+   true
+  ],
+  "wideKind": [
+   "cmd"
+  ]
+ },
+ "end of cmdfail": {
+  "bigEvent": [
+   false
+  ],
+  "demoKind": [
+   ""
+  ],
+  "demoWide": [
+   false
+  ],
+  "flash": [
+   ""
+  ],
+  "glyph": [
+   ""
+  ],
+  "kind": [
+   "clock"
+  ],
+  "open": [
+   [
+    0,
+    0.46,
+    0.86,
+    300
+   ]
+  ],
+  "pill": [
+   92
+  ],
+  "span": [
+   [
+    420,
+    0.28,
+    0.74
+   ]
+  ],
+  "tall": [
+   [
+    96,
+    0.38,
+    0.78
+   ]
+  ],
+  "text": [
+   ""
+  ],
+  "tint": [
+   "#1c7aff"
+  ],
+  "wide": [
+   false
+  ],
+  "wideKind": [
+   ""
+  ]
+ },
+ "demo task": {
+  "left": [
+   "task"
+  ],
+  "task": [
+   true
+  ],
+  "taskLine": [
+   "cargo build"
+  ],
+  "taskLong": [
+   true
+  ]
+ },
+ "end of task": {
+  "left": [
+   ""
+  ],
+  "task": [
+   false
+  ],
+  "taskLong": [
+   false
+  ],
+  "taskResult": [
+   "ok",
+   ""
+  ]
+ },
+ "demo taskfail": {
+  "left": [
+   "task"
+  ],
+  "task": [
+   true
+  ],
+  "taskGlyph": [
+   "󰊢"
+  ],
+  "taskLine": [
+   "git push origin main"
+  ],
+  "taskLong": [
+   true
+  ]
+ },
+ "end of taskfail": {
+  "left": [
+   ""
+  ],
+  "task": [
+   false
+  ],
+  "taskLong": [
+   false
+  ],
+  "taskResult": [
+   "bad",
+   ""
+  ]
+ },
+ "demo shot": {
+  "bigEvent": [
+   true
+  ],
+  "demoKind": [
+   "shot"
+  ],
+  "demoWide": [
+   true
+  ],
+  "flash": [
+   "shot"
+  ],
+  "forced": [
+   true,
+   false
+  ],
+  "glyph": [
+   "󰹑"
+  ],
+  "kind": [
+   "shot"
+  ],
+  "open": [
+   [
+    1,
+    0.46,
+    0.86,
+    300
+   ],
+   [
+    1,
+    0.32,
+    0.92,
+    240
+   ]
+  ],
+  "shot": [
+   "SHELL/rosa/assets/grain.png"
+  ],
+  "span": [
+   [
+    500,
+    0.28,
+    0.74
+   ],
+   [
+    500,
+    0.32,
+    1
+   ]
+  ],
+  "tall": [
+   [
+    100,
+    0.38,
+    0.78
+   ],
+   [
+    100,
+    0.32,
+    1
+   ]
+  ],
+  "text": [
+   "2026-10-07_12-00-00.png"
+  ],
+  "tint": [
+   "#f5f5f7"
+  ],
+  "wide": [
+   true
+  ],
+  "wideKind": [
+   "shot"
+  ]
+ },
+ "end of shot": {
+  "bigEvent": [
+   false
+  ],
+  "demoKind": [
+   ""
+  ],
+  "demoWide": [
+   false
+  ],
+  "flash": [
+   ""
+  ],
+  "glyph": [
+   ""
+  ],
+  "kind": [
+   "clock"
+  ],
+  "open": [
+   [
+    0,
+    0.32,
+    0.92,
+    240
+   ],
+   [
+    0,
+    0.46,
+    0.86,
+    300
+   ]
+  ],
+  "span": [
+   [
+    420,
+    0.32,
+    1
+   ],
+   [
+    420,
+    0.28,
+    0.74
+   ]
+  ],
+  "tall": [
+   [
+    96,
+    0.32,
+    1
+   ],
+   [
+    96,
+    0.38,
+    0.78
+   ]
+  ],
+  "text": [
+   ""
+  ],
+  "tint": [
+   "#1c7aff"
+  ],
+  "wide": [
+   false
+  ],
+  "wideKind": [
+   ""
+  ]
+ },
+ "demo fail": {
+  "demoKind": [
+   "fail"
+  ],
+  "flash": [
+   "fail"
+  ],
+  "glyph": [
+   "󰅙"
+  ],
+  "kind": [
+   "fail"
+  ],
+  "pill": [
+   188
+  ],
+  "span": [
+   [
+    320,
+    0.28,
+    0.74
+   ]
+  ],
+  "tall": [
+   [
+    64,
+    0.38,
+    0.78
+   ]
+  ],
+  "text": [
+   "polkit · wrong password"
+  ],
+  "tint": [
+   "#ff453a"
+  ],
+  "wideKind": [
+   "fail"
+  ]
+ },
+ "end of fail": {
+  "demoKind": [
+   ""
+  ],
+  "flash": [
+   ""
+  ],
+  "glyph": [
+   ""
+  ],
+  "kind": [
+   "clock"
+  ],
+  "pill": [
+   92
+  ],
+  "span": [
+   [
+    420,
+    0.28,
+    0.74
+   ]
+  ],
+  "tall": [
+   [
+    96,
+    0.38,
+    0.78
+   ]
+  ],
+  "text": [
+   ""
+  ],
+  "tint": [
+   "#1c7aff"
+  ],
+  "wideKind": [
+   ""
+  ]
+ },
+ "demo done": {
+  "demoKind": [
+   "done"
+  ],
+  "flash": [
+   "done"
+  ],
+  "glyph": [
+   "󰄬"
+  ],
+  "kind": [
+   "done"
+  ],
+  "pill": [
+   135
+  ],
+  "span": [
+   [
+    320,
+    0.28,
+    0.74
+   ]
+  ],
+  "tall": [
+   [
+    64,
+    0.38,
+    0.78
+   ]
+  ],
+  "text": [
+   "yay -Syu · 4:12"
+  ],
+  "tint": [
+   "#30d158"
+  ],
+  "wideKind": [
+   "done"
+  ]
+ },
+ "end of done": {
+  "demoKind": [
+   ""
+  ],
+  "flash": [
+   ""
+  ],
+  "glyph": [
+   ""
+  ],
+  "kind": [
+   "clock"
+  ],
+  "pill": [
+   92
+  ],
+  "span": [
+   [
+    420,
+    0.28,
+    0.74
+   ]
+  ],
+  "tall": [
+   [
+    96,
+    0.38,
+    0.78
+   ]
+  ],
+  "text": [
+   ""
+  ],
+  "tint": [
+   "#1c7aff"
+  ],
+  "wideKind": [
+   ""
+  ]
+ },
+ "demo gta": {
+  "demoKind": [
+   "gta"
+  ],
+  "demoWide": [
+   true
+  ],
+  "kind": [
+   "gta"
+  ],
+  "open": [
+   [
+    1,
+    0.46,
+    0.86,
+    300
+   ]
+  ],
+  "tint": [
+   "#f976b0"
+  ],
+  "wide": [
+   true
+  ],
+  "wideKind": [
+   "gta"
+  ]
+ },
+ "end of gta": {
+  "demoKind": [
+   ""
+  ],
+  "demoWide": [
+   false
+  ],
+  "kind": [
+   "clock"
+  ],
+  "open": [
+   [
+    0,
+    0.46,
+    0.86,
+    300
+   ]
+  ],
+  "tint": [
+   "#1c7aff"
+  ],
+  "wide": [
+   false
+  ],
+  "wideKind": [
+   ""
+  ]
+ },
+ "demo rain": {
+  "bigEvent": [
+   true
+  ],
+  "demoKind": [
+   "weather"
+  ],
+  "demoWide": [
+   true
+  ],
+  "flash": [
+   "weather"
+  ],
+  "forced": [
+   true,
+   false
+  ],
+  "glyph": [
+   "󰖗"
+  ],
+  "kind": [
+   "weather"
+  ],
+  "open": [
+   [
+    1,
+    0.46,
+    0.86,
+    300
+   ]
+  ],
+  "pill": [
+   170
+  ],
+  "span": [
+   [
+    320,
+    0.28,
+    0.74
+   ]
+  ],
+  "tall": [
+   [
+    64,
+    0.38,
+    0.78
+   ]
+  ],
+  "text": [
+   "Rain soon · in 40 min"
+  ],
+  "tint": [
+   "#c8cc7a"
+  ],
+  "wide": [
+   true
+  ],
+  "wideKind": [
+   "weather"
+  ]
+ },
+ "end of rain": {
+  "bigEvent": [
+   false
+  ],
+  "demoKind": [
+   ""
+  ],
+  "demoWide": [
+   false
+  ],
+  "flash": [
+   ""
+  ],
+  "glyph": [
+   ""
+  ],
+  "kind": [
+   "clock"
+  ],
+  "open": [
+   [
+    0,
+    0.46,
+    0.86,
+    300
+   ]
+  ],
+  "pill": [
+   92
+  ],
+  "span": [
+   [
+    420,
+    0.28,
+    0.74
+   ]
+  ],
+  "tall": [
+   [
+    96,
+    0.38,
+    0.78
+   ]
+  ],
+  "text": [
+   ""
+  ],
+  "tint": [
+   "#1c7aff"
+  ],
+  "wide": [
+   false
+  ],
+  "wideKind": [
+   ""
+  ]
+ },
+ "demo snow": {
+  "bigEvent": [
+   true
+  ],
+  "demoKind": [
+   "weather"
+  ],
+  "demoWide": [
+   true
+  ],
+  "flash": [
+   "weather"
+  ],
+  "forced": [
+   true,
+   false
+  ],
+  "glyph": [
+   "󰖘"
+  ],
+  "kind": [
+   "weather"
+  ],
+  "open": [
+   [
+    1,
+    0.46,
+    0.86,
+    300
+   ]
+  ],
+  "pill": [
+   162
+  ],
+  "sky": [
+   "snow"
+  ],
+  "span": [
+   [
+    320,
+    0.28,
+    0.74
+   ]
+  ],
+  "tall": [
+   [
+    64,
+    0.38,
+    0.78
+   ]
+  ],
+  "text": [
+   "Snow soon · in ~2 h"
+  ],
+  "tint": [
+   "#bfd9ff"
+  ],
+  "wide": [
+   true
+  ],
+  "wideKind": [
+   "weather"
+  ]
+ },
+ "end of snow": {
+  "bigEvent": [
+   false
+  ],
+  "demoKind": [
+   ""
+  ],
+  "demoWide": [
+   false
+  ],
+  "flash": [
+   ""
+  ],
+  "glyph": [
+   ""
+  ],
+  "kind": [
+   "clock"
+  ],
+  "open": [
+   [
+    0,
+    0.46,
+    0.86,
+    300
+   ]
+  ],
+  "pill": [
+   92
+  ],
+  "span": [
+   [
+    420,
+    0.28,
+    0.74
+   ]
+  ],
+  "tall": [
+   [
+    96,
+    0.38,
+    0.78
+   ]
+  ],
+  "text": [
+   ""
+  ],
+  "tint": [
+   "#1c7aff"
+  ],
+  "wide": [
+   false
+  ],
+  "wideKind": [
+   ""
+  ]
+ },
+ "demo stack": {
+  "bigEvent": [
+   true
+  ],
+  "body": [
+   "We are here already. Where are you?"
+  ],
+  "demoKind": [
+   "notif"
+  ],
+  "demoWide": [
+   true
+  ],
+  "flash": [
+   "notif"
+  ],
+  "forced": [
+   true,
+   false
+  ],
+  "glyph": [
+   "󰂚"
+  ],
+  "headline": [
+   "Sam"
+  ],
+  "kind": [
+   "notif"
+  ],
+  "messages": [
+   [
+    "We are here already. Where are you?"
+   ]
+  ],
+  "notif": [
+   "Sam"
+  ],
+  "open": [
+   [
+    1,
+    0.46,
+    0.86,
+    300
+   ]
+  ],
+  "pill": [
+   118
+  ],
+  "span": [
+   [
+    320,
+    0.28,
+    0.74
+   ]
+  ],
+  "tall": [
+   [
+    88,
+    0.38,
+    0.78
+   ]
+  ],
+  "text": [
+   "Sam"
+  ],
+  "tint": [
+   "#31b5f6"
+  ],
+  "total": [
+   3
+  ],
+  "wide": [
+   true
+  ],
+  "wideKind": [
+   "notif"
+  ]
+ },
+ "end of stack": {
+  "bigEvent": [
+   false
+  ],
+  "demoKind": [
+   ""
+  ],
+  "demoWide": [
+   false
+  ],
+  "flash": [
+   ""
+  ],
+  "glyph": [
+   ""
+  ],
+  "headline": [
+   ""
+  ],
+  "kind": [
+   "clock"
+  ],
+  "open": [
+   [
+    0,
+    0.46,
+    0.86,
+    300
+   ]
+  ],
+  "pill": [
+   92
+  ],
+  "span": [
+   [
+    420,
+    0.28,
+    0.74
+   ]
+  ],
+  "tall": [
+   [
+    96,
+    0.38,
+    0.78
+   ]
+  ],
+  "text": [
+   ""
+  ],
+  "tint": [
+   "#1c7aff"
+  ],
+  "total": [
+   0
+  ],
+  "wide": [
+   false
+  ],
+  "wideKind": [
+   ""
+  ]
+ },
+ "demo call": {
+  "bigEvent": [
+   true
+  ],
+  "call": [
+   "ring"
+  ],
+  "callIcon": [
+   "image://icon/org.telegram.desktop"
+  ],
+  "caller": [
+   "Mom"
+  ],
+  "forced": [
+   true,
+   false
+  ],
+  "kind": [
+   "call"
+  ],
+  "open": [
+   [
+    1,
+    0.46,
+    0.86,
+    300
+   ]
+  ],
+  "pill": [
+   118
+  ],
+  "ringing": [
+   true
+  ],
+  "span": [
+   [
+    320,
+    0.28,
+    0.74
+   ]
+  ],
+  "tall": [
+   [
+    64,
+    0.38,
+    0.78
+   ]
+  ],
+  "wide": [
+   true
+  ],
+  "wideKind": [
+   "call"
+  ]
+ },
+ "end of call": {
+  "bigEvent": [
+   false
+  ],
+  "call": [
+   ""
+  ],
+  "callIcon": [
+   ""
+  ],
+  "kind": [
+   "clock"
+  ],
+  "open": [
+   [
+    0,
+    0.46,
+    0.86,
+    300
+   ]
+  ],
+  "pill": [
+   92
+  ],
+  "ringing": [
+   false
+  ],
+  "span": [
+   [
+    420,
+    0.28,
+    0.74
+   ]
+  ],
+  "tall": [
+   [
+    96,
+    0.38,
+    0.78
+   ]
+  ],
+  "wide": [
+   false
+  ],
+  "wideKind": [
+   ""
+  ]
+ },
+ "demo chat": {
+  "bigEvent": [
+   true
+  ],
+  "body": [
+   "Hey! Are you free today?",
+   "How about a movie at eight?",
+   "I already got tickets. See you there!"
+  ],
+  "demoKind": [
+   "notif"
+  ],
+  "demoWide": [
+   true
+  ],
+  "flash": [
+   "notif"
+  ],
+  "forced": [
+   true
+  ],
+  "glyph": [
+   "󰂚"
+  ],
+  "headline": [
+   "Sam"
+  ],
+  "kind": [
+   "notif"
+  ],
+  "messages": [
+   [
+    "We are here already. Where are you?",
+    "Hey! Are you free today?"
+   ],
+   [
+    "We are here already. Where are you?",
+    "Hey! Are you free today?",
+    "How about a movie at eight?"
+   ],
+   [
+    "Hey! Are you free today?",
+    "How about a movie at eight?",
+    "I already got tickets. See you there!"
+   ]
+  ],
+  "notifCount": [
+   2,
+   3,
+   4
+  ],
+  "open": [
+   [
+    1,
+    0.46,
+    0.86,
+    300
+   ]
+  ],
+  "pill": [
+   118
+  ],
+  "span": [
+   [
+    320,
+    0.28,
+    0.74
+   ]
+  ],
+  "tall": [
+   [
+    88,
+    0.38,
+    0.78
+   ],
+   [
+    101,
+    0.38,
+    0.78
+   ],
+   [
+    116,
+    0.38,
+    0.78
+   ]
+  ],
+  "text": [
+   "Sam"
+  ],
+  "tint": [
+   "#31b5f6"
+  ],
+  "total": [
+   1
+  ],
+  "wide": [
+   true
+  ],
+  "wideKind": [
+   "notif"
+  ]
+ },
+ "end of chat": {
+  "bigEvent": [
+   false
+  ],
+  "demoKind": [
+   ""
+  ],
+  "demoWide": [
+   false
+  ],
+  "flash": [
+   ""
+  ],
+  "forced": [
+   false
+  ],
+  "glyph": [
+   ""
+  ],
+  "headline": [
+   ""
+  ],
+  "kind": [
+   "clock"
+  ],
+  "open": [
+   [
+    0,
+    0.46,
+    0.86,
+    300
+   ]
+  ],
+  "pill": [
+   92
+  ],
+  "span": [
+   [
+    420,
+    0.28,
+    0.74
+   ]
+  ],
+  "tall": [
+   [
+    96,
+    0.38,
+    0.78
+   ]
+  ],
+  "text": [
+   ""
+  ],
+  "tint": [
+   "#1c7aff"
+  ],
+  "total": [
+   0
+  ],
+  "wide": [
+   false
+  ],
+  "wideKind": [
+   ""
+  ]
+ },
+ "demo urgent": {
+  "app": [
+   "System"
+  ],
+  "bigEvent": [
+   true
+  ],
+  "body": [
+   "4% remaining. Connect your charger."
+  ],
+  "critical": [
+   true
+  ],
+  "demoKind": [
+   "notif"
+  ],
+  "demoWide": [
+   true
+  ],
+  "flash": [
+   "notif"
+  ],
+  "forced": [
+   true,
+   false
+  ],
+  "glyph": [
+   "󰂚"
+  ],
+  "headline": [
+   "Low battery"
+  ],
+  "kind": [
+   "notif"
+  ],
+  "messages": [
+   [
+    "4% remaining. Connect your charger."
+   ]
+  ],
+  "notif": [
+   "Low battery"
+  ],
+  "notifCount": [
+   1
+  ],
+  "open": [
+   [
+    1,
+    0.46,
+    0.86,
+    300
+   ]
+  ],
+  "pill": [
+   118
+  ],
+  "span": [
+   [
+    320,
+    0.28,
+    0.74
+   ]
+  ],
+  "tall": [
+   [
+    88,
+    0.38,
+    0.78
+   ]
+  ],
+  "text": [
+   "Low battery"
+  ],
+  "tint": [
+   "#f09049"
+  ],
+  "total": [
+   1
+  ],
+  "wide": [
+   true
+  ],
+  "wideKind": [
+   "notif"
+  ]
+ },
+ "end of urgent": {
+  "bigEvent": [
+   false
+  ],
+  "demoKind": [
+   ""
+  ],
+  "demoWide": [
+   false
+  ],
+  "flash": [
+   ""
+  ],
+  "glyph": [
+   ""
+  ],
+  "headline": [
+   ""
+  ],
+  "kind": [
+   "clock"
+  ],
+  "open": [
+   [
+    0,
+    0.46,
+    0.86,
+    300
+   ]
+  ],
+  "pill": [
+   92
+  ],
+  "span": [
+   [
+    420,
+    0.28,
+    0.74
+   ]
+  ],
+  "tall": [
+   [
+    96,
+    0.38,
+    0.78
+   ]
+  ],
+  "text": [
+   ""
+  ],
+  "tint": [
+   "#1c7aff"
+  ],
+  "total": [
+   0
+  ],
+  "wide": [
+   false
+  ],
+  "wideKind": [
+   ""
+  ]
+ },
+ "demo photo": {
+  "app": [
+   "Telegram"
+  ],
+  "bigEvent": [
+   true
+  ],
+  "body": [
+   "Look at that sunset!"
+  ],
+  "critical": [
+   false
+  ],
+  "demoKind": [
+   "notif"
+  ],
+  "demoWide": [
+   true
+  ],
+  "flash": [
+   "notif"
+  ],
+  "forced": [
+   true,
+   false
+  ],
+  "glyph": [
+   "󰂚"
+  ],
+  "headline": [
+   "Alex sent a photo"
+  ],
+  "kind": [
+   "notif"
+  ],
+  "messages": [
+   [
+    "Look at that sunset!"
+   ]
+  ],
+  "notif": [
+   "Alex sent a photo"
+  ],
+  "open": [
+   [
+    1,
+    0.46,
+    0.86,
+    300
+   ]
+  ],
+  "pill": [
+   150
+  ],
+  "span": [
+   [
+    320,
+    0.28,
+    0.74
+   ]
+  ],
+  "tall": [
+   [
+    88,
+    0.38,
+    0.78
+   ]
+  ],
+  "text": [
+   "Alex sent a photo"
+  ],
+  "tint": [
+   "#ea49f0"
+  ],
+  "total": [
+   1
+  ],
+  "wide": [
+   true
+  ],
+  "wideKind": [
+   "notif"
+  ]
+ },
+ "end of photo": {
+  "bigEvent": [
+   false
+  ],
+  "demoKind": [
+   ""
+  ],
+  "demoWide": [
+   false
+  ],
+  "flash": [
+   ""
+  ],
+  "glyph": [
+   ""
+  ],
+  "headline": [
+   ""
+  ],
+  "kind": [
+   "clock"
+  ],
+  "open": [
+   [
+    0,
+    0.46,
+    0.86,
+    300
+   ]
+  ],
+  "pill": [
+   92
+  ],
+  "span": [
+   [
+    420,
+    0.28,
+    0.74
+   ]
+  ],
+  "tall": [
+   [
+    96,
+    0.38,
+    0.78
+   ]
+  ],
+  "text": [
+   ""
+  ],
+  "tint": [
+   "#1c7aff"
+  ],
+  "total": [
+   0
+  ],
+  "wide": [
+   false
+  ],
+  "wideKind": [
+   ""
+  ]
+ },
+ "short task": {
+  "taskLine": [
+   "git status"
+  ]
+ },
+ "task": {
+  "left": [
+   "task"
+  ],
+  "task": [
+   true
+  ],
+  "taskGlyph": [
+   "󰏗"
+  ],
+  "taskLine": [
+   "sudo pacman -S foot"
+  ]
+ },
+ "second task": {
+  "taskGlyph": [
+   "󰙨"
+  ],
+  "taskLine": [
+   "pytest -q"
+  ]
+ },
+ "one ends": {
+  "bigEvent": [
+   true,
+   false
+  ],
+  "cmd": [
+   {
+    "ok": true,
+    "code": 0,
+    "secs": 12,
+    "line": "sudo pacman -S foot",
+    "win": "",
+    "big": true
+   }
+  ],
+  "flash": [
+   "cmd",
+   ""
+  ],
+  "forced": [
+   true,
+   false
+  ],
+  "glyph": [
+   "󰄬",
+   ""
+  ],
+  "kind": [
+   "cmd",
+   "clock"
+  ],
+  "open": [
+   [
+    1,
+    0.46,
+    0.86,
+    300
+   ],
+   [
+    0,
+    0.46,
+    0.86,
+    300
+   ]
+  ],
+  "pill": [
+   118,
+   92
+  ],
+  "span": [
+   [
+    320,
+    0.28,
+    0.74
+   ],
+   [
+    420,
+    0.28,
+    0.74
+   ]
+  ],
+  "tall": [
+   [
+    64,
+    0.38,
+    0.78
+   ],
+   [
+    96,
+    0.38,
+    0.78
+   ]
+  ],
+  "taskLong": [
+   true
+  ],
+  "text": [
+   "sudo pacman -S foot · 12s",
+   ""
+  ],
+  "tint": [
+   "#1c7aff"
+  ],
+  "wide": [
+   true,
+   false
+  ],
+  "wideKind": [
+   "cmd",
+   ""
+  ]
+ },
+ "the other fails": {
+  "cmd": [
+   {
+    "ok": false,
+    "code": 2,
+    "secs": 3,
+    "line": "pytest -q",
+    "win": "",
+    "big": false
+   }
+  ],
+  "flash": [
+   "cmd",
+   ""
+  ],
+  "glyph": [
+   "󰅙",
+   ""
+  ],
+  "kind": [
+   "cmd",
+   "clock"
+  ],
+  "left": [
+   ""
+  ],
+  "pill": [
+   118,
+   92
+  ],
+  "span": [
+   [
+    320,
+    0.28,
+    0.74
+   ],
+   [
+    420,
+    0.28,
+    0.74
+   ]
+  ],
+  "tall": [
+   [
+    64,
+    0.38,
+    0.78
+   ],
+   [
+    96,
+    0.38,
+    0.78
+   ]
+  ],
+  "task": [
+   false
+  ],
+  "taskLong": [
+   false
+  ],
+  "taskResult": [
+   "bad",
+   ""
+  ],
+  "text": [
+   "pytest -q · 2",
+   ""
+  ],
+  "tint": [
+   "#1c7aff"
+  ],
+  "wideKind": [
+   "cmd",
+   ""
+  ]
+ },
+ "interrupted": {
+  "left": [
+   "task",
+   ""
+  ],
+  "task": [
+   true,
+   false
+  ],
+  "taskGlyph": [
+   "󰡨"
+  ],
+  "taskLine": [
+   "docker ps"
+  ]
+ },
+ "quick command": {},
+ "long command": {
+  "bigEvent": [
+   true,
+   false
+  ],
+  "cmd": [
+   {
+    "ok": true,
+    "code": 0,
+    "secs": 3725,
+    "line": "make xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+    "win": "",
+    "big": true
+   }
+  ],
+  "flash": [
+   "cmd",
+   ""
+  ],
+  "forced": [
+   true,
+   false
+  ],
+  "glyph": [
+   "󰄬",
+   ""
+  ],
+  "kind": [
+   "cmd",
+   "clock"
+  ],
+  "open": [
+   [
+    1,
+    0.46,
+    0.86,
+    300
+   ],
+   [
+    0,
+    0.46,
+    0.86,
+    300
+   ]
+  ],
+  "pill": [
+   118,
+   92
+  ],
+  "span": [
+   [
+    320,
+    0.28,
+    0.74
+   ],
+   [
+    420,
+    0.28,
+    0.74
+   ]
+  ],
+  "tall": [
+   [
+    64,
+    0.38,
+    0.78
+   ],
+   [
+    96,
+    0.38,
+    0.78
+   ]
+  ],
+  "text": [
+   "make xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx… · 1:02:05",
+   ""
+  ],
+  "tint": [
+   "#1c7aff"
+  ],
+  "wide": [
+   true,
+   false
+  ],
+  "wideKind": [
+   "cmd",
+   ""
+  ]
+ },
+ "done": {
+  "flash": [
+   "done"
+  ],
+  "glyph": [
+   "󰄬"
+  ],
+  "kind": [
+   "done"
+  ],
+  "pill": [
+   118
+  ],
+  "span": [
+   [
+    320,
+    0.28,
+    0.74
+   ]
+  ],
+  "tall": [
+   [
+    64,
+    0.38,
+    0.78
+   ]
+  ],
+  "text": [
+   "Finished"
+  ],
+  "tint": [
+   "#30d158"
+  ],
+  "wideKind": [
+   "done"
+  ]
+ },
+ "then fail": {
+  "flash": [
+   "fail",
+   ""
+  ],
+  "glyph": [
+   "󰅙",
+   ""
+  ],
+  "kind": [
+   "fail",
+   "clock"
+  ],
+  "pill": [
+   92
+  ],
+  "span": [
+   [
+    420,
+    0.28,
+    0.74
+   ]
+  ],
+  "stacked": [
+   1,
+   0
+  ],
+  "tall": [
+   [
+    96,
+    0.38,
+    0.78
+   ]
+  ],
+  "text": [
+   "Broken",
+   ""
+  ],
+  "tint": [
+   "#1c7aff"
+  ],
+  "wideKind": [
+   "fail",
+   ""
+  ]
+ },
+ "timer": {
+  "left": [
+   "timer"
+  ]
+ },
+ "timer rings": {
+  "app": [
+   "quickshell"
+  ],
+  "bigEvent": [
+   true
+  ],
+  "body": [
+   "time is up · 4s"
+  ],
+  "critical": [
+   true
+  ],
+  "flash": [
+   "notif"
+  ],
+  "forced": [
+   true,
+   false
+  ],
+  "glyph": [
+   "󰂚"
+  ],
+  "headline": [
+   "Alarm"
+  ],
+  "kind": [
+   "alarm"
+  ],
+  "left": [
+   ""
+  ],
+  "live": [
+   true
+  ],
+  "messages": [
+   [
+    "time is up · 4s"
+   ]
+  ],
+  "notif": [
+   "Tea"
+  ],
+  "open": [
+   [
+    1,
+    0.46,
+    0.86,
+    300
+   ]
+  ],
+  "pill": [
+   118
+  ],
+  "span": [
+   [
+    320,
+    0.28,
+    0.74
+   ]
+  ],
+  "tall": [
+   [
+    64,
+    0.38,
+    0.78
+   ]
+  ],
+  "text": [
+   "Tea"
+  ],
+  "tint": [
+   "#ff453a"
+  ],
+  "total": [
+   1
+  ],
+  "wide": [
+   true
+  ],
+  "wideKind": [
+   "alarm"
+  ]
+ },
+ "timer off": {
+  "bigEvent": [
+   false
+  ],
+  "flash": [
+   ""
+  ],
+  "forced": [
+   true,
+   false
+  ],
+  "glyph": [
+   ""
+  ],
+  "headline": [
+   "Tea",
+   ""
+  ],
+  "kind": [
+   "notif",
+   "clock"
+  ],
+  "live": [
+   false
+  ],
+  "open": [
+   [
+    0,
+    0.46,
+    0.86,
+    300
+   ]
+  ],
+  "pill": [
+   92
+  ],
+  "span": [
+   [
+    420,
+    0.28,
+    0.74
+   ]
+  ],
+  "tall": [
+   [
+    88,
+    0.38,
+    0.78
+   ],
+   [
+    96,
+    0.38,
+    0.78
+   ]
+  ],
+  "text": [
+   ""
+  ],
+  "tint": [
+   "#1c7aff"
+  ],
+  "total": [
+   0
+  ],
+  "wide": [
+   false
+  ],
+  "wideKind": [
+   "notif",
+   ""
+  ]
+ },
+ "call": {
+  "bigEvent": [
+   true
+  ],
+  "call": [
+   "ring"
+  ],
+  "callIcon": [
+   "image://icon/org.telegram.desktop"
+  ],
+  "caller": [
+   "Mom"
+  ],
+  "forced": [
+   true
+  ],
+  "kind": [
+   "call"
+  ],
+  "open": [
+   [
+    1,
+    0.46,
+    0.86,
+    300
+   ]
+  ],
+  "pill": [
+   118
+  ],
+  "ringing": [
+   true
+  ],
+  "span": [
+   [
+    320,
+    0.28,
+    0.74
+   ]
+  ],
+  "tall": [
+   [
+    64,
+    0.38,
+    0.78
+   ]
+  ],
+  "wide": [
+   true
+  ],
+  "wideKind": [
+   "call"
+  ]
+ },
+ "accept": {
+  "bigEvent": [
+   false
+  ],
+  "call": [
+   "live"
+  ],
+  "forced": [
+   false
+  ],
+  "open": [
+   [
+    0,
+    0.46,
+    0.86,
+    300
+   ]
+  ],
+  "ringing": [
+   false
+  ],
+  "wide": [
+   false
+  ]
+ },
+ "hang up": {
+  "call": [
+   ""
+  ],
+  "callIcon": [
+   ""
+  ],
+  "kind": [
+   "clock"
+  ],
+  "pill": [
+   92
+  ],
+  "span": [
+   [
+    420,
+    0.28,
+    0.74
+   ]
+  ],
+  "tall": [
+   [
+    96,
+    0.38,
+    0.78
+   ]
+  ],
+  "wideKind": [
+   ""
+  ]
+ },
+ "second call": {
+  "bigEvent": [
+   true
+  ],
+  "call": [
+   "ring"
+  ],
+  "callIcon": [
+   "image://icon/org.telegram.desktop"
+  ],
+  "caller": [
+   "Mom"
+  ],
+  "forced": [
+   true
+  ],
+  "kind": [
+   "call"
+  ],
+  "open": [
+   [
+    1,
+    0.46,
+    0.86,
+    300
+   ]
+  ],
+  "pill": [
+   118
+  ],
+  "ringing": [
+   true
+  ],
+  "span": [
+   [
+    320,
+    0.28,
+    0.74
+   ]
+  ],
+  "tall": [
+   [
+    64,
+    0.38,
+    0.78
+   ]
+  ],
+  "wide": [
+   true
+  ],
+  "wideKind": [
+   "call"
+  ]
+ },
+ "decline": {
+  "bigEvent": [
+   false
+  ],
+  "call": [
+   ""
+  ],
+  "callIcon": [
+   ""
+  ],
+  "forced": [
+   false
+  ],
+  "kind": [
+   "clock"
+  ],
+  "open": [
+   [
+    0,
+    0.46,
+    0.86,
+    300
+   ]
+  ],
+  "pill": [
+   92
+  ],
+  "ringing": [
+   false
+  ],
+  "span": [
+   [
+    420,
+    0.28,
+    0.74
+   ]
+  ],
+  "tall": [
+   [
+    96,
+    0.38,
+    0.78
+   ]
+  ],
+  "wide": [
+   false
+  ],
+  "wideKind": [
+   ""
+  ]
+ },
+ "stop": {},
+ "screenshot": {
+  "bigEvent": [
+   true,
+   false
+  ],
+  "flash": [
+   "shot",
+   ""
+  ],
+  "forced": [
+   true,
+   false
+  ],
+  "glyph": [
+   "󰹑",
+   ""
+  ],
+  "kind": [
+   "shot",
+   "clock"
+  ],
+  "open": [
+   [
+    1,
+    0.46,
+    0.86,
+    300
+   ],
+   [
+    1,
+    0.32,
+    0.92,
+    240
+   ],
+   [
+    0,
+    0.32,
+    0.92,
+    240
+   ],
+   [
+    0,
+    0.46,
+    0.86,
+    300
+   ]
+  ],
+  "span": [
+   [
+    500,
+    0.28,
+    0.74
+   ],
+   [
+    500,
+    0.32,
+    1
+   ],
+   [
+    420,
+    0.32,
+    1
+   ],
+   [
+    420,
+    0.28,
+    0.74
+   ]
+  ],
+  "tall": [
+   [
+    100,
+    0.38,
+    0.78
+   ],
+   [
+    100,
+    0.32,
+    1
+   ],
+   [
+    96,
+    0.32,
+    1
+   ],
+   [
+    96,
+    0.38,
+    0.78
+   ]
+  ],
+  "text": [
+   "grain.png",
+   ""
+  ],
+  "tint": [
+   "#1c7aff"
+  ],
+  "wide": [
+   true,
+   false
+  ],
+  "wideKind": [
+   "shot",
+   ""
+  ]
+ },
+ "notification": {
+  "app": [
+   "Mail"
+  ],
+  "bigEvent": [
+   true
+  ],
+  "body": [
+   "One"
+  ],
+  "critical": [
+   false
+  ],
+  "flash": [
+   "notif"
+  ],
+  "forced": [
+   true
+  ],
+  "glyph": [
+   "󰂚"
+  ],
+  "headline": [
+   "Alex"
+  ],
+  "kind": [
+   "notif"
+  ],
+  "live": [
+   true
+  ],
+  "messages": [
+   [
+    "One"
+   ]
+  ],
+  "notif": [
+   "Alex"
+  ],
+  "open": [
+   [
+    1,
+    0.46,
+    0.86,
+    300
+   ]
+  ],
+  "pill": [
+   118
+  ],
+  "span": [
+   [
+    320,
+    0.28,
+    0.74
+   ]
+  ],
+  "tall": [
+   [
+    88,
+    0.38,
+    0.78
+   ]
+  ],
+  "text": [
+   "Alex"
+  ],
+  "tint": [
+   "#f06149"
+  ],
+  "total": [
+   1
+  ],
+  "wide": [
+   true
+  ],
+  "wideKind": [
+   "notif"
+  ]
+ },
+ "same sender": {
+  "body": [
+   "Two"
+  ],
+  "messages": [
+   [
+    "One",
+    "Two"
+   ]
+  ],
+  "notifCount": [
+   2
+  ],
+  "tall": [
+   [
+    101,
+    0.38,
+    0.78
+   ]
+  ]
+ },
+ "replaced": {
+  "body": [
+   "One, corrected"
+  ],
+  "messages": [
+   [
+    "One",
+    "Two",
+    "One, corrected"
+   ]
+  ],
+  "notifCount": [
+   3
+  ],
+  "tall": [
+   [
+    116,
+    0.38,
+    0.78
+   ]
+  ]
+ },
+ "burst": {
+  "app": [
+   "Chat"
+  ],
+  "body": [
+   "Hello"
+  ],
+  "forced": [
+   false
+  ],
+  "headline": [
+   "Person 0",
+   "Person 1",
+   "Person 2",
+   "Person 3",
+   "Person 4",
+   "Person 5"
+  ],
+  "messages": [
+   [
+    "Hello"
+   ]
+  ],
+  "notif": [
+   "Person 0",
+   "Person 1",
+   "Person 2",
+   "Person 3",
+   "Person 4",
+   "Person 5"
+  ],
+  "notifCount": [
+   1
+  ],
+  "tall": [
+   [
+    88,
+    0.38,
+    0.78
+   ]
+  ],
+  "text": [
+   "Person 0",
+   "Person 1",
+   "Person 2",
+   "Person 3",
+   "Person 4",
+   "Person 5"
+  ],
+  "tint": [
+   "#f09249"
+  ],
+  "total": [
+   2,
+   3,
+   4,
+   5
+  ]
+ },
+ "urgent": {
+  "app": [
+   "System"
+  ],
+  "bigEvent": [
+   false
+  ],
+  "body": [
+   "Low"
+  ],
+  "critical": [
+   true
+  ],
+  "flash": [
+   ""
+  ],
+  "forced": [
+   true,
+   false
+  ],
+  "glyph": [
+   ""
+  ],
+  "headline": [
+   "Battery",
+   ""
+  ],
+  "kind": [
+   "clock"
+  ],
+  "live": [
+   false
+  ],
+  "messages": [
+   [
+    "Low"
+   ]
+  ],
+  "notif": [
+   "Battery"
+  ],
+  "open": [
+   [
+    0,
+    0.46,
+    0.86,
+    300
+   ]
+  ],
+  "pill": [
+   92
+  ],
+  "span": [
+   [
+    420,
+    0.28,
+    0.74
+   ]
+  ],
+  "tall": [
+   [
+    96,
+    0.38,
+    0.78
+   ]
+  ],
+  "text": [
+   "Battery",
+   ""
+  ],
+  "tint": [
+   "#1c7aff"
+  ],
+  "total": [
+   0
+  ],
+  "wide": [
+   false
+  ],
+  "wideKind": [
+   ""
+  ]
+ },
+ "pinned": {},
+ "unpinned": {}
+}

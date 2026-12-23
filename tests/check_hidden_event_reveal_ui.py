@@ -25,13 +25,13 @@ import qs.rosa.overlays
 import qs.rosa.services
 import qs.services as Native
 ShellRoot{
- Island{id:hub;demoKind:'clock'}
+ Island{id:hub;demos.demoKind:'clock'}
  Component.onCompleted:{IslandConfig.setStyle('where','all');IslandConfig.setStyle('idleAutoHide',true);IslandConfig.setStyle('idleHideSeconds',0);IslandConfig.setStyle('autoWide',true);IslandConfig.setStyle('privacy',false)}
  IpcHandler{target:'revealQA'
   function init():void{IslandConfig.setStyle('where','all');IslandConfig.setStyle('idleAutoHide',true);IslandConfig.setStyle('idleHideSeconds',0);IslandConfig.setStyle('autoWide',true);IslandConfig.setStyle('privacy',false)}
   function state():string{return JSON.stringify(hub.qaWindow?.qaState || {})}
-  function event(kind:string):void{hub.notifSummary='Alex Morgan';hub.notifApp='WhatsApp';hub.notifBody='Message received';hub.notifImage='';hub.demoKind=kind;hub.demoWide=true}
-  function clear():void{hub.demoWide=false;hub.demoKind='clock';hub.qaWindow.forced=false;hub.qaWindow.hushed=false}
+  function event(kind:string):void{hub.notices.notifSummary='Alex Morgan';hub.notices.notifApp='WhatsApp';hub.notices.notifBody='Message received';hub.notices.notifImage='';hub.demos.demoKind=kind;hub.demos.demoWide=true}
+  function clear():void{hub.demos.demoWide=false;hub.demos.demoKind='clock';hub.qaWindow.forced=false;hub.qaWindow.hushed=false}
   function record(on:bool):void{hub.qaWindow.qaFrames=[];hub.qaWindow.qaRecording=on}
   function frames():string{return JSON.stringify(hub.qaWindow.qaFrames)}
   function save(path:string):void{hub.qaWindow.qaSave(path)}

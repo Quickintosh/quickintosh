@@ -26,7 +26,7 @@ def main():
     property var qaRequests:[]
     function qaArea(){for(const child of stage.children)if(child.objectName==='island-secondary-click')return ({enabled:child.enabled,visible:child.visible,width:child.width,height:child.height,pressed:child.pressed});return null}
     function qaPoint(part){const item=part==='head' ? task:surface;return item.mapToItem(win.contentItem,part==='avatar' ? 12:part==='phone' ? item.width-12:item.width/2,item.height/2)}
-    readonly property var qaState:({notices:hub.notifTotal,secondary:qaArea(),requests:qaRequests,kind:hub.kind,left:hub.leftKind,requested:dashboardRequested,cover:dashboardCover,wide:wide,opened:opened,visible:visible,presented:presentationWanted,morph:morph.value,hover: pointerIn,head:task.visible && task.opacity>.5,stageWidth:stage.width,surfaceWidth:surface.width,surfaceHeight:surface.height})
+    readonly property var qaState:({notices:hub.notices.notifTotal,secondary:qaArea(),requests:qaRequests,kind:hub.kind,left:hub.leftKind,requested:dashboardRequested,cover:dashboardCover,wide:wide,opened:opened,visible:visible,presented:presentationWanted,morph:morph.value,hover: pointerIn,head:task.visible && task.opacity>.5,stageWidth:stage.width,surfaceWidth:surface.width,surfaceHeight:surface.height})
 ''',1).replace('    onDashboardRequestedChanged:{','    onDashboardRequestedChanged:{win.qaRequests=win.qaRequests.concat([dashboardRequested]);',1).replace('        IslandDashboard {','        IslandDashboard {\n            Component.onCompleted:win.qaDashboard=this',1))
   (root/'shell.qml').write_text('''import QtQuick
 import QtTest
@@ -36,21 +36,21 @@ import qs.rosa.overlays
 import qs.rosa.services
 import qs.services as Native
 ShellRoot{
- Island{id:hub;demoKind:'clock'}
+ Island{id:hub;demos.demoKind:'clock'}
  TestCase{id:pointer;parent:hub.qaWindow ? hub.qaWindow.contentItem:null;when:false;name:'SecondaryClick'}
  Component.onCompleted:{IslandConfig.setStyle('autoWide',false);IslandConfig.setStyle('interactionPreset','custom');IslandConfig.setStyle('shelfOpenOnHover',false);IslandConfig.setStyle('dashboardEnabled',true);IslandConfig.setStyle('voiceJoin',false);IslandConfig.setStyle('hideFull',false)}
  IpcHandler{target:'secondaryClickQA'
   function state():string{return JSON.stringify(hub.qaWindow?.qaState || {})}
   function prepare(kind:string):void{
-   hub.qaWindow.dashboardRequested=false;hub.qaWindow.collapseActivity();hub.voicePeek=false;hub.demoWide=false;hub.demoKind='clock';VoiceCalls.enabled=false
+   hub.qaWindow.dashboardRequested=false;hub.qaWindow.collapseActivity();hub.voicePeek=false;hub.demos.demoWide=false;hub.demos.demoKind='clock';VoiceCalls.enabled=false
    if(kind==='voice' || kind==='side'){
     IslandConfig.setStyle('voiceLayout',kind==='side' ? 'minimized':'focus');IslandConfig.setStyle('voiceStable',true)
     VoiceCalls.enabled=true;VoiceCalls.clients={stable:{active:true,state:'active',client:'stable',channel:'Private call fixture',channelId:'qa',session:'qa',participants:[{id:'qa',name:'Fixture',avatar:'',speaking:true,self:false}],controls:false}}
-    hub.demoKind=''
-   }else if(kind==='media' || kind==='timer')hub.demoKind=kind
+    hub.demos.demoKind=''
+   }else if(kind==='media' || kind==='timer')hub.demos.demoKind=kind
   }
   function nativePoint(part:string):string{const win=hub.qaWindow;if(part==='dashboard'){const panel=win.qaDashboard;return JSON.stringify({x:(win.screen.width-panel.width)/2+panel.width/2,y:panel.margins.top+20})}const q=win.qaPoint(part);return JSON.stringify({x:q.x,y:q.y+(win.atTop ? 0:win.screen.height-win.height)})}
-  function notice():void{IslandConfig.setStyle('autoWide',false);hub.pinned=false;hub.demoWide=false;hub.voicePeek=false;hub.mediaBig=false;hub.qaWindow.dashboardRequested=false;hub.qaWindow.collapseActivity();VoiceCalls.enabled=false;hub.demoKind='';hub.dropNotif();hub.hold('secondary-qa',true);hub.pushNotif({summary:'Private scroll fixture',body:'Secondary pointer regression',app:'Fixture',image:'',icon:'',critical:false});hub.flash('notif','',hub.notifSummary,-1,true);hub.pinned=false;hub.demoWide=false;hub.voicePeek=false;hub.qaWindow.forced=false;hub.qaWindow.hushed=false}
+  function notice():void{IslandConfig.setStyle('autoWide',false);hub.pinned=false;hub.demos.demoWide=false;hub.voicePeek=false;hub.mediaBig=false;hub.qaWindow.dashboardRequested=false;hub.qaWindow.collapseActivity();VoiceCalls.enabled=false;hub.demos.demoKind='';hub.notices.dropNotif();hub.hold('secondary-qa',true);hub.notices.pushNotif({summary:'Private scroll fixture',body:'Secondary pointer regression',app:'Fixture',image:'',icon:'',critical:false});hub.flash('notif','',hub.notices.notifSummary,-1,true);hub.pinned=false;hub.demos.demoWide=false;hub.voicePeek=false;hub.qaWindow.forced=false;hub.qaWindow.hushed=false}
   function close():void{hub.qaWindow.dashboardRequested=false;hub.qaWindow.collapseActivity()}
   function right(part:string,dx:real,dy:real):void{const item=hub.qaWindow.contentItem,q=hub.qaWindow.qaPoint(part);pointer.mousePress(item,q.x,q.y,Qt.RightButton);pointer.mouseMove(item,q.x+dx,q.y+dy,40);pointer.mouseRelease(item,q.x+dx,q.y+dy,Qt.RightButton)}
   function press(part:string):void{const q=hub.qaWindow.qaPoint(part);pointer.mousePress(hub.qaWindow.contentItem,q.x,q.y,Qt.RightButton)}

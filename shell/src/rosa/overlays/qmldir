@@ -1,7 +1,10 @@
-Dock Dock.qml
 Island Island.qml
 IslandWindow IslandWindow.qml
 IslandSources IslandSources.qml
+IslandNotices IslandNotices.qml
+IslandCall IslandCall.qml
+IslandTerminal IslandTerminal.qml
+IslandDemo IslandDemo.qml
 IslandBody IslandBody.qml
 IslandPill IslandPill.qml
 IslandOrb IslandOrb.qml
@@ -22,6 +25,6 @@ IdleVisibility IdleVisibility.qml
 
 IslandDashboard IslandDashboard.qml
 
-LegacyActivitySlot 1.0 LegacyActivitySlot.qml
+SystemSlot SystemSlot.qml
 
 HiddenEventReveal HiddenEventReveal.qml

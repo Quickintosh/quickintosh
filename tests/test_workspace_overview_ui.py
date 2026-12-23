@@ -312,7 +312,7 @@ def main():
         harness = SHELL
         if args.tahoe:
             start_dock = harness.index(' PanelWindow {\n  anchors { bottom:')
-            harness = 'import qs.ui.dock\nimport qs.rosa.overlays as Rosa\n' + harness[:start_dock] + ' Rosa.Island { demoKind: "clock" }\n Dock {}\n' + harness[harness.index(' property var stripFrames:', start_dock):]
+            harness = 'import qs.ui.dock\nimport qs.rosa.overlays as Rosa\n' + harness[:start_dock] + ' Rosa.Island { demos.demoKind: "clock" }\n Dock {}\n' + harness[harness.index(' property var stripFrames:', start_dock):]
         if args.stage_latency:
             harness = 'import Quickshell.Hyprland\n' + harness.replace(' StageManager {}', STAGE_PROBE)
             (app/'stage-settings.qml').write_text(STAGE_SETTINGS)

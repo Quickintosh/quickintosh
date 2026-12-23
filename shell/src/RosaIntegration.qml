@@ -96,7 +96,7 @@ Scope {
         target: "rosa"
         function settings(): void { root.openSettings() }
         function panel(name:string): string {return root.openPanel(name) ? "opened" : "unavailable"}
-        function close(): void { root.closeAuxiliary(); if(islandLoader.item) { islandLoader.item.runDemo("stop"); islandLoader.item.mediaBig=false; islandLoader.item.dismiss() } }
+        function close(): void { root.closeAuxiliary(); if(islandLoader.item) { islandLoader.item.demos.runDemo("stop"); islandLoader.item.mediaBig=false; islandLoader.item.dismiss() } }
         function status(): string {
             return JSON.stringify({enabled:root.enabled,loaded:!!islandLoader.item,locked:root.locked,
                 inBar:RosaServices.IslandConfig.s("inBar"),offsetX:RosaServices.IslandConfig.s("offsetX"),pillHeight:RosaServices.IslandConfig.s("pillHeight"),settingsProvider:"quickintosh",leftActivity:islandLoader.item ? islandLoader.item.leftKind : "",downloads:islandLoader.item ? islandLoader.item.downloading : 0,kind:islandLoader.item ? islandLoader.item.kind : "",flashKind:islandLoader.item ? islandLoader.item.flashKind : "",

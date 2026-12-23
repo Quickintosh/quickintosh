@@ -34,11 +34,11 @@ import Quickshell.Io
 import qs.rosa.overlays
 import qs.rosa.services
 ShellRoot {
- Island{id:hub;demoKind:'clock'}
+ Island{id:hub;demos.demoKind:'clock'}
  Component.onCompleted:{IslandConfig.setStyle('autoWide',false);IslandConfig.setStyle('dashboardEnabled',false);IslandConfig.setStyle('idleHide',false)}
  IpcHandler{target:'compactQA'
   function state():string{return JSON.stringify(hub.qaWindow?.qaGeometry || {})}
-  function activity(name:string):void{hub.showDemo(name);hub.demoWide=false;hub.pinned=false;hub.voicePeek=false}
+  function activity(name:string):void{hub.demos.showDemo(name);hub.demos.demoWide=false;hub.pinned=false;hub.voicePeek=false}
   function sides(left:bool,right:bool):void{hub.qaWindow.qaLeft=left;hub.qaWindow.qaRight=right}
   function leftKind(name:string):void{hub.qaLeftKind=name;hub.qaWindow.qaLeft=true}
   function offset(value:int):void{IslandConfig.setStyle("offsetX",value)}

@@ -1,4 +1,3 @@
-singleton BarConfig BarConfig.qml
 singleton Beat Beat.qml
 singleton Brightness Brightness.qml
 singleton Bt Bt.qml
