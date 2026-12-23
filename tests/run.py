@@ -62,7 +62,7 @@ def bundle_environment(bundle):
     launcher = (bundle / "runtime/bin/quickintosh").read_text()
     values = {}
     for name, value in re.findall(r'^\s*export (\w+)="?([^"\n]+)"?$', launcher, re.M):
-        if name in ("QML_IMPORT_PATH", "QT_PLUGIN_PATH", "GI_TYPELIB_PATH", "FONTCONFIG_FILE", "QUICKINTOSH_BOOT_QS"):
+        if name in ("QML_IMPORT_PATH", "QT_PLUGIN_PATH", "GI_TYPELIB_PATH", "FONTCONFIG_FILE", "QUICKINTOSH_BOOT_QS", "QUICKINTOSH_INTELIGENCE_QML_IMPORTS"):
             value = re.sub(r"\$\{[^}]*\}", "", value).strip(":")
             values[name] = value + (":" + values[name] if name in values else "")
     return values
