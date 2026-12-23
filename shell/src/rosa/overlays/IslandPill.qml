@@ -264,11 +264,6 @@ Item {
             sweep.restart();
     }
 
-    Connections {
-        target: Feedback
-        function onPulseChanged() { waveMark.ripple(); }
-    }
-
     Item {
         visible:!pill.newEvent
         anchors.fill: parent
@@ -575,20 +570,6 @@ Item {
                             font.pixelSize: Math.max(9, Math.round(parent.height * 0.52))
                             font.weight: Font.Bold
                         }
-                    }
-
-                    IslandWave {
-                        id: waveMark
-
-                        anchors.centerIn: parent
-                        visible: pill.osdFlash
-                        size: pill.inner
-                        tint: pill.tint
-                        live: pill.osdFlash
-                        channel: Feedback.channel
-                        muted: Feedback.flat
-                        way: Feedback.way
-                        level: Feedback.value
                     }
 
                     Rectangle {

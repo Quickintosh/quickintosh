@@ -10,7 +10,6 @@ IslandPill IslandPill.qml
 IslandOrb IslandOrb.qml
 IslandRim IslandRim.qml
 IslandSlot IslandSlot.qml
-IslandWave IslandWave.qml
 IslandBars IslandBars.qml
 IslandBurst IslandBurst.qml
 IslandMeter IslandMeter.qml
