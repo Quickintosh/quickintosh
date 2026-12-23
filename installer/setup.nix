@@ -4,7 +4,7 @@
 let
   pkgs = desktop.pkgs;
   system = pkgs.stdenv.hostPlatform.system;
-  # Same expression as quickintoshQs in modules/rice.nix: one store path for both.
+  # Same expression as quickintoshQs in modules/packages/default.nix: one store path for both.
   quickshell = (inputs.caelestia-shell.inputs.quickshell.packages.${system}.default.override { withX11 = false; withI3 = false; }).withModules
     [ pkgs.qt6.qtimageformats inputs.caelestia-shell.inputs.m3shapes.packages.${system}.default ];
   fonts = pkgs.makeFontsConf { fontDirectories = [ pkgs.inter ]; };
