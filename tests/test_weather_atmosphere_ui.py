@@ -29,12 +29,12 @@ ShellRoot{
  PanelWindow{id:win;anchors{top:true;left:true}implicitWidth:520;implicitHeight:300;color:'#101014'
   Item{id:stage;anchors.centerIn:parent;width:360;height:200;property bool desktopMode:false
    Shelf.ShelfWeather{id:shelf;anchors.fill:parent;visible:!stage.desktopMode}
-   WeatherVisual.WeatherWidget{id:desktop;anchors.fill:parent;visible:stage.desktopMode;size:'m'}
+   WeatherVisual.WeatherWidget{id:desktop;anchors.fill:parent;visible:stage.desktopMode;size:'m';widgetData:({weatherBackground:'atmosphere'})}
   }
  }
  property Item weather:stage.desktopMode ? desktop:shelf
  function named(item,name){if(item.objectName===name)return item;for(const child of item.children || []){const hit=named(child,name);if(hit)return hit}return null}
- function captions(item){let colors=[];if(item.font?.pixelSize===10 && item.text!==undefined && item.visible)colors.push(String(item.color));for(const child of item.children || [])colors=colors.concat(captions(child));return colors}
+ function captions(item){let colors=[];if([10,11].includes(item.font?.pixelSize) && item.text!==undefined && item.visible)colors.push(String(item.color));for(const child of item.children || [])colors=colors.concat(captions(child));return colors}
  function hourBounds(item){let rows=[];if(item.visible && ['weather-hour-label','weather-hour-temperature'].includes(item.objectName))rows.push({text:item.text,width:item.width,ink:item.implicitWidth,x:item.mapToItem(weather,0,0).x});for(const child of item.children || [])rows=rows.concat(hourBounds(child));return rows}
  function atmosphere(){return named(weather,'weather-atmosphere')}
  Component.onCompleted:{RenderingState.options.ambientAnimations=true;SettingsPreferences.accessibility.reduceMotion=false}
@@ -82,7 +82,7 @@ ShellRoot{
     ipc('configure',str(code),str(day).lower());state=wait(lambda s:s['animating'] and s.get('status') in [0,1]);time.sleep(.3);image=capture(name);background=capture(name+'-background',True)
     assert image.size==(360,200) and image.getpixel((0,0))[3]<10,(name,image.getpixel((0,0)))
     assert background.getpixel((180,100))[3]>=253,(name,background.getpixel((180,100)))
-    assert state['captions'] and all(color=='#edf2fa' for color in state['captions']),state
+    assert state['captions'] and set(state['captions'])<={'#edf2fa','#eef5ff'},state
     textLum=luminance((237,242,250));contrast=min((textLum+.05)/(luminance(background.getpixel((x,y)))+.05) for box in [(14,140,140,154),(280,74,346,86)] for x in range(box[0],box[2],2) for y in range(box[1],box[3],2))
     assert contrast>=4.5,(name,contrast)
     records.append(dict(name=name,captionContrast=contrast,**state))

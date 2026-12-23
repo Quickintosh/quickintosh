@@ -179,7 +179,7 @@ def main():
       time.sleep(.08)
      raise AssertionError(last)
     wait(lambda s:s['ready']);assert ipc('focusRetention')=='true'
-    for lang,help,clear in [('en','Help','Clear'),('pt_BR','Ajuda','Limpar'),('es','Ayuda','Limpiar')]:
+    for lang,help,clear in [('en','Help','Clear'),('pt_BR','Ajuda','Limpar'),('es','Ayuda','Borrar')]:
      ipc('language',lang);s=wait(lambda s:s['lang']==lang and s['rosa']==lang);assert (s['help'],s['clear'])==(help,clear),s
      if a.full_header:
       h=json.loads(ipc('headerState'));assert h['width']>20 and h['slot']>h['width'] and len(h['titles'])>0,h

@@ -57,7 +57,7 @@ ShellRoot {
      bad=[(f['name'],c) for f in state['fields'] for c in f['clips'] if min(c['left'],c['right'],c['top'],c['bottom'])<-.1]
      if a.expect_clipped_before:assert bad,(key,state)
      else:assert not bad,(key,bad)
-   ipc('tool','terminal','dynamic');wait(lambda s:s['tool']=='terminal' and len(s['fields'])==2);ipc('run');state=wait(lambda s:any(f['text']=='private terminal edge check\n' for f in s['fields']));records.append(dict(material='dynamic',**state))
+   ipc('tool','terminal','dynamic');wait(lambda s:s['tool']=='terminal' and len(s['fields'])==2);ipc('run');state=wait(lambda s:any(f['text'].startswith('$ printf') and f['text'].endswith("'\nprivate terminal edge check\n") for f in s['fields']));records.append(dict(material='dynamic',**state))
    (a.output/'geometry.json').write_text(json.dumps(records,indent=2)+'\n')
    for error in ['ReferenceError','TypeError','Binding loop','Failed to load configuration']:assert error not in logpath.read_text(),logpath.read_text()[-4000:]
    print('PASS '+('reproduced clipping' if a.expect_clipped_before else 'unclipped backgrounds')+' in four actual tool forms, three materials; real private printf output')

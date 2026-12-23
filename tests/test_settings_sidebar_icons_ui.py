@@ -24,7 +24,7 @@ def main():
    if a.phase=='after':
     menu=(a.source/'ui/settings/pages/TopBarPage.qml').read_text()
     menu_names=re.findall(r'settings-png/([\w-]+\.png)',menu)
-    assert len(menu_names)==len(set(menu_names))==34,menu_names
+    assert len(menu_names)==len(set(menu_names))==35,menu_names
     assert 'appearance.png' in menu_names
     for row in catalog:
      artwork=row['id']
