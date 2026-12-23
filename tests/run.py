@@ -26,6 +26,7 @@ RUNNERS = {".py": ["python3"], ".cjs": ["node"], ".mjs": ["node"], ".js": ["node
 # Suites that already bring their own Nix sandbox. They test this checkout, not --bundle or --source.
 NIX_CHECKS = {"checks/gaming": "gaming", "checks/gaming-shell": "gaming-shell"}
 MINIMUM_MEMORY = 3 * 1024  # MiB that must stay available before another test starts
+MEMORY_PATIENCE = 15 * 60  # Seconds to wait for it: something else may be using the machine
 HOST_FILES = ("passwd", "group", "nsswitch.conf", "hosts", "localtime", "machine-id", "ld.so.cache", "ssl", "ca-certificates", "fonts", "mime.types")
 # Whole compositors are expensive: the laptop has run out of memory before.
 COMPOSITORS, PLAIN = 2, 4
@@ -223,8 +224,11 @@ class Suite:
         return desktop or bool(re.search(r"\bsway\b|\bweston\b|PrivateScreen", text)), desktop
 
     def run(self, test, draws, desktop):
-        if available_memory() < MINIMUM_MEMORY:
-            SHORT_ON_MEMORY.set()
+        deadline = time.monotonic() + MEMORY_PATIENCE
+        while available_memory() < MINIMUM_MEMORY and not SHORT_ON_MEMORY.is_set():
+            if time.monotonic() > deadline:
+                SHORT_ON_MEMORY.set()
+            time.sleep(2)
         if SHORT_ON_MEMORY.is_set():
             return {"status": "not run", "seconds": 0, "last": "Less than 3 GB of memory available"}
         output = self.fresh(f"tests/{test}")

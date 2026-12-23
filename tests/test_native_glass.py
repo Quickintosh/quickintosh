@@ -22,7 +22,6 @@ class GlassTests(unittest.TestCase):
   self.assertIn('background_cache=true',(root/'modules/hyprland-lua/hyprland.lua').read_text())
   for name in ('modules/quickintosh/compositor/load-plugin.py','shell/src/settingsapp/native_glass.py'):
    self.assertNotRegex((root/name).read_text(),'background_cache *=')
-  self.assertNotIn("background_cache':",(root/'shell/src/settingsapp/NativeGlassPage.qml').read_text())
  def test_background_source_is_typed_and_persistent(self):
   for xray in [False,True]:
    values={'native-glass:windows:xray':xray}

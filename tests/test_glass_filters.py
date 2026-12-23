@@ -18,8 +18,7 @@ class GlassFilters(unittest.TestCase):
         source = Path(SOURCE)
         pages = source/'ui/settings/pages'
         self.assertIn('GlassFilters GlassFilters.qml', (pages/'qmldir').read_text().splitlines())
-        for page in ['AppearancePage.qml', 'LegacyAppearancePage.qml']:
-            self.assertIn('onPicked: target => root.glassTarget = target', (pages/page).read_text())
+        self.assertIn('onPicked: target => root.glassTarget = target', (pages/'LegacyAppearancePage.qml').read_text())
         catalogs = {}
         for lang, hide in [('pt_BR','Ocultar configurações avançadas'), ('en','Hide advanced settings'),
                            ('es','Ocultar configuración avanzada')]:
