@@ -20,7 +20,6 @@ singleton Prefs Prefs.qml
 singleton Power Power.qml
 singleton Printing Printing.qml
 singleton Recorder Recorder.qml
-singleton Running Running.qml
 singleton Scaler Scaler.qml
 singleton Sfx Sfx.qml
 singleton Stage Stage.qml
@@ -31,7 +30,6 @@ singleton Weather Weather.qml
 singleton Privacy Privacy.qml
 singleton IslandBus IslandBus.qml
 singleton Reminders Reminders.qml
-singleton Jarvis Jarvis.qml
 
 singleton LickNotifications LickNotifications.qml
 

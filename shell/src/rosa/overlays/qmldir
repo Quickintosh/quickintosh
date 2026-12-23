@@ -10,13 +10,7 @@ IslandSlot IslandSlot.qml
 IslandWave IslandWave.qml
 IslandBars IslandBars.qml
 IslandBurst IslandBurst.qml
-IslandTile IslandTile.qml
-IslandGauge IslandGauge.qml
-IslandBattery IslandBattery.qml
-IslandCheck IslandCheck.qml
-IslandWifi IslandWifi.qml
 IslandMeter IslandMeter.qml
-IslandSearch IslandSearch.qml
 IslandSand IslandSand.qml
 IslandCrab IslandCrab.qml
 

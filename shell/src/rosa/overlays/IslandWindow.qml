@@ -86,7 +86,7 @@ property bool padRequested:false
     readonly property bool idleEligible:
         !win.dashboardRequested && !win.dashboardCover && (win.hub.kind === "clock" || win.hub.kind === "")
         && !win.hub.miniMedia && win.hub.leftKind === ""
-        && !win.hub.pinned && !win.hub.demoWide && !win.seeking
+        && !win.hub.pinned && !win.hub.demoWide
         && !comet.on && !suck.on
         && !win.pointerIn && !win.hovering && !win.wide
         && !(IslandConfig.s("privacy") && Privacy.active && !(NativeSettings.PrivacyPreferences.hideFullscreen && Hyprland.monitorFor(win.screen)?.activeWorkspace?.hasFullscreen))
@@ -109,10 +109,7 @@ property bool padRequested:false
     }
     readonly property bool wanted: IslandConfig.s("workspaceIndicators") || win.dashboardRequested || win.dashboardCover || IslandConfig.s("reserveClockSpace") ||
         win.hub.kind !== "" || win.hub.miniMedia || win.hub.leftKind !== ""
-        || win.seeking || comet.on || suck.on
-
-    readonly property bool seeking:
-        IslandBus.searching && IslandBus.searchScreen === win.modelData.name
+        || comet.on || suck.on
 
     visible: win.presentationProgress>0.001 && win.overviewOpacity > 0 && !IslandBus.locked && IslandConfig.s("enabled") && !idleVisibility.fullyHidden
              && ((win.mine && !win.blocked && win.wanted)
@@ -200,7 +197,7 @@ property bool padRequested:false
         onTriggered:if(!win.dashboardRequested)win.dashboardCover=false
     }
     function expandCompactActivity(){
-        if(!presentationWanted || seeking || dashboardRequested)return
+        if(!presentationWanted || dashboardRequested)return
         pointerLeave.stop()
         if(dashboardCover)dashboardCover=false
         if(hub.kind==="tray"){NativeSettings.ShelfState.reveal(6);return}
@@ -250,7 +247,6 @@ property bool padRequested:false
         || (win.hub.kind === "cmd" && win.hub.cmd.big)
         || win.hub.kind === "weather"
         || win.ringing
-        || win.jarvis
 
     Connections {
         target: win.hub
@@ -270,7 +266,7 @@ property bool padRequested:false
     readonly property bool big: win.hub.mediaBig && win.lead
 
     readonly property string wideKind: {
-        if(!["clock","voice","media","sys","shot","gta","jarvis",""].includes(win.hub.kind))return win.hub.kind;
+        if(!["clock","voice","media","sys","shot","gta",""].includes(win.hub.kind))return win.hub.kind;
         if (win.big)
             return "media";
         if (win.hub.demoWide)
@@ -293,7 +289,7 @@ property bool padRequested:false
         win.hub.replyOn !== "" && win.hub.replyOn === win.modelData.name
         && win.wideKind === "notif"
 
-    WlrLayershell.keyboardFocus: win.replying || win.asking ? WlrKeyboardFocus.Exclusive
+    WlrLayershell.keyboardFocus: win.replying ? WlrKeyboardFocus.Exclusive
                                                          : WlrKeyboardFocus.None
 
     property bool grabbing: false
@@ -351,17 +347,12 @@ property bool padRequested:false
     readonly property bool ringing:
         win.hub.kind === "call" && win.hub.callState === "ring"
 
-    readonly property bool jarvis: win.hub.kind === "jarvis" && win.lead
-    readonly property bool asking: win.jarvis && Jarvis.state === "askpass"
-
     readonly property bool wide:
         !(VoiceCalls.incoming && !VoiceCalls.showIncoming) &&
-        win.wideKind !== "" && !win.seeking && !win.dashboardCover
+        win.wideKind !== "" && !win.dashboardCover
         && ((win.hub.kind === "shot" || (win.hub.flashKind !== "" && win.bigEvent && IslandConfig.s("autoWide") && !win.hub.controllerEvent)) || win.hub.pinned || win.forced || win.hub.demoWide || win.hub.voicePeek || VoiceCalls.showIncoming || win.replying
             || win.big
-            || win.ringing
-            || win.jarvis
-            || false)
+            || win.ringing)
 
     onVisibleChanged: IslandBus.setExpanded(win.modelData.name,win.visible && win.wide)
     property bool opened: false
@@ -441,14 +432,12 @@ PadUI.ControllerScope {
         IslandConfig.s("artTint") && artTint.found ? artTint.color
                                                    : Colors.accent
 
-    readonly property bool droppyCompact:(pill.newEvent || (IslandConfig.s("interactionPreset")==="droppy" && !win.wide)) && !win.seeking
+    readonly property bool droppyCompact:pill.newEvent || (IslandConfig.s("interactionPreset")==="droppy" && !win.wide)
 
     readonly property color bodyColor:
         (win.droppyCompact || IslandConfig.s("black")) ? Qt.rgba(0, 0, 0, 1) : Colors.bg
 
     readonly property color tint: {
-        if (win.seeking)
-            return IslandBus.hueOn ? IslandBus.hue : Colors.accent;
         if (!IslandConfig.s("tintEdge"))
             return Colors.outline;
         if (win.wide && win.wideKind === "media")
@@ -458,9 +447,6 @@ PadUI.ControllerScope {
         case "remind": return Colors.warn;
         case "record": return Colors.bad;
         case "notif":  return iconTint.found ? iconTint.color : win.hub.notifTint;
-        case "jarvis": return Jarvis.state === "askpass" ? Colors.warn
-                            : Jarvis.state === "speaking" ? Qt.rgba(0.42, 0.74, 1.0, 1)
-                            : Colors.accentAlt;
         case "call":   return win.hub.callState === "live" ? Colors.good
                             : callTint.found ? callTint.color : Colors.accent;
         case "osd":    return Feedback.channel === "source" ? Colors.accentAlt
@@ -491,7 +477,6 @@ PadUI.ControllerScope {
                                                                : Colors.accentAlt;
         case "done":   return Colors.good;
         case "download": return Colors.good;
-        case "wall":   return win.hub.wallTone;
         case "clip":   return win.hub.flashGlyph === "󰌾" ? Colors.warn
                                                        : Colors.accentAlt;
         case "media":  return win.mediaTint;
@@ -589,7 +574,6 @@ PadUI.ControllerScope {
               : win.wideKind === "voice" ? Math.max(88, body.want + 20)
               : win.wideKind === "shot" ? Math.max(100, body.want + 24)
               : win.wideKind === "media" ? IslandConfig.s("mediaHeight")
-              : win.wideKind === "jarvis" ? Math.max(IslandConfig.s("wideHeight"), body.want)
               : win.wideKind === "notif"
               ? Math.max(IslandConfig.s("wideHeight") + (win.notifTools ? 40 : 0), body.want + 24)
               : IslandConfig.s("wideHeight") + (win.notifTools ? 40 : 0)
@@ -606,19 +590,8 @@ PadUI.ControllerScope {
         Component.onCompleted: wideSpan.land()
     }
 
-    MorphSpring {
-        id: seek
-        response: 0.40
-        damping: 0.96
-        closeMs: 260
-        softClose: true
-        target: win.seeking ? 1 : 0
-    }
-
     FrameAnimation {
-        running: ((win.seeking || seek.running)
-                  && IslandBus.searchScreen === win.modelData.name)
-                 || (IslandBus.watch > 0 && win.lead && !win.seeking)
+        running: IslandBus.watch > 0 && win.lead
         onTriggered: {
             const r = surface.mapToItem(comet, 0, 0);
             const q = surface.mapToItem(comet, surface.width, surface.height);
@@ -1390,9 +1363,9 @@ PadUI.ControllerScope {
             sourceComponent:ShelfVisual.WorkspaceIndicators {
                 output:win.modelData
                 maximumWidth:Math.max(0,win.width*.35)
-                compact:win.sideActivitiesVisible && !win.wide && !win.seeking
+                compact:win.sideActivitiesVisible && !win.wide
                     && !win.dashboardRequested && !win.dashboardCover
-                    && Math.abs(morph.value)<.02 && Math.abs(seek.value)<.02
+                    && Math.abs(morph.value)<.02
             }
         }
 
@@ -1405,7 +1378,7 @@ PadUI.ControllerScope {
             z:1000
             acceptedButtons:Qt.RightButton
             preventStealing:true
-            enabled:win.presentationWanted && !win.opened && !win.seeking
+            enabled:win.presentationWanted && !win.opened
                     && IslandConfig.s("dashboardEnabled")
             onPressed:win.toggleDashboardFromPointer()
         }
@@ -1425,7 +1398,7 @@ PadUI.ControllerScope {
         readonly property bool leftOn:
             (IslandConfig.s("leftSlot") || win.hub.leftKind === "voice") && win.hub.leftKind !== ""
 
-        readonly property real swallowed: Math.max(morph.value, seek.value)
+        readonly property real swallowed: morph.value
         readonly property real detach: dotLife.value * (1 - stage.swallowed)*win.rightPhase
         readonly property real tail:
             stage.detach * (stage.gapPx + stage.dotSize)
@@ -1477,7 +1450,6 @@ PadUI.ControllerScope {
 
         readonly property real rush:
             morph.velocity * 0.16
-            + seek.velocity * 0.12
             + pillWidth.velocity / 420
             + birth.velocity * 0.12
             + Math.abs(drift.velocity) * 0.10
@@ -1722,16 +1694,11 @@ PadUI.ControllerScope {
                 Motion.mix(pillWidth.value, wideSpan.value, morph.value)
             readonly property real bareH:
                 Motion.mix(stage.pillH, wideTall.value, morph.value)
-            readonly property real seekW:
-                Motion.mix(surface.bareW, IslandBus.searchW, seek.value)
-            readonly property real seekH:
-                Motion.mix(surface.bareH, IslandBus.searchH, seek.value)
-
             readonly property real dot: Math.max(doze.value, fold.value)
             width: Math.round(Motion.mix(
-                Motion.mix(stage.pillH, surface.seekW, birth.value),
+                Motion.mix(stage.pillH, surface.bareW, birth.value),
                 Motion.isleDozeSize, surface.dot))
-            height: Math.round(Motion.mix(surface.seekH,
+            height: Math.round(Motion.mix(surface.bareH,
                                           Motion.isleDozeSize, surface.dot))
 
             readonly property real corner:
@@ -1792,11 +1759,11 @@ PadUI.ControllerScope {
                 tint: win.tint
                 value: win.rimValue
                 busy: win.rimBusy
-                shimmer: win.ringing || win.hub.wallBusy || win.chiming
+                shimmer: win.ringing || win.chiming
                          || (Timers.anyRinging && IslandConfig.s("tide"))
                          || (IslandConfig.s("shimmer") && win.hub.taskLong
                              && win.hub.leftKind === "task" && win.hub.taskResult === "")
-                shimmerMs: win.ringing ? 1800 : win.hub.wallBusy ? 2200
+                shimmerMs: win.ringing ? 1800
                          : win.chiming ? 2600 : 5200
             }
 
@@ -1846,7 +1813,7 @@ PadUI.ControllerScope {
 
             DragHandler {
                 target:null
-                enabled:win.hub.kind==='notif' && !win.wide && !win.blocked && !win.dashboardRequested && !win.dashboardCover && !win.seeking
+                enabled:win.hub.kind==='notif' && !win.wide && !win.blocked && !win.dashboardRequested && !win.dashboardCover
                 xAxis.enabled:false;yAxis.enabled:true;dragThreshold:4
                 acceptedButtons:Qt.LeftButton
                 property real releaseOffset:0
@@ -1861,7 +1828,7 @@ PadUI.ControllerScope {
                     win.pressed=pressed
                     if(!pressed)return
                     // Leave notification swipes and expanded controls to their own handlers.
-                    handledPress=!win.opened && win.hub.kind!=="notif" && !win.seeking
+                    handledPress=!win.opened && win.hub.kind!=="notif"
                     if(handledPress)win.expandCompactActivity()
                 }
                 onTapped: {
@@ -1966,7 +1933,7 @@ PadUI.ControllerScope {
                     readonly property bool want: IslandConfig.s("tide")
                         && IslandConfig.on("timer") && Timers.anyRunning
                         && (!win.wide || win.wideKind === "timer") && !win.big
-                        && win.hub.flashKind === "" && !win.seeking
+                        && win.hub.flashKind === ""
                     property real heat: tide.t && tide.t.running && Timers.left(tide.t) <= 10 ? 1 : 0
                     Behavior on heat { NumberAnimation { duration: 900; easing.type: Easing.InOutSine } }
                     PhaseHold { active: tide.visible; slow: true }
@@ -2198,10 +2165,6 @@ PadUI.ControllerScope {
                             if (win.hub.flashKind !== "" && IslandConfig.s("blot") && win.mine)
                                 blotRun.restart();
                         }
-                        function onWallDone(tone) {
-                            if (win.mine)
-                                blotRun.restart();
-                        }
                     }
                 }
 
@@ -2239,7 +2202,7 @@ PadUI.ControllerScope {
                     readonly property var tm: Timers.soonest
                     readonly property bool want: !pill.newEvent && IslandConfig.on("timer") && Timers.anyRunning
                         && !IslandConfig.s("tide")
-                        && !win.seeking && (!win.wide || win.wideKind === "timer")
+                        && (!win.wide || win.wideKind === "timer")
                     level: want && tm ? Timers.progress(tm) : 0
                     hot: want && tm ? Timers.left(tm) <= 10 : false
                     tint: Colors.accentAlt
@@ -2293,16 +2256,16 @@ PadUI.ControllerScope {
                         const k = Math.max(0, Math.min(1, (0.32 - morph.value) / 0.28));
                         return k * k * (3 - 2 * k);
                     }
-                    opacity: win.bigMotion && !win.seeking ? pill.bigFade
-                           : win.wide || win.seeking ? 0 : 1
-                    scale: win.wide || win.seeking ? 0.92 : 1
+                    opacity: win.bigMotion ? pill.bigFade
+                           : win.wide ? 0 : 1
+                    scale: win.wide ? 0.92 : 1
                     visible: !hiddenEventReveal.blank && win.hub.kind!=="shot" && opacity > 0.01 && !win.suppressIdleClock
 
                     transform: Translate {
-                        y: win.wide || win.seeking ? -7 : 0
+                        y: win.wide ? -7 : 0
                         Behavior on y {
                             NumberAnimation {
-                                duration: win.wide || win.seeking ? Motion.isleHideMs
+                                duration: win.wide ? Motion.isleHideMs
                                                    : Motion.isleRevealMs
                                 easing.type: Easing.Bezier
                                 easing.bezierCurve: Motion.isleContent
@@ -2314,10 +2277,10 @@ PadUI.ControllerScope {
                         enabled: !win.bigMotion
                         SequentialAnimation {
                             PauseAnimation {
-                                duration: win.wide || win.seeking ? 0 : Motion.isleRevealDelay
+                                duration: win.wide ? 0 : Motion.isleRevealDelay
                             }
                             NumberAnimation {
-                                duration: win.wide || win.seeking ? Motion.isleHideMs
+                                duration: win.wide ? Motion.isleHideMs
                                                    : Motion.isleRevealMs
                                 easing.type: Easing.Bezier
                                 easing.bezierCurve: Motion.isleContent
@@ -2327,27 +2290,15 @@ PadUI.ControllerScope {
                     Behavior on scale {
                         SequentialAnimation {
                             PauseAnimation {
-                                duration: win.wide || win.seeking ? 0 : Motion.isleRevealDelay
+                                duration: win.wide ? 0 : Motion.isleRevealDelay
                             }
                             NumberAnimation {
-                                duration: win.wide || win.seeking ? Motion.isleHideMs
+                                duration: win.wide ? Motion.isleHideMs
                                                    : Motion.isleRevealMs
                                 easing.type: Easing.Bezier
                                 easing.bezierCurve: Motion.isleContent
                             }
                         }
-                    }
-                }
-
-                IslandSearch {
-                    anchors.fill: parent
-                    active: win.seeking
-                    tint: win.tint
-                    opacity: win.seeking ? Math.min(1, Math.max(0, (seek.value - 0.45) * 2.2)) : 0
-                    visible: opacity > 0.01
-                    Behavior on opacity {
-                        enabled: !win.seeking
-                        NumberAnimation { duration: 120 }
                     }
                 }
 
@@ -2373,29 +2324,13 @@ PadUI.ControllerScope {
                     notifIcon: win.hub.notifIcon
                     notifCount: win.hub.notifCount
                     notifMsgs: win.hub.notifMsgs
-                    notifCritical: win.hub.notifCritical
                     notifLive: win.hub.notifLive
-                    notifTools: win.notifTools
-                    notifReplying: win.replying
-                    notifNear: win.hovering
                     onNotifReply: (on) => win.hub.replyOn = on ? win.modelData.name : ""
                     onNotifDone: win.hub.doneNotif()
-                    notifPage: win.hub.notifIndex
-                    notifTotal: win.hub.notifTotal
-                    call: win.hub.call
-                    onCallAccept: win.hub.acceptCall()
-                    onCallDecline: win.hub.declineCall()
-                    clipImage: win.hub.clipImage
                     clipText: win.hub.flashKind === "clip" ? win.hub.flashText : ""
                     demo: win.hub.demo
                     cmd: win.hub.cmd
-                    cmdTook: win.hub.cmdTook
                     shotPath: win.hub.shotPath
-                    skyInfo: win.hub.skyInfo
-                    onFocusWin: (w) => {
-                        win.hub.focusWindow(w);
-                        win.hub.dismiss();
-                    }
                     onDismissed: win.hub.dismiss()
                 }
 
@@ -2825,63 +2760,6 @@ PadUI.ControllerScope {
             }
         }
 
-        Repeater {
-            id: waves
-            model: 3
-
-            Rectangle {
-                id: wave
-                required property int index
-                property real grow: 0
-                property color hue: win.hub.wallTone
-
-                x: surface.x - wave.grow
-                y: surface.y - wave.grow * 0.7
-                width: surface.width + wave.grow * 2
-                height: surface.height + wave.grow * 1.4
-                radius: Math.min(height / 2, surface.corner + wave.grow)
-                color: "transparent"
-                antialiasing: true
-                border.width: 2 - wave.index * 0.4
-                border.color: Colors.alpha(wave.hue, 0.95)
-                opacity: 0
-                visible: opacity > 0.01
-
-                SequentialAnimation {
-                    id: waveRun
-                    PauseAnimation { duration: 150 + wave.index * 210 }
-                    ParallelAnimation {
-                        NumberAnimation {
-                            target: wave; property: "grow"
-                            from: 0; to: 120 + wave.index * 30
-                            duration: 1250
-                            easing.type: Easing.OutCubic
-                        }
-                        SequentialAnimation {
-                            NumberAnimation { target: wave; property: "opacity"; from: 0; to: 0.85 - wave.index * 0.18; duration: 110 }
-                            NumberAnimation { target: wave; property: "opacity"; to: 0; duration: 1140; easing.type: Easing.OutQuad }
-                        }
-                    }
-                }
-
-                Connections {
-                    target: win.hub
-                    function onWallSpread(tone) {
-                        if (!win.mine)
-                            return;
-                        wave.hue = tone;
-                        waveRun.restart();
-                    }
-                    function onWallDone(tone) {
-                        if (!win.mine || wave.index > 0)
-                            return;
-                        wave.hue = tone;
-                        waveRun.restart();
-                    }
-                }
-            }
-        }
-
         IslandBurst {
             id: sparks
             visible:!pill.newEvent
@@ -3034,11 +2912,6 @@ PadUI.ControllerScope {
                          : Colors.accentAlt;
                 case "download":
                     return win.hub.downloadPhase === "ok" ? Colors.good : Colors.accent;
-                case "launch":
-                    return win.hub.launchPhase === "ok" ? Colors.good
-                         : win.hub.launchPhase === "bad" ? Colors.bad
-                         : win.hub.launch && win.hub.launch.hue ? win.hub.launch.hue
-                         : Colors.accent;
                 }
                 return Colors.accent;
             }
@@ -3063,13 +2936,9 @@ PadUI.ControllerScope {
                 tint: task.hue
                 live: task.visible
                 taskGlyph: win.hub.taskGlyph
-                result: win.hub.leftKind === "launch"
-                    ? (win.hub.launchPhase === "ok" || win.hub.launchPhase === "bad"
-                       ? win.hub.launchPhase : "")
-                    : win.hub.leftKind === "download"
+                result: win.hub.leftKind === "download"
                     ? (win.hub.downloadPhase === "ok" ? "ok" : "")
                     : win.hub.taskResult
-                icon: win.hub.launch ? win.hub.launch.icon : ""
                 load: win.hub.sysLoad
             }
 
@@ -3137,7 +3006,7 @@ PadUI.ControllerScope {
                 return Qt.point(stage.x+cx+(px-cx)*stage.scale,stage.y+cy+(py-cy)*stage.scale);
             }
 
-            readonly property bool hasActivity: win.hub.miniMedia || pill.compactMedia || pill.flashing || win.wide || win.seeking || stage.dotShow || stage.headDetach || !["", "clock"].includes(win.hub.kind)
+            readonly property bool hasActivity: win.hub.miniMedia || pill.compactMedia || pill.flashing || win.wide || stage.dotShow || stage.headDetach || !["", "clock"].includes(win.hub.kind)
             ShelfVisual.PrivacyPlacement {
                 id: privacyPlacement
                 active: privacy.hasActivity
@@ -3156,7 +3025,7 @@ PadUI.ControllerScope {
             y: privacyPlacement.dotY
             opacity:win.privacyPhase*activityOpacity
             scale: privacy.on ? 1 : 0
-            property real activityOpacity:privacy.on && !win.privacyHandoff && (NativeSettings.PrivacyPreferences.showExpanded || (!win.wide && !win.seeking && Math.abs(morph.value) < 0.02 && Math.abs(seek.value) < 0.02)) ? 1:0
+            property real activityOpacity:privacy.on && !win.privacyHandoff && (NativeSettings.PrivacyPreferences.showExpanded || (!win.wide && Math.abs(morph.value) < 0.02)) ? 1:0
             Behavior on activityOpacity{NumberAnimation{duration:260;easing.type:Easing.OutCubic}}
             visible:opacity>0.005 && scale>0.01
             Behavior on scale { SpringAnimation { spring: 4; damping: 0.3; mass: 0.7; epsilon: 0.005 } }

@@ -74,7 +74,6 @@ Item {
     property bool userIdle: false
     readonly property bool crabOn: (IslandBus.crabDemo || (IslandConfig.s("interactionPreset")!=="droppy" && pill.userIdle && (pill.kind==="" || pill.kind==="clock"))) && pill.visible && !pill.flashing
                                    && !Stage.gaming && !Idle.screenOff && !IslandBus.locked
-                                   && !Jarvis.active
     readonly property bool hideClock: !IslandConfig.on("clock") || pill.kind === "voice" || pill.flashing || pill.crabOn || pill.persistentIndicator
 
     IdleMonitor {

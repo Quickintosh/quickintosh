@@ -86,8 +86,6 @@ Scope {
             return "remind";
         if (IslandConfig.on("call") && root.callState === "ring")
             return "call";
-        if (Jarvis.active)
-            return "jarvis";
         if (VoiceCalls.active && root.voicePeek) return "voice";
         if (root.mediaBig)
             return "media";
@@ -122,8 +120,6 @@ Scope {
         if (root.voiceSide) return "voice";
         if (!IslandConfig.s("enabled") || !IslandConfig.s("leftSlot"))
             return "";
-        if (IslandConfig.on("launch") && root.launch !== null)
-            return "launch";
         if (IslandConfig.on("download") && root.shelfActivity?.kind === "download")return "download";
         if (IslandConfig.on("download") && root.downloadPhase !== "")
             return "download";
@@ -232,8 +228,6 @@ Scope {
     }
 
     property var cmd: ({ ok: true, code: 0, secs: 0, line: "", win: "", big: false })
-
-    readonly property string cmdTook: root.took(root.cmd.secs)
 
     function took(secs) {
         const m = Math.floor(secs / 60);
@@ -456,82 +450,6 @@ Scope {
         }
     }
 
-    property var launch: null
-    property string launchPhase: ""
-    signal launchLanded(int ws)
-
-    Connections {
-        target: IslandBus
-        function onLaunching(info) {
-            if (!IslandConfig.on("launch")) return;
-            if (!IslandConfig.s("enabled"))
-                return;
-            root.launch = info;
-            root.launchPhase = "wait";
-            launchClear.stop();
-            launchGiveUp.restart();
-        }
-        function onWallApplied(path, tone) { root.wallStart(tone); }
-    }
-
-    function launchSeen(cls, ws) {
-        if (!root.launch || root.launchPhase !== "wait")
-            return;
-        if (!Running.matches(root.launch, cls))
-            return;
-        launchGiveUp.stop();
-        root.launchPhase = "ok";
-        launchClear.interval = 1500;
-        launchClear.restart();
-        root.launchLanded(ws);
-    }
-
-    Connections {
-        target: Hyprland
-        function onRawEvent(event) {
-            if (!root.launch || root.launchPhase !== "wait")
-                return;
-            if (event.name === "openwindow") {
-                const p = event.data.split(",");
-                if (p.length >= 3)
-                    root.launchSeen(p[2], parseInt(p[1]));
-            } else if (event.name === "activewindow") {
-                const c = event.data.split(",")[0];
-                const f = Hyprland.focusedWorkspace;
-                root.launchSeen(c, f ? f.id : -1);
-            }
-        }
-    }
-
-    Timer {
-        id: launchGiveUp
-        interval: 10000
-        onTriggered: {
-            if (!root.launch)
-                return;
-            if (root.launch.running) {
-                root.launchPhase = "ok";
-                launchClear.interval = 900;
-                launchClear.restart();
-                return;
-            }
-            root.launchPhase = "bad";
-            root.flash("fail", "󰅙", root.launch.name + " didn't open", -1, true);
-            launchClear.interval = 2200;
-            launchClear.restart();
-        }
-    }
-
-    Timer {
-        id: launchClear
-        interval: 1500
-        onTriggered: {
-            root.launch = null;
-            root.launchPhase = "";
-        }
-    }
-
-    readonly property string downloadsDir: Quickshell.env("HOME") + "/Downloads"
     property int downloading: 0
     property string downloadPath: ""
     property string downloadPhase: ""
@@ -570,51 +488,6 @@ Scope {
         if (["deb", "rpm", "appimage", "exe", "iso"].indexOf(ext) >= 0) return "󰏗";
         return "󰈔";
     }
-
-    function openDownload() {
-        if (root.downloadPath === "")
-            return;
-        Quickshell.execDetached(["xdg-open", root.downloadPath]);
-        root.dismiss();
-    }
-
-    property bool wallBusy: false
-    property color wallTone: Colors.accent
-    signal wallSpread(color tone)
-    signal wallDone(color tone)
-
-    function wallStart(tone) {
-        if (!IslandConfig.on("wall")) return;
-        if (!IslandConfig.s("enabled"))
-            return;
-        root.wallTone = tone;
-        root.wallBusy = true;
-        root.flash("wall", "󰸉", "Applying wallpaper", -1, true);
-        root.wallSpread(tone);
-        wallGiveUp.restart();
-    }
-
-    function wallFinish() {
-        if (!root.wallBusy)
-            return;
-        wallGiveUp.stop();
-        root.wallBusy = false;
-        root.wallTone = Colors.srcAccent;
-        root.flash("wall", "󰏘", "Theme updated", -1, true);
-        root.wallDone(Colors.srcAccent);
-        root.sparked();
-    }
-
-    Connections {
-        target: Colors
-        function onSrcAccentChanged() {
-            if (root.wallBusy)
-                wallSettle.restart();
-        }
-    }
-
-    Timer { id: wallSettle; interval: 380; onTriggered: root.wallFinish() }
-    Timer { id: wallGiveUp; interval: 9000; onTriggered: root.wallFinish() }
 
     function tone(kind) {
         switch (kind) {
@@ -893,13 +766,6 @@ Scope {
         root.call = null;
         if (n && n.tracked)
             n.expire();
-    }
-
-    function focusCall() {
-        const app = root.call ? root.call.app : "";
-        const cls = /telegram/i.test(app) ? "org.telegram.desktop"
-                  : /discord/i.test(app) ? "discord" : app;
-        Quickshell.execDetached(["hyprdo", "dispatch", "focuswindow", "class:(?i)" + cls]);
     }
 
     property string clipImage: ""
