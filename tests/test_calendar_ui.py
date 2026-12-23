@@ -71,22 +71,27 @@ ShellRoot {
      except (KeyError,ValueError,subprocess.SubprocessError):pass
      time.sleep(.1)
     raise AssertionError(str(last)+'\n'+(a.output/'qml.log').read_text()[-4000:])
+   def form():
+    # The panel still grows after the form appears, and a click on a moving button is lost.
+    wait(lambda s:s['editing']);last=None
+    while (now:=ipc('state'))!=last:last=now;time.sleep(.15)
    def capture(name):
     time.sleep(.4);records[name]=json.loads(ipc('state'));
     if not records[name]['editing'] and not records[name]['listMode']:
      field=records[name]['field'];assert all(c['remaining']>=-.1 and c['x']>=-.1 and c['x']+field['width']<=c['width']+.1 for c in field['clips']),field
     subprocess.run(['grim',str(a.output/(name+'.png'))],env=e,check=True,timeout=10)
-   state=wait(lambda s:s['detail'] and len(s['lists'])==1);assert 200<=state['height']<=310,state;assert state['previousRotation']==180 and state['highlight']['width']==state['highlight']['height'] and state['highlight']['radius']==state['highlight']['width']/2,state;assert state['gridHeight']<=208 and state['dayHeight']==28,state;capture('initial');ipc('fieldPixels',str(a.output/'initial'));time.sleep(.2);(a.output/'initial-geometry.json').write_text(json.dumps(state,indent=2))
+   state=wait(lambda s:s['detail'] and len(s['lists'])==1);assert 200<=state['height']<=310,state;assert state['previousRotation']==180 and state['highlight']['width']==state['highlight']['height'] and state['highlight']['radius']==state['highlight']['width']/2,state;day=26+2+4 # The circle, a gap and the dot of a day with events.
+   assert state['dayHeight']==day and state['gridHeight']<=16+6*(day+4),state;capture('initial');ipc('fieldPixels',str(a.output/'initial'));time.sleep(.2);(a.output/'initial-geometry.json').write_text(json.dumps(state,indent=2))
    assert json.loads(ipc('compactDates'))==['Ongoing','Overdue']
    if a.edges_only:
     for material in ['black','glass','dynamic']:
      for six in [False,True]:
       ipc('edgeCase',material,str(six).lower());time.sleep(.5);state=wait(lambda s:s['material']==material);assert state['glassEnabled'] and not state['lowBatteryMaterial'],state;capture(material+('-six-weeks' if six else '-five-weeks'));ipc('fieldPixels',str(a.output/(material+('-six-weeks' if six else '-five-weeks'))))
     time.sleep(.3);assert not any(term in (a.output/'qml.log').read_text() for term in ['ReferenceError','TypeError','Binding loop','Failed to load configuration']),(a.output/'qml.log').read_text()[-4000:];(a.output/'states.json').write_text(json.dumps(records,indent=2));print('PASS calendar edge containment, five/six week months, three materials, Qt scale '+a.scale);return
-   ipc('click','calendar-add');wait(lambda s:s['editing']);ipc('fields','Design sync','0');capture('event-form');ipc('click','calendar-save');state=wait(lambda s:len(s['entries'])==1 and not s['editing']);assert state['entries'][0]['title']=='Design sync';capture('event-created')
-   ipc('editFirst');wait(lambda s:s['editing']);ipc('fields','Design review','0');ipc('click','calendar-save');wait(lambda s:s['entries'][0]['title']=='Design review' and not s['editing']);capture('event-edited')
-   ipc('click','calendar-add');wait(lambda s:s['editing']);ipc('fields','Read documentation','1');ipc('click','calendar-save');wait(lambda s:len(s['entries'])==2 and not s['editing']);ipc('completeTask');wait(lambda s:any(item['kind']=='task' and item['completed'] for item in s['entries']));capture('task-completed')
-   ipc('editFirst');wait(lambda s:s['editing']);time.sleep(.5);ipc('click','calendar-delete');time.sleep(.15);assert 'Confirm' in ipc('deleteLabel');assert len(json.loads(ipc('state'))['entries'])==2;ipc('click','calendar-delete');wait(lambda s:len(s['entries'])==1 and not s['editing']);capture('event-deleted')
+   ipc('click','calendar-add');form();ipc('fields','Design sync','0');capture('event-form');ipc('click','calendar-save');state=wait(lambda s:len(s['entries'])==1 and not s['editing']);assert state['entries'][0]['title']=='Design sync';capture('event-created')
+   ipc('editFirst');form();ipc('fields','Design review','0');ipc('click','calendar-save');wait(lambda s:s['entries'][0]['title']=='Design review' and not s['editing']);capture('event-edited')
+   ipc('click','calendar-add');form();ipc('fields','Read documentation','1');ipc('click','calendar-save');wait(lambda s:len(s['entries'])==2 and not s['editing']);ipc('completeTask');wait(lambda s:any(item['kind']=='task' and item['completed'] for item in s['entries']));capture('task-completed')
+   ipc('editFirst');form();ipc('click','calendar-delete');time.sleep(.15);assert 'Confirm' in ipc('deleteLabel');assert len(json.loads(ipc('state'))['entries'])==2;ipc('click','calendar-delete');wait(lambda s:len(s['entries'])==1 and not s['editing']);capture('event-deleted')
    database=Path(tmp)/'.local/state/quickintosh/island-shelf/calendar.sqlite';connection=sqlite3.connect(database);assert connection.execute('SELECT title,completed FROM entries').fetchall()==[('Read documentation',1)];connection.close()
    ipc('click','calendar-lists');wait(lambda s:s['listMode']);ipc('input','calendar-list-name','Work');ipc('click','calendar-list-add');wait(lambda s:len(s['lists'])==2);capture('lists-created')
    ipc('click','calendar-lists-close');wait(lambda s:not s['listMode']);ipc('input','calendar-quick-task','Read tomorrow @Work');ipc('click','calendar-capture');state=wait(lambda s:len(s['entries'])==2 and not s['quick']);task=next(x for x in state['entries'] if x['title']=='Read');assert task['list_name']=='Work' and state['day']==task['day'];capture('quick-task-created')
