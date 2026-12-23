@@ -61,7 +61,7 @@ ShellRoot {
  }
 }'''.replace('@PAUSE_HOST@',HOST_QML).replace('@PAUSE_IPC@',IPC_QML).replace('@TRANSIENT_HOST@',transient_host).replace('@TRANSIENT_IPC@',transient_ipc).replace('@OUTPUT@',str(a.output.resolve())))
   # Provide an installed application's existing PNG in the private registry.
-  registry=root/'state/quickintosh/app-identities.json';registry.parent.mkdir(parents=True,exist_ok=True);registry.write_text(json.dumps({'ardia':{'id':'ardia','name':'Ardia','icon':'/usr/share/icons/hicolor/256x256/apps/ardia.png','categories':['WebBrowser']}}))
+  registry=root/'state/quickintosh/app-identities.json';registry.parent.mkdir(parents=True,exist_ok=True);registry.write_text(json.dumps({'ardia':{'id':'ardia','name':'Ardia','icon':str(a.source/'assets/appearance-previews/color.png'),'categories':['WebBrowser']}}))
   logpath=a.output/'qml.log'
   try:
    bus=subprocess.Popen(['dbus-daemon','--session','--nofork','--print-address=1','--address='+e['DBUS_SESSION_BUS_ADDRESS']],env=e,stdout=subprocess.PIPE,stderr=subprocess.DEVNULL,text=True);address=bus.stdout.readline().strip();assert address.startswith(e['DBUS_SESSION_BUS_ADDRESS']);e['DBUS_SESSION_BUS_ADDRESS']=address

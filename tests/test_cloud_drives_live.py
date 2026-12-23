@@ -1,5 +1,5 @@
 """Real FUSE/WebDAV integration in a disposable HOME; run explicitly, not during test discovery."""
-import importlib.util,json,os,signal,socket,subprocess,tempfile,time
+import importlib.util,json,os,signal,socket,subprocess,tempfile,time,unittest
 from pathlib import Path
 
 def main():
@@ -97,4 +97,7 @@ def main():
   server.terminate();server.wait(timeout=5)
   (Path('/tmp/quickintosh-cloud-live-path')).write_text(str(base))
 
-if __name__=='__main__':main()
+@unittest.skipUnless(os.access('/dev/fuse',os.W_OK),'Mounting needs /dev/fuse, which the sandbox of tests/run.py does not have')
+class CloudDrivesLive(unittest.TestCase):
+ def test_mount(self):main()
+if __name__=='__main__':unittest.main()
