@@ -125,6 +125,16 @@ def main():
                     wait(lambda: not path.exists())
                     time.sleep(.18)
 
+                def settled_frame(name):
+                    # The drop outline fades in: photograph it until it no longer changes.
+                    row, last = out/(name+'-row.png'), None
+                    for _ in range(25):
+                        command('frame '+name)
+                        if (now := row.read_bytes()) == last:
+                            return
+                        last = now
+                    raise AssertionError(name+' never settles')
+
                 def key(*keys):
                     subprocess.run([args.wtype, *keys], env=env, check=True, timeout=5)
                     time.sleep(.15)
@@ -176,9 +186,9 @@ def main():
                         assert blue_count(before)>50, 'A-Z radio disappeared'
                     key('-k','Escape')
                 command('drop')
-                command('frame drop')
+                settled_frame('drop')
                 command('selected-drop')
-                command('frame selected-drop')
+                settled_frame('selected-drop')
                 command('undrop')
                 command('frame undrop')
                 # Inspect the actual target render: continuous stroke along all edges,
