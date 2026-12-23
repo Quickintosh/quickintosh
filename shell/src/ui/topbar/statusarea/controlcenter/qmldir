@@ -5,3 +5,6 @@ ControlPreview ControlPreview.qml
 ControlPrivacy ControlPrivacy.qml
 
 ControlActions ControlActions.qml
+
+ExpandingPanel ExpandingPanel.qml
+PanelBack PanelBack.qml

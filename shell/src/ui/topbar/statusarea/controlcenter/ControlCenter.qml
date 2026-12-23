@@ -27,144 +27,31 @@ Scope {
     property bool controllerExpanded: false
     signal closing()
     Binding { target: WorkspaceOverviewState; property: "tileShown"; value: root.opened && ShellConfig.ccWidgetVisible("workspacesWidget") }
-    property bool wifiOpened: false
-    property bool btOpened:   false
-    property bool timerOpened: false
-    property bool alarmOpened: false
-    property bool stopwatchOpened: false
+    property alias wifiOpened: wifiPanel.opened
+    property alias btOpened: bluetoothPanel.opened
+    property alias themeOpened: themePanel.opened
+    property alias playerExpanded: playerPanel.opened
+    property alias timerOpened: timerPanel.opened
+    property alias alarmOpened: alarmPanel.opened
+    property alias stopwatchOpened: stopwatchPanel.opened
     property real themePanelHeight: 180
-    property bool themeOpened: false
-    property bool themeClosing: false
-    readonly property bool gridCovered: subOpened || playerExpanded || themeClosing
-        || wifiClosing || btClosing || playerClosing || timerClosing || alarmClosing || stopwatchClosing
-    property bool subOpened:  wifiOpened || btOpened || timerOpened || alarmOpened || stopwatchOpened || themeOpened
-    property bool playerExpanded: false
+    readonly property var panels: [wifiPanel, bluetoothPanel, themePanel, playerPanel, timerPanel, alarmPanel, stopwatchPanel]
+    readonly property bool gridCovered: panels.some(panel => panel.busy)
+    readonly property bool subOpened: panels.some(panel => panel.opened && panel !== playerPanel)
 
-    property bool wifiGrowReady:   false
-    property bool wifiContentReady: false
-    property bool btGrowReady:     false
-    property bool btContentReady: false
-    property bool playerGrowReady: false
-    property bool playerContentReady: false
-    property bool timerGrowReady:  false
-    property bool timerContentReady: false
-    property bool alarmGrowReady:  false
-    property bool alarmContentReady: false
-    property bool stopwatchGrowReady: false
-    property bool stopwatchContentReady: false
-    property bool wifiClosing:   false
-    property bool btClosing:     false
-    property bool playerClosing: false
-    property bool timerClosing:  false
-    property bool alarmClosing:  false
-    property bool stopwatchClosing: false
+    ExpandingPanel { id: wifiPanel }
+    ExpandingPanel { id: bluetoothPanel }
+    ExpandingPanel { id: themePanel }
+    ExpandingPanel { id: playerPanel }
+    ExpandingPanel { id: timerPanel }
+    ExpandingPanel { id: alarmPanel }
+    ExpandingPanel { id: stopwatchPanel }
 
-    Timer { id: _wifiContentTimer; interval: Math.min(60, ShellMotion.spatial(0.45)); onTriggered: root.wifiContentReady = true }
-    Timer { id: _wifiCloseTimer; interval: ShellMotion.spatial();  onTriggered: root.wifiClosing = false }
-    Timer { id: _themeCloseTimer;   interval: ShellMotion.spatial();  onTriggered: root.themeClosing = false }
-    Timer { id: _btContentTimer; interval: Math.min(60, ShellMotion.spatial(0.45)); onTriggered: root.btContentReady = true }
-    Timer { id: _btCloseTimer;   interval: ShellMotion.spatial();  onTriggered: root.btClosing = false }
-    Timer { id: _playerContentTimer; interval: Math.min(60, ShellMotion.spatial(0.45)); onTriggered: root.playerContentReady = true }
-    Timer { id: _playerCloseTimer; interval: ShellMotion.spatial();  onTriggered: root.playerClosing = false }
-    Timer { id: _timerContentTimer; interval: Math.min(60, ShellMotion.spatial(0.45)); onTriggered: root.timerContentReady = true }
-    Timer { id: _timerCloseTimer;  interval: ShellMotion.spatial();  onTriggered: root.timerClosing = false }
-    Timer { id: _alarmContentTimer; interval: Math.min(60, ShellMotion.spatial(0.45)); onTriggered: root.alarmContentReady = true }
-    Timer { id: _alarmCloseTimer;  interval: ShellMotion.spatial();  onTriggered: root.alarmClosing = false }
-    Timer { id: _stopwatchContentTimer; interval: Math.min(60, ShellMotion.spatial(0.45)); onTriggered: root.stopwatchContentReady = true }
-    Timer { id: _stopwatchCloseTimer; interval: ShellMotion.spatial();  onTriggered: root.stopwatchClosing = false }
-
-    onWifiOpenedChanged: {
-        if (wifiOpened) {
-            _wifiCloseTimer.stop()
-            wifiClosing = false
-            wifiGrowReady = true
-            _wifiContentTimer.restart()
-        } else {
-            _wifiContentTimer.stop()
-            wifiContentReady = false
-            wifiGrowReady = false
-            wifiClosing = true
-            _wifiCloseTimer.restart()
-        }
-    }
-    onThemeOpenedChanged: {
-        if (themeOpened) {
-            _themeCloseTimer.stop()
-            themeClosing = false
-        } else {
-            themeClosing = true
-            _themeCloseTimer.restart()
-        }
-    }
-    onBtOpenedChanged: {
-        if (btOpened) {
-            _btCloseTimer.stop()
-            btClosing = false
-            btGrowReady = true
-            _btContentTimer.restart()
-        } else {
-            _btContentTimer.stop()
-            btContentReady = false
-            btGrowReady = false
-            btClosing = true
-            _btCloseTimer.restart()
-        }
-    }
-    onPlayerExpandedChanged: {
-        if (playerExpanded) {
-            _playerCloseTimer.stop()
-            playerClosing = false
-            playerGrowReady = true
-            _playerContentTimer.restart()
-        } else {
-            _playerContentTimer.stop()
-            playerContentReady = false
-            playerGrowReady = false
-            playerClosing = true
-            _playerCloseTimer.restart()
-        }
-    }
-    onTimerOpenedChanged: {
-        if (timerOpened) {
-            _timerCloseTimer.stop()
-            timerClosing = false
-            timerGrowReady = true
-            _timerContentTimer.restart()
-        } else {
-            _timerContentTimer.stop()
-            timerContentReady = false
-            timerGrowReady = false
-            timerClosing = true
-            _timerCloseTimer.restart()
-        }
-    }
-    onAlarmOpenedChanged: {
-        if (alarmOpened) {
-            _alarmCloseTimer.stop()
-            alarmClosing = false
-            alarmGrowReady = true
-            _alarmContentTimer.restart()
-        } else {
-            _alarmContentTimer.stop()
-            alarmContentReady = false
-            alarmGrowReady = false
-            alarmClosing = true
-            _alarmCloseTimer.restart()
-        }
-    }
-    onStopwatchOpenedChanged: {
-        if (stopwatchOpened) {
-            _stopwatchCloseTimer.stop()
-            stopwatchClosing = false
-            stopwatchGrowReady = true
-            _stopwatchContentTimer.restart()
-        } else {
-            _stopwatchContentTimer.stop()
-            stopwatchContentReady = false
-            stopwatchGrowReady = false
-            stopwatchClosing = true
-            _stopwatchCloseTimer.restart()
-        }
+    function closeLargePanels() {
+        wifiOpened = false
+        btOpened = false
+        themeOpened = false
+        playerExpanded = false
     }
 
     readonly property int box:        ControlCatalog.box
@@ -199,7 +86,7 @@ Scope {
 
     readonly property int _lastVisibleRow: ControlCatalog.shownRows - 1
 
-    readonly property int _visibleGridHeight: (themeOpened || themeClosing) ? Math.ceil(root.themePanelHeight) : (box*(_lastVisibleRow+1)) + (boxMargin*(_lastVisibleRow+1)) + boxMargin
+    readonly property int _visibleGridHeight: themePanel.busy ? Math.ceil(root.themePanelHeight) : (box*(_lastVisibleRow+1)) + (boxMargin*(_lastVisibleRow+1)) + boxMargin
 
     readonly property color glassColor: "transparent"
     readonly property color textColor:  "#ffffff"
@@ -227,10 +114,7 @@ Scope {
                         root._currentWs = ws.name
                     } else if (ws.name !== root._currentWs) {
                         root._currentWs = ws.name
-                        root.wifiOpened = false
-                        root.btOpened   = false
-                        root.themeOpened = false
-                        root.playerExpanded = false
+                        root.closeLargePanels()
                         root.closing()
                     }
                 } catch(e) {}
@@ -298,8 +182,6 @@ Scope {
 
     PwObjectTracker { objects: [Pipewire.defaultAudioSink] }
 
-    property real brtValue:BrightnessController.value
-    Timer{id:_brtT;interval:120;onTriggered:BrightnessController.set(root.brtValue)}
     readonly property bool focusOn: NotifService.dndEnabled
 
     function openCalculator() {
@@ -410,7 +292,6 @@ Scope {
                 Region{id:menubarPassMask;x:0;y:32;width:ccWindow.width;height:Math.max(0,ccWindow.height-32)}
                 Region { id: emptyMask }
 
-                Region{id:closedInputMask;width:0;height:0}
                 Region {
                     id: editMask
                     item: ccContent
@@ -424,10 +305,7 @@ Scope {
                     onClicked: padActivate()
 function padActivate() {
                         if (root.wifiOpened || root.btOpened || root.themeOpened || root.playerExpanded) {
-                            root.wifiOpened = false
-                            root.btOpened   = false
-                            root.themeOpened = false
-                            root.playerExpanded = false
+                            root.closeLargePanels()
                         } else if (!ControlCatalog.galleryOpen) {
                             root.closing()
                         }
@@ -476,7 +354,7 @@ function padActivate() { ccActions.dismissPhoneError() }
 
 PadUI.ControllerScope {
         area: "controlCenter"
-        scope: ccContent.currentBack?.visible && ccContent.currentBack.panel || ccContent
+        scope: ccContent.currentBack?.visible && ccContent.currentBack.content || ccContent
         priority: 55
         active: root.opened && ccWindow.visible && !ControlCatalog.galleryOpen && !root.controllerExpanded
         onDismissed: { if(ccContent.currentBack?.visible)ccContent.currentBack.goBack();else root.closing() }
@@ -493,65 +371,9 @@ PadUI.ControllerScope {
                             if (!event.isAutoRepeat) currentBack.goBack()
                         }
                     }
-                    component PanelBack: MouseArea {
-                        id: back
-                        required property string stateKey
-                        property var panel: null
-                        anchors.fill: parent
-                        z: -1
-                        visible: root.opened && root[stateKey] && !ControlCatalog.galleryOpen
-                        acceptedButtons: Qt.RightButton
-
-                        function goBack() {
-                            if (panel && (panel._ctxNet || panel._ctxDevice)) {
-                                panel.closeContextMenu()
-                                return
-                            }
-                            if (panel && panel._passwordForSSID) {
-                                const field = ccContent.Window.window.activeFocusItem
-                                if (field instanceof TextInput && field.echoMode === TextInput.Password)
-                                    field.clear()
-                                panel._passwordForSSID = ""
-                                return
-                            }
-                            root[stateKey] = false
-                        }
-
-                        // Left-only controls pass right clicks through. Leave those hits alone.
-                        function interactive(item, x, y) {
-                            for (const child of item.children) {
-                                if (child === back || !child.visible || !child.enabled || child.opacity === 0)
-                                    continue
-                                const p = item.mapToItem(child, x, y)
-                                if (!child.contains(p)) continue
-                                if (child instanceof Control || child instanceof TextInput ||
-                                    (child instanceof MouseArea && (child.width < width || child.height < height)) ||
-                                    interactive(child, p.x, p.y)) return true
-                            }
-                            return false
-                        }
-                        onClicked: mouse => {
-                            if (!interactive(parent, mouse.x, mouse.y)) goBack()
-                        }
-                        onVisibleChanged: if (visible) Qt.callLater(focusBack)
-                        function focusBack() {
-                            if (!visible) return
-                            ccContent.currentBack = back
-                            if (!panel?.needsKeyboard) forceActiveFocus(Qt.OtherFocusReason)
-                        }
-                        Keys.onShortcutOverride: event => {
-                            if (event.key === Qt.Key_Escape) event.accepted = true
-                        }
-                        Keys.onEscapePressed: event => {
-                            event.accepted = true
-                            if (!event.isAutoRepeat) goBack()
-                        }
-                        Connections {
-                            target: back.panel
-                            function onNeedsKeyboardChanged() {
-                                Qt.callLater(back.focusBack)
-                            }
-                        }
+                    component Back: PanelBack {
+                        shown: root.opened
+                        onActivated: ccContent.currentBack = this
                     }
 
                     readonly property bool themed: false
@@ -568,7 +390,7 @@ PadUI.ControllerScope {
                     opacity: root.panelVisibility
                     ControlPrivacy{
                         id:controlPrivacyBadge
-                        visible:(MediaCaptureState.controlCenterActive || MediaCaptureState.locationShown) && !(root.wifiOpened || root.wifiClosing || root.btOpened || root.btClosing || root.playerExpanded || root.playerClosing || root.themeOpened || root.themeClosing || root.timerOpened || root.timerClosing || root.alarmOpened || root.alarmClosing || root.stopwatchOpened || root.stopwatchClosing);backdrop:ccBackdrop
+                        visible:(MediaCaptureState.controlCenterActive || MediaCaptureState.locationShown) && !root.gridCovered;backdrop:ccBackdrop
                         anchors.horizontalCenter:parent.horizontalCenter;y:-(26+MenuBarMetrics.panelGap);width:Math.min(parent.width-16,implicitWidth);height:26
                     }
                     Repeater {
@@ -666,8 +488,8 @@ PadUI.ControllerScope {
                         height: 28
                         radius: 14
                         backdrop: ccBackdrop
-                        opacity: ControlCatalog.galleryOpen || !(!(root.wifiOpened || root.wifiClosing || root.btOpened || root.btClosing || root.playerExpanded || root.playerClosing || root.themeOpened || root.themeClosing || root.timerOpened || root.timerClosing || root.alarmOpened || root.alarmClosing || root.stopwatchOpened || root.stopwatchClosing)) ? 0 : 1
-                        enabled: !ControlCatalog.galleryOpen && !(root.wifiOpened || root.wifiClosing || root.btOpened || root.btClosing || root.playerExpanded || root.playerClosing || root.themeOpened || root.themeClosing || root.timerOpened || root.timerClosing || root.alarmOpened || root.alarmClosing || root.stopwatchOpened || root.stopwatchClosing)
+                        opacity: ControlCatalog.galleryOpen || root.gridCovered ? 0 : 1
+                        enabled: !ControlCatalog.galleryOpen && !root.gridCovered
                         Behavior on opacity {
                             NumberAnimation { duration: ShellMotion.fade(); easing.type: Easing.BezierSpline; easing.bezierCurve: ShellMotion.effectsCurve }
                         }
@@ -1101,29 +923,29 @@ function padActivate() { workspacesWidget.showAll() }
                         delegate: BoxButton {
                                 required property var modelData
                                 id: wifiWidget
-                                ownsPanel: root.wifiOpened || root.wifiClosing
-                                PanelBack { stateKey: "wifiOpened"; panel: _wPanel }
+                                ownsPanel: wifiPanel.busy
+                                Back { panel: wifiPanel; content: _wPanel }
                                 widgetId: wifiWidget.modelData.uid
                                 xPos: root.packedX(wifiWidget.widgetId)
                                 yPos: root.packedY(wifiWidget.widgetId)
-                                width: root.wifiGrowReady ? root.gridImplicitWidth : root.box*2+root.boxMargin
-                                height: root.wifiGrowReady ? _wPanel.implicitHeight : root.box
-                                radius: root.wifiGrowReady ? 12 : 32
+                                width: wifiPanel.opened ? root.gridImplicitWidth : root.box*2+root.boxMargin
+                                height: wifiPanel.opened ? _wPanel.implicitHeight : root.box
+                                radius: wifiPanel.opened ? 12 : 32
                                 hoverFx: !root.wifiOpened
                                 enabled: root.wifiOn
-                                overwriteX: root.wifiGrowReady
-                                overwriteY: root.wifiGrowReady
+                                overwriteX: wifiPanel.opened
+                                overwriteY: wifiPanel.opened
                                 overwriteXPos: 0
                                 overwriteYPos: root.boxMargin
 
-                                z: (root.wifiOpened || root.wifiClosing) ? 100 : 0
+                                z: wifiPanel.busy ? 100 : 0
                                 forceTransparentRim: root.wifiOpened
 
                                     CFClippingRect {
                                         anchors.fill: parent
                                         radius: 12
                                         visible: opacity > 0
-                                        opacity: root.wifiContentReady ? 1 : 0
+                                        opacity: wifiPanel.contentReady ? 1 : 0
                                         Behavior on opacity {
                                             NumberAnimation { duration: ShellMotion.fade(); easing.type: Easing.BezierSpline; easing.bezierCurve: ShellMotion.effectsCurve }
                                         }
@@ -1165,7 +987,7 @@ function padActivate() { workspacesWidget.showAll() }
                                         anchors.left: parent.left
                                         anchors.top: parent.top
                                         visible: opacity > 0
-                                        opacity: (!root.wifiOpened && !root.wifiClosing) ? 1 : 0
+                                        opacity: !wifiPanel.busy ? 1 : 0
                                         Behavior on opacity {
                                             NumberAnimation { duration: ShellMotion.fade(); easing.type: Easing.BezierSpline; easing.bezierCurve: ShellMotion.effectsCurve }
                                         }
@@ -1205,23 +1027,23 @@ function padContext() {
                         delegate: BoxButton {
                                 required property var modelData
                                 id: btWidget
-                                ownsPanel: root.btOpened || root.btClosing
-                                PanelBack { stateKey: "btOpened"; panel: _btPanel }
+                                ownsPanel: bluetoothPanel.busy
+                                Back { panel: bluetoothPanel; content: _btPanel }
                                 widgetId: btWidget.modelData.uid
                                 xPos: root.packedX(btWidget.widgetId)
                                 yPos: root.packedY(btWidget.widgetId)
-                                width: root.btGrowReady ? root.gridImplicitWidth : root.box
-                                height: root.btGrowReady ? _btPanel.implicitHeight : root.box
-                                radius: root.btGrowReady ? 12 : 32
+                                width: bluetoothPanel.opened ? root.gridImplicitWidth : root.box
+                                height: bluetoothPanel.opened ? _btPanel.implicitHeight : root.box
+                                radius: bluetoothPanel.opened ? 12 : 32
                                 hoverFx: !root.btOpened
                                 property bool btOn: Bluetooth.defaultAdapter ? Bluetooth.defaultAdapter.enabled : false
                                 enabled: btOn
-                                overwriteX: root.btGrowReady
-                                overwriteY: root.btGrowReady
+                                overwriteX: bluetoothPanel.opened
+                                overwriteY: bluetoothPanel.opened
                                 overwriteXPos: 0
                                 overwriteYPos: root.boxMargin
 
-                                z: (root.btOpened || root.btClosing) ? 100 : 0
+                                z: bluetoothPanel.busy ? 100 : 0
                                 forceTransparentRim: root.btOpened
                                 light: btWidget.forceTransparentRim ? "transparent" : (btWidget.enabled ? "transparent" : root.glassRimColor)
                                 rimStrength: btWidget.forceTransparentRim ? 0 : (btWidget.enabled ? 0 : root.glassRimStrength)
@@ -1234,7 +1056,7 @@ function padContext() {
                                         anchors.fill: parent
                                         radius: 12
                                         visible: opacity > 0
-                                        opacity: root.btContentReady ? 1 : 0
+                                        opacity: bluetoothPanel.contentReady ? 1 : 0
                                         Behavior on opacity {
                                             NumberAnimation { duration: ShellMotion.fade(); easing.type: Easing.BezierSpline; easing.bezierCurve: ShellMotion.effectsCurve }
                                         }
@@ -1276,7 +1098,7 @@ function padContext() {
                                         anchors.left: parent.left
                                         anchors.top: parent.top
                                         visible: opacity > 0
-                                        opacity: (!root.btOpened && !root.btClosing) ? 1 : 0
+                                        opacity: !bluetoothPanel.busy ? 1 : 0
                                         Behavior on opacity {
                                             NumberAnimation { duration: ShellMotion.fade(); easing.type: Easing.BezierSpline; easing.bezierCurve: ShellMotion.effectsCurve }
                                         }
@@ -1344,20 +1166,20 @@ function padActivate() { ccActions.openPhone() }
                         delegate: BoxButton {
                                 required property var modelData
                                 id: musicWidget
-                                ownsPanel: root.playerExpanded || root.playerClosing
-                                PanelBack { stateKey: "playerExpanded" }
+                                ownsPanel: playerPanel.busy
+                                Back { panel: playerPanel }
                                 widgetId: musicWidget.modelData.uid
                                 xPos: root.packedX(musicWidget.widgetId)
                                 yPos: root.packedY(musicWidget.widgetId)
-                                width: root.playerGrowReady ? root.gridImplicitWidth : root.box*2+root.boxMargin
-                                height: root.playerGrowReady ? expCol.implicitHeight + 32 : root.box*2+root.boxMargin
-                                radius: root.playerGrowReady ? 24 : 32
+                                width: playerPanel.opened ? root.gridImplicitWidth : root.box*2+root.boxMargin
+                                height: playerPanel.opened ? expCol.implicitHeight + 32 : root.box*2+root.boxMargin
+                                radius: playerPanel.opened ? 24 : 32
                                 hoverFx: false
-                                overwriteY: root.playerGrowReady
-                                overwriteXFromRight: root.playerExpanded || root.playerClosing
+                                overwriteY: playerPanel.opened
+                                overwriteXFromRight: playerPanel.busy
                                 overwriteRightPos: ccContent.gridX(root.packedX(musicWidget.widgetId)) + (root.box*2+root.boxMargin)
                                 overwriteYPos: root.boxMargin
-                                z: (root.playerExpanded || root.playerClosing) ? 100 : 0
+                                z: playerPanel.busy ? 100 : 0
                                 forceTransparentRim: false
 
                                 Item {
@@ -1366,7 +1188,7 @@ function padActivate() { ccActions.openPhone() }
                                     anchors.left: parent.left
                                     anchors.top: parent.top
                                     visible: opacity > 0
-                                    opacity: (!root.playerExpanded && !root.playerClosing) ? 1 : 0
+                                    opacity: !playerPanel.busy ? 1 : 0
                                     Behavior on opacity {
                                         NumberAnimation { duration: ShellMotion.fade(); easing.type: Easing.BezierSpline; easing.bezierCurve: ShellMotion.effectsCurve }
                                     }
@@ -1457,7 +1279,7 @@ function padActivate() {
                                 Item {
                                     anchors.fill: parent
                                     visible: opacity > 0
-                                    opacity: root.playerContentReady ? 1 : 0
+                                    opacity: playerPanel.contentReady ? 1 : 0
                                     Behavior on opacity {
                                         NumberAnimation { duration: ShellMotion.fade(); easing.type: Easing.BezierSpline; easing.bezierCurve: ShellMotion.effectsCurve }
                                     }
@@ -1898,11 +1720,8 @@ function padActivate() {
 
                     ThemeFan {
                         id: themeFan
-                                PanelBack { stateKey: "themeOpened" }
-                        onVisibleChanged: if (!visible && root.themeClosing) {
-                            _themeCloseTimer.stop()
-                            root.themeClosing = false
-                        }
+                                Back { panel: themePanel }
+                        onVisibleChanged: if (!visible) themePanel.finishClosing()
                         width: root.gridImplicitWidth
                         height: implicitHeight
                         z: 120
@@ -2156,19 +1975,19 @@ function padActivate() { NightShift.toggle() }
                         delegate: BoxButton {
                                 required property var modelData
                                 id: timerWidget
-                                ownsPanel: root.timerOpened || root.timerClosing
-                                PanelBack { stateKey: "timerOpened" }
+                                ownsPanel: timerPanel.busy
+                                Back { panel: timerPanel }
                                 widgetId: timerWidget.modelData.uid
                                 xPos: root.packedX(timerWidget.widgetId)
                                 yPos: root.packedY(timerWidget.widgetId)
-                                width: root.timerGrowReady ? (root.box*4+root.boxMargin*3) : root.box
-                                height: root.timerGrowReady ? (root.box*2+root.boxMargin) : root.box
-                                radius: root.timerGrowReady ? 30 : 32
-                                z: root.timerOpened || root.timerClosing ? 5 : 0
+                                width: timerPanel.opened ? (root.box*4+root.boxMargin*3) : root.box
+                                height: timerPanel.opened ? (root.box*2+root.boxMargin) : root.box
+                                radius: timerPanel.opened ? 30 : 32
+                                z: timerPanel.busy ? 5 : 0
                                 enabled: TimerState.running || TimerState.firing
 
                                 GalleryPngIcon {
-                                    opacity: (!root.timerOpened && !root.timerClosing) ? 1 : 0
+                                    opacity: !timerPanel.busy ? 1 : 0
                                     visible: opacity > 0
                                     Behavior on opacity { NumberAnimation { duration: ShellMotion.fade(); easing.type: Easing.BezierSpline; easing.bezierCurve: ShellMotion.effectsCurve } }
                                     anchors.centerIn: parent
@@ -2177,7 +1996,7 @@ function padActivate() { NightShift.toggle() }
                                     foreground: (TimerState.running || TimerState.firing) ? Theme.accent : "#fff"
                                 }
                                 Rectangle {
-                                    opacity: (!root.timerOpened && !root.timerClosing && (TimerState.running || TimerState.firing)) ? 1 : 0
+                                    opacity: (!timerPanel.busy && (TimerState.running || TimerState.firing)) ? 1 : 0
                                     visible: opacity > 0
                                     Behavior on opacity { NumberAnimation { duration: ShellMotion.fade(); easing.type: Easing.BezierSpline; easing.bezierCurve: ShellMotion.effectsCurve } }
                                     width: 8
@@ -2192,7 +2011,7 @@ function padActivate() { NightShift.toggle() }
                                 Item {
                                     anchors.fill: parent
                                     anchors.margins: 14
-                                    opacity: root.timerContentReady ? 1 : 0
+                                    opacity: timerPanel.contentReady ? 1 : 0
                                     visible: opacity > 0
                                     Behavior on opacity { NumberAnimation { duration: ShellMotion.fade(); easing.type: Easing.BezierSpline; easing.bezierCurve: ShellMotion.effectsCurve } }
 
@@ -2314,7 +2133,7 @@ function padActivate() { TimerState.firing ? TimerState.dismissFiring() : TimerS
 
                                 MouseArea {
                                     anchors.fill: parent
-                                    enabled: !root.timerOpened && !root.timerClosing
+                                    enabled: !timerPanel.busy
                                     onClicked: padActivate()
 function padActivate() { root.timerOpened = true }
 
@@ -2324,7 +2143,7 @@ function padActivate() { root.timerOpened = true }
                                 }
 
                                 Rectangle {
-                                    opacity: root.timerContentReady ? 1 : 0
+                                    opacity: timerPanel.contentReady ? 1 : 0
                                     visible: opacity > 0
                                     Behavior on opacity { NumberAnimation { duration: ShellMotion.fade(); easing.type: Easing.BezierSpline; easing.bezierCurve: ShellMotion.effectsCurve } }
                                     width: 26
@@ -2362,22 +2181,22 @@ function padActivate() { root.timerOpened = false }
                         delegate: BoxButton {
                                 required property var modelData
                                 id: alarmWidget
-                                ownsPanel: root.alarmOpened || root.alarmClosing
-                                PanelBack { stateKey: "alarmOpened" }
+                                ownsPanel: alarmPanel.busy
+                                Back { panel: alarmPanel }
                                 widgetId: alarmWidget.modelData.uid
                                 xPos: root.packedX(alarmWidget.widgetId)
                                 yPos: root.packedY(alarmWidget.widgetId)
-                                width: root.alarmGrowReady ? (root.box*4+root.boxMargin*3) : root.box
-                                height: root.alarmGrowReady ? (root.box*2+root.boxMargin) : root.box
-                                radius: root.alarmGrowReady ? 30 : 32
-                                z: root.alarmOpened || root.alarmClosing ? 5 : 0
-                                overwriteX: root.alarmGrowReady
-                                overwriteXFromRight: root.alarmGrowReady
+                                width: alarmPanel.opened ? (root.box*4+root.boxMargin*3) : root.box
+                                height: alarmPanel.opened ? (root.box*2+root.boxMargin) : root.box
+                                radius: alarmPanel.opened ? 30 : 32
+                                z: alarmPanel.busy ? 5 : 0
+                                overwriteX: alarmPanel.opened
+                                overwriteXFromRight: alarmPanel.opened
                                 overwriteRightPos: root.gridImplicitWidth - root.boxMargin
                                 enabled: AlarmState.alarms.filter(function(a) { return a.enabled }).length > 0
 
                                 CFVI {
-                                    opacity: (!root.alarmOpened && !root.alarmClosing) ? 1 : 0
+                                    opacity: !alarmPanel.busy ? 1 : 0
                                     visible: opacity > 0
                                     Behavior on opacity { NumberAnimation { duration: ShellMotion.fade(); easing.type: Easing.BezierSpline; easing.bezierCurve: ShellMotion.effectsCurve } }
                                     anchors.centerIn: parent
@@ -2390,7 +2209,7 @@ function padActivate() { root.timerOpened = false }
                                 Item {
                                     anchors.fill: parent
                                     anchors.margins: 14
-                                    opacity: root.alarmContentReady ? 1 : 0
+                                    opacity: alarmPanel.contentReady ? 1 : 0
                                     visible: opacity > 0
                                     Behavior on opacity { NumberAnimation { duration: ShellMotion.fade(); easing.type: Easing.BezierSpline; easing.bezierCurve: ShellMotion.effectsCurve } }
 
@@ -2523,7 +2342,7 @@ function padActivate() { AlarmState.removeAlarm(_alarmRow.modelData.id) }
 
                                 MouseArea {
                                     anchors.fill: parent
-                                    enabled: !root.alarmOpened && !root.alarmClosing
+                                    enabled: !alarmPanel.busy
                                     onClicked: padActivate()
 function padActivate() { root.alarmOpened = true }
 
@@ -2533,7 +2352,7 @@ function padActivate() { root.alarmOpened = true }
                                 }
 
                                 Rectangle {
-                                    opacity: root.alarmContentReady ? 1 : 0
+                                    opacity: alarmPanel.contentReady ? 1 : 0
                                     visible: opacity > 0
                                     Behavior on opacity { NumberAnimation { duration: ShellMotion.fade(); easing.type: Easing.BezierSpline; easing.bezierCurve: ShellMotion.effectsCurve } }
                                     width: 26
@@ -2571,22 +2390,22 @@ function padActivate() { root.alarmOpened = false }
                         delegate: BoxButton {
                                 required property var modelData
                                 id: stopwatchWidget
-                                ownsPanel: root.stopwatchOpened || root.stopwatchClosing
-                                PanelBack { stateKey: "stopwatchOpened" }
+                                ownsPanel: stopwatchPanel.busy
+                                Back { panel: stopwatchPanel }
                                 widgetId: stopwatchWidget.modelData.uid
                                 xPos: root.packedX(stopwatchWidget.widgetId)
                                 yPos: root.packedY(stopwatchWidget.widgetId)
-                                width: root.stopwatchGrowReady ? (root.box*4+root.boxMargin*3) : root.box
-                                height: root.stopwatchGrowReady ? (root.box*2+root.boxMargin) : root.box
-                                radius: root.stopwatchGrowReady ? 30 : 32
-                                z: root.stopwatchOpened || root.stopwatchClosing ? 5 : 0
-                                overwriteX: root.stopwatchGrowReady
-                                overwriteXFromRight: root.stopwatchGrowReady
+                                width: stopwatchPanel.opened ? (root.box*4+root.boxMargin*3) : root.box
+                                height: stopwatchPanel.opened ? (root.box*2+root.boxMargin) : root.box
+                                radius: stopwatchPanel.opened ? 30 : 32
+                                z: stopwatchPanel.busy ? 5 : 0
+                                overwriteX: stopwatchPanel.opened
+                                overwriteXFromRight: stopwatchPanel.opened
                                 overwriteRightPos: root.gridImplicitWidth - root.boxMargin
                                 enabled: StopwatchState.running
 
                                 CFVI {
-                                    opacity: (!root.stopwatchOpened && !root.stopwatchClosing) ? 1 : 0
+                                    opacity: !stopwatchPanel.busy ? 1 : 0
                                     visible: opacity > 0
                                     Behavior on opacity { NumberAnimation { duration: ShellMotion.fade(); easing.type: Easing.BezierSpline; easing.bezierCurve: ShellMotion.effectsCurve } }
                                     anchors.centerIn: parent
@@ -2599,7 +2418,7 @@ function padActivate() { root.alarmOpened = false }
                                 Item {
                                     anchors.fill: parent
                                     anchors.margins: 14
-                                    opacity: root.stopwatchContentReady ? 1 : 0
+                                    opacity: stopwatchPanel.contentReady ? 1 : 0
                                     visible: opacity > 0
                                     Behavior on opacity { NumberAnimation { duration: ShellMotion.fade(); easing.type: Easing.BezierSpline; easing.bezierCurve: ShellMotion.effectsCurve } }
 
@@ -2677,7 +2496,7 @@ function padActivate() { StopwatchState.reset() }
 
                                 MouseArea {
                                     anchors.fill: parent
-                                    enabled: !root.stopwatchOpened && !root.stopwatchClosing
+                                    enabled: !stopwatchPanel.busy
                                     onClicked: padActivate()
 function padActivate() { root.stopwatchOpened = true }
 
@@ -2687,7 +2506,7 @@ function padActivate() { root.stopwatchOpened = true }
                                 }
 
                                 Rectangle {
-                                    opacity: root.stopwatchContentReady ? 1 : 0
+                                    opacity: stopwatchPanel.contentReady ? 1 : 0
                                     visible: opacity > 0
                                     Behavior on opacity { NumberAnimation { duration: ShellMotion.fade(); easing.type: Easing.BezierSpline; easing.bezierCurve: ShellMotion.effectsCurve } }
                                     width: 26
