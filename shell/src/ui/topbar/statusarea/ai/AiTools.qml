@@ -8,8 +8,6 @@ Item {
 
     property var resultCallback: null
 
-    property var queueChangedCallback: null
-
     property var blockedCallback: null
 
     property var queue: []
@@ -19,7 +17,6 @@ Item {
     property string _editPath: ""
     property var    _editList: []
 
-    function _notifyQueue() { if (root.queueChangedCallback) root.queueChangedCallback() }
     function _emit(text)    { if (root.resultCallback) root.resultCallback(text) }
     function _blocked(cmd, reason) { if (root.blockedCallback) root.blockedCallback(cmd, reason) }
 
@@ -96,7 +93,6 @@ Item {
         }
         if (blocks.length > 0) {
             root.queue = root.queue.concat(blocks)
-            _notifyQueue()
         }
         return blocks.length
     }
@@ -107,7 +103,6 @@ Item {
         var result = root._enqueueOrBlock(action)
         if (result && result.length > 0) {
             root.queue = root.queue.concat(result)
-            _notifyQueue()
             return true
         }
         return false
@@ -158,12 +153,10 @@ Item {
     function dequeue() {
         if (root.queue.length === 0) return
         root.queue = root.queue.slice(1)
-        _notifyQueue()
     }
 
     function clearQueue() {
         root.queue = []
-        _notifyQueue()
     }
 
     function rejectCurrent() {

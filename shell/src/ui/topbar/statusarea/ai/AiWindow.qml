@@ -4,11 +4,9 @@ import qs.services as RenderPolicy
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
-import QtQuick.VectorImage
 import QtQuick.Shapes
 import Quickshell
 import Quickshell.Wayland
-import Quickshell.Io
 import qs.components
 import qs.components.glass
 import qs.services
@@ -21,58 +19,7 @@ Scope {
     property string pendingDraft: ""
     property bool startVoice: false
 
-    property var    sessionMessages: []
-    property var    sessionModel:    []
-    property string currentChatId:   ""
-
-    property string sysDistro:   "NixOS"
-    property string sysDe:       "Hyprland"
-    property string sysDatetime: ""
-    property string sysWindow:   ""
-
-    Process {
-        command: ["sh", "-c", "date '+%A %d %B %Y, %H:%M'"]
-        running: true
-        stdout: StdioCollector { onStreamFinished: root.sysDatetime = text.trim() }
-    }
-
-    Process {
-        command: ["sh", "-c", "hyprctl activewindow -j 2>/dev/null | grep -o '\"class\":\"[^\"]*\"' | cut -d'\"' -f4 || echo ''"]
-        running: true
-        stdout: StdioCollector { onStreamFinished: root.sysWindow = text.trim() }
-    }
-
-    readonly property string systemPrompt: {
-        var w = root.sysWindow !== "" ? root.sysWindow : "unknown"
-        var usesNativeTools = (AiConfig.provider === "anthropic" || AiConfig.provider === "openai" || AiConfig.provider === "google")
-        var access = ""
-        if (usesNativeTools) {
-            access = "## System access\n"
-            access += "- Tu as accès à des outils système (run, read, write, edit) déclarés nativement — utilise-les directement quand ils servent la demande de l'utilisateur (lister des fichiers, lire un fichier, exécuter une commande, écrire ou modifier un fichier). Ne dis jamais que tu n'as pas accès au système.\n"
-            access += "- L'utilisateur voit et confirme chaque appel d'outil avant exécution — tu peux donc les utiliser librement. Le résultat te sera renvoyé automatiquement, continue alors la tâche.\n"
-            access += "- Pour 'edit', le texte à remplacer doit correspondre EXACTEMENT (espaces, indentation) au contenu actuel du fichier, sinon l'édition échoue.\n"
-            access += "- Certaines commandes destructrices (formatage disque, suppression système, etc.) sont bloquées automatiquement côté client, inutile de t'en soucier.\n"
-            access += "- Ne combine jamais 'write' et 'edit' sur le même fichier dans un même tour.\n"
-            access += "- N'écris jamais la commande, le chemin de fichier ou son contenu en clair dans ta phrase d'introduction juste avant l'appel d'outil — celui-ci s'affiche déjà à l'utilisateur. Une phrase courte annonçant l'action (ex: \"Je crée le fichier :\") suffit.\n"
-        } else {
-            access = "## System access\n"
-            access += "- Tu PEUX et DOIS proposer des actions système directement quand elles servent la demande de l'utilisateur (lister des fichiers, lire un fichier, exécuter une commande, écrire ou modifier un fichier). Ne dis jamais que tu n'as pas accès au système : tu as accès via les blocs ci-dessous.\n"
-            access += "- Une seule action par bloc, plusieurs blocs possibles dans une même réponse (ils seront exécutés dans l'ordre, un par un, avec confirmation utilisateur pour chacun).\n"
-            access += "- Exécuter une commande shell :\n  ```run\n  COMMANDE\n  ```\n"
-            access += "- Lire un fichier :\n  ```read\n  /chemin/vers/fichier\n  ```\n"
-            access += "- Écrire un fichier ENTIER (l'écrase s'il existe) :\n  ```write path=/chemin/vers/fichier\n  CONTENU COMPLET\n  ```\n"
-            access += "- Modifier une PARTIE d'un fichier existant (remplacement de texte exact, un ou plusieurs blocs) :\n  ```edit path=/chemin/vers/fichier\n  <<<OLD\n  texte exact actuel\n  ===\n  texte de remplacement\n  >>>\n  ```\n"
-            access += "- Le texte dans <<<OLD doit correspondre EXACTEMENT (espaces, indentation) au contenu du fichier, sinon l'édition échoue.\n"
-            access += "- L'utilisateur voit et confirme chaque action avant exécution — tu peux donc proposer librement. Le résultat te sera renvoyé automatiquement, continue alors la tâche.\n"
-            access += "- Certaines commandes destructrices (formatage disque, suppression système, etc.) sont bloquées automatiquement côté client, inutile de t'en soucier.\n"
-            access += "- Ne combine jamais 'write' et 'edit' sur le même fichier dans une seule réponse.\n"
-            access += "- N'écris jamais la commande, le chemin de fichier ou son contenu en clair dans ta phrase d'introduction juste avant le bloc — le bloc lui-même suffit, il s'affiche déjà à l'utilisateur. Une phrase courte annonçant l'action (ex: \"Je crée le fichier :\") suffit, sans répéter les détails techniques qui suivent.\n"
-        }
-        var customSection = AiConfig.systemPrompt.trim().length > 0
-            ? I18n.tr("\n\n## Instructions personnalisées\n") + AiConfig.systemPrompt.trim()
-            : ""
-        return "## Style\n- Use casual tone, don't be formal!\n- Always be brief and to the point, unless asked otherwise\n- Don't repeat the user's question\n- Be approachable: avoid jargon, use analogies\n\n## Context (ignore when irrelevant)\n- You are a helpful sidebar assistant on a " + root.sysDistro + " Linux system\n- Desktop environment: " + root.sysDe + "\n- Current date & time: " + root.sysDatetime + "\n- Focused app: " + w + "\n\n" + access + "\n## Presentation\n- Use **bold** for keywords\n- Split long answers with h2 headers + emoji\n- Prefer bullet points\n- For comparisons: table first, then elaboration\n- Use $$ for LaTeX math" + customSection
-    }
+    AiSession { id: savedSession }
 
     Presence {
         id: presence
@@ -101,16 +48,7 @@ Scope {
                 color:         "transparent"
                 exclusiveZone: -1
 
-                property bool loading:      false
-                property int    streamingIndex: -1
-                property bool   streamAborted: false
-                property var    activeXhr: null
-                property string streamBuffer:   ""
-
-                readonly property var pendingItem:    tools.current
-                readonly property bool pendingVisible: tools.current !== null
-                readonly property int  pendingCount:   tools.queue.length
-                readonly property bool toolsBusy:      tools.busy
+                readonly property var pendingItem: conversation.tools.current
 
                 property real showProgress: 0
                 Behavior on showProgress {
@@ -125,11 +63,11 @@ Scope {
                 property var    slashFiltered: []
                 property int    slashSelected: 0
 
-                AiTools {
-                    id: tools
-                    queueChangedCallback: {}
-                    resultCallback: function(output) { win.injectToolResult(output) }
-                    blockedCallback: function(cmd, reason) { win.blockedAction(cmd, reason) }
+                AiConversation {
+                    id: conversation
+                    session: savedSession
+                    onReplyGrew: Qt.callLater(function() { chatView.positionViewAtEnd() })
+                    onKeyNeeded: provider => Qt.callLater(function() { win.promptKeyFor(provider) })
                 }
 
                 AiSpeech {
@@ -138,195 +76,11 @@ Scope {
                         inputArea.text = (inputArea.text.length > 0 ? inputArea.text + " " : "") + text
                         inputArea.cursorPosition = inputArea.text.length
                     }
-                    errorCallback: function(msg) { win.appendError(msg) }
-                }
-
-                function approveCommand() { tools.approveCurrent() }
-                function rejectCommand()  { tools.rejectCurrent() }
-
-                function blockedAction(cmd, reason) {
-                    var msg = I18n.tr("Commande bloquée : ") + cmd + "\nRaison : " + reason
-                    if (win.pendingToolCalls.length > 0) {
-                        var call = win.pendingToolCalls.shift()
-                        win.injectNativeToolResults([{ id: call.id, name: call.name, output: msg + I18n.tr("\n(Ne propose pas d'alternative dangereuse équivalente. Continue autrement si possible.)") }])
-                        return
-                    }
-                    var entry = { role: "tool", content: msg }
-                    conversationModel.append(entry)
-                    root.sessionModel.push(entry)
-                    root.sessionMessages.push({ role: "user", content: I18n.tr("[Action bloquée automatiquement par le système, pas par l'utilisateur]\nCommande refusée : ") + cmd + "\nRaison : " + reason + I18n.tr("\nNe propose pas d'alternative dangereuse équivalente. Continue autrement si possible.") })
-                }
-
-                property var pendingToolCalls: []
-                property string pendingToolProvider: ""
-
-                function dispatchCall(msgs) {
-                    var p = AiConfig.provider
-                    if (p === "ollama") { callOllama(msgs); return }
-                    if (p === "anthropic") { callAnthropic(msgs); return }
-                    if (p === "google") { callGemini(msgs); return }
-
-                    var cp = win.currentProvider
-                    if (cp && cp.format === "anthropic") { callAnthropic(msgs); return }
-                    if (cp && cp.format === "gemini") { callGemini(msgs); return }
-                    callOpenAICompat(msgs)
-                }
-
-                function finalizeStreamWithToolCalls(calls, providerFormat) {
-                    win.loading = false
-                    var finalContent = win.streamBuffer
-                    if (win.streamingIndex === -1 && finalContent !== "") {
-                        conversationModel.append({ role: "assistant", content: finalContent })
-                    }
-                    win.streamBuffer = ""
-                    win.streamingIndex = -1
-                    win.activeXhr = null
-
-                    var parsedCalls = calls.map(function(c) {
-                        var args = {}
-                        try { args = c.jsonBuf !== undefined ? JSON.parse(c.jsonBuf || "{}") : (c.args || {}) } catch(e) {}
-                        return { id: c.id || "", name: c.name, args: args }
-                    })
-
-                    var assistantMsg = { role: "assistant", content: finalContent, nativeToolCalls: parsedCalls, nativeProvider: providerFormat }
-                    root.sessionMessages.push(assistantMsg)
-                    root.sessionModel.push({ role: "assistant", content: finalContent })
-
-                    win.pendingToolCalls = parsedCalls
-                    win.pendingToolProvider = providerFormat
-
-                    var accepted = 0
-                    for (var i = 0; i < parsedCalls.length; i++) {
-                        if (tools.enqueueFromToolCall(parsedCalls[i].name, parsedCalls[i].args)) accepted++
-                    }
-                    if (accepted === 0) {
-                        win.injectNativeToolResults(parsedCalls.map(function(c) { return { id: c.id, name: c.name, output: I18n.tr("(action bloquée par le système)") } }))
-                    }
-                }
-
-                function injectToolResult(output) {
-                    if (win.pendingToolCalls.length > 0) {
-                        var call = win.pendingToolCalls.shift()
-                        win.injectNativeToolResults([{ id: call.id, name: call.name, output: output }])
-                        return
-                    }
-                    var entry = { role: "tool", content: "```\n" + output + "\n```" }
-                    conversationModel.append(entry)
-                    root.sessionModel.push(entry)
-                    root.sessionMessages.push({ role: "user", content: "[Tool output]\n" + output + "\n\nPlease continue based on this output." })
-                    win.loading = true
-                    win.dispatchCall(root.sessionMessages)
-                }
-
-                function injectNativeToolResults(results) {
-                    var providerFormat = win.pendingToolProvider
-                    for (var i = 0; i < results.length; i++) {
-                        var entry = { role: "tool", content: "```\n" + results[i].output + "\n```" }
-                        conversationModel.append(entry)
-                        root.sessionModel.push(entry)
-                    }
-
-                    if (providerFormat === "anthropic") {
-                        var content = results.map(function(r) {
-                            return { type: "tool_result", tool_use_id: r.id, content: r.output }
-                        })
-                        root.sessionMessages.push({ role: "user", nativeToolResults: content })
-                    } else if (providerFormat === "openai") {
-                        for (var j = 0; j < results.length; j++) {
-                            root.sessionMessages.push({ role: "tool", nativeToolCallId: results[j].id, content: results[j].output })
-                        }
-                    } else if (providerFormat === "gemini") {
-                        var parts = results.map(function(r) {
-                            return { functionResponse: { name: r.name, response: { result: r.output } } }
-                        })
-                        root.sessionMessages.push({ role: "user", nativeFunctionResponses: parts })
-                    }
-
-                    if (win.pendingToolCalls.length === 0) {
-                        win.pendingToolProvider = ""
-                        win.loading = true
-                        win.dispatchCall(root.sessionMessages)
-                    }
-                }
-
-                function parseAndShowActions(content) {
-                    tools.parseActions(content)
-                }
-
-                function startStreaming() {
-                    win.loading = true
-                    win.streamBuffer = ""
-                    win.streamingIndex = -1
-                    win.streamAborted = false
-                }
-
-                function abortActiveStream() {
-                    win.streamAborted = true
-                    if (win.activeXhr) {
-                        try { win.activeXhr.abort() } catch(e) {}
-                        win.activeXhr = null
-                    }
-                    win.loading = false
-                    win.streamBuffer = ""
-                    win.streamingIndex = -1
-                    win.pendingToolCalls = []
-                    win.pendingToolProvider = ""
-                    tools.clearQueue()
-                }
-
-                function appendStreamChunk(chunk) {
-                    if (win.streamAborted) return
-                    win.streamBuffer += chunk
-                    if (win.streamingIndex === -1) {
-                        conversationModel.append({ role: "assistant", content: win.streamBuffer })
-                        win.streamingIndex = conversationModel.count - 1
-                    } else if (win.streamingIndex >= 0 && win.streamingIndex < conversationModel.count) {
-                        conversationModel.setProperty(win.streamingIndex, "content", win.streamBuffer)
-                    } else {
-                        win.streamingIndex = -1
-                        conversationModel.append({ role: "assistant", content: win.streamBuffer })
-                        win.streamingIndex = conversationModel.count - 1
-                    }
-                    Qt.callLater(function() { chatView.positionViewAtEnd() })
-                }
-
-                function finalizeStream() {
-                    if (win.streamAborted) return
-                    win.loading = false
-                    var finalContent = win.streamBuffer
-                    if (win.streamingIndex === -1 && finalContent !== "") {
-                        conversationModel.append({ role: "assistant", content: finalContent })
-                    }
-                    root.sessionMessages.push({ role: "assistant", content: finalContent })
-                    root.sessionModel.push({ role: "assistant", content: finalContent })
-                    win.streamBuffer = ""
-                    win.streamingIndex = -1
-                    win.activeXhr = null
-                    parseAndShowActions(finalContent)
-                    win.maybeGenerateTitle()
-                }
-
-                function maybeGenerateTitle() {
-                    if (root.currentChatId !== "") return
-                    if (root.sessionMessages.length < 2) return
-                    var firstUser = root.sessionMessages.find(function(m) { return m.role === "user" })
-                    if (!firstUser) return
-
-                    var newId = AiChats.saveChat(root.sessionMessages, AiConfig.cloudModel)
-                    root.currentChatId = newId
-
-                    win.generateChatTitle(firstUser.content, function(title) {
-                        if (title) AiChats.updateChatTitle(newId, title)
-                    })
+                    errorCallback: function(msg) { conversation.fail(msg) }
                 }
 
                 Component.onCompleted: {
                     win.showProgress = 1
-                    for (var i = 0; i < root.sessionModel.length; i++) {
-                        conversationModel.append(root.sessionModel[i])
-                    }
-                    if (conversationModel.count > 0)
-                        Qt.callLater(function() { chatView.positionViewAtEnd() })
                     Qt.callLater(function() {
                         if (root.pendingDraft) inputArea.text = root.pendingDraft
                         root.pendingDraft = ""
@@ -334,12 +88,6 @@ Scope {
                         root.startVoice = false
                         inputArea.forceActiveFocus()
                     })
-                }
-
-                Component.onDestruction: {
-                    if (root.sessionMessages.length > 0) {
-                        root.currentChatId = AiChats.saveChat(root.sessionMessages, AiConfig.cloudModel, root.currentChatId || undefined)
-                    }
                 }
 
                 MouseArea {
@@ -385,15 +133,15 @@ Scope {
                         width:   parent.width
                         height:  contentHeight > 0 ? Math.min(contentHeight, 420) : 0
                         visible: height > 0
-                        model:   conversationModel
+                        model:   conversation.entries
                         spacing: 6
                         clip:    true
                         ScrollBar.vertical: ScrollBar { policy: ScrollBar.AsNeeded }
 
                         footer: Item {
                             width:  chatView.width
-                            height: win.loading ? 40 : 0
-                            visible: win.loading
+                            height: conversation.loading ? 40 : 0
+                            visible: conversation.loading
 
                             Row {
                                 anchors.left: parent.left
@@ -413,7 +161,7 @@ Scope {
                                     SequentialAnimation on opacity {
  paused:running && !RenderPolicy.RenderingState.ambientAnimations
 
-                                        running: win.loading
+                                        running: conversation.loading
                                         loops:   Animation.Infinite
                                         NumberAnimation { to: 0.25; duration: 500; easing.type: Easing.InOutSine }
                                         NumberAnimation { to: 1.0;  duration: 500; easing.type: Easing.InOutSine }
@@ -494,8 +242,8 @@ Scope {
 
                     BoxGlass {
                         width:   parent.width
-                        height:  win.pendingVisible ? confirmCol.implicitHeight + 20 : 0
-                        visible: win.pendingVisible
+                        height:  win.pendingItem !== null ? confirmCol.implicitHeight + 20 : 0
+                        visible: win.pendingItem !== null
                         radius:  14
                         color:   Qt.rgba(0.8, 0.4, 0.1, 0.18)
                         light:   Qt.rgba(1.0, 0.7, 0.3, 0.45)
@@ -539,8 +287,8 @@ Scope {
                                 Item { width: parent.width - 140; height: 1 }
 
                                 Text {
-                                    visible: win.pendingCount > 1
-                                    text: I18n.tr("+") + (win.pendingCount - 1) + " en attente"
+                                    visible: conversation.tools.queue.length > 1
+                                    text: I18n.tr("+") + (conversation.tools.queue.length - 1) + " en attente"
                                     color: "#CC8844"
                                     font.pixelSize: 10
                                     renderType: Text.NativeRendering
@@ -661,19 +409,19 @@ Scope {
                                     color: Qt.rgba(1, 1, 1, rejectMa.containsMouse ? 0.18 : 0.10)
                                     Behavior on color { ColorAnimation { duration: 100 } }
                                     Text { anchors.centerIn: parent; text: I18n.tr("Rejeter"); color: "#CCCCCC"; font.pixelSize: 12; renderType: Text.NativeRendering }
-                                    MouseArea { id: rejectMa; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: win.rejectCommand() }
+                                    MouseArea { id: rejectMa; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: conversation.tools.rejectCurrent() }
                                 }
 
                                 Rectangle {
                                     width: 80
                                     height: 28
                                     radius: 14
-                                    opacity: win.toolsBusy ? 0.5 : 1.0
+                                    opacity: conversation.tools.busy ? 0.5 : 1.0
                                     color: Qt.rgba(0.9, 0.5, 0.1, approveMa.containsMouse ? 0.75 : 0.55)
                                     Behavior on color { ColorAnimation { duration: 100 } }
                                     Text {
                                         anchors.centerIn: parent
-                                        text: win.toolsBusy ? "…" : I18n.tr("Approuver")
+                                        text: conversation.tools.busy ? "…" : I18n.tr("Approuver")
                                         color: "#FFFFFF"; font.pixelSize: 12; font.weight: Font.Medium; renderType: Text.NativeRendering
                                     }
                                     MouseArea {
@@ -681,8 +429,8 @@ Scope {
                                         anchors.fill: parent
                                         hoverEnabled: true
                                         cursorShape: Qt.PointingHandCursor
-                                        enabled: !win.toolsBusy
-                                        onClicked: win.approveCommand()
+                                        enabled: !conversation.tools.busy
+                                        onClicked: conversation.tools.approveCurrent()
                                     }
                                 }
                             }
@@ -742,13 +490,13 @@ Scope {
                                 TextArea {
                                     id: inputArea
                                     width:               inputScroll.width
-                                    placeholderText:     win.loading ? I18n.tr("Thinking…") : (speech.recording ? I18n.tr("Écoute…") : I18n.tr("Ask AI… (/ pour les commandes)"))
+                                    placeholderText:     conversation.loading ? I18n.tr("Thinking…") : (speech.recording ? I18n.tr("Écoute…") : I18n.tr("Ask AI… (/ pour les commandes)"))
                                     placeholderTextColor: "#555"
                                     color: Theme.ink(parent, false)
                                     background:          null
                                     font.pixelSize:      13
                                     renderType:          Text.NativeRendering
-                                    enabled:             !win.loading
+                                    enabled:             !conversation.loading
                                     focus:               true
                                     wrapMode:            TextArea.Wrap
                                     padding:             0
@@ -787,7 +535,7 @@ Scope {
                                             if (sel.freeform && AiCommands.isSlashCommand(txt0) && AiCommands.validate(txt0).ok) {
                                                 inputArea.text = ""
                                                 win.slashMenuOpen = false
-                                                win.sendMessage(txt0)
+                                                conversation.send(txt0)
                                                 event.accepted = true
                                                 return
                                             }
@@ -799,13 +547,13 @@ Scope {
                                             inputArea.insert(inputArea.cursorPosition, "\n")
                                             event.accepted = true
                                         } else {
-                                            if (txt0 === "" || win.loading) { event.accepted = true; return }
+                                            if (txt0 === "" || conversation.loading) { event.accepted = true; return }
                                             if (AiCommands.isSlashCommand(txt0) && !AiCommands.validate(txt0).ok) {
                                                 event.accepted = true
                                                 return
                                             }
                                             inputArea.text = ""
-                                            win.sendMessage(txt0)
+                                            conversation.send(txt0)
                                             event.accepted = true
                                         }
                                     }
@@ -869,39 +617,6 @@ Scope {
                     }
                 }
 
-                readonly property var cloudProviders: [
-                    { id: "anthropic", name: "Anthropic", endpoint: "https://api.anthropic.com/v1/messages",            format: "anthropic" },
-                    { id: "openai",    name: "OpenAI",    endpoint: "https://api.openai.com/v1/chat/completions",       format: "openai-compat" },
-                    { id: "google",    name: "Google",    endpoint: "https://generativelanguage.googleapis.com/v1beta", format: "gemini" }
-                ].concat(AiConfig.customProviders.map(function(p) {
-                    return { id: p.id, name: p.id, endpoint: p.endpoint, format: p.format }
-                }))
-
-                readonly property var currentProvider: {
-                    var pid = AiConfig.provider
-                    for (var i = 0; i < cloudProviders.length; i++) {
-                        if (cloudProviders[i].id === pid) return cloudProviders[i]
-                    }
-                    return cloudProviders[0]
-                }
-
-                ListModel { id: conversationModel }
-
-                function sendMessage(txt) {
-                    if (AiCommands.isSlashCommand(txt)) {
-                        win.handleSlashCommand(txt)
-                        return
-                    }
-
-                    win.loading = true
-                    var entry = { role: "user", content: txt }
-                    conversationModel.append(entry)
-
-                    root.sessionMessages.push({ role: "user", content: txt })
-                    root.sessionModel.push(entry)
-                    win.dispatchCall(root.sessionMessages.slice())
-                }
-
                 function updateSlashMenu(text) {
                     win.slashMenuOpen = AiCommands.isSlashCommand(text) || text === "/"
                     if (!win.slashMenuOpen) return
@@ -918,7 +633,7 @@ Scope {
                         var txt = inputArea.text.trim()
                         inputArea.text = ""
                         win.slashMenuOpen = false
-                        win.sendMessage(txt)
+                        conversation.send(txt)
                         return
                     }
                     var text = inputArea.text
@@ -930,7 +645,7 @@ Scope {
                     if (item.terminal) {
                         inputArea.text = ""
                         win.slashMenuOpen = false
-                        win.sendMessage(base + item.value)
+                        conversation.send(base + item.value)
                         return
                     }
 
@@ -944,480 +659,6 @@ Scope {
                     inputArea.cursorPosition = inputArea.text.length
                     win.updateSlashMenu(inputArea.text)
                     inputArea.forceActiveFocus()
-                }
-
-                function handleSlashCommand(line) {
-                    var v = AiCommands.validate(line)
-                    if (!v.ok) {
-                        var errEntry = { role: "tool", content: v.error }
-                        conversationModel.append(errEntry)
-                        root.sessionModel.push(errEntry)
-                        return
-                    }
-
-                    var cmd = v.cmd
-                    var rest = v.rest
-                    var out = ""
-                    var promptKeyForProvider = ""
-
-                    if (cmd === "help") {
-                        out = "Commandes disponibles :\n"
-                        for (var i = 0; i < AiCommands.commands.length; i++) {
-                            var c = AiCommands.commands[i]
-                            out += "/" + c.name + " " + c.args + " — " + c.desc + "\n"
-                        }
-                    } else if (cmd === "model") {
-                        var name = rest.slice(1).join(" ")
-                        AiConfig.set("cloudModel", name)
-                        out = I18n.tr("Modèle actif : ") + AiConfig.cloudModel
-                        if (AiCommands.needsKey(AiConfig.provider)) {
-                            out += I18n.tr("\n\nAucune clé API pour ") + AiConfig.provider + "."
-                            promptKeyForProvider = AiConfig.provider
-                        }
-                    } else if (cmd === "provider") {
-                        var pid = rest[1].toLowerCase()
-                        AiConfig.set("provider", pid)
-                        var models = AiCommands.modelsFor(pid)
-                        if (models.length > 0) AiConfig.set("cloudModel", models[0])
-                        out = "Provider actif : " + pid + (models.length ? I18n.tr(" (modèle : ") + AiConfig.cloudModel + ")" : "")
-
-                        if (rest[2] === "key" && rest[3]) {
-                            AiConfig.setKey(pid, rest.slice(3).join(" "))
-                            out += I18n.tr("\nClé enregistrée.")
-                        } else if (AiCommands.needsKey(pid)) {
-                            out += I18n.tr("\n\nAucune clé API pour ") + pid + "."
-                            promptKeyForProvider = pid
-                        }
-                    } else if (cmd === "key") {
-                        if (rest[0] === "remove") {
-                            AiConfig.removeKey(rest[1].toLowerCase())
-                            out = I18n.tr("Clé supprimée pour ") + rest[1]
-                        } else {
-                            AiConfig.setKey(rest[1].toLowerCase(), rest.slice(2).join(" "))
-                            out = I18n.tr("Clé enregistrée pour ") + rest[1]
-                        }
-                    } else if (cmd === "add") {
-                        var newId       = rest[0]
-                        var newEndpoint = rest[1]
-                        var newFormat   = rest[2]
-                        var newModel    = rest.slice(3).join(" ")
-                        AiConfig.addCustomProvider(newId, newEndpoint, newFormat, newModel)
-                        out = I18n.tr("Provider ajouté : ") + newId + " (" + newFormat + I18n.tr(")\nModèle : ") + newModel + "\n\nActive-le avec /provider set " + newId
-                    } else if (cmd === "chat") {
-                        var sub = rest[0]
-                        if (sub === "list") {
-                            if (AiChats.chats.length === 0) {
-                                out = I18n.tr("Aucune conversation sauvegardée.")
-                            } else {
-                                out = I18n.tr("Conversations sauvegardées :\n")
-                                for (var ci = 0; ci < AiChats.chats.length; ci++) {
-                                    var c = AiChats.chats[ci]
-                                    out += "- " + c.title + "\n"
-                                }
-                                out += "\nUtilise /chat load pour en ouvrir une."
-                            }
-                        } else if (sub === "new") {
-                            win.abortActiveStream()
-                            if (root.sessionMessages.length > 0) {
-                                AiChats.saveChat(root.sessionMessages, AiConfig.cloudModel, root.currentChatId || undefined)
-                            }
-                            conversationModel.clear()
-                            root.sessionMessages = []
-                            root.sessionModel    = []
-                            root.currentChatId   = ""
-                            return
-                        } else if (sub === "load") {
-                            var loadId = rest[1]
-                            AiChats.loadChat(loadId, function(data) {
-                                if (!data) {
-                                    var errEntry2 = { role: "tool", content: "Impossible de charger cette conversation." }
-                                    conversationModel.append(errEntry2)
-                                    root.sessionModel.push(errEntry2)
-                                    return
-                                }
-                                win.abortActiveStream()
-                                conversationModel.clear()
-                                root.sessionMessages = data.messages
-                                root.sessionModel    = data.messages
-                                root.currentChatId   = loadId
-                                for (var mi = 0; mi < data.messages.length; mi++) {
-                                    conversationModel.append(data.messages[mi])
-                                }
-                                Qt.callLater(function() { chatView.positionViewAtEnd() })
-                            })
-                            return
-                        } else if (sub === "delete") {
-                            var delId = rest[1]
-                            AiChats.deleteChat(delId)
-                            if (root.currentChatId === delId) root.currentChatId = ""
-                            out = I18n.tr("Conversation supprimée.")
-                        } else if (sub === "clear") {
-                            AiChats.clearAllChats()
-                            root.currentChatId = ""
-                            out = I18n.tr("Tout l'historique des conversations sauvegardées a été supprimé.")
-                        }
-                    } else if (cmd === "clear") {
-                        win.abortActiveStream()
-                        conversationModel.clear()
-                        root.sessionMessages = []
-                        root.sessionModel    = []
-                        root.currentChatId   = ""
-                        return
-                    }
-
-                    var sysEntry = { role: "tool", content: out }
-                    conversationModel.append(sysEntry)
-                    root.sessionModel.push(sysEntry)
-
-                    if (promptKeyForProvider !== "") {
-                        Qt.callLater(function() { win.promptKeyFor(promptKeyForProvider) })
-                    }
-                }
-
-                function appendReply(content) {
-                    win.loading = false
-                    var entry = { role: "assistant", content: content }
-                    conversationModel.append(entry)
-                    root.sessionMessages.push({ role: "assistant", content: content })
-                    root.sessionModel.push(entry)
-                    parseAndShowActions(content)
-                }
-
-                function appendError(msg) {
-                    win.loading = false
-                    var entry = { role: "tool", content: msg }
-                    conversationModel.append(entry)
-                    root.sessionModel.push(entry)
-                }
-
-                function driveSSE(xhr, state, onLine, onDone) {
-                    if (xhr.readyState < 3) return
-                    var raw = state.carry + xhr.responseText.substring(state.processed)
-                    state.processed = xhr.responseText.length
-                    var lines = raw.split("\n")
-                    state.carry = (xhr.readyState === XMLHttpRequest.DONE) ? "" : lines.pop()
-                    for (var i = 0; i < lines.length; i++) {
-                        onLine(lines[i].trim())
-                    }
-                    if (xhr.readyState === XMLHttpRequest.DONE) onDone()
-                }
-
-                function friendlyHttpError(providerLabel, status, bodyText) {
-                    var reason = ""
-                    if (status === 401 || status === 403) reason = I18n.tr("clé API invalide ou refusée")
-                    else if (status === 404) reason = I18n.tr("modèle ou endpoint introuvable — vérifie /model set")
-                    else if (status === 429) reason = I18n.tr("trop de requêtes envoyées d'un coup, attends un peu avant de réessayer")
-                    else if (status === 400) reason = I18n.tr("requête mal formée (souvent : modèle incompatible avec ce provider)")
-                    else if (status >= 500) reason = "le serveur de " + providerLabel + I18n.tr(" a un problème de son côté, réessaie plus tard")
-                    else if (status === 0) reason = I18n.tr("impossible de joindre le serveur (réseau coupé ou domaine bloqué)")
-                    else reason = "erreur inattendue"
-
-                    var detail = ""
-                    try {
-                        var parsed = JSON.parse(bodyText)
-                        var msg = (parsed.error && (parsed.error.message || parsed.error)) || parsed.message
-                        if (msg && typeof msg === "string") detail = " — " + msg
-                    } catch(e) {}
-
-                    return providerLabel + " : " + reason + detail
-                }
-
-                function generateChatTitle(firstUserMessage, callback) {
-                    var pid = AiConfig.provider
-                    var key = AiConfig.getKey(pid)
-                    var prompt = "Résume ce message en un titre très court de 3 à 5 mots maximum, sans ponctuation finale, sans guillemets. Réponds uniquement avec le titre, rien d'autre.\n\nMessage : " + firstUserMessage.substring(0, 500)
-
-                    if (key === "" && pid !== "ollama") { callback(null); return }
-
-                    var xhr = new XMLHttpRequest()
-                    var cp = win.currentProvider
-                    var format = pid === "anthropic" ? "anthropic" : pid === "google" ? "gemini" : pid === "ollama" ? "ollama" : (cp ? cp.format : "openai-compat")
-
-                    if (format === "anthropic") {
-                        xhr.open("POST", cp ? cp.endpoint : "https://api.anthropic.com/v1/messages")
-                        xhr.setRequestHeader("Content-Type", "application/json")
-                        xhr.setRequestHeader("x-api-key", key)
-                        xhr.setRequestHeader("anthropic-version", "2023-06-01")
-                        xhr.send(JSON.stringify({ model: AiConfig.cloudModel, max_tokens: 20, messages: [{ role: "user", content: prompt }] }))
-                        xhr.onreadystatechange = function() {
-                            if (xhr.readyState !== XMLHttpRequest.DONE) return
-                            try {
-                                var obj = JSON.parse(xhr.responseText)
-                                var t = obj.content && obj.content[0] && obj.content[0].text
-                                callback(t ? t.trim() : null)
-                            } catch(e) { callback(null) }
-                        }
-                    } else if (format === "gemini") {
-                        var base = cp ? cp.endpoint : "https://generativelanguage.googleapis.com/v1beta"
-                        xhr.open("POST", base + "/models/" + AiConfig.cloudModel + ":generateContent?key=" + key)
-                        xhr.setRequestHeader("Content-Type", "application/json")
-                        xhr.send(JSON.stringify({ contents: [{ role: "user", parts: [{ text: prompt }] }] }))
-                        xhr.onreadystatechange = function() {
-                            if (xhr.readyState !== XMLHttpRequest.DONE) return
-                            try {
-                                var obj = JSON.parse(xhr.responseText)
-                                var t = obj.candidates && obj.candidates[0] && obj.candidates[0].content && obj.candidates[0].content.parts && obj.candidates[0].content.parts[0] && obj.candidates[0].content.parts[0].text
-                                callback(t ? t.trim() : null)
-                            } catch(e) { callback(null) }
-                        }
-                    } else if (format === "ollama") {
-                        xhr.open("POST", AiConfig.ollamaHost + "/api/chat")
-                        xhr.setRequestHeader("Content-Type", "application/json")
-                        xhr.send(JSON.stringify({ model: AiConfig.ollamaModel, messages: [{ role: "user", content: prompt }], stream: false }))
-                        xhr.onreadystatechange = function() {
-                            if (xhr.readyState !== XMLHttpRequest.DONE) return
-                            try {
-                                var obj = JSON.parse(xhr.responseText)
-                                var t = obj.message && obj.message.content
-                                callback(t ? t.trim() : null)
-                            } catch(e) { callback(null) }
-                        }
-                    } else {
-                        xhr.open("POST", cp ? cp.endpoint : "https://api.openai.com/v1/chat/completions")
-                        xhr.setRequestHeader("Content-Type", "application/json")
-                        xhr.setRequestHeader("Authorization", "Bearer " + key)
-                        xhr.send(JSON.stringify({ model: AiConfig.cloudModel, messages: [{ role: "user", content: prompt }], max_tokens: 20 }))
-                        xhr.onreadystatechange = function() {
-                            if (xhr.readyState !== XMLHttpRequest.DONE) return
-                            try {
-                                var obj = JSON.parse(xhr.responseText)
-                                var t = obj.choices && obj.choices[0] && obj.choices[0].message && obj.choices[0].message.content
-                                callback(t ? t.trim() : null)
-                            } catch(e) { callback(null) }
-                        }
-                    }
-                }
-
-                function _translateMsgsForAnthropic(msgs) {
-                    return msgs.map(function(m) {
-                        if (m.nativeToolCalls) {
-                            var blocks = []
-                            if (m.content) blocks.push({ type: "text", text: m.content })
-                            for (var i = 0; i < m.nativeToolCalls.length; i++) {
-                                var c = m.nativeToolCalls[i]
-                                blocks.push({ type: "tool_use", id: c.id, name: c.name, input: c.args })
-                            }
-                            return { role: "assistant", content: blocks }
-                        }
-                        if (m.nativeToolResults) {
-                            return { role: "user", content: m.nativeToolResults }
-                        }
-                        return { role: m.role, content: m.content }
-                    })
-                }
-
-                function callAnthropic(msgs) {
-                    var pid = AiConfig.provider
-                    var key = AiConfig.getKey(pid)
-                    if (key === "") { appendError(I18n.tr("Clé API ") + pid + " manquante — /key set " + pid + I18n.tr(" <ta clé>")); return }
-                    var endpoint = win.currentProvider ? win.currentProvider.endpoint : "https://api.anthropic.com/v1/messages"
-                    startStreaming()
-                    var xhr = new XMLHttpRequest()
-                    win.activeXhr = xhr
-                    xhr.open("POST", endpoint)
-                    xhr.setRequestHeader("Content-Type", "application/json")
-                    xhr.setRequestHeader("x-api-key", key)
-                    xhr.setRequestHeader("anthropic-version", "2023-06-01")
-
-                    xhr.send(JSON.stringify({ model: AiConfig.cloudModel, max_tokens: 4096, stream: true, system: root.systemPrompt, messages: win._translateMsgsForAnthropic(msgs), tools: AiToolSchema.forAnthropic() }))
-                    var state = { processed: 0, carry: "" }
-                    var toolBlocks = {}
-                    var stopReason = ""
-                    xhr.onreadystatechange = function() {
-                        driveSSE(xhr, state, function(line) {
-                            if (!line.startsWith("data: ")) return
-                            var data = line.substring(6)
-                            if (data === "[DONE]") return
-                            try {
-                                var obj = JSON.parse(data)
-                                if (obj.type === "content_block_start" && obj.content_block && obj.content_block.type === "tool_use") {
-                                    toolBlocks[obj.index] = { id: obj.content_block.id, name: obj.content_block.name, jsonBuf: "" }
-                                }
-                                if (obj.type === "content_block_delta" && obj.delta) {
-                                    if (obj.delta.type === "text_delta" && obj.delta.text)
-                                        appendStreamChunk(obj.delta.text)
-                                    if (obj.delta.type === "input_json_delta" && toolBlocks[obj.index])
-                                        toolBlocks[obj.index].jsonBuf += obj.delta.partial_json || ""
-                                }
-                                if (obj.type === "message_delta" && obj.delta && obj.delta.stop_reason)
-                                    stopReason = obj.delta.stop_reason
-                                if (obj.type === "error" && obj.error)
-                                    appendError("Anthropic : " + (obj.error.message || I18n.tr("erreur pendant la génération")))
-                            } catch(e) {}
-                        }, function() {
-                            win.activeXhr = null
-                            if (xhr.status !== 200) { appendError(friendlyHttpError(pid, xhr.status, xhr.responseText)); return }
-                            var calls = Object.keys(toolBlocks).map(function(k) { return toolBlocks[k] })
-                            if (stopReason === "tool_use" && calls.length > 0) {
-                                finalizeStreamWithToolCalls(calls, "anthropic")
-                            } else {
-                                finalizeStream()
-                            }
-                        })
-                    }
-                }
-
-                function _translateMsgsForOpenAI(msgs) {
-                    return msgs.map(function(m) {
-                        if (m.nativeToolCalls) {
-                            return {
-                                role: "assistant",
-                                content: m.content || null,
-                                tool_calls: m.nativeToolCalls.map(function(c) {
-                                    return { id: c.id, type: "function", function: { name: c.name, arguments: JSON.stringify(c.args) } }
-                                })
-                            }
-                        }
-                        if (m.nativeToolCallId !== undefined) {
-                            return { role: "tool", tool_call_id: m.nativeToolCallId, content: m.content }
-                        }
-                        return { role: m.role, content: m.content }
-                    })
-                }
-
-                function callOpenAICompat(msgs) {
-                    var p = AiConfig.provider
-                    var key = AiConfig.getKey(p)
-                    if (key === "") { appendError(I18n.tr("Clé API ") + p + " manquante — /key set " + p + I18n.tr(" <ta clé>")); return }
-                    var endpoint = ""
-                    for (var i = 0; i < win.cloudProviders.length; i++) {
-                        if (win.cloudProviders[i].id === p) { endpoint = win.cloudProviders[i].endpoint; break }
-                    }
-                    var useNativeTools = (p === "openai")
-                    startStreaming()
-                    var xhr = new XMLHttpRequest()
-                    win.activeXhr = xhr
-                    xhr.open("POST", endpoint)
-                    xhr.setRequestHeader("Content-Type", "application/json")
-                    xhr.setRequestHeader("Authorization", "Bearer " + key)
-                    var translatedMsgs = useNativeTools ? win._translateMsgsForOpenAI(msgs) : msgs
-                    var fullMsgs = [{ role: "system", content: root.systemPrompt }].concat(translatedMsgs)
-                    var payload = { model: AiConfig.cloudModel, messages: fullMsgs, stream: true }
-                    if (useNativeTools) payload.tools = AiToolSchema.forOpenAI()
-                    xhr.send(JSON.stringify(payload))
-                    var state = { processed: 0, carry: "" }
-                    var toolCalls = {}
-                    var finishReason = ""
-                    xhr.onreadystatechange = function() {
-                        driveSSE(xhr, state, function(line) {
-                            if (!line.startsWith("data: ")) return
-                            var data = line.substring(6)
-                            if (data === "[DONE]") return
-                            try {
-                                var obj = JSON.parse(data)
-                                var choice = obj.choices && obj.choices[0]
-                                var delta = choice && choice.delta
-                                if (delta && delta.content)
-                                    appendStreamChunk(delta.content)
-                                if (delta && delta.tool_calls) {
-                                    for (var ti = 0; ti < delta.tool_calls.length; ti++) {
-                                        var tc = delta.tool_calls[ti]
-                                        var idx = tc.index
-                                        if (!toolCalls[idx]) toolCalls[idx] = { id: "", name: "", jsonBuf: "" }
-                                        if (tc.id) toolCalls[idx].id = tc.id
-                                        if (tc.function && tc.function.name) toolCalls[idx].name += tc.function.name
-                                        if (tc.function && tc.function.arguments) toolCalls[idx].jsonBuf += tc.function.arguments
-                                    }
-                                }
-                                if (choice && choice.finish_reason) finishReason = choice.finish_reason
-                            } catch(e) {}
-                        }, function() {
-                            win.activeXhr = null
-                            if (xhr.status !== 200) { appendError(friendlyHttpError(p, xhr.status, xhr.responseText)); return }
-                            var calls = Object.keys(toolCalls).map(function(k) { return toolCalls[k] })
-                            if (useNativeTools && finishReason === "tool_calls" && calls.length > 0) {
-                                finalizeStreamWithToolCalls(calls, "openai")
-                            } else {
-                                finalizeStream()
-                            }
-                        })
-                    }
-                }
-
-                function _translateMsgsForGemini(msgs) {
-                    return msgs.map(function(m) {
-                        if (m.nativeToolCalls) {
-                            var parts = []
-                            if (m.content) parts.push({ text: m.content })
-                            for (var i = 0; i < m.nativeToolCalls.length; i++) {
-                                var c = m.nativeToolCalls[i]
-                                parts.push({ functionCall: { name: c.name, args: c.args } })
-                            }
-                            return { role: "model", parts: parts }
-                        }
-                        if (m.nativeFunctionResponses) {
-                            return { role: "user", parts: m.nativeFunctionResponses }
-                        }
-                        return { role: m.role === "assistant" ? "model" : "user", parts: [{ text: m.content }] }
-                    })
-                }
-
-                function callGemini(msgs) {
-                    var pid = AiConfig.provider
-                    var key = AiConfig.getKey(pid)
-                    if (key === "") { appendError(I18n.tr("Clé API ") + pid + " manquante — /key set " + pid + I18n.tr(" <ta clé>")); return }
-                    var base = win.currentProvider ? win.currentProvider.endpoint : "https://generativelanguage.googleapis.com/v1beta"
-                    var url = base + "/models/" + AiConfig.cloudModel + ":streamGenerateContent?alt=sse&key=" + key
-                    var contents = win._translateMsgsForGemini(msgs)
-                    startStreaming()
-                    var xhr = new XMLHttpRequest()
-                    win.activeXhr = xhr
-                    xhr.open("POST", url)
-                    xhr.setRequestHeader("Content-Type", "application/json")
-                    xhr.send(JSON.stringify({
-                        contents: contents,
-                        systemInstruction: { parts: [{ text: root.systemPrompt }] },
-                        tools: AiToolSchema.forGemini()
-                    }))
-                    var state = { processed: 0, carry: "" }
-                    var pendingCalls = []
-                    xhr.onreadystatechange = function() {
-                        driveSSE(xhr, state, function(line) {
-                            if (!line.startsWith("data: ")) return
-                            try {
-                                var obj = JSON.parse(line.substring(6))
-                                var parts = obj.candidates && obj.candidates[0] && obj.candidates[0].content && obj.candidates[0].content.parts
-                                if (!parts) return
-                                for (var pi = 0; pi < parts.length; pi++) {
-                                    if (parts[pi].text) appendStreamChunk(parts[pi].text)
-                                    if (parts[pi].functionCall) pendingCalls.push({ name: parts[pi].functionCall.name, args: parts[pi].functionCall.args || {} })
-                                }
-                            } catch(e) {}
-                        }, function() {
-                            win.activeXhr = null
-                            if (xhr.status !== 200) { appendError(friendlyHttpError(pid, xhr.status, xhr.responseText)); return }
-                            if (pendingCalls.length > 0) {
-                                finalizeStreamWithToolCalls(pendingCalls, "gemini")
-                            } else {
-                                finalizeStream()
-                            }
-                        })
-                    }
-                }
-
-                function callOllama(msgs) {
-                    startStreaming()
-                    var xhr = new XMLHttpRequest()
-                    win.activeXhr = xhr
-                    xhr.open("POST", AiConfig.ollamaHost + "/api/chat")
-                    xhr.setRequestHeader("Content-Type", "application/json")
-                    var fullMsgs = [{ role: "system", content: root.systemPrompt }].concat(msgs)
-                    xhr.send(JSON.stringify({ model: AiConfig.ollamaModel, messages: fullMsgs, stream: true }))
-                    var state = { processed: 0, carry: "" }
-                    xhr.onreadystatechange = function() {
-                        driveSSE(xhr, state, function(line) {
-                            if (line === "") return
-                            try {
-                                var obj = JSON.parse(line)
-                                if (obj.message && obj.message.content)
-                                    appendStreamChunk(obj.message.content)
-                            } catch(e) {}
-                        }, function() {
-                            win.activeXhr = null
-                            if (xhr.status !== 200) appendError("Ollama : impossible de contacter " + AiConfig.ollamaHost + I18n.tr(" — vérifie qu'ollama tourne (`ollama serve`)"))
-                            else finalizeStream()
-                        })
-                    }
                 }
 
                 GlassBackdrop { element: "ai" }

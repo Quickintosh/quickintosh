@@ -10,11 +10,12 @@ def main():
    if item.name!='shell.qml':(root/item.name).symlink_to(item,target_is_directory=item.is_dir())
   directory=root/'legacy-ai';directory.mkdir()
   for item in (a.source/'ui/topbar/statusarea/ai').iterdir():(directory/item.name).symlink_to(item,target_is_directory=item.is_dir())
-  item=directory/'AiWindow.qml';s=item.read_text();item.unlink();s=s.replace('    id: root','    id: root\n    property var qaWindow:null',1).replace('                id: win','                id: win\n                Component.onCompleted:root.qaWindow=this',1)
+  item=directory/'AiWindow.qml';s=item.read_text();item.unlink();s=s.replace('    id: root','    id: root\n    property var qaWindow:null\n    property var qaConversation:null',1).replace('                id: win','                id: win\n                Component.onCompleted:root.qaWindow=this',1)
   # Existing onCompleted shares the native setup rather than defining a second handler.
-  s=s.replace('                Component.onCompleted:root.qaWindow=this\n','').replace('                Component.onCompleted: {','                Component.onCompleted: {\n                    root.qaWindow=win',1)
+  s=s.replace('                Component.onCompleted:root.qaWindow=this\n','').replace('                Component.onCompleted: {','                Component.onCompleted: {\n                    root.qaWindow=win;root.qaConversation=conversation',1)
   s=s.replace('id: inputArea','id: inputArea;objectName:"ai-input-review"',1);item.write_text(s)
-  text=item.read_text();text=text.replace('                function dispatchCall(', '                function qaOriginalDispatchCall(',1);text=text.replace('                function maybeGenerateTitle() {','                function qaOriginalGenerateTitle() {',1);text=text.replace('                function sendMessage(txt) {','                function maybeGenerateTitle(){}\n                function dispatchCall(messages){win.loading=true}\n                function sendMessage(txt) {',1);item.write_text(text)
+  # No provider is asked; the test plays its part.
+  item=directory/'AiConversation.qml';text=item.read_text();item.unlink();request='provider.send(session.messages, session.systemPrompt)';assert request in text;item.write_text(text.replace(request,''))
   (root/'shell.qml').write_text('''import QtQuick
 import Quickshell
 import Quickshell.Io
@@ -24,12 +25,11 @@ ShellRoot{
  AiWindow{id:ai;opened:true}
  function find(item,name){if(!item)return null;if(item.objectName===name)return item;for(const child of item.children || []){const hit=find(child,name);if(hit)return hit}return null}
  IpcHandler{target:'aiFooterQA'
-  function state():string{const win=ai.qaWindow;if(!win)return '{}';const input=find(win.contentItem,'ai-input-review');return JSON.stringify({lang:I18n.lang,translated:I18n.ready,clear:!!find(win.contentItem,'ai-clear-action'),recents:!!find(win.contentItem,'ai-recents-action'),recentsState:'recentsOpen' in win,footer:!!find(win.contentItem,'ai-optional-footer'),count:ai.sessionModel.length,last:ai.sessionModel[ai.sessionModel.length-1] || {},inputVisible:input.visible,inputEnabled:input.enabled,inputText:input.text,windowHeight:win.height})}
+  function state():string{const win=ai.qaWindow;if(!win)return '{}';const input=find(win.contentItem,'ai-input-review');return JSON.stringify({lang:I18n.lang,translated:I18n.ready,clear:!!find(win.contentItem,'ai-clear-action'),recents:!!find(win.contentItem,'ai-recents-action'),recentsState:'recentsOpen' in win,footer:!!find(win.contentItem,'ai-optional-footer'),count:ai.qaConversation.session.entries.length,last:ai.qaConversation.session.entries[ai.qaConversation.session.entries.length-1] || {},inputVisible:input.visible,inputEnabled:input.enabled,inputText:input.text,windowHeight:win.height})}
   function language():void{ShellConfig.options.general.language='pt_BR'}
-  function error(message:string):void{ai.qaWindow.appendError(message)}
-  function message(text:string):void{ai.qaWindow.sendMessage(text)}
-  function stream():void{ai.qaWindow.streamAborted=false;ai.qaWindow.appendStreamChunk('Normal streamed response');ai.qaWindow.finalizeStream()}
-  function recover():void{ai.qaWindow.appendReply('Recovered private review response')}
+  function error(message:string):void{ai.qaConversation.fail(message)}
+  function message(text:string):void{ai.qaConversation.send(text)}
+  function reply(text:string):void{ai.qaConversation._extendReply(text);ai.qaConversation._endReply('openai',[])}
   function type():void{const input=find(ai.qaWindow.contentItem,'ai-input-review');input.forceActiveFocus()}
  }
 }''')
@@ -52,10 +52,10 @@ ShellRoot{
     raise AssertionError(str(last)+'\n'+(a.output/'qml.log').read_text()[-4000:])
    wait(lambda s:s['inputVisible']);ipc('language');wait(lambda s:s['lang']=='pt_BR' and s['translated']);records={}
    ipc('message','Private normal message');state=wait(lambda s:s['last'].get('role')=='user' and s['count']>0);records['normal-message']=state;time.sleep(.3);subprocess.run(['grim',str(a.output/'normal-message.png')],env=e,check=True,timeout=10)
-   ipc('error','Temporary private stream error');wait(lambda s:s['last'].get('role')=='tool');ipc('stream');records['stream-recovery']=wait(lambda s:s['last'].get('content')=='Normal streamed response');time.sleep(.3);subprocess.run(['grim',str(a.output/'stream-recovery.png')],env=e,check=True,timeout=10)
+   ipc('error','Temporary private stream error');wait(lambda s:s['last'].get('role')=='tool');ipc('reply','Normal streamed response');records['stream-recovery']=wait(lambda s:s['last'].get('content')=='Normal streamed response');time.sleep(.3);subprocess.run(['grim',str(a.output/'stream-recovery.png')],env=e,check=True,timeout=10)
    for name,message in [('recording-error','pw-record failed (code 1) : /tmp/private-fixture.wav.'),('missing-key','API key anthropic manquante — /key set anthropic')]:
     ipc('error',message);state=wait(lambda s:s['last'].get('content')==message);assert state['inputVisible'] and state['inputEnabled'];ipc('type');subprocess.run(['wtype','ab'],env=e,check=True,timeout=5);state=wait(lambda s:'ab' in s['inputText'].lower());records[name]=state;time.sleep(.4);subprocess.run(['grim',str(a.output/(name+'.png'))],env=e,check=True,timeout=10)
-    ipc('recover');records[name+'-recovered']=wait(lambda s:s['last'].get('content')=='Recovered private review response');time.sleep(.4);subprocess.run(['grim',str(a.output/(name+'-recovered.png'))],env=e,check=True,timeout=10)
+    ipc('reply','Recovered private review response');records[name+'-recovered']=wait(lambda s:s['last'].get('content')=='Recovered private review response');time.sleep(.4);subprocess.run(['grim',str(a.output/(name+'-recovered.png'))],env=e,check=True,timeout=10)
    text=(a.output/'qml.log').read_text()
    for error in ['ReferenceError','TypeError','Binding loop','Failed to load configuration']:assert error not in text,text[-4000:]
    (a.output/'states.json').write_text(json.dumps(records,indent=2)+'\n');print('PASS clear/recent actions, footer and recents state absent; normal message, streaming recovery, recording/key errors and typed input remain usable')

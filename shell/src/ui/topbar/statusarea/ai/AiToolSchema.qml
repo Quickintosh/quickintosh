@@ -56,26 +56,6 @@ Singleton {
         }
     ]
 
-    function forAnthropic() {
-        return root.tools.map(function(t) {
-            return { name: t.name, description: t.description, input_schema: t.parameters }
-        })
-    }
-
-    function forOpenAI() {
-        return root.tools.map(function(t) {
-            return { type: "function", function: { name: t.name, description: t.description, parameters: t.parameters } }
-        })
-    }
-
-    function forGemini() {
-        return [{
-            functionDeclarations: root.tools.map(function(t) {
-                return { name: t.name, description: t.description, parameters: t.parameters }
-            })
-        }]
-    }
-
     function toAction(name, args) {
         if (name === "run")   return { type: "run", cmd: args.command || "" }
         if (name === "read")  return { type: "read", cmd: args.path || "" }
