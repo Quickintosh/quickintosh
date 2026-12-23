@@ -22,9 +22,11 @@ def main():
  import Quickshell
  import Quickshell.Io
  import Quickshell.Wayland
+ import Quickshell.Services.Notifications
  import qs.ui.topbar.statusarea.notifcenter
  import "island-shelf" as Shelf
  ShellRoot{
+  NotificationServer{inlineReplySupported:true;bodyMarkupSupported:true;actionsSupported:true;imageSupported:true;onNotification:notification=>NotifService.receive(notification)}
   TestCase{id:pointer;parent:win.contentItem;when:false;name:'NotificationShelfPointer'}
   PanelWindow{id:win;WlrLayershell.keyboardFocus:WlrKeyboardFocus.Exclusive;anchors{top:true;left:true}implicitWidth:580;implicitHeight:440;color:'#17252e'
    Shelf.NotificationShelf{id:shelf;anchors.fill:parent;anchors.margins:20;notices:{const groups=NotifService.appGroupsList.concat(NotifService.systemGroupsList);return groups.reduce((all,g)=>all.concat(g.items),[])}}

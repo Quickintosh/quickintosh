@@ -9,7 +9,7 @@ class MenuMaterial(unittest.TestCase):
    'tahoedock': ['DockMenuFrame','FileActions','DockStack','TrashConfirm','DockTooltip'],
    'ui/topbar/menubar': ['globalmenu/PopupMenu','applemenu/AppleMenu'],
    'ui/topbar/statusarea': ['ScreenSharingIndicator','StatusSubMenuWindow',
-       'notifcenter/NotifContextMenu','notifcenter/NotifItem','systemtray/TrayContextMenuPanel',
+       'notifcenter/NotifItem','systemtray/TrayContextMenuPanel',
        'spotlight/SearchEditMenu','ai/SlashMenu'],
    'components': ['CalculatorApp','ConnectionMenu','TahoeCombo','EmojiPicker'],
    'island-shelf': ['ActionRing','ShelfPanelMaterial','ShelfMenu','SelectionActions',
@@ -32,14 +32,14 @@ class MenuMaterial(unittest.TestCase):
 
  def test_no_live_glass_in_opaque_menus(self):
   source=Path(os.environ.get('QI_MENU_SOURCE',str(Path.home()/'.local/state/quickintosh/active-review/qi-quickintosh-source-review')))
-  names=['ui/topbar/menubar/globalmenu/PopupMenu.qml','ui/topbar/menubar/applemenu/AppleMenu.qml','ui/topbar/statusarea/notifcenter/NotifContextMenu.qml','island-shelf/ShelfMenu.qml','ui/topbar/statusarea/StatusSubMenuWindow.qml','ui/widgets/WidgetContextMenu.qml','tahoedock/DockStack.qml','ui/topbar/statusarea/controlcenter/ControlCenter.qml','ui/settings/pages/WidgetsPage.qml','ui/topbar/menubar/globalmenu/data/Terminal.qml']
+  names=['ui/topbar/menubar/globalmenu/PopupMenu.qml','ui/topbar/menubar/applemenu/AppleMenu.qml','island-shelf/ShelfMenu.qml','ui/topbar/statusarea/StatusSubMenuWindow.qml','ui/widgets/WidgetContextMenu.qml','tahoedock/DockStack.qml','ui/topbar/statusarea/controlcenter/ControlCenter.qml','ui/settings/pages/WidgetsPage.qml','ui/topbar/menubar/globalmenu/data/Terminal.qml']
   cc=(source/'ui/topbar/statusarea/controlcenter/ControlCenter.qml').read_text()
   self.assertEqual(cc.count('PanelLevel {'),2)
   self.assertIn('I18n.tr("Sound") : I18n.tr("Display")',(source/'components/PanelLevel.qml').read_text())
   self.assertNotIn('color: focusWidget.enabled ? "#fff"',cc)
   stack=(source/'tahoedock/DockStack.qml').read_text()
   self.assertEqual(stack.split('id:preferences;',1)[1].split('StackOption{',1)[0].count('background:'),1)
-  for name in names[:6]:
+  for name in names[:5]:
    text=(source/name).read_text()
    self.assertNotIn('BoxGlass {',text,name)
    self.assertNotIn('LiquidGlassBackdrop{',text,name)

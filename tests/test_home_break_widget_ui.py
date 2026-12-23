@@ -38,6 +38,7 @@ ShellRoot {
   exclusionMode:ExclusionMode.Ignore
   Rectangle{anchors.fill:parent;gradient:Gradient{orientation:Gradient.Horizontal;GradientStop{position:0;color:'#dfedf0'}GradientStop{position:.49;color:'#b9dce2'}GradientStop{position:.5;color:'#11202e'}GradientStop{position:1;color:'#05111b'}}}
  }
+ Component.onCompleted:ShelfState.desktop=true
  IslandDashboard{id:panel;output:Quickshell.screens[0];visible:true;expanded:true;entered:true}
  function named(item,name){if(!item)return null;if(item.visible===false)return null;if(item.objectName===name)return item;for(const child of item.children || []){const value=named(child,name);if(value)return value}return null}
  function findResize(item){if(item.cursorShape===Qt.SizeHorCursor && item.pressed!==undefined)return item;for(const child of item.children || []){const value=findResize(child);if(value)return value}return null}
@@ -126,7 +127,14 @@ ShellRoot {
    ipc('click','break-compact-action');state=wait(lambda s:s['report'].get('pending')=='eyes');assert state['break']['actionEnabled'] is False,state
    ipc('click','break-compact-details');state=wait(lambda s:s['page']==13 and s['break'] and not s['break']['compact']);capture('detail-monday-countdown',state)
    ipc('click','break-settings');state=wait(lambda s:s['break']['configuring']);capture('detail-settings',state)
-   ipc('advance','20');wait(lambda s:s['report'].get('eyeSeconds')==0);ipc('home');wait(lambda s:s['page']==0 and s['break'] and s['break']['compact'] and s['break']['actionEnabled'])
+   def settled():
+    # A click while the panel still travels between two page sizes is lost.
+    before=None
+    while True:
+     now=wait(lambda s:s['geometry'])['geometry']
+     if now==before:return
+     before=now;time.sleep(.3)
+   ipc('advance','20');wait(lambda s:s['report'].get('eyeSeconds')==0);ipc('home');wait(lambda s:s['page']==0 and s['break'] and s['break']['compact'] and s['break']['actionEnabled']);settled()
    ipc('click','break-compact-action');wait(lambda s:s['report'].get('counts',{}).get('eyes')==1)
    ipc('click','break-compact-pause');wait(lambda s:s['report'].get('pausedUntil',0)>0);time.sleep(.4);ipc('click','break-compact-pause');wait(lambda s:s['report'].get('pausedUntil')==0)
    ipc('edit');wait(lambda s:s['editing']);ipc('resize','0');wait(lambda s:s['weights'][0]>1);ipc('click','home-done');state=wait(lambda s:not s['editing']);slots=state['slots'];weights=state['weights'];time.sleep(.7)

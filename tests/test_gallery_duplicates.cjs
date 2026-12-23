@@ -14,7 +14,7 @@ function service(name, methods, root, ShellConfig) {
     return root
 }
 const widgets = service('WidgetState',['matchWidget','hasWidget','addWidget','addWidgetAt'],{
-    desktop:[], notifCenter:[], freeSlot:()=>({x:1,y:1}), snap:()=>({x:2,y:2}),
+    desktop:[], notifCenter:[], freeSlot:()=>({x:1,y:1}), desktopSize:()=>({w:1,h:1}), collides:()=>false, recordOrigin(){}, areaWidth:100, areaHeight:100, snap:()=>({x:2,y:2}),
     listOf(zone){return (zone==='desktop'?this.desktop:this.notifCenter).slice()},
     setList(zone,list){this[zone==='desktop'?'desktop':'notifCenter']=list}
 })
