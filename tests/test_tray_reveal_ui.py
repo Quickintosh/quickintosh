@@ -50,7 +50,7 @@ class TrayReveal(unittest.TestCase):
    r=subprocess.run([RUNNER,'-input',td],env=env,capture_output=True,text=True)
    print(r.stdout+r.stderr);assert r.returncode==0
    assert 'QWARN' not in r.stdout+r.stderr
-   lock=(src/'ui/lockscreen/LockSurface.qml').read_text();assert lock.count('Text.CurveRendering')==3;assert 'rasterScale:2' in lock;assert 'width*root.lockRasterScale' in lock
+   lock=(src/'ui/lockscreen/LockSurface.qml').read_text();assert lock.count('Text.CurveRendering')==3;assert 'lockRasterScale:2*Math.max(1,' in lock;assert 'width*root.lockRasterScale' in lock
    for name in ['LockSurface.qml','mac/Glass.qml']:
     r=subprocess.run([str(Path(RUNNER).with_name('qmlformat')),'-n',str(src/'ui/lockscreen'/name)],stdout=subprocess.DEVNULL,stderr=subprocess.PIPE,text=True);assert r.returncode==0,r.stderr
    print('Lock QML parsed; all three clock glyphs use curve rendering; password mask supersampling present. Source:',src)

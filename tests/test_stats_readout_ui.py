@@ -13,7 +13,7 @@ def main():
   for relative in ['services','island-shelf']:
    folder=root/relative;original=folder.resolve();folder.unlink();folder.mkdir()
    for item in original.iterdir():(folder/item.name).symlink_to(item,target_is_directory=item.is_dir())
-  file=root/'services/ResourcesState.qml';s=file.read_text();file.unlink();file.write_text(s.replace('running: root.watchers>0 && !GameMode.enabled','running: false'))
+  file=root/'services/ResourcesState.qml';s=file.read_text();file.unlink();sampler='running: root.desktopSampling || root.panelSampling';assert sampler in s;file.write_text(s.replace(sampler,'running: false'))
   file=root/'island-shelf/ShelfStats.qml';s=file.read_text();file.unlink();file.write_text(s.replace(' id:root',' id:root\n property alias qaMenu:options',1))
   file=root/'island-shelf/gpu_stats.py';file.unlink();file.write_text('import json;print(json.dumps({"available":False,"percent":None,"devices":0}))\n')
   (root/'shell.qml').write_text('''import QtQuick

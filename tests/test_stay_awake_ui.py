@@ -34,7 +34,7 @@ ShellRoot {
  function named(item,name){if(item.objectName===name)return item;for(const child of item.children || []){const value=named(child,name);if(value)return value}return null}
  IpcHandler{target:'awakeQA'
   function state():string{return JSON.stringify({ready:ShellConfig.ready,owner:KeepAwake.ownsInhibition,enabled:KeepAwake.enabled,until:KeepAwake.until,minutes:KeepAwake.remainingMinutes,system:KeepAwake.systemInhibited,error:KeepAwake.error,idle:probe.isIdle,desktop:desktop.qaInhibited,covering:root.covering,customReady:named(tool,'awake-custom-start').enabled})}
-  function click(name:string):void{const button=named(tool,name);pointer.mouseClick(button,button.width/2,button.height/2,Qt.LeftButton)}
+  function click(name:string):void{const button=named(tool,name);if(!button.visible)throw new Error('Hidden: '+name);pointer.mouseClick(button,button.width/2,button.height/2,Qt.LeftButton)}
   function minutes(value:string):void{named(tool,'awake-custom-minutes').text=value}
   function extraOwner(on:bool):void{if(on)KeepAwake.claimOwner(root);else KeepAwake.releaseOwner(root)}
   function gaming(on:bool):void{if(on)GameMode.enable();else GameMode.disable()}
@@ -54,7 +54,7 @@ ShellRoot {
   function stop():void{KeepAwake.stop()}
  }
 }""")
-  loader=re.search(r'LazyLoader \{ active: ([^;]+); DesktopLayer \{\}',(args.source/'shell.qml').read_text())[1].replace('appRoot.interfaceShown','true')
+  loader=re.search(r'LazyLoader \{ id: bootDesktop; activeAsync: ([^;]+); DesktopLayer \{\}',(args.source/'shell.qml').read_text())[1].replace('appRoot.desktopVisible','true')
   template=(root/'shell.qml').read_text().replace('DesktopLayer{id:desktop}','LazyLoader{id:desktop;active:'+loader+';DesktopLayer{}}').replace('desktop:desktop.qaInhibited','desktop:desktop.item?.qaInhibited || false')
   (root/'shell.qml').write_text(template)
   env.update(HOME=tmp,XDG_CONFIG_HOME=tmp+'/.config',XDG_CACHE_HOME=tmp+'/.cache',XDG_DATA_HOME=tmp+'/.local/share',XDG_STATE_HOME=tmp+'/.state');env.pop('DISPLAY',None);env.pop('LD_PRELOAD',None)
@@ -82,7 +82,7 @@ ShellRoot {
      except (ValueError,subprocess.SubprocessError):pass
      time.sleep(.1)
     raise AssertionError(str(last)+'\n'+logfile.read_text()[-5000:])
-   launch();wait(lambda s:s.get('ready'));ipc('click','awake-stop');wait(lambda s:not s['enabled'] and s['idle'])
+   launch();wait(lambda s:s.get('ready') and not s['enabled'] and s['idle'])
    ipc('click','awake-indefinite');state=wait(lambda s:s['enabled'] and s['until']==0 and s['system'] and s['desktop'] and not s['idle']);assert not state['error'],state
    time.sleep(2.5);assert not json.loads(ipc('state'))['idle']
    ipc('cover','true');time.sleep(2.5);assert not json.loads(ipc('state'))['idle'],'Display inhibitor failed behind a full-screen surface'
@@ -95,7 +95,7 @@ ShellRoot {
    ipc('click','awake-custom');ipc('minutes','0');wait(lambda s:not s['customReady']);ipc('click','awake-custom-start');assert not json.loads(ipc('state'))['enabled']
    ipc('minutes','17');wait(lambda s:s['customReady']);ipc('click','awake-custom-start');wait(lambda s:s['enabled'] and s['minutes']==17 and s['system'])
    subprocess.run(['grim',str(args.output/'awake-custom.png')],env=env,check=True,timeout=15)
-   ipc('click','awake-stop');wait(lambda s:not s['enabled']);ipc('click','awake-custom')
+   ipc('click','awake-stop');wait(lambda s:not s['enabled'])
    ipc('click','awake-15');state=wait(lambda s:s['enabled'] and s['until']>0 and s['system']);deadline=state['until'];assert state['minutes']==15,state
    config=root/'.config/quickintosh/shell-config.json';end=time.monotonic()+8
    while True:
