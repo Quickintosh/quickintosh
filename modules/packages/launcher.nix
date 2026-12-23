@@ -17,7 +17,10 @@ in rec {
       qml = [ "qtgraphs" "qtquick3d" "qtquicktimeline" "qtmultimedia" "qt5compat" "qtsvg" ];
       plugins = [ "qtmultimedia" "qtimageformats" ];
     }}
-    ${fontconfig [ fonts appleEmojiFont (pkgs.nerd-fonts.symbols-only + "/share/fonts") ]}'';
+    ${fontconfig [ fonts appleEmojiFont (pkgs.nerd-fonts.symbols-only + "/share/fonts") ]}
+    # Qt 6.11's own PipeWire client keeps polling a closed socket when the sound server goes
+    # away: it filled memory and the disk with warnings. See tests/check_audio_restart.py.
+    export QT_AUDIO_BACKEND="''${QT_AUDIO_BACKEND:-pulseaudio}"'';
 
   session = ''
     # Electron loads this optional menu exporter with dlopen. Keep this

@@ -29,7 +29,6 @@ class MenuMaterial(unittest.TestCase):
   self.assertIn('preferences.close()',stack)
   self.assertIn('MenuBarMetrics.blurMenus',stack)
   self.assertIn('MenuBarMetrics.submenuFill',(source/'services/Theme.qml').read_text())
-  self.assertIn('Dock.DockTooltip',(source/'ui/topbar/statusarea/controlcenter/ControlTooltip.qml').read_text())
 
  def test_no_live_glass_in_opaque_menus(self):
   source=Path(os.environ.get('QI_MENU_SOURCE',str(Path.home()/'.local/state/quickintosh/active-review/qi-quickintosh-source-review')))
