@@ -237,37 +237,7 @@ Scope {
 
     Component.onCompleted: {
         if (ShellConfig.ready) root.refreshWallpaperList()
-        var lensScript =
-            "#!/usr/bin/env bash\n" +
-            "exec > \"$HOME/.cache/quickshell/spotlight_lens_debug.log\" 2>&1\n" +
-            "echo \"=== $(date) ===\"\n" +
-            "sleep 0.5\n" +
-            "echo \"lancement de slurp...\"\n" +
-            "geom=$(slurp)\n" +
-            "echo \"resultat slurp: [$geom]\"\n" +
-            "if [ -z \"$geom\" ]; then echo \"slurp annule ou echoue\"; exit 1; fi\n" +
-            "grim -g \"$geom\" /tmp/lens.png\n" +
-            "echo \"code retour grim: $?\"\n" +
-            "if [ ! -s /tmp/lens.png ]; then echo \"capture manquante ou vide\"; exit 1; fi\n" +
-            "echo \"upload vers uguu.se...\"\n" +
-            "response=$(curl -sS --max-time 20 -F \"files[]=@/tmp/lens.png\" https://uguu.se/upload)\n" +
-            "echo \"code retour curl: $?\"\n" +
-            "echo \"reponse upload: $response\"\n" +
-            "imageLink=$(echo \"$response\" | grep -o '\"url\"[[:space:]]*:[[:space:]]*\"[^\"]*\"' | head -1 | sed -e 's/.*\"url\"[[:space:]]*:[[:space:]]*\"//' -e 's/\"$//' -e 's#\\\\/#/#g')\n" +
-            "echo \"lien extrait: $imageLink\"\n" +
-            "if [ -z \"$imageLink\" ] || [ \"$imageLink\" = \"null\" ]; then echo \"upload echoue, abandon\"; exit 1; fi\n" +
-            "xdg-open \"https://lens.google.com/uploadbyurl?url=${imageLink}\"\n" +
-            "echo \"code retour xdg-open: $?\"\n" +
-            "rm -f /tmp/lens.png\n" +
-            "echo \"termine\"\n"
-
-
-        clipScriptWriteProc.command = ["bash", "-c",
-            "mkdir -p ~/.cache/quickshell && echo " + root.toBase64(lensScript) +
-            " | base64 -d > ~/.cache/quickshell/spotlight_lens.sh && chmod +x ~/.cache/quickshell/spotlight_lens.sh"]
-        clipScriptWriteProc.running = true
     }
-    Process { id: clipScriptWriteProc }
 
     readonly property var systemActions: [
         {title:"QuickGaming",description:I18n.tr("Game library"),icon:"game",controllerPage:"library",keywords:["gaming","game","jogos","juegos","games","quickgaming","quick gaming","modo de jogos","modo de juegos","gaming mode"]},
@@ -278,7 +248,7 @@ Scope {
         { title: I18n.tr("Screenshot écran"),     description: I18n.tr("Prefix: > | Capture totale"),           group:"capture", cmd: "sleep 0.5 && grim ~/Pictures/Screenshots/$(date +%Y%m%d_%H%M%S).png", icon: "screenshot/monitor.svg", keywords: ["screenshot", "capture", "ecran", "screen", "full"], instantClose: true },
         { title: I18n.tr("Screenshot fenêtre"),   description: I18n.tr("Prefix: > | Capture fenêtre active"),   group:"capture", cmd: "sleep 0.5 && geom=$(hyprctl activewindow -j | jq -r '\"\\(.at[0]),\\(.at[1]) \\(.size[0])x\\(.size[1])\"'); grim -g \"$geom\" ~/Pictures/Screenshots/$(date +%Y%m%d_%H%M%S).png", icon: "screenshot/monitor.svg", keywords: ["screenshot", "capture", "fenetre", "window", "active"], instantClose: true },
         { title: I18n.tr("Sélecteur de couleur"), description: I18n.tr("Prefix: > | Copier une couleur (hex)"), group:"capture", cmd: "sleep 0.5 && hyprpicker -a", icon: "color-picker", keywords: ["color", "couleur", "picker", "hex", "pipette"], instantClose: true },
-        { title: I18n.tr("Google Lens"),          description: I18n.tr("Prefix: > | Recherche visuelle"),       group:"search", cmd: "~/.cache/quickshell/spotlight_lens.sh", icon: "search.svg", keywords: ["lens", "image", "visuelle"], instantClose: true },
+        { title: I18n.tr("Google Lens"),          description: I18n.tr("Prefix: > | Recherche visuelle"),       group:"search", cmd: "sleep 0.5 && ${QUICKINTOSH_CLI:-quickintosh} ipc call capture lens", icon: "search.svg", keywords: ["lens", "image", "visuelle"], instantClose: true },
         { title: I18n.tr("Lock"),                 description: I18n.tr("Prefix: > | Verrouiller"),              group:"power", cmd: "hyprlock", icon: "lock.svg", keywords: ["lock", "verrouiller", "verrou"] },
         { title: I18n.tr("Sleep"),                description: I18n.tr("Prefix: > | Veille"),                   group:"power", cmd: "systemctl suspend", icon: "indicator.svg", keywords: ["sleep", "veille", "suspend"] },
         { title: I18n.tr("Hibernate"),            description: I18n.tr("Prefix: > | Veille prolongée"),         group:"power", cmd: "systemctl hibernate", icon: "system-suspend-hibernate", keywords: ["hibernate", "hiberner", "veille prolongee"] },
@@ -496,7 +466,7 @@ Scope {
         var script = "#!/usr/bin/env bash\n" + cmd + "\nstatus=$?\necho\nif [ $status -eq 0 ]; then echo '[terminé]'; else echo \"[erreur, code $status]\"; fi\nread -p 'Appuyez sur Entrée pour fermer'\n"
         var scriptB64 = root.toBase64(script)
         shellExecProc.command = ["bash", "-c",
-            "mkdir -p ~/.cache/quickintosh && echo " + scriptB64 + " | base64 -d > ~/.cache/quickshell/spotlight_shell_run.sh && chmod +x ~/.cache/quickshell/spotlight_shell_run.sh && " +
+            "mkdir -p ~/.cache/quickshell && echo " + scriptB64 + " | base64 -d > ~/.cache/quickshell/spotlight_shell_run.sh && chmod +x ~/.cache/quickshell/spotlight_shell_run.sh && " +
             "term=$(command -v foot || command -v kitty || command -v alacritty || command -v wezterm || command -v xterm); " +
             "\"$term\" -e ~/.cache/quickshell/spotlight_shell_run.sh"
         ]
