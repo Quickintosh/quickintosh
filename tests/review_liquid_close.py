@@ -53,6 +53,6 @@ def check(directory):
 
 if __name__ == '__main__':
     if len(sys.argv) < 2:
-        raise SystemExit('usage: check_liquid_close.py FRAME_DIRECTORY ...')
+        raise SystemExit('usage: review_liquid_close.py FRAME_DIRECTORY ...')
     for name in sys.argv[1:]:
         check(Path(name))
