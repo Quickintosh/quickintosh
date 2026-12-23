@@ -7,7 +7,6 @@ Singleton {
     id: root
 
     signal screenshotSaved(string path)
-    signal settingsRequested()
     signal failed(string glyph, string text)
     signal finished(string glyph, string text)
 

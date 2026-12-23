@@ -168,7 +168,6 @@ PanelWindow {
         if(!visitedPages[index]){const next=Object.assign({},visitedPages);next[index]=true;visitedPages=next}
         page=index;
     }
-    property var selectedHour: null
     signal dismissed()
     // Some controls retain hover state until Wayland sends a new enter event.
     // Check the actual pointer only while the panel is open.

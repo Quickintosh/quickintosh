@@ -412,19 +412,6 @@ Singleton {
         else if (action.indexOf("theme:") === 0) root.setTheme(zone, id, action.slice(6))
     }
 
-    function iconPosition(name) {
-        for (var i = 0; i < root.iconPositions.length; i++) {
-            if (root.iconPositions[i].name === name) return root.iconPositions[i]
-        }
-        return null
-    }
-
-    function setIconPosition(name, col, row) {
-        var list = root.iconPositions.filter(function(p) { return p.name !== name })
-        list.push({ name: name, col: col, row: row })
-        root.iconPositions = list
-    }
-
     function setIconPositions(entries) {
         root.iconPositions = entries
     }

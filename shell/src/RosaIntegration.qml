@@ -29,10 +29,6 @@ Scope {
     }
     onEnabledChanged: if (!enabled) closeAuxiliary()
     onLockedChanged: { if (locked) closeAuxiliary() }
-    Connections {
-        target: RosaServices.IslandBus
-        function onSettingsRequested() { root.openSettings() }
-    }
     Binding { target: RosaServices.IslandBus; property: "locked"; value: root.locked }
     LazyLoader {
         id: islandLoader
