@@ -274,7 +274,7 @@ def main():
     parser.add_argument('--band', action='store_true', help='Compare wallpaper material in the workspaces strip')
     parser.add_argument('--stage-latency', action='store_true', help='Measure all three Stage Manager entry points')
     parser.add_argument('--stress-stage', action='store_true')
-    parser.add_argument('--qs', default='qs')
+    parser.add_argument('--qs', default=os.environ.get('QUICKINTOSH_TEST_QS', 'qs'))
     parser.add_argument('--stage-count', type=int, choices=[5, 12, 30, 60])
     parser.add_argument('--stage-layout', choices=['scrolling', 'dwindle', 'master'], default='scrolling')
     args = parser.parse_args()
