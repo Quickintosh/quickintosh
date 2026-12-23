@@ -37,7 +37,7 @@ class ShellStarts(unittest.TestCase):
         finally:
             shell.terminate()
             shell.wait(20)
-        errors = re.findall(r".*(?:ReferenceError|TypeError|is not a type|unavailable|No such file).*", (OUTPUT / "shell.log").read_text())
+        errors = re.findall(r".*(?:ReferenceError|TypeError|is not a type|unavailable|No such file|no signal of the target matches).*", (OUTPUT / "shell.log").read_text())
         self.assertEqual(errors, [])
 
 

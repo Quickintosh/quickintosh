@@ -412,8 +412,8 @@ ShellRoot {
             }
 
             Connections {
-                target: appRoot
-                function onAnySubmenuOpenedChanged() {
+                target: Panels
+                function onAnyOpenedChanged() {
                     if (!topBarWindow.hideBar) return
                     if (Panels.anyOpened) {
                         _topBarHideTimer.stop()
