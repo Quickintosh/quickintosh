@@ -1,4 +1,3 @@
-IslandKey IslandKey.qml
 MediaCard MediaCard.qml
 RoundKey RoundKey.qml
 StatusLine StatusLine.qml
@@ -22,4 +21,3 @@ CallCard CallCard.qml
 RemindCard RemindCard.qml
 PlayGlyph PlayGlyph.qml
 JarvisCard JarvisCard.qml
-JarvisPickKey JarvisPickKey.qml

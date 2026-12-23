@@ -1,17 +1,4 @@
-Curtain Curtain.qml
-Dim Dim.qml
 Dock Dock.qml
-Draw Draw.qml
-FocusTrail FocusTrail.qml
-FullscreenFlash FullscreenFlash.qml
-Greeting Greeting.qml
-Lock Lock.qml
-NotificationCard NotificationCard.qml
-Notifications Notifications.qml
-Osd Osd.qml
-Polkit Polkit.qml
-Quick Quick.qml
-RecordingBadge RecordingBadge.qml
 Island Island.qml
 IslandWindow IslandWindow.qml
 IslandSources IslandSources.qml
@@ -30,11 +17,8 @@ IslandCheck IslandCheck.qml
 IslandWifi IslandWifi.qml
 IslandMeter IslandMeter.qml
 IslandSearch IslandSearch.qml
-LockFace LockFace.qml
 IslandSand IslandSand.qml
-LockView LockView.qml
 IslandCrab IslandCrab.qml
-WallPour WallPour.qml
 
 VoiceView VoiceView.qml
 VoiceAvatar VoiceAvatar.qml
