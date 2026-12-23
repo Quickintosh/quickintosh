@@ -20,8 +20,8 @@ let
 in
 with packages;
 {
-  # Expose the exact installed wrapper as a cheap, explicit source-update
-  # target without searching through environment.systemPackages.
+  # The installed packages by name, for flake.nix and nix/arch.nix.
+  system.build.quickintoshPackages = packages;
   system.build.noctaliaLegacy = noctaliaLegacyPackage;
   system.build.quickintosh = quickintoshPackage;
   system.build.quickintoshClose = quickintoshClose;

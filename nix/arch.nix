@@ -1,21 +1,22 @@
-{ desktop, inputs }:
+{ desktop, inputs, hyprland-config, workspace-scripts }:
 let
   pkgs = desktop.pkgs;
   config = desktop.config;
-  find = name: builtins.head (builtins.filter (p: p.name == name || (p.pname or "") == name) config.environment.systemPackages);
+  inherit (config.system) build;
+  packages = build.quickintoshPackages;
   runtime = pkgs.buildEnv {
     name = "quickintosh-arch-runtime";
-    paths = [ config.system.build.quickintoshGtk config.system.build.quickintoshIcons
-      (builtins.head (builtins.filter (pkg: (pkg.name or "") == "quickintosh-sf-fonts") config.fonts.packages))
-      (import ../modules/quickintosh/finder-portal/package.nix { inherit pkgs; }) (import ../modules/quickintosh/share-picker/cursor.nix { inherit pkgs; }) config.programs.hyprland.portalPackage config.system.build.appleEmoji config.system.build.quickintosh
-      config.system.build.riceShell config.system.build.quickintoshClose (find "quickintosh-finder") (find "quickintosh-finder.desktop")
-      (find "quickintosh-quicklook") (find "quickintosh-quicklook.desktop")
-      (find "quickintosh-anima") (find "quickintosh-wallpaper-benchmark") (find "quickintosh-calculator") (find "quickintosh-app-store") (find "quickintosh-activity-monitor") (find "org.quickintosh.ActivityMonitor.desktop") (find "org.quickintosh.Calculator.desktop") (find "org.quickintosh.QuickGaming.desktop")
-      (find "quickintosh-desktop-profile") (find "rice-file-manager")
-      (find "quickintosh-discord-install") config.system.build.noctaliaLegacy
-      config.system.build.eqsh pkgs.noctalia-shell
-      (builtins.head (builtins.filter (p: pkgs.lib.hasPrefix "caelestia-shell-" p.name) config.environment.systemPackages))
-      (builtins.head (builtins.filter (p: pkgs.lib.hasPrefix "caelestia-cli-" p.name) config.environment.systemPackages)) ] ++ (with pkgs; [
+    paths = [ build.quickintoshGtk build.quickintoshIcons
+      packages.sfFonts
+      (import ../modules/quickintosh/finder-portal/package.nix { inherit pkgs; }) (import ../modules/quickintosh/share-picker/cursor.nix { inherit pkgs; }) config.programs.hyprland.portalPackage build.appleEmoji build.quickintosh
+      build.riceShell build.quickintoshClose packages.finder packages.finderDesktop
+      packages.quickLookOpener packages.quickLookDesktop
+      packages.quickintoshAnima packages.wallpaperBenchmark packages.calculatorLauncher packages.appStore packages.activityMonitor packages.activityMonitorDesktop packages.calculatorDesktop packages.quickGamingDesktop
+      packages.desktopProfile packages.riceFileManager
+      build.quickintoshDiscordInstall build.noctaliaLegacy
+      build.eqsh pkgs.noctalia-shell
+      packages.caelestiaPackage
+      packages.caelestiaCli ] ++ (with pkgs; [
         unzip aria2 yt-dlp ffmpeg zenity wlr-randr hyprshot swappy imagemagick tesseract zbar translate-shell
         espeak-ng pulseaudio kdePackages.breeze-icons xdg-user-dirs shared-mime-info
         bash jq bc python3 libnotify xdg-utils rclone wf-recorder which coreutils findutils gnugrep gawk gnused curl procps
@@ -30,13 +31,13 @@ let
     # The Finder wrapper itself uses its private patched Nautilus dependency.
     postBuild = ''
       rm $out/bin/nautilus
-      ln -s ${(find "quickintosh-finder")}/bin/quickintosh-finder $out/bin/nautilus
+      ln -s ${packages.finder}/bin/quickintosh-finder $out/bin/nautilus
       service=$out/share/dbus-1/services/org.gnome.Nautilus.service
       rm "$service"
       cat > "$service" <<EOF
 [D-BUS Service]
 Name=org.gnome.Nautilus
-Exec=${(find "quickintosh-finder")}/bin/quickintosh-finder --gapplication-service
+Exec=${packages.finder}/bin/quickintosh-finder --gapplication-service
 EOF
     '';
     ignoreCollisions = true;
@@ -45,13 +46,13 @@ EOF
 in pkgs.runCommand "quickintosh-arch-bundle" {} ''
   mkdir -p $out/config $out/arch
   ln -s ${runtime} $out/runtime
-  ln -s ${config.system.build.quickintoshSource} $out/shell
-  ln -s ${config.system.build.quickintoshGeometry} $out/geometry
-  ln -s ${config.system.build.quickintoshFinderTheme} $out/finder-theme
-  ln -s ${config.system.build.quickintoshGlass} $out/glass
-  ln -s ${config.system.build.quickintoshWindowFrames} $out/window-frames
-  cp -r ${find "hyprland-config"} $out/hypr
-  cp -r ${find "infinite-desktop-scripts"} $out/scripts
+  ln -s ${build.quickintoshSource} $out/shell
+  ln -s ${build.quickintoshGeometry} $out/geometry
+  ln -s ${build.quickintoshFinderTheme} $out/finder-theme
+  ln -s ${build.quickintoshGlass} $out/glass
+  ln -s ${build.quickintoshWindowFrames} $out/window-frames
+  cp -r ${hyprland-config} $out/hypr
+  cp -r ${workspace-scripts} $out/scripts
   test -f $out/hypr/hyprland.lua
   for helper in special-toggle.sh toggle-special-left.sh toggle-special-right.sh toggle-special-public.sh toggle-special-scratchpad.sh toggle-stream-hide.sh canvas-zoom-reset.sh infinite-desktop-scroll-sidemove.sh; do
     test -x "$out/scripts/$helper" || { echo "Missing workspace helper: $helper" >&2; exit 1; }

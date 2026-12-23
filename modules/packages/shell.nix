@@ -1,8 +1,8 @@
 # The quickintosh command, and the package that installs it with its applications.
 {
-  pkgs, lib, launcher, quickintoshQs, quickintoshRoot, quickintoshGeometry,
-  quickintoshWindowFrames, quickintoshWindowGlass, quickLookPython, activityMonitorPython, gamingTV,
-  gamingStream, rosaIslandd, rosaTools, intelligenceEnvironment, desktopProfile, finder, finderDesktop, quickLookOpener,
+  pkgs, lib, launcher, quickintoshQs, quickintoshRoot, quickintoshGeometry, quickintoshWindowFrames,
+  quickintoshWindowGlass, quickLookPython, activityMonitorPython, gamingTV, gamingStream, rosaIslandd,
+  rosaTools, intelligenceEnvironment, desktopProfile, finder, finderDesktop, quickLookOpener,
   quickLookDesktop, appStore, quickintoshCloud, activityMonitor, activityMonitorDesktop, calculatorLauncher,
   calculatorDesktop, quickGamingDesktop, wallpaperBenchmark, quickintoshAnima, shelfJobRunner, shelfMcp,
   intelligence, musicRecognition, ...

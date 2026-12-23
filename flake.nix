@@ -24,6 +24,9 @@
         system.stateVersion = "26.05";
       } ];
     };
+    desktop = demo.config.system.build.quickintoshPackages;
+    # modules/hyprland.nix only installs its two packages, so they are found by name.
+    installed = name: builtins.head (builtins.filter (p: p.name == name) demo.config.environment.systemPackages);
     gamingTests = import ./nix/gaming-tests.nix {
       pkgs = demo.pkgs;
       inherit (demo.config.system.build) quickintoshControllers quickintoshGamingPython quickintoshGamingStream quickintoshSource;
@@ -52,17 +55,11 @@
       geometry-plugin = demo.config.system.build.quickintoshGeometry;
       window-frames-plugin = demo.config.system.build.quickintoshWindowFrames;
       finder-theme = demo.config.system.build.quickintoshFinderTheme;
-      arch-finder = builtins.head (builtins.filter
-        (p: p.name == "quickintosh-finder" || (p.pname or "") == "quickintosh-finder")
-        demo.config.environment.systemPackages);
-      app-store = builtins.head (builtins.filter
-        (p: p.name == "quickintosh-app-store") demo.config.environment.systemPackages);
-      anima = builtins.head (builtins.filter
-        (p: (p.pname or "") == "quickintosh-anima") demo.config.environment.systemPackages);
-      workspace-scripts = builtins.head (builtins.filter
-        (p: p.name == "infinite-desktop-scripts") demo.config.environment.systemPackages);
-      hyprland-config = builtins.head (builtins.filter
-        (p: p.name == "hyprland-config") demo.config.environment.systemPackages);
+      anima = desktop.quickintoshAnima;
+      arch-finder = desktop.finder;
+      app-store = desktop.appStore;
+      hyprland-config = installed "hyprland-config";
+      workspace-scripts = installed "infinite-desktop-scripts";
       rice-shell = demo.config.system.build.riceShell;
       hyprland = demo.config.programs.hyprland.package;
       discord-client = demo.pkgs.discord;
@@ -73,7 +70,7 @@
         withX11 = false; withI3 = false;
       }).unwrapped;
       arch-mesa = import ./nix/gpu { pkgs = nixpkgs.legacyPackages.${system}; mesa = inputs.nixgl.packages.${system}.nixGLIntel; };
-      arch = import ./nix/arch.nix { desktop = demo; inherit inputs; };
+      arch = import ./nix/arch.nix { desktop = demo; inherit inputs; inherit (self.packages.${system}) hyprland-config workspace-scripts; };
       installer-setup = import ./installer/setup.nix { desktop = demo; inherit inputs; };
     };
     # A private compositor and software rendering for tests/test_wallpaper_engine_demand.py.

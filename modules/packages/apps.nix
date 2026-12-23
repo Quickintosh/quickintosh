@@ -1,7 +1,7 @@
 # Applications and commands that run beside the shell.
 {
-  pkgs, launcher, shellFiles, tahoeGtk, iconMaterialPython, activityMonitorPython,
-  quickintoshQs, quickintoshAnima, quickintoshRoot, quickintoshShellPackage, ...
+  pkgs, launcher, shellFiles, tahoeGtk, iconMaterialPython, activityMonitorPython, quickintoshQs,
+  quickintoshAnima, quickintoshRoot, quickintoshShellPackage, ...
 }:
 rec {
   controllerPhotos = pkgs.writeShellApplication {

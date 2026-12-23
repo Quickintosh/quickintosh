@@ -32,6 +32,7 @@ in {
       };
       path = [ pkgs.nodejs pkgs.asar ];
     };
+    system.build.quickintoshDiscordInstall = installer;
     environment.systemPackages = [ installer ] ++ lib.optionals config.quickintosh.discord.enable
       (map (name: clients.${name}.override { withEquicord = true; equicord = companion; }) config.quickintosh.discord.clients);
   };
