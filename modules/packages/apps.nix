@@ -1,7 +1,7 @@
 # Applications and commands that run beside the shell.
 {
-  pkgs, lib, shellFiles, fonts, appleEmojiFont, tahoeGtk, iconMaterialPython, activityMonitorPython,
-  quickintoshQs, quickintoshRendering, quickintoshAnima, quickintoshRoot, quickintoshShellPackage, ...
+  pkgs, launcher, shellFiles, tahoeGtk, iconMaterialPython, activityMonitorPython,
+  quickintoshQs, quickintoshAnima, quickintoshRoot, quickintoshShellPackage, ...
 }:
 rec {
   controllerPhotos = pkgs.writeShellApplication {
@@ -31,19 +31,10 @@ rec {
       else
         if qs -p ${quickintoshRoot}/calculator.qml ipc call calculator command "$1" 2>/dev/null; then exit 0; fi
       fi
-      export QML_IMPORT_PATH="${quickintoshRendering}/lib/qt-6/qml:${lib.makeSearchPath "lib/qt-6/qml" (with pkgs.qt6; [ qtgraphs qtquick3d qtquicktimeline qtmultimedia qt5compat qtsvg ])}:''${QML_IMPORT_PATH:-}"
-      export QT_PLUGIN_PATH="${lib.makeSearchPath "lib/qt-6/plugins" (with pkgs.qt6; [ qtmultimedia qtimageformats ])}:''${QT_PLUGIN_PATH:-}"
-      export FONTCONFIG_FILE=${pkgs.makeFontsConf { fontDirectories = [ fonts appleEmojiFont (pkgs.nerd-fonts.symbols-only + "/share/fonts") ]; }}
-      QT_SCALE_FACTOR="$(${pkgs.python3}/bin/python3 ${../quickintosh/interface-scale.py})"
-      export QT_SCALE_FACTOR
-      # Electron loads this optional menu exporter with dlopen. Keep this
-      # directory restricted to libdbusmenu; never inject a full runtime here.
-      export LD_LIBRARY_PATH="${lib.makeLibraryPath [ pkgs.libdbusmenu ]}:''${LD_LIBRARY_PATH:-}"
-      export XDG_SESSION_TYPE=wayland
-      export XDG_CURRENT_DESKTOP=Hyprland
-      export XDG_SESSION_DESKTOP=Hyprland
-      QUICKINTOSH_RENDERER="$(${pkgs.python3}/bin/python3 ${../quickintosh/rendering/launcher-env.py})"
-      case "$QUICKINTOSH_RENDERER" in threaded|basic) export QSG_RENDER_LOOP="$QUICKINTOSH_RENDERER" ;; esac
+      ${launcher.shellQt}
+      ${launcher.scale}
+      ${launcher.session}
+      ${launcher.renderLoop { inherited = false; }}
       export QUICKINTOSH_CALCULATOR_ACTION="''${1:-}"
       exec qs -p ${quickintoshRoot}/calculator.qml --no-duplicate
     '';
@@ -63,8 +54,7 @@ rec {
     name = "quickintosh-wallpaper-benchmark";
     runtimeInputs = [ quickintoshQs pkgs.ffmpeg pkgs.hyprland ];
     text = ''
-      export QML_IMPORT_PATH="${quickintoshRendering}/lib/qt-6/qml:${lib.makeSearchPath "lib/qt-6/qml" (with pkgs.qt6; [ qtmultimedia qt5compat ])}:''${QML_IMPORT_PATH:-}"
-      export QT_PLUGIN_PATH="${lib.makeSearchPath "lib/qt-6/plugins" (with pkgs.qt6; [ qtmultimedia ])}:''${QT_PLUGIN_PATH:-}"
+      ${launcher.qt { qml = [ "qtmultimedia" "qt5compat" ]; plugins = [ "qtmultimedia" ]; }}
       exec ${pkgs.python3}/bin/python3 ${../quickintosh/live-backdrop/benchmark.py} --qs ${quickintoshQs}/bin/qs --qt-root ${quickintoshRoot} --daemon ${quickintoshAnima}/bin/quickintosh-animad --cli ${quickintoshAnima}/bin/quickintosh-anima "$@"
     '';
   };

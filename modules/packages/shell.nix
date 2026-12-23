@@ -1,9 +1,8 @@
 # The quickintosh command, and the package that installs it with its applications.
 {
-  pkgs, lib, fonts, appleEmojiFont, quickintoshQs, quickintoshRendering, quickintoshRoot, quickintoshGeometry,
+  pkgs, lib, launcher, quickintoshQs, quickintoshRoot, quickintoshGeometry,
   quickintoshWindowFrames, quickintoshWindowGlass, quickLookPython, activityMonitorPython, gamingTV,
-  gamingStream, rosaIslandd, rosaTools, intelligenceTunnelRuntime, intelligenceAgentBrowser,
-  intelligenceWebRuntime, intelligencePopup, desktopProfile, finder, finderDesktop, quickLookOpener,
+  gamingStream, rosaIslandd, rosaTools, intelligenceEnvironment, desktopProfile, finder, finderDesktop, quickLookOpener,
   quickLookDesktop, appStore, quickintoshCloud, activityMonitor, activityMonitorDesktop, calculatorLauncher,
   calculatorDesktop, quickGamingDesktop, wallpaperBenchmark, quickintoshAnima, shelfJobRunner, shelfMcp,
   intelligence, musicRecognition, ...
@@ -32,20 +31,7 @@ rec {
       pkgs.util-linux pkgs.findutils pkgs.gnugrep pkgs.gawk pkgs.gnused ];
     text = ''
       export QUICKINTOSH_CLI="''${QUICKINTOSH_CLI:-quickintosh}"
-      export QTWEBENGINEPROCESS_PATH=${pkgs.qt6.qtwebengine}/libexec/QtWebEngineProcess
-      export QUICKINTOSH_INTELLIGENCE_NODE=${pkgs.nodejs_24}/bin/node
-      export QUICKINTOSH_INTELLIGENCE_PYTHON=${activityMonitorPython}/bin/python3
-      export QUICKINTOSH_TUNNEL_CLIENT=${intelligenceTunnelRuntime}/bin/tunnel-client
-      export QUICKINTOSH_WEB_TUNNEL=${intelligenceWebRuntime}/bin/quickintosh-web-tunnel
-      export QUICKINTOSH_WEB_CATALOG=${intelligenceWebRuntime}/bin/quickintosh-web-catalog
-      export QUICKINTOSH_WEB_RUNTIME=${intelligenceWebRuntime}/bin/quickintosh-web-runtime
-      export QUICKINTOSH_AGENT_CHROMIUM=${intelligenceAgentBrowser}
-      export QUICKINTOSH_PRIVATE_COMPOSITOR=${pkgs.sway-unwrapped}/bin/sway
-      export QUICKINTOSH_DOTOOL=${pkgs.dotool}/bin/dotool
-      export QUICKINTOSH_CODEX=${pkgs.codex}/bin/codex
-      export QUICKINTOSH_INTELIGENCE_POPUP=${intelligencePopup}/lib/libquickintosh-inteligence-popup.so
-      export QUICKINTOSH_INTELIGENCE_QML_IMPORTS="${lib.makeSearchPath "lib/qt-6/qml" (with pkgs.qt6; [ qtwebengine qtwebchannel ])}"
-      export QT_PLUGIN_PATH="${pkgs.kdePackages.layer-shell-qt}/lib/qt-6/plugins:''${QT_PLUGIN_PATH:-}"
+      ${intelligenceEnvironment}
       export QUICKINTOSH_BOOT_QS=${quickintoshQs}/bin/qs
       if [ "''${1:-}" = boot-screen ]; then
         # Only the first splash owns the overlay layer. Claim it atomically.
@@ -133,9 +119,7 @@ rec {
         ${pkgs.python3}/bin/python3 ${../../arch/wallpapers.py} ${quickintoshRoot}/assets || true
       fi
       export QUICKINTOSH_WHISPER_MODEL="${whisperModel}"
-      export QML_IMPORT_PATH="${quickintoshRendering}/lib/qt-6/qml:${lib.makeSearchPath "lib/qt-6/qml" (with pkgs.qt6; [ qtgraphs qtquick3d qtquicktimeline qtmultimedia qt5compat qtsvg ])}:''${QML_IMPORT_PATH:-}"
-      export QT_PLUGIN_PATH="${lib.makeSearchPath "lib/qt-6/plugins" (with pkgs.qt6; [ qtmultimedia qtimageformats ])}:''${QT_PLUGIN_PATH:-}"
-      export FONTCONFIG_FILE=${pkgs.makeFontsConf { fontDirectories = [ fonts appleEmojiFont (pkgs.nerd-fonts.symbols-only + "/share/fonts") ]; }}
+      ${launcher.shellQt}
       export GI_TYPELIB_PATH="${pkgs.glib.out}/lib/girepository-1.0:''${GI_TYPELIB_PATH:-}"
       export GIO_EXTRA_MODULES="${pkgs.gvfs}/lib/gio/modules:''${GIO_EXTRA_MODULES:-}"
       export XDG_DATA_DIRS="${quickintoshRoot}/share:''${XDG_DATA_DIRS:-/run/current-system/sw/share}"
@@ -153,17 +137,9 @@ rec {
         ${pkgs.python3}/bin/python3 ${../quickintosh/compositor/load-plugin.py} quickintosh-quicklook-order ${quickintoshGeometry}/lib/quickintosh-quicklook-order.so
       ''}
 
-      # Electron loads this optional menu exporter with dlopen. Keep this
-      # directory restricted to libdbusmenu; never inject a full runtime here.
-      export LD_LIBRARY_PATH="${lib.makeLibraryPath [ pkgs.libdbusmenu ]}:''${LD_LIBRARY_PATH:-}"
-      export XDG_SESSION_TYPE=wayland
-      export XDG_CURRENT_DESKTOP=Hyprland
-      export XDG_SESSION_DESKTOP=Hyprland
-      QUICKINTOSH_RENDERER="$(${pkgs.python3}/bin/python3 ${../quickintosh/rendering/launcher-env.py})"
-      export QUICKINTOSH_RENDERER
-      case "$QUICKINTOSH_RENDERER" in threaded|basic) export QSG_RENDER_LOOP="$QUICKINTOSH_RENDERER" ;; esac
-      QT_SCALE_FACTOR="$(${pkgs.python3}/bin/python3 ${../quickintosh/interface-scale.py})"
-      export QT_SCALE_FACTOR
+      ${launcher.session}
+      ${launcher.renderLoop { inherited = true; }}
+      ${launcher.scale}
       exec ${quickintoshQs}/bin/qs -p ${quickintoshRoot} "$@"
     '';
   }).overrideAttrs { version = quickintoshRoot.version; };

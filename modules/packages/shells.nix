@@ -1,6 +1,6 @@
 # The other desktop shells, the command that switches between them and their first settings.
 {
-  pkgs, lib, home, caelestia-shell, noctalia-legacy-src, eqsh-src, quickintoshQs, quickintoshRoot,
+  pkgs, lib, launcher, home, caelestia-shell, noctalia-legacy-src, eqsh-src, quickintoshQs, quickintoshRoot,
   quickintoshShellPackage, desktopProfile, ...
 }:
 rec {
@@ -52,9 +52,8 @@ rec {
       pkgs.hyprland pkgs.curl pkgs.jq pkgs.glib pkgs.xdg-utils pkgs.which pkgs.procps ];
     text = ''
       python3 ${../eqsh/bootstrap.py}
-      export QML_IMPORT_PATH="${lib.makeSearchPath "lib/qt-6/qml" (with pkgs.qt6; [ qtmultimedia qt5compat qtsvg ])}:''${QML_IMPORT_PATH:-}"
-      export QT_PLUGIN_PATH="${lib.makeSearchPath "lib/qt-6/plugins" (with pkgs.qt6; [ qtmultimedia qtimageformats ])}:''${QT_PLUGIN_PATH:-}"
-      export FONTCONFIG_FILE=${pkgs.makeFontsConf { fontDirectories = [ (eqsh-src + "/eqsh/media/fonts") ]; }}
+      ${launcher.qt { rendering = false; qml = [ "qtmultimedia" "qt5compat" "qtsvg" ]; plugins = [ "qtmultimedia" "qtimageformats" ]; }}
+      ${launcher.fontconfig [ (eqsh-src + "/eqsh/media/fonts") ]}
       exec ${quickintoshQs}/bin/qs -p ${eqshRoot} "$@"
     '';
   }).overrideAttrs { version = eqshRoot.version; };

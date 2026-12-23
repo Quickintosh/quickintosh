@@ -9,8 +9,9 @@ let
     root = folder;
     fileset = lib.fileset.unions (map (lib.path.append folder) files);
   };
+  launcher = load ./launcher.nix;
   load = file: import file (packages // {
-    inherit pkgs lib home iconThemes fonts shellFiles caelestia-shell noctalia-legacy-src rosa-src eqsh-src;
+    inherit pkgs lib launcher home iconThemes fonts shellFiles caelestia-shell noctalia-legacy-src rosa-src eqsh-src;
   });
   # The names are spelled out so that the files can use each other's packages.
   packages = {
@@ -50,8 +51,7 @@ let
       controllerPhotos shelfJobRunner shelfMcp calculatorLauncher calculatorDesktop wallpaperBenchmark
       quickGamingDesktop activityMonitor activityMonitorDesktop quickintoshCloud quickintoshClose;
     inherit (load ./intelligence.nix)
-      intelligenceTunnelRuntime intelligenceAgentBrowser intelligenceWebRuntime intelligencePopup intelligence
-      musicRecognition;
+      intelligenceEnvironment intelligence musicRecognition;
     inherit (load ./shells.nix)
       caelestiaPackage caelestiaCli noctaliaLegacyBase noctaliaLegacyPackage eqshPackage shellManifest riceShell
       riceManager shellDefaults cliDefaults;
