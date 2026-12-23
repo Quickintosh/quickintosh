@@ -101,12 +101,19 @@ ShellRoot {
    state=json.loads(ipc('state'));assert state['break'] and not state['break']['bad'],state
    assert state['geometry']['navBottom']<=state['geometry']['windowHeight']+.5,state
    subprocess.run(['grim',str(args.output/(name+'.png'))],env=env,check=True,timeout=15);records.append(dict(name=name,state=state))
+  def settled():
+   # A click while the panel still travels between two page sizes is lost.
+   before=None
+   while True:
+    now=wait(lambda s:s['geometry'])['geometry']
+    if now==before:return
+    before=now;time.sleep(.3)
   try:
    launch();state=wait(lambda s:s.get('ready') and s.get('catalog'))
    for values in state['enums']:assert len(values)==len(set(values)) and 'breather' in values,values
    assert next(x for x in state['catalog'] if x['key']=='sales')['label']=='Sales';assert any(x['key']=='breather' for x in state['catalog'])
    time.sleep(.5);ipc('prepare');wait(lambda s:s['slots']==['notes','calendar','focus','none'])
-   ipc('edit');wait(lambda s:s['editing']);ipc('choose');state=wait(lambda s:s['slots'][3]=='breather' and s['break'] is not None)
+   ipc('edit');wait(lambda s:s['editing']);settled();ipc('choose');state=wait(lambda s:s['slots'][3]=='breather' and s['break'] is not None)
    assert state['break']['compact'],state;capture('home-added',state)
    before=state['slots'];reorder(3,0);state=wait(lambda s:s['slots'][0]=='breather' and s['slots'][3]==before[0]);capture('home-reordered',state)
    reorder(0,3);wait(lambda s:s['slots'][3]=='breather');reorder(3,0);state=wait(lambda s:s['slots'][0]=='breather')
@@ -118,7 +125,7 @@ ShellRoot {
    ipc('resize','0');state=wait(lambda s:s['weights'][0]>1);assert state['weights'][0]<=3;capture('home-resized',state)
    ipc('click','home-done');state=wait(lambda s:not s['editing'] and s['break'] is not None);capture('home-pinned',state)
    saved_slots=state['slots'];saved_weights=state['weights']
-   ipc('edit');wait(lambda s:s['editing']);ipc('choose');wait(lambda s:'breather' not in s['slots']);ipc('click','home-cancel');state=wait(lambda s:not s['editing'] and s['slots']==saved_slots);assert state['weights']==saved_weights,state
+   ipc('edit');wait(lambda s:s['editing']);settled();ipc('choose');wait(lambda s:'breather' not in s['slots']);ipc('click','home-cancel');state=wait(lambda s:not s['editing'] and s['slots']==saved_slots);assert state['weights']==saved_weights,state
    ipc('layoutCase','true');state=wait(lambda s:s['break'] and s['break']['width']<220);capture('home-narrow-cards',state)
    state=json.loads(ipc('state'));assert state['home']['contentWidth']==state['home']['width'] and state['home']['slotRight']<=state['home']['width']+.5,state
    assert state['home']['notes']['textWidth']<=state['home']['notes']['width']+.5,state
@@ -127,13 +134,6 @@ ShellRoot {
    ipc('click','break-compact-action');state=wait(lambda s:s['report'].get('pending')=='eyes');assert state['break']['actionEnabled'] is False,state
    ipc('click','break-compact-details');state=wait(lambda s:s['page']==13 and s['break'] and not s['break']['compact']);capture('detail-monday-countdown',state)
    ipc('click','break-settings');state=wait(lambda s:s['break']['configuring']);capture('detail-settings',state)
-   def settled():
-    # A click while the panel still travels between two page sizes is lost.
-    before=None
-    while True:
-     now=wait(lambda s:s['geometry'])['geometry']
-     if now==before:return
-     before=now;time.sleep(.3)
    ipc('advance','20');wait(lambda s:s['report'].get('eyeSeconds')==0);ipc('home');wait(lambda s:s['page']==0 and s['break'] and s['break']['compact'] and s['break']['actionEnabled']);settled()
    ipc('click','break-compact-action');wait(lambda s:s['report'].get('counts',{}).get('eyes')==1)
    ipc('click','break-compact-pause');wait(lambda s:s['report'].get('pausedUntil',0)>0);time.sleep(.4);ipc('click','break-compact-pause');wait(lambda s:s['report'].get('pausedUntil')==0)
