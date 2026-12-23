@@ -8,3 +8,8 @@ ControlActions ControlActions.qml
 
 ExpandingPanel ExpandingPanel.qml
 PanelBack PanelBack.qml
+PlayerPanel PlayerPanel.qml
+TimerControls TimerControls.qml
+AlarmControls AlarmControls.qml
+StopwatchControls StopwatchControls.qml
+ClockButton ClockButton.qml

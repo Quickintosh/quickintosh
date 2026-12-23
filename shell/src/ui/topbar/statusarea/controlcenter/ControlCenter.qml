@@ -137,48 +137,6 @@ Scope {
     readonly property string musicArtist: MprisState.trackArtist
     readonly property bool musicPlaying: MprisState.isPlaying
     readonly property string musicArt: !MprisState.hasPlayer ? '' : MprisState.applicationArtUrl || IconResolver.forApp(MprisState.playerApplication) || IconResolver.byName(MprisState.activePlayer.desktopEntry || MprisState.activePlayer.identity.toLowerCase())
-    property real   musicPosition: 0
-    property real   musicLength:   0
-
-    function formatTime(s) {
-        var t = Math.max(0, Math.floor(s))
-        var m = Math.floor(t/60)
-        var sec = t%60
-        return m + ":" + (sec < 10 ? "0" : "") + sec
-    }
-
-
-
-
-
-
-
-
-
-    Process {
-        id: _pPosition
-        command: ["sh", "-c", "playerctl position 2>/dev/null || echo 0"]
-        stdout: StdioCollector { onStreamFinished: root.musicPosition = parseFloat(text.trim()) || 0 }
-    }
-    Process {
-        id: _pLength
-        command: ["sh", "-c", "playerctl metadata mpris:length 2>/dev/null || echo 0"]
-        stdout: StdioCollector { onStreamFinished: root.musicLength = (parseFloat(text.trim()) || 0) / 1000000 }
-    }
-    Process { id: _pSeek; command: [] }
-
-
-
-    Timer {
-        interval: 1000
-        running: root.playerExpanded
-        repeat: true
-        triggeredOnStart: true
-        onTriggered: {
-            _pPosition.running = true
-            _pLength.running   = true
-        }
-    }
 
     PwObjectTracker { objects: [Pipewire.defaultAudioSink] }
 
@@ -712,65 +670,6 @@ function padActivate() { ControlCatalog.remove(boxbutton.widgetId) }
                         color: boxbutton.forceTransparentRim ? "transparent" : root.glassColor
                     }
 
-                    component CFFlatSlider: Item {
-                        id: flatSlider
-
-function padStep(dx){moved(Math.max(0,Math.min(1,value+dx*.05)))}
-                        height: 16
-                        property real value: 0
-                        property real trackHeight: 4
-                        property color fillColor: "#fff"
-                        property color trackColor: Qt.rgba(1,1,1,0.25)
-                        signal moved(real value)
-
-                        property bool _active: _fsArea.pressed
-
-                        Rectangle {
-                            anchors.left: parent.left
-                            anchors.right: parent.right
-                            anchors.verticalCenter: parent.verticalCenter
-                            height: flatSlider.trackHeight
-                            radius: height/2
-                            color: flatSlider.trackColor
-                        }
-                        Rectangle {
-                            anchors.left: parent.left
-                            anchors.verticalCenter: parent.verticalCenter
-                            width: Math.max(flatSlider.trackHeight, flatSlider.value * parent.width)
-                            height: flatSlider.trackHeight
-                            radius: height/2
-                            color: flatSlider.fillColor
-                        }
-                        Rectangle {
-                            id: _fsThumb
-                            width: 12
-                            height: 12
-                            radius: 6
-                            color: Theme.ink(parent, false)
-                            visible: flatSlider._active
-                            anchors.verticalCenter: parent.verticalCenter
-                            x: Math.min(Math.max(flatSlider.value * parent.width - width/2, 0), parent.width - width)
-                        }
-                        MouseArea {
-                            id: _fsArea
-                            anchors.fill: parent
-                            anchors.topMargin: -8
-                            anchors.bottomMargin: -8
-                            onPressed: function(e) {
-                                var v = Math.min(Math.max(e.x / width, 0), 1)
-                                flatSlider.value = v
-                                flatSlider.moved(v)
-                            }
-                            onPositionChanged: function(e) {
-                                if (pressed) {
-                                    var v = Math.min(Math.max(e.x / width, 0), 1)
-                                    flatSlider.value = v
-                                    flatSlider.moved(v)
-                                }
-                            }
-                        }
-                    }
-
                     Repeater{
                         model:ScriptModel{values:ControlCatalog.items.filter(item=>String(item.type || item.id || '').startsWith('extra_'));objectProp:'uid'}
                         delegate:BoxButton{
@@ -1172,7 +1071,7 @@ function padActivate() { ccActions.openPhone() }
                                 xPos: root.packedX(musicWidget.widgetId)
                                 yPos: root.packedY(musicWidget.widgetId)
                                 width: playerPanel.opened ? root.gridImplicitWidth : root.box*2+root.boxMargin
-                                height: playerPanel.opened ? expCol.implicitHeight + 32 : root.box*2+root.boxMargin
+                                height: playerPanel.opened ? player.implicitHeight : root.box*2+root.boxMargin
                                 radius: playerPanel.opened ? 24 : 32
                                 hoverFx: false
                                 overwriteY: playerPanel.opened
@@ -1196,11 +1095,7 @@ function padActivate() { ccActions.openPhone() }
                                     MouseArea {
                                         anchors.fill: parent
                                         onClicked: padActivate()
-function padActivate() {
-                                            root.playerExpanded = true
-                                            _pPosition.running = true
-                                            _pLength.running   = true
-                                        }
+function padActivate() { root.playerExpanded = true }
                                     }
 
                                     Image {
@@ -1284,227 +1179,16 @@ function padActivate() {
                                         NumberAnimation { duration: ShellMotion.fade(); easing.type: Easing.BezierSpline; easing.bezierCurve: ShellMotion.effectsCurve }
                                     }
 
-                                    MouseArea {
+                                    PlayerPanel {
+                                        id: player
                                         anchors.fill: parent
-                                        preventStealing: true
-                                        propagateComposedEvents: false
-                                        onPressed: function(e) { e.accepted = true }
-                                        onClicked: function(e) {
-                                            e.accepted = true
+                                        opened: root.playerExpanded
+                                        art: root.musicArt
+                                        title: root.musicTitle
+                                        onCloseRequested: root.playerExpanded = false
+                                        onOutputsRequested: {
                                             root.playerExpanded = false
-                                        }
-                                    }
-
-                                    Column {
-                                        id: expCol
-                                        anchors.top: parent.top
-                                        anchors.left: parent.left
-                                        anchors.right: parent.right
-                                        anchors.margins: 16
-                                        spacing: 14
-
-                                        CFClippingRect {
-                                            id: expArt
-                                            width: parent.width
-                                            height: width
-                                            radius: 20
-                                            color: Qt.rgba(1,1,1,0.18)
-
-                                            Image {
-                                                anchors.fill: parent
-                                                source: root.musicArt
-                                                fillMode: Image.PreserveAspectCrop
-                                                visible: root.musicArt !== ""
-                                            }
-                                            CFText {
-                                                anchors.centerIn: parent
-                                                text: I18n.tr("♪")
-                                                font.pixelSize: 44
-                                                gray: true
-                                                visible: root.musicArt === ""
-                                            }
-                                        }
-
-                                        Column {
-                                            width: parent.width
-                                            spacing: 2
-                                            CFText {
-                                                width: parent.width
-                                                text: root.musicTitle
-                                                font.pixelSize: 16
-                                                font.weight: Font.Bold
-                                                elide: Text.ElideRight
-                                            }
-                                            CFText {
-                                                width: parent.width
-                                                text: root.musicArtist
-                                                font.pixelSize: 12
-                                                gray: true
-                                                elide: Text.ElideRight
-                                            }
-                                        }
-
-                                        Column {
-                                            width: parent.width
-                                            spacing: 4
-
-                                            CFFlatSlider {
-                                                id: expSlider
-                                                width: parent.width
-                                                value: root.musicLength > 0 ? root.musicPosition / root.musicLength : 0
-                                                onMoved: function(value) {
-                                                    if (root.musicLength > 0) {
-                                                        var secs = value * root.musicLength
-                                                        root.musicPosition = secs
-                                                        _pSeek.command = ["sh", "-c", "playerctl position " + secs.toFixed(1)]
-                                                        _pSeek.running = true
-                                                    }
-                                                }
-                                            }
-
-                                            Item {
-                                                width: parent.width
-                                                height: 14
-                                                CFText {
-                                                    anchors.left: parent.left
-                                                    text: root.formatTime(root.musicPosition)
-                                                    font.pixelSize: 10
-                                                    gray: true
-                                                }
-                                                CFText {
-                                                    anchors.right: parent.right
-                                                    text: root.formatTime(root.musicLength)
-                                                    font.pixelSize: 10
-                                                    gray: true
-                                                }
-                                            }
-                                        }
-
-                                        Item {
-                                            width: parent.width
-                                            height: 44
-
-                                            Row {
-                                                anchors.centerIn: parent
-                                                spacing: 42
-                                                CFVI {
-                                    color:"#fff"
-                                                    anchors.verticalCenter: parent.verticalCenter
-                                                    width: 30
-                                                    height: 26
-                                                    icon: "music/backward.svg"
-                                                    MouseArea {
-                                                        anchors.fill: parent
-                                                        anchors.margins: -10
-                                                        onClicked: padActivate()
-function padActivate() {
-                                                            MprisState.previous()
-                                                        }
-                                                    }
-                                                }
-                                                CFVI {
-                                    color:"#fff"
-                                                    anchors.verticalCenter: parent.verticalCenter
-                                                    width: 40
-                                                    height: 40
-                                                    icon: root.musicPlaying ? "music/pause.svg" : "music/play.svg"
-                                                    MouseArea {
-                                                        anchors.fill: parent
-                                                        anchors.margins: -10
-                                                        onClicked: padActivate()
-function padActivate() {
-                                                            MprisState.togglePlaying()
-                                                        }
-                                                    }
-                                                }
-                                                CFVI {
-                                    color:"#fff"
-                                                    anchors.verticalCenter: parent.verticalCenter
-                                                    width: 30
-                                                    height: 26
-                                                    icon: "music/forward.svg"
-                                                    MouseArea {
-                                                        anchors.fill: parent
-                                                        anchors.margins: -10
-                                                        onClicked: padActivate()
-function padActivate() {
-                                                            MprisState.next()
-                                                        }
-                                                    }
-                                                }
-                                            }
-                                        }
-
-                                        Item {
-                                            width: parent.width
-                                            height: 24
-
-                                            SoundLevelIcon {
-                                    anchors.left: parent.left
-                                                anchors.verticalCenter: parent.verticalCenter
-                                                quiet:true
-                                                size: 12
-                                            }
-                                            CFFlatSlider {
-                                                anchors.left: parent.left
-                                                anchors.right: parent.right
-                                                anchors.verticalCenter: parent.verticalCenter
-                                                anchors.leftMargin: 22
-                                                anchors.rightMargin: 22
-                                                value: Pipewire.defaultAudioSink ? Pipewire.defaultAudioSink.audio.volume : 0
-                                                onMoved: function(value) {
-                                                    if (Pipewire.defaultAudioSink && Pipewire.defaultAudioSink.audio) {
-                                                        Pipewire.defaultAudioSink.audio.volume = value
-                                                    }
-                                                }
-                                            }
-                                            SoundLevelIcon {
-                                    anchors.right: parent.right
-                                                anchors.verticalCenter: parent.verticalCenter
-                                                quiet:false
-                                                size: 16
-                                            }
-                                        }
-
-                                        Item {
-                                            width: parent.width
-                                            height: outputPill.height
-
-                                            Rectangle {
-                                                id: outputPill
-                                                anchors.horizontalCenter: parent.horizontalCenter
-                                                width: pillRow.implicitWidth + 28
-                                                height: 30
-                                                radius: 15
-                                                color: Qt.rgba(1,1,1,0.10)
-
-                                                Row {
-                                                    id: pillRow
-                                                    anchors.centerIn: parent
-                                                    spacing: 6
-                                                    CFVI {
-                                    color:"#fff"
-                                                        anchors.verticalCenter: parent.verticalCenter
-                                                        icon: "bluetooth/bluetooth.svg"
-                                                        size: 12
-                                                    }
-                                                    CFText {
-                                                        anchors.verticalCenter: parent.verticalCenter
-                                                        text: (Pipewire.defaultAudioSink && Pipewire.defaultAudioSink.description) ? Pipewire.defaultAudioSink.description : I18n.tr("Sortie audio")
-                                                        font.pixelSize: 11
-                                                        font.weight: Font.Bold
-                                                        elide: Text.ElideRight
-                                                    }
-                                                }
-                                                MouseArea {
-                                                    anchors.fill: parent
-                                                    onClicked: padActivate()
-function padActivate() {
-                                                        root.playerExpanded = false
-                                                        root.btOpened = true
-                                                    }
-                                                }
-                                            }
+                                            root.btOpened = true
                                         }
                                     }
                                 }
@@ -2015,120 +1699,7 @@ function padActivate() { NightShift.toggle() }
                                     visible: opacity > 0
                                     Behavior on opacity { NumberAnimation { duration: ShellMotion.fade(); easing.type: Easing.BezierSpline; easing.bezierCurve: ShellMotion.effectsCurve } }
 
-                                    ColumnLayout {
-                                        anchors.fill: parent
-                                        spacing: 10
-
-                                        CFText {
-                                            text: I18n.tr("Minuteur")
-                                            font.pixelSize: 15
-                                            font.weight: Font.Bold
-                                            color: Theme.ink(parent, false)
-                                        }
-
-                                        CFText {
-                                            visible: TimerState.firing
-                                            text: I18n.tr("Terminé")
-                                            font.pixelSize: 30
-                                            font.weight: Font.Bold
-                                            color: "#ff453a"
-                                            Layout.alignment: Qt.AlignHCenter
-                                        }
-
-                                        CFText {
-                                            visible: !TimerState.firing && (TimerState.running || TimerState.remainingAtPauseMs > 0)
-                                            text: TimerState.formatRemaining(TimerState.remainingMs)
-                                            font.pixelSize: 30
-                                            font.weight: Font.Bold
-                                            color: Theme.ink(parent, false)
-                                            Layout.alignment: Qt.AlignHCenter
-                                        }
-
-                                        RowLayout {
-                                            visible: !TimerState.firing && !TimerState.running && TimerState.remainingAtPauseMs <= 0
-                                            Layout.alignment: Qt.AlignHCenter
-                                            spacing: 6
-
-                                            Repeater {
-                                                model: [1, 5, 10, 15, 30]
-
-                                                Rectangle {
-                                                    id: _presetBtn
-                                                    required property int modelData
-                                                    width: 44
-                                                    height: 32
-                                                    radius: 8
-                                                    color: _presetMouse.containsMouse ? "#28ffffff" : "#18ffffff"
-                                                    CFText {
-                                                        anchors.centerIn: parent
-                                                        text: _presetBtn.modelData + "m"
-                                                        font.pixelSize: 12
-                                                        color: Theme.ink(parent, false)
-                                                    }
-                                                    MouseArea {
-                                                        id: _presetMouse
-                                                        anchors.fill: parent
-                                                        hoverEnabled: true
-                                                        cursorShape: Qt.PointingHandCursor
-                                                        onClicked: padActivate()
-function padActivate() { TimerState.start(_presetBtn.modelData * 60 * 1000) }
-
-                                                    }
-                                                }
-                                            }
-                                        }
-
-                                        RowLayout {
-                                            visible: TimerState.firing || TimerState.running || TimerState.remainingAtPauseMs > 0
-                                            Layout.alignment: Qt.AlignHCenter
-                                            spacing: 8
-
-                                            Rectangle {
-                                                visible: !TimerState.firing
-                                                width: 90
-                                                height: 32
-                                                radius: 8
-                                                color: _pauseMouse.containsMouse ? "#28ffffff" : "#18ffffff"
-                                                CFText {
-                                                    anchors.centerIn: parent
-                                                    text: TimerState.running ? I18n.tr("Pause") : I18n.tr("Reprendre")
-                                                    font.pixelSize: 12
-                                                    color: Theme.ink(parent, false)
-                                                }
-                                                MouseArea {
-                                                    id: _pauseMouse
-                                                    anchors.fill: parent
-                                                    hoverEnabled: true
-                                                    cursorShape: Qt.PointingHandCursor
-                                                    onClicked: padActivate()
-function padActivate() { TimerState.running ? TimerState.pause() : TimerState.resume() }
-
-                                                }
-                                            }
-
-                                            Rectangle {
-                                                width: 90
-                                                height: 32
-                                                radius: 8
-                                                color: _cancelMouse.containsMouse ? "#40ff453a" : "#20ff453a"
-                                                CFText {
-                                                    anchors.centerIn: parent
-                                                    text: TimerState.firing ? I18n.tr("OK") : I18n.tr("Annuler")
-                                                    font.pixelSize: 12
-                                                    color: "#ff453a"
-                                                }
-                                                MouseArea {
-                                                    id: _cancelMouse
-                                                    anchors.fill: parent
-                                                    hoverEnabled: true
-                                                    cursorShape: Qt.PointingHandCursor
-                                                    onClicked: padActivate()
-function padActivate() { TimerState.firing ? TimerState.dismissFiring() : TimerState.cancel() }
-
-                                                }
-                                            }
-                                        }
-                                    }
+                                    TimerControls { anchors.fill: parent }
                                 }
 
                                 MouseArea {
@@ -2213,131 +1784,7 @@ function padActivate() { root.timerOpened = false }
                                     visible: opacity > 0
                                     Behavior on opacity { NumberAnimation { duration: ShellMotion.fade(); easing.type: Easing.BezierSpline; easing.bezierCurve: ShellMotion.effectsCurve } }
 
-                                    ColumnLayout {
-                                        anchors.fill: parent
-                                        spacing: 8
-
-                                        RowLayout {
-                                            Layout.fillWidth: true
-
-                                            CFText {
-                                                text: I18n.tr("Alarmes")
-                                                font.pixelSize: 15
-                                                font.weight: Font.Bold
-                                                color: Theme.ink(parent, false)
-                                                Layout.fillWidth: true
-                                            }
-
-                                            Rectangle {
-                                                width: 26
-                                                height: 26
-                                                radius: 13
-                                                color: _addAlarmMouse.containsMouse ? "#28ffffff" : "#18ffffff"
-                                                CFVI {
-                                    color:"#fff"
-                                                    anchors.centerIn: parent
-                                                    width: 12
-                                                    height: 12
-                                                    icon: "notch/plus.svg"
-                                                }
-                                                MouseArea {
-                                                    id: _addAlarmMouse
-                                                    anchors.fill: parent
-                                                    hoverEnabled: true
-                                                    cursorShape: Qt.PointingHandCursor
-                                                    onClicked: padActivate()
-function padActivate() {
-                                                        var now = new Date()
-                                                        now.setMinutes(now.getMinutes() + 5)
-                                                        AlarmState.addAlarm(now.getHours(), now.getMinutes(), "", [])
-                                                    }
-                                                }
-                                            }
-                                        }
-
-                                        ScrollView {
-                                            Layout.fillWidth: true
-                                            Layout.fillHeight: true
-                                            clip: true
-
-                                            ColumnLayout {
-                                                width: parent.width
-                                                spacing: 4
-
-                                                Repeater {
-                                                    model: AlarmState.alarms
-
-                                                    RowLayout {
-                                                        id: _alarmRow
-                                                        required property var modelData
-                                                        Layout.fillWidth: true
-                                                        spacing: 8
-
-                                                        CFText {
-                                                            text: (_alarmRow.modelData.hour < 10 ? "0" : "") + _alarmRow.modelData.hour + ":" + (_alarmRow.modelData.minute < 10 ? "0" : "") + _alarmRow.modelData.minute
-                                                            font.pixelSize: 16
-                                                            font.weight: Font.Bold
-                                                            color: _alarmRow.modelData.enabled ? "#fff" : "#80ffffff"
-                                                            Layout.fillWidth: true
-                                                        }
-
-                                                        Rectangle {
-                                                            width: 40
-                                                            height: 22
-                                                            radius: 11
-                                                            color: _alarmRow.modelData.enabled ? "#34c759" : "#40ffffff"
-                                                            Rectangle {
-                                                                width: 18
-                                                                height: 18
-                                                                radius: 9
-                                                                color: Theme.ink(parent, false)
-                                                                anchors.verticalCenter: parent.verticalCenter
-                                                                x: _alarmRow.modelData.enabled ? parent.width - width - 2 : 2
-                                                                Behavior on x { NumberAnimation { duration:RenderPolicy.ShellMotion.duration(150) } }
-                                                            }
-                                                            MouseArea {
-                                                                anchors.fill: parent
-                                                                cursorShape: Qt.PointingHandCursor
-                                                                onClicked: padActivate()
-function padActivate() { AlarmState.setAlarmEnabled(_alarmRow.modelData.id, !_alarmRow.modelData.enabled) }
-
-                                                            }
-                                                        }
-
-                                                        Rectangle {
-                                                            width: 22
-                                                            height: 22
-                                                            radius: 11
-                                                            color: _delAlarmMouse.containsMouse ? "#40ff453a" : "transparent"
-                                                            CFVI {
-                                    color:"#fff"
-                                                                anchors.centerIn: parent
-                                                                width: 10
-                                                                height: 10
-                                                                icon: "notch/x.svg"
-                                                            }
-                                                            MouseArea {
-                                                                id: _delAlarmMouse
-                                                                anchors.fill: parent
-                                                                hoverEnabled: true
-                                                                cursorShape: Qt.PointingHandCursor
-                                                                onClicked: padActivate()
-function padActivate() { AlarmState.removeAlarm(_alarmRow.modelData.id) }
-
-                                                            }
-                                                        }
-                                                    }
-                                                }
-
-                                                CFText {
-                                                    visible: AlarmState.alarms.length === 0
-                                                    text: I18n.tr("Aucune alarme")
-                                                    font.pixelSize: 12
-                                                    gray: true
-                                                }
-                                            }
-                                        }
-                                    }
+                                    AlarmControls { anchors.fill: parent }
                                 }
 
                                 MouseArea {
@@ -2422,76 +1869,7 @@ function padActivate() { root.alarmOpened = false }
                                     visible: opacity > 0
                                     Behavior on opacity { NumberAnimation { duration: ShellMotion.fade(); easing.type: Easing.BezierSpline; easing.bezierCurve: ShellMotion.effectsCurve } }
 
-                                    ColumnLayout {
-                                        anchors.fill: parent
-                                        spacing: 10
-
-                                        CFText {
-                                            text: I18n.tr("Chronomètre")
-                                            font.pixelSize: 15
-                                            font.weight: Font.Bold
-                                            color: Theme.ink(parent, false)
-                                        }
-
-                                        CFText {
-                                            text: StopwatchState.formatElapsed(StopwatchState.elapsedMs)
-                                            font.pixelSize: 30
-                                            font.weight: Font.Bold
-                                            color: Theme.ink(parent, false)
-                                            Layout.alignment: Qt.AlignHCenter
-                                        }
-
-                                        RowLayout {
-                                            Layout.alignment: Qt.AlignHCenter
-                                            spacing: 8
-
-                                            Rectangle {
-                                                width: 90
-                                                height: 32
-                                                radius: 8
-                                                color: _swToggleMouse.containsMouse ? "#28ffffff" : "#18ffffff"
-                                                CFText {
-                                                    anchors.centerIn: parent
-                                                    text: StopwatchState.running ? I18n.tr("Arrêter") : I18n.tr("Démarrer")
-                                                    font.pixelSize: 12
-                                                    color: Theme.ink(parent, false)
-                                                }
-                                                MouseArea {
-                                                    id: _swToggleMouse
-                                                    anchors.fill: parent
-                                                    hoverEnabled: true
-                                                    cursorShape: Qt.PointingHandCursor
-                                                    onClicked: padActivate()
-function padActivate() { StopwatchState.toggle() }
-
-                                                }
-                                            }
-
-                                            Rectangle {
-                                                width: 90
-                                                height: 32
-                                                radius: 8
-                                                color: _swResetMouse.containsMouse ? "#40ff453a" : "#20ff453a"
-                                                CFText {
-                                                    anchors.centerIn: parent
-                                                    width: Math.min(implicitWidth, parent.width - 16)
-                                                    elide: Text.ElideRight
-                                                    text: I18n.tr("Réinitialiser")
-                                                    font.pixelSize: 12
-                                                    color: "#ff453a"
-                                                }
-                                                MouseArea {
-                                                    id: _swResetMouse
-                                                    anchors.fill: parent
-                                                    hoverEnabled: true
-                                                    cursorShape: Qt.PointingHandCursor
-                                                    onClicked: padActivate()
-function padActivate() { StopwatchState.reset() }
-
-                                                }
-                                            }
-                                        }
-                                    }
+                                    StopwatchControls { anchors.fill: parent }
                                 }
 
                                 MouseArea {
