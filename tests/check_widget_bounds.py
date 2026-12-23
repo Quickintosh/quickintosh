@@ -112,7 +112,10 @@ def main():
             data.update(options)
             call('load',json.dumps({'items':[data]}))
             time.sleep(.085)
-            result = state()
+            until = time.monotonic()+3
+            while not data.items() <= (result := state())['entry'].items():
+                assert time.monotonic()<until, ('not loaded',data,result)
+                time.sleep(.02)
             assert result['loaded'], (entry,result)
             return result
 
