@@ -1,4 +1,4 @@
-import importlib.util,sys,tempfile,unittest,zipfile
+import importlib.util,json,os,struct,subprocess,sys,tempfile,unittest,zipfile,zlib
 from pathlib import Path
 from unittest.mock import patch
 QUICKLOOK=Path(__file__).resolve().parents[1]/'shell/src/quicklook';sys.path.insert(0,str(QUICKLOOK))
@@ -22,6 +22,25 @@ class QuickLookBackendTests(unittest.TestCase):
    self.assertEqual(first,second);self.assertEqual(b.cached_description.cache_info().hits,1)
    p.write_text('different content');third=b.describe(str(p))
    self.assertNotEqual(first['size'],third['size']);self.assertEqual(b.cached_description.cache_info().misses,2)
+
+ def test_pipe_neither_opened_nor_copied(self):
+  # Opening one waits for a writer that never comes, so the work runs in a process that can be stopped.
+  with tempfile.TemporaryDirectory() as folder:
+   for name in ['picture.png','notes.txt','no-suffix']:os.mkfifo(Path(folder)/name)
+   script="""import importlib.util,json,sys
+from pathlib import Path
+sys.path.insert(0,sys.argv[1]);spec=importlib.util.spec_from_file_location('backend',sys.argv[1]+'/backend.py');b=importlib.util.module_from_spec(spec);spec.loader.exec_module(b)
+root=Path(sys.argv[2]);(root/'target').mkdir();kinds=[b.describe(str(p))['kind'] for p in sorted(root.iterdir()) if p.is_fifo()]
+try:b.transfer([str(root/'notes.txt')],str(root/'target'));copied=True
+except ValueError:copied=False
+print(json.dumps([kinds,copied,len(list((root/'target').iterdir()))]))"""
+   result=subprocess.run([sys.executable,'-c',script,str(QUICKLOOK),folder],capture_output=True,text=True,timeout=20)
+   self.assertEqual(result.returncode,0,result.stderr);self.assertEqual(json.loads(result.stdout),[['info']*3,False,0])
+ def test_huge_picture_is_still_previewed(self):
+  with tempfile.TemporaryDirectory() as folder:
+   def chunk(kind,data):return struct.pack('>I',len(data))+kind+data+struct.pack('>I',zlib.crc32(kind+data))
+   p=Path(folder)/'huge.png';p.write_bytes(b'\x89PNG\r\n\x1a\n'+chunk(b'IHDR',struct.pack('>IIBBBBB',60000,60000,8,2,0,0,0))+chunk(b'IDAT',zlib.compress(bytes(99))))
+   self.assertEqual(b.describe(str(p))['kind'],'image')
 
  def test_local_uri_and_text_limits(self):
   with tempfile.TemporaryDirectory() as folder:

@@ -2,6 +2,7 @@
 import tempfile,time,functools,importlib.util
 import concurrent.futures, hashlib, json, mimetypes, os, shutil, subprocess, sys, tarfile, threading, urllib.parse, zipfile
 from pathlib import Path
+from stat import S_ISREG
 from xml.etree import ElementTree
 MAX_TEXT=2*1024*1024
 TITLE='Quickintosh Quick Look'
@@ -42,6 +43,9 @@ def cached_description(value,page,mtime,size):
  p=local_path(value);stat=p.stat();mime=mimetypes.guess_type(p.name)[0] or 'application/octet-stream'
  result={'path':str(p),'url':p.as_uri(),'name':p.name,'size':stat.st_size,'mime':mime,'kind':'info','page':page,'pages':1,'text':'','preview':''}
  result['application']=application_name(opener_type(p))
+ if not p.is_dir() and not S_ISREG(stat.st_mode):
+  # Opening a pipe or a device can wait forever, and would take one of the two workers with it.
+  return result
  if p.is_dir():
   result['kind']='directory';result['entries']=[{'name':f.name,'directory':f.is_dir(),'path':str(f)} for f in sorted(p.iterdir(),key=lambda f:(not f.is_dir(),f.name.casefold())) if not f.name.startswith('.')][:500]
  elif mime.startswith('image/') or p.suffix.lower() in ['.svg','.avif','.heic','.heif']:
@@ -49,7 +53,7 @@ def cached_description(value,page,mtime,size):
   try:
    from PIL import Image
    with Image.open(p) as image:result.update(pixelWidth=image.width,pixelHeight=image.height)
-  except (OSError,ValueError):pass
+  except (OSError,ValueError,Image.DecompressionBombError):pass # The size is optional; Qt draws the image.
  elif mime.startswith(('video/','audio/')):
   result['kind']='video' if mime.startswith('video/') else 'audio'
  elif mime=='application/pdf':
@@ -130,6 +134,7 @@ def transfer(values,destination,action='copy'):
   if action=='move':shutil.move(str(source),str(target))
   elif action=='link':target.symlink_to(source,target_is_directory=source.is_dir())
   elif source.is_dir():shutil.copytree(source,target,symlinks=True)
+  elif not S_ISREG(source.stat().st_mode):raise ValueError('Only files and folders can be copied')
   else:
    # Exclusive creation prevents a race from overwriting an existing file.
    with source.open('rb') as inp,target.open('xb') as out:shutil.copyfileobj(inp,out)

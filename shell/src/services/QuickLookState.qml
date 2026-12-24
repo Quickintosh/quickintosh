@@ -115,7 +115,12 @@ Singleton {
    else if(e.type==='saved'){root.saving=false;root.notice='Saved '+e.path.split('/').pop();Quickshell.execDetached(['notify-send','-a','Quick Look','Saved copy',e.path])}
    else if(e.type==='error'){if(e.operation==='focus'){root.focusSent=false}else if(e.operation==='thumbnail'){}else if(e.operation==='transfer'){root.transferFailed(e.id);Quickshell.execDetached(['notify-send','-a','Quick Look','File transfer failed',e.message])}if(e.operation==='fileOperation')Quickshell.execDetached(['notify-send','-a','Files','Unable to complete file operation',e.message]);if(['trim','rotate'].includes(e.operation)){root.saving=false;root.notice=e.message}else if(e.operation==='inspect' && e.id===root.requestId){root.error=e.message;root.loading=false}else if(!['focus','thumbnail'].includes(e.operation))console.warn('Quick Look:',e.message)}
   }catch(e){console.warn('Quick Look protocol:',e)}}}
-  onExited:{root.ready=false;root.bridgeReady=false;root.opened=false;if(root.active){root.restartReady=false;retry.restart()}}
+  onExited:{
+   root.ready=false;root.bridgeReady=false;root.opened=false
+   // Nothing the worker was asked for will be answered.
+   root.loading=false;root.opening=false;root.saving=false
+   root.thumbnailRequests=Object.fromEntries(Object.entries(root.thumbnailRequests).filter(([path])=>root.thumbnailMap[path]))
+   if(root.active){root.restartReady=false;retry.restart()}}
  }
  Timer{id:backgroundRefresh;interval:120;onTriggered:if(root.opened){GlassTracker.refreshInventory()}}
  Timer{id:retry;interval:1000;onTriggered:root.restartReady=true}

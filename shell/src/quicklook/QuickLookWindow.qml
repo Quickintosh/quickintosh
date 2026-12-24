@@ -89,6 +89,15 @@ FloatingWindow {
   CaptureState.editFile(file)
   QuickLookState.close()
  }
+ // The picture is decoded for the pixels it covers. Zoomed in, that can be a gigabyte at every step of the wheel, or
+ // more than Qt decodes at all, so past 40 million pixels the GPU enlarges it instead. A photo keeps its own resolution.
+ function decodeSize(width,height){
+  const across=info.pixelWidth || width,down=info.pixelHeight || height,own=across*down
+  const fitted=(w,h)=>w*h*Math.pow(Math.min(width/w,height/h),2)
+  const area=Math.max(fitted(across,down),fitted(down,across)),limit=own<=6.4e7 ? Math.max(4e7,own):4e7
+  const scale=area>limit ? Math.sqrt(limit/area):1
+  return Qt.size(Math.ceil(width*scale),Math.ceil(height*scale))
+ }
  function reveal(){if(fileReady)Quickshell.execDetached(['quickintosh-finder','--select',filePath])}
  function closePreview(){QuickLookState.close()}
  function timeText(ms){const s=Math.floor(ms/1000);return (s>=3600 ? Math.floor(s/3600)+':':'')+String(Math.floor(s/60)%60).padStart(2,'0')+':'+String(s%60).padStart(2,'0')}
@@ -273,7 +282,7 @@ anchors.margins:17;anchors.bottomMargin:10;spacing:10
     x:(Math.max(imageScroll.width,imageScroll.contentWidth)-width)/2
     y:(Math.max(imageScroll.height,imageScroll.contentHeight)-height)/2
     rotation:window.angle
-    Image{id:rasterImage;anchors.fill:parent;visible:window.info.mime!=='image/gif';source:window.info.mime!=='image/gif' ? window.info.preview || '':'';fillMode:Image.PreserveAspectFit;asynchronous:true;cache:true;retainWhileLoading:true;autoTransform:true;sourceSize:Qt.size(Math.ceil((window.width-32)*window.zoom*(window.screen?.devicePixelRatio || 1)),Math.ceil((window.height-110)*window.zoom*(window.screen?.devicePixelRatio || 1)));onStatusChanged:if(status===Image.Error)QuickLookState.error='Preview is unavailable for this image format.'}
+    Image{id:rasterImage;anchors.fill:parent;visible:window.info.mime!=='image/gif';source:window.info.mime!=='image/gif' ? window.info.preview || '':'';fillMode:Image.PreserveAspectFit;asynchronous:true;cache:true;retainWhileLoading:true;autoTransform:true;sourceSize:window.decodeSize((window.width-32)*window.zoom*(window.screen?.devicePixelRatio || 1),(window.height-110)*window.zoom*(window.screen?.devicePixelRatio || 1));onStatusChanged:if(status===Image.Error)QuickLookState.error='Preview is unavailable for this image format.'}
     AnimatedImage{id:animation;anchors.fill:parent;visible:window.info.mime==='image/gif';source:window.info.mime==='image/gif' ? window.info.preview || '':'';fillMode:Image.PreserveAspectFit;asynchronous:true;playing:QuickLookState.opened;cache:false;onStatusChanged:if(status===AnimatedImage.Error)QuickLookState.error='Preview is unavailable for this image format.'}
     SafeFileDrag {width:1;height:1
      active:imageDrag.active;mimeData:window.dragMimeData;supportedActions:Qt.CopyAction | Qt.MoveAction;proposedAction:Qt.CopyAction;imageSource:window.info.preview || '';imageSourceSize:Qt.size(96,96)
