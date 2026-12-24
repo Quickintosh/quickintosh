@@ -1,0 +1,262 @@
+diff --git a/src/core/desktopentry.cpp b/src/core/desktopentry.cpp
+--- a/src/core/desktopentry.cpp
++++ b/src/core/desktopentry.cpp
+@@ -207,7 +207,9 @@
+ 	return data;
+ }
+ 
+-void DesktopEntry::updateState(const ParsedDesktopEntryData& newState) {
++bool DesktopEntry::updateState(const ParsedDesktopEntryData& newState) {
++	if (newState == this->state) return false;
++
+ 	Qt::beginPropertyUpdateGroup();
+ 	this->bName = newState.name;
+ 	this->bGenericName = newState.genericName;
+@@ -225,6 +227,7 @@
+ 
+ 	this->state = newState;
+ 	this->updateActions(newState.actions);
++	return true;
+ }
+ 
+ void DesktopEntry::updateActions(const QVector<DesktopActionData>& newActions) {
+@@ -511,69 +514,52 @@
+ 		}
+ 	});
+ 
+-	auto oldEntries = this->desktopEntries;
+-	auto newEntries = QHash<QString, DesktopEntry*>();
+-	auto newLowercaseEntries = QHash<QString, DesktopEntry*>();
++	// The directories were scanned from the least to the most important one, so the last entry
++	// of an id is the one to show. It is chosen before any object is touched: an application
++	// found in two directories keeps its object, and a scan that found nothing new is silent.
++	auto chosen = QHash<QString, const ParsedDesktopEntryData*>();
+ 
+ 	for (const auto& data: scanResults) {
+-		auto lowerId = data.id.toLower();
+-
+ 		if (data.hidden) {
+-			if (auto* victim = newEntries.take(data.id)) victim->deleteLater();
+-			newLowercaseEntries.remove(lowerId);
+-
+-			if (auto it = oldEntries.find(data.id); it != oldEntries.end()) {
+-				it.value()->deleteLater();
+-				oldEntries.erase(it);
+-			}
+-
+ 			qCDebug(logDesktopEntry) << "Masking hidden desktop entry" << data.id;
+-			continue;
+-		}
+-
+-		DesktopEntry* dentry = nullptr;
+-
+-		if (auto it = oldEntries.find(data.id); it != oldEntries.end()) {
+-			dentry = it.value();
+-			oldEntries.erase(it);
+-			dentry->updateState(data);
+-		} else {
+-			dentry = new DesktopEntry(data.id, this);
+-			dentry->updateState(data);
+-		}
+-
+-		if (!dentry->isValid()) {
++			chosen.remove(data.id);
++		} else if (data.name.isEmpty()) {
+ 			qCDebug(logDesktopEntry) << "Skipping desktop entry" << data.id;
+-			if (!oldEntries.contains(data.id)) {
+-				dentry->deleteLater();
++		} else {
++			qCDebug(logDesktopEntry) << "Found desktop entry" << data.id;
++			if (chosen.contains(data.id)) {
++				qCDebug(logDesktopEntry) << "Replacing old entry for" << data.id;
+ 			}
+-			continue;
++			chosen.insert(data.id, &data);
+ 		}
++	}
+ 
+-		qCDebug(logDesktopEntry) << "Found desktop entry" << data.id;
+-
+-		auto conflictingId = newEntries.contains(data.id);
++	auto oldEntries = this->desktopEntries;
++	auto newEntries = QHash<QString, DesktopEntry*>();
++	auto newLowercaseEntries = QHash<QString, DesktopEntry*>();
++	auto changed = false;
+ 
+-		if (conflictingId) {
+-			qCDebug(logDesktopEntry) << "Replacing old entry for" << data.id;
+-			if (auto* victim = newEntries.take(data.id)) victim->deleteLater();
+-			newLowercaseEntries.remove(lowerId);
+-		}
++	for (const auto& data: scanResults) {
++		if (chosen.value(data.id) != &data) continue;
+ 
++		auto* dentry = oldEntries.take(data.id);
++		if (!dentry) dentry = new DesktopEntry(data.id, this);
++		changed |= dentry->updateState(data);
+ 		newEntries.insert(data.id, dentry);
+ 
++		auto lowerId = data.id.toLower();
+ 		if (newLowercaseEntries.contains(lowerId)) {
+ 			qCInfo(logDesktopEntry).nospace()
+ 			    << "Multiple desktop entries have the same lowercased id " << lowerId
+ 			    << ". This can cause ambiguity when byId requests are not made with the correct case "
+ 			       "already.";
+-
+-			newLowercaseEntries.remove(lowerId);
+ 		}
+ 
+ 		newLowercaseEntries.insert(lowerId, dentry);
+ 	}
+ 
++	if (!changed && oldEntries.isEmpty()) return;
++
+ 	this->desktopEntries = newEntries;
+ 	this->lowercaseDesktopEntries = newLowercaseEntries;
+ 
+diff --git a/src/core/desktopentry.hpp b/src/core/desktopentry.hpp
+--- a/src/core/desktopentry.hpp
++++ b/src/core/desktopentry.hpp
+@@ -25,6 +25,8 @@
+ 	QString execString;
+ 	QVector<QString> command;
+ 	QHash<QString, QString> entries;
++
++	bool operator==(const DesktopActionData&) const = default;
+ };
+ 
+ struct ParsedDesktopEntryData {
+@@ -44,6 +46,8 @@
+ 	QVector<QString> keywords;
+ 	QHash<QString, QString> entries;
+ 	QVector<DesktopActionData> actions;
++
++	bool operator==(const ParsedDesktopEntryData&) const = default;
+ };
+ 
+ /// A desktop entry. See @@DesktopEntries for details.
+@@ -92,7 +96,8 @@
+ 	explicit DesktopEntry(QString id, QObject* parent): QObject(parent), mId(std::move(id)) {}
+ 
+ 	static ParsedDesktopEntryData parseText(const QString& id, const QString& text);
+-	void updateState(const ParsedDesktopEntryData& newState);
++	/// Returns false if nothing differs from the current state.
++	bool updateState(const ParsedDesktopEntryData& newState);
+ 
+ 	/// Run the application. Currently ignores @@runInTerminal and field codes.
+ 	///
+diff --git a/src/core/model.hpp b/src/core/model.hpp
+--- a/src/core/model.hpp
++++ b/src/core/model.hpp
+@@ -81,7 +81,7 @@
+ 	[[nodiscard]] const QList<T*>& valueList() const { return this->mValuesList; }
+ 	[[nodiscard]] QList<T*>& valueList() { return this->mValuesList; }
+ 
+-	void insertObject(T* object, qsizetype index = -1) {
++	void insertObject(T* object, qsizetype index = -1, bool notify = true) {
+ 		auto iindex = index == -1 ? this->mValuesList.length() : index;
+ 		emit this->objectInsertedPre(object, iindex);
+ 
+@@ -90,7 +90,7 @@
+ 		this->mValuesList.insert(iindex, object);
+ 		this->endInsertRows();
+ 
+-		emit this->valuesChanged();
++		if (notify) emit this->valuesChanged();
+ 		emit this->objectInsertedPost(object, iindex);
+ 	}
+ 
+@@ -115,7 +115,7 @@
+ 		return true;
+ 	}
+ 
+-	void removeAt(qsizetype index) {
++	void removeAt(qsizetype index, bool notify = true) {
+ 		auto* object = this->mValuesList.at(index);
+ 		emit this->objectRemovedPre(object, index);
+ 
+@@ -124,15 +124,18 @@
+ 		this->mValuesList.removeAt(index);
+ 		this->endRemoveRows();
+ 
+-		emit this->valuesChanged();
++		if (notify) emit this->valuesChanged();
+ 		emit this->objectRemovedPost(object, index);
+ 	}
+ 
+ 	// Assumes only one instance of a specific value
++	// valuesChanged is sent once, after the last change, and not at all if there was none.
+ 	void diffUpdate(const QList<T*>& newValues) {
++		if (this->mValuesList == newValues) return;
++
+ 		for (qsizetype i = 0; i < this->mValuesList.length();) {
+ 			if (newValues.contains(this->mValuesList.at(i))) i++;
+-			else this->removeAt(i);
++			else this->removeAt(i, false);
+ 		}
+ 
+ 		qsizetype oi = 0;
+@@ -141,12 +144,14 @@
+ 				// object may already be present further down (reorder case);
+ 				// drop the old row first so the same pointer is not inserted twice.
+ 				auto old = this->mValuesList.indexOf(object, oi);
+-				if (old != -1) this->removeAt(old);
+-				this->insertObject(object, oi);
++				if (old != -1) this->removeAt(old, false);
++				this->insertObject(object, oi, false);
+ 			}
+ 
+ 			oi++;
+ 		}
++
++		emit this->valuesChanged();
+ 	}
+ 
+ 	static ObjectModel<T>* emptyInstance() {
+diff --git a/src/core/test/objectmodel.cpp b/src/core/test/objectmodel.cpp
+--- a/src/core/test/objectmodel.cpp
++++ b/src/core/test/objectmodel.cpp
+@@ -2,6 +2,7 @@
+ 
+ #include <qlist.h>
+ #include <qobject.h>
++#include <qsignalspy.h>
+ #include <qtest.h>
+ #include <qtestcase.h>
+ 
+@@ -44,4 +45,26 @@
+ 	QCOMPARE(model.valueList(), (QList<QObject*> {&a, &b, &c, &d}));
+ }
+ 
++void TestObjectModel::diffUpdateNotifiesOnce() {
++	QObject a;
++	QObject b;
++	QObject c;
++	QObject d;
++
++	auto model = ObjectModel<QObject>(nullptr);
++	auto changes = QSignalSpy(&model, &UntypedObjectModel::valuesChanged);
++	auto inserted = QSignalSpy(&model, &UntypedObjectModel::objectInsertedPost);
++
++	model.diffUpdate({&a, &b, &c});
++	QCOMPARE(changes.count(), 1);
++	QCOMPARE(inserted.count(), 3);
++
++	model.diffUpdate({&a, &b, &c});
++	QCOMPARE(changes.count(), 1);
++
++	model.diffUpdate({&d, &a});
++	QCOMPARE(changes.count(), 2);
++	QCOMPARE(model.valueList(), (QList<QObject*> {&d, &a}));
++}
++
+ QTEST_MAIN(TestObjectModel);
+diff --git a/src/core/test/objectmodel.hpp b/src/core/test/objectmodel.hpp
+--- a/src/core/test/objectmodel.hpp
++++ b/src/core/test/objectmodel.hpp
+@@ -9,4 +9,5 @@
+ private slots:
+ 	static void diffUpdateInsertRemove();
+ 	static void diffUpdateReorder();
++	static void diffUpdateNotifiesOnce();
+ };
