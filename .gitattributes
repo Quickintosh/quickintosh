@@ -3,4 +3,5 @@ shell/src/assets/fonts/creative/*/OFL.txt -whitespace
 modules/quickintosh/cursor/highres.patch -whitespace
 modules/quickintosh/finder/*.patch -whitespace
 modules/hyprland-0.57-quickgaming.patch -whitespace
+modules/hyprland-0.57-exit-capture.patch -whitespace
 modules/quickintosh/gaming/cloud/opennow-quickgaming.patch -whitespace
