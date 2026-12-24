@@ -50,6 +50,8 @@ Scope {
   target: _globalNotifServer
   function onNotification(notification) {
    if (notification.summary === 'finish') report.start()
+   if (notification.summary === 'reload' && !notification.lastGeneration) Quickshell.reload(true)
+   if (notification.summary === 'quit') Qt.quit()
   }
  }
  Timer {
@@ -68,7 +70,7 @@ Scope {
 
 @unittest.skipUnless(SOURCE and qml.QS and shutil.which('dbus-daemon'), 'Set QUICKINTOSH_TEST_SOURCE and QUICKINTOSH_TEST_QS')
 class NotificationImages(unittest.TestCase):
-    def run_shell(self, send, timeout=45):
+    def run_shell(self, send, timeout=45, last='finish'):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
             prepare_service(directory)
@@ -110,7 +112,9 @@ class NotificationImages(unittest.TestCase):
                 try:
                     sender.wait_for_server()
                     send(sender)
-                    sender.notify('finish')
+                    sender.notify(last, wait=last == 'finish')
+                    if last != 'finish':  # The bus takes a message with nobody left to read it.
+                        sender.call('org.freedesktop.DBus', '/org/freedesktop/DBus', 'org.freedesktop.DBus', 'GetId')
                 except (OSError, RuntimeError, ConnectionError) as error:
                     problem = error
                 finally:
@@ -129,7 +133,8 @@ class NotificationImages(unittest.TestCase):
             self.assertIsNone(problem, f'the shell stopped answering ({process.returncode}): {problem}\n{output[-3000:]}')
             self.assertEqual(process.returncode, 0, output[-3000:])
             self.assertNotRegex(output, r'(TypeError|ReferenceError)')
-            return json.loads(re.search(r'REPORT (\{.*\})', output)[1]), output
+            report = re.search(r'REPORT (\{.*\})', output)
+            return json.loads(report[1]) if report else None, output
 
     def test_malformed_pictures_are_refused_and_the_notification_is_kept(self):
         pixels = bytes(range(256))*64
@@ -223,6 +228,22 @@ class NotificationImages(unittest.TestCase):
         report, _ = self.run_shell(send)
         self.assertEqual(len(report['kept']), 362)
         self.assertGreater(report['ready'], 0)
+
+    def test_quitting_and_reloading_while_pictures_load(self):
+        picture = {'image-data': Image(1024, 1024, bytes([90])*(1024*1024*4))}
+        for _ in range(3):
+            self.run_shell(lambda sender: [sender.notify(f'{index}', picture, wait=False) for index in range(20)], last='quit')
+
+        def reload(sender):
+            for round_ in range(4):
+                for index in range(8):
+                    sender.notify(f'{round_} {index}', picture, wait=False)
+                sender.notify('reload', wait=False)
+                time.sleep(.4)
+                sender.wait_for_server()
+        report, output = self.run_shell(reload)
+        self.assertEqual(output.count('SHELL_READY'), 5, output[-3000:])
+        self.assertIn('finish', report['kept'])
 
 
 if __name__ == '__main__':
