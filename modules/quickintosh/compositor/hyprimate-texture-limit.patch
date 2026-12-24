@@ -1,0 +1,39 @@
+--- a/src/gl/NativeFramebuffer.hpp
++++ b/src/gl/NativeFramebuffer.hpp
+@@ -1,5 +1,9 @@
+ #pragma once
+ 
++#include <algorithm>
++
++#include <GLES3/gl32.h>
++
+ #include <hyprland/src/render/Context.hpp>
+ #include <hyprland/src/render/Framebuffer.hpp>
+ #include <hyprland/src/render/Renderer.hpp>
+@@ -9,8 +13,26 @@
+ 
+ namespace hyprimate::gl {
+     namespace detail {
++        // A framebuffer the GPU refuses aborts the compositor. A window can be larger than any
++        // texture; these are the limits Hyprland's own transformers keep to.
++        [[nodiscard]] inline bool work_buffer_fits(const Vector2D &size) {
++            static const Vector2D LIMIT = [] {
++                GLint texture = 0;
++                GLint viewport[2] = {0, 0};
++                glGetIntegerv(GL_MAX_TEXTURE_SIZE, &texture);
++                glGetIntegerv(GL_MAX_VIEWPORT_DIMS, viewport);
++                return Vector2D{double(std::min(texture, viewport[0])), double(std::min(texture, viewport[1]))};
++            }();
++            constexpr double MAX_PIXELS = 64.0 * 1024.0 * 1024.0;
++            return size.x >= 1.0 && size.y >= 1.0 && size.x <= LIMIT.x && size.y <= LIMIT.y &&
++                size.x * size.y <= MAX_PIXELS;
++        }
++
+         [[nodiscard]] inline SP<Render::IFramebuffer> allocate_work_buffer(
+             Render::CRenderContext &context, const Vector2D &size) {
++            if (!work_buffer_fits(size)) {
++                return nullptr;
++            }
+             const FramebufferAllocationState ALLOCATION;
+             return g_pHyprRenderer->getWorkBuffer(context, size);
+         }
