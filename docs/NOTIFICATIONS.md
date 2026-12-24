@@ -16,6 +16,8 @@ The widget editor can be moved by dragging its title area. The card stays inside
 
 Any program on the session bus can send a picture with a notification. `modules/quickintosh/quickshell/notification-images.patch` makes Quickshell check its declared size against the bytes that arrived, and keeps the picture alive while a reader thread converts it. A picture that fails the check is refused with a warning; the notification is still delivered, with its application's icon.
 
+A banner is a window that opens and closes again and again, and its glass shows a copy of the desktop widgets. An effect written inline as a property value (`source: ShaderEffectSource { … }`) kept its item tied to the closed window, so the second banner crashed the shell. Give such a source an id and a place among the children, as `CFClippingRect.qml` does; `tests/test_window_references.py` checks both the components and `window-references.patch`, which makes Quickshell survive the mistake.
+
 A burst never removes a notification from Notification Center or the unread count. It keeps at most 32 banners, or as many as the screen could hold, and the banner surface never grows past the display: one taller than the GPU's texture limit shows nothing.
 
 The island's history (`NotifHistory.qml`) writes one file at a time. Quickshell's `FileView` blocks a second write until the first is on the disk and then restores the older content, so the list may not live in its adapter.

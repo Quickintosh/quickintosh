@@ -8,6 +8,7 @@ let
       ./notification-images.patch # A sender's picture is checked before it is read, and lives as long as it is shown.
       ./icon-threads.patch # Theme icons are looked up on one thread at a time; tray pictures and menus are checked.
       ./file-writes.patch # Saving never waits for the disk, and an edit made meanwhile is kept.
+      ./window-references.patch # Items of a closed window let go of it, even when Qt miscounted who shows them.
     ];
   });
 in {
