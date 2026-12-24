@@ -82,32 +82,53 @@ Singleton {
         root.syncGroups(sysGroups,root.systemGroupsList);root.syncGroups(appGroups,root.appGroupsList)
     }
 
+    // A new arrival leads its group and its group leads the list, as rebuild() orders them.
+    // Reading the whole history back for each arrival made a burst quadratic.
+    function addToGroups(notification) {
+        const system=root.isSystemNotif(notification)
+        const groups=system ? root.systemGroupsList:root.appGroupsList
+        const name=notification.appName || "Unknown"
+        const group=groups.find(item=>item.appName===name)
+        const next=[{ appName: name, items: [notification].concat(group ? group.items:[]) }].concat(groups.filter(item=>item!==group))
+        root.trackedCount=_centerModel.count
+        root.gameMessages=[notification].concat(root.gameMessages)
+        if(system)root.systemGroupsList=next
+        else root.appGroupsList=next
+        root.syncGroups(system ? sysGroups:appGroups,next)
+    }
+
+    // gameMessages is the center newest first, so it finds a row without reading the model.
+    function centerRow(notifObj) {
+        const index=root.gameMessages.indexOf(notifObj)
+        return index<0 ? -1 : _centerModel.count-1-index
+    }
+
     function removeFromCenter(notifObj) {
         root.forgetUnread(notifObj)
-        for (var i = 0; i < _centerModel.count; i++) {
-            if (_centerModel.get(i).notifObj === notifObj) {
-                _centerModel.remove(i)
-                root.rebuild()
-                return
-            }
-        }
+        const row = root.centerRow(notifObj)
+        if (row < 0) return
+        _centerModel.remove(row)
+        root.rebuild()
     }
 
     function dismissAll() {
-        var allArr = []
-        for (var k = 0; k < _centerModel.count; k++) {
-            allArr.push(_centerModel.get(k).notifObj)
-        }
-        for (var i = allArr.length - 1; i >= 0; i--) {
-            root.dismissNotification(allArr[i])
-        }
+        root.dismissItems(root.gameMessages)
     }
 
     function dismissGroup(items) {
-        if (!items) return
-        for (var i = items.length - 1; i >= 0; i--) {
-            root.dismissNotification(items[i])
-        }
+        if (items) root.dismissItems(items)
+    }
+
+    // Everything leaves the models before the senders are told, and the groups are rebuilt once.
+    function dismissItems(items) {
+        const leaving = items.slice()
+        const rows = leaving.map(root.centerRow).filter(row => row >= 0).sort((a, b) => b - a)
+        root.unread = root.unread.filter(item => !leaving.includes(item))
+        for (const row of rows) _centerModel.remove(row)
+        if (rows.length) root.rebuild()
+        for (let i = _popupModel.count - 1; i >= 0; i--)
+            if (leaving.includes(_popupModel.get(i).notifObj)) _popupModel.remove(i)
+        for (let i = leaving.length - 1; i >= 0; i--) leaving[i].dismiss()
     }
 
     readonly property alias popupModel: _popupModel
@@ -159,6 +180,8 @@ Singleton {
     property bool dndEnabled:   false
     Connections{target:ShellConfig.options.session;function onFocusChanged(){root.dndEnabled=ShellConfig.options.session.focus}}
 
+    // How many banners can reach the screen. The presenter knows its height.
+    property int popupLimit:24
     property int nextPopupToken:0
     property var finishedPopupTokens:[]
     function finishPopup(token){root.finishedPopupTokens=root.finishedPopupTokens.concat([token]);Qt.callLater(root.flushFinishedPopups)}
@@ -294,32 +317,31 @@ Singleton {
     }
 
     function archiveClosed(notification) {
-        for (let i = 0; i < _centerModel.count; i++) {
-            if (_centerModel.get(i).notifObj !== notification) continue
-            const archived = historyEntry.createObject(root, {
-                id: Number(notification.id || 0),
-                desktopEntry: String(notification.desktopEntry || (notification.hints || {})['desktop-entry'] || ''),
-                appName: String(notification.appName || ''),
-                appIcon: String(notification.appIcon || ''),
-                summary: String(notification.summary || ''),
-                body: String(notification.body || ''),
-                image: String(notification.image || ''),
-                urgency: notification.urgency
-            })
-            _centerModel.setProperty(i, 'notifObj', archived)
-            root.unread = root.unread.map(item => item === notification ? archived : item)
-            root.rebuild()
-            return
-        }
+        const row = root.centerRow(notification)
+        if (row < 0) return
+        const archived = historyEntry.createObject(root, {
+            id: Number(notification.id || 0),
+            desktopEntry: String(notification.desktopEntry || (notification.hints || {})['desktop-entry'] || ''),
+            appName: String(notification.appName || ''),
+            appIcon: String(notification.appIcon || ''),
+            summary: String(notification.summary || ''),
+            body: String(notification.body || ''),
+            image: String(notification.image || ''),
+            urgency: notification.urgency
+        })
+        const replace = list => list.map(item => item === notification ? archived : item)
+        const inGroups = groups => groups.map(group => group.items.includes(notification) ? { appName: group.appName, items: replace(group.items) } : group)
+        _centerModel.setProperty(row, 'notifObj', archived)
+        root.unread = replace(root.unread)
+        root.gameMessages = replace(root.gameMessages)
+        root.systemGroupsList = inGroups(root.systemGroupsList)
+        root.appGroupsList = inGroups(root.appGroupsList)
     }
 
     function receivedTime(notification){
         if(!notification)return Date.now()
-        for(let i=0;i<_centerModel.count;i++){
-            const record=_centerModel.get(i)
-            if(record.notifObj===notification)return Number(record.receivedAt) || Date.now()
-        }
-        return Date.now()
+        const row=root.centerRow(notification)
+        return row<0 ? Date.now():Number(_centerModel.get(row).receivedAt) || Date.now()
     }
     function pushPopup(notification) {
         if(notification.closed)notification.closed.connect(function(){
@@ -337,7 +359,7 @@ Singleton {
         if(!GameMode.quickGaming && !root.dndEnabled)Rosa.VoiceCalls.receiveNotification(notification)
         if(!root.centerOpened)root.unread=root.unread.concat([notification])
         _centerModel.append({ notifObj: notification, receivedAt: Date.now() })
-        root.rebuild()
+        root.addToGroups(notification)
         if(GameMode.quickGaming) {
             if (present && !root.dndEnabled && !prefs.locked && !root.readingInGame && prefs.accessibility.gamingAlerts)
                 root.gamingAlert(prefs.canPreview() ? String(notification.appName || "").slice(0,120) : "")
@@ -351,7 +373,8 @@ Singleton {
 
         if (!root.centerOpened && present && !prefs.locked) {
             _popupModel.insert(0,{ notifObj: notification,popupToken:++root.nextPopupToken })
-
+            // The oldest banners of a burst are below the screen edge; Notification Center keeps them.
+            if(_popupModel.count>root.popupLimit)_popupModel.remove(root.popupLimit,_popupModel.count-root.popupLimit)
         }
     }
 

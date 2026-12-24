@@ -25,6 +25,8 @@ Scope{
  property var displayScreen:Quickshell.screens[0]
  readonly property bool hasPopups:NotifService.popupModel.count>0
  onHasPopupsChanged:{syncPreparation();if(hasPopups){displayScreen=Quickshell.screens.find(s=>s.name===Hyprland.focusedMonitor?.name) || Quickshell.screens[0];warmed=true}}
+ // 76: the shortest banner and its gap. Also bounds the surface, whose buffers cannot exceed the GPU's texture size.
+ Binding{target:NotifService;property:'popupLimit';value:Math.ceil((root.displayScreen?.height || 1080)/76)}
  readonly property int popupWidth:Math.min(378,(root.displayScreen?.width || 1920)-40)
  IpcHandler{target:'notificationBanners';function state():string{return JSON.stringify({count:NotifService.popupModel.count,regions:root.inputRegions.length,present:bannerLoader.item?.visible || false,banners:bannerLoader.item?.snapshot() || []})}}
  Loader{
@@ -37,7 +39,7 @@ Scope{
    function snapshot(){let result=[];for(let i=0;i<bannerRepeater.count;i++){const item=bannerRepeater.itemAt(i);if(item)result.push({progress:item.progress,leaving:item.leaving,input:item.inputActive,hovered:item.pointerInside,height:item.height})}return result}
    screen:root.displayScreen
    anchors{top:true;right:true}
-   implicitWidth:root.popupWidth+40;implicitHeight:Math.max(1,column.implicitHeight+64)
+   implicitWidth:root.popupWidth+40;implicitHeight:Math.max(1,Math.min(root.displayScreen?.height || 1080,column.implicitHeight+64))
    WlrLayershell.namespace:'quickintosh:notification-banners';WlrLayershell.layer:WlrLayer.Overlay;WlrLayershell.keyboardFocus:WlrKeyboardFocus.None
    mask:Region{regions:root.inputRegions}
    GlassBackdrop{id:bannerGlass;element:'notifpopup';gateEnabled:false}

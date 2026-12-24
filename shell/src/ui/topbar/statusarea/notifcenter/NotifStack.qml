@@ -16,6 +16,7 @@ Item{
  property bool expanded:false
  function requestReply(notification){pendingReply=notification;expanded=true}
  property bool dismissing:false
+ // Ids: a sender can close one of them during the exit, which puts an archived copy in its place.
  property var dismissTargets:[]
  property real departure:1
  readonly property int animDur:ShellMotion.spatial(.48)
@@ -28,8 +29,8 @@ Item{
  opacity:departure
  transform:Translate{x:(1-root.departure)*30}
  enabled:!dismissing
- function dismissAnimated(){if(dismissing || !items.length)return;dismissTargets=items.slice();dismissing=true;exit.start()}
- NumberAnimation{id:exit;target:root;property:'departure';to:0;duration:ShellMotion.exit(.65);easing.type:Easing.InOutCubic;onFinished:{NotifService.dismissGroup(root.dismissTargets);root.dismissing=false;root.departure=1}}
+ function dismissAnimated(){if(dismissing || !items.length)return;dismissTargets=items.map(item=>item.id);dismissing=true;exit.start()}
+ NumberAnimation{id:exit;target:root;property:'departure';to:0;duration:ShellMotion.exit(.65);easing.type:Easing.InOutCubic;onFinished:{NotifService.dismissGroup(root.items.filter(item=>root.dismissTargets.includes(item.id)));root.dismissing=false;root.departure=1}}
  onItemsChanged:if(items.length<2)expanded=false
  onExpandedChanged:if(!expanded)pendingReply=null
  Item{anchors.fill:parent;enabled:!root.expanded;opacity:root.expanded ? 0:1;visible:opacity>.001;Behavior on opacity{NumberAnimation{duration:ShellMotion.effects(.65)}}
