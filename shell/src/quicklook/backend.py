@@ -247,7 +247,7 @@ def main():
   cached_description.cache_clear()
  monitor=Gio.AppInfoMonitor.get()
  monitor.connect('changed',invalidate_apps)
- loop=GLib.MainLoop();inspect_future=None;thumb_pool=concurrent.futures.ThreadPoolExecutor(max_workers=2);pool=concurrent.futures.ThreadPoolExecutor(max_workers=2);bus=None;sender=None;visible=False;last_geometry=None
+ loop=GLib.MainLoop();inspect_future=None;thumb_pool=concurrent.futures.ThreadPoolExecutor(max_workers=2);pool=concurrent.futures.ThreadPoolExecutor(max_workers=2);file_pool=concurrent.futures.ThreadPoolExecutor(max_workers=2);bus=None;sender=None;visible=False;last_geometry=None
  def acquired(connection,name):
   nonlocal bus
   bus=connection
@@ -312,6 +312,7 @@ def main():
   elif req['action']=='inspect':
    if inspect_future:inspect_future.cancel()
    inspect_future=pool.submit(work,req)
+  elif req['action'] in ('trim','rotate','fileOperation','transfer'):file_pool.submit(work,req) # These can take minutes; previews must not wait.
   else:pool.submit(work,req)
   return False
  def stdin():
@@ -319,5 +320,5 @@ def main():
    try:GLib.idle_add(dispatch,json.loads(line))
    except (ValueError,KeyError):pass
   GLib.idle_add(loop.quit)
- threading.Thread(target=stdin,daemon=True).start();emit('ready',ownerPid=os.getppid());loop.run();thumb_pool.shutdown(wait=False,cancel_futures=True);pool.shutdown(wait=False,cancel_futures=True)
+ threading.Thread(target=stdin,daemon=True).start();emit('ready',ownerPid=os.getppid());loop.run();thumb_pool.shutdown(wait=False,cancel_futures=True);pool.shutdown(wait=False,cancel_futures=True);file_pool.shutdown(wait=False,cancel_futures=True)
 if __name__=='__main__':main()

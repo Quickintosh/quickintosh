@@ -1,4 +1,4 @@
-import importlib.util,json,os,struct,subprocess,sys,tempfile,unittest,zipfile,zlib
+import importlib.util,json,os,struct,subprocess,sys,tempfile,threading,unittest,zipfile,zlib
 from pathlib import Path
 from unittest.mock import patch
 QUICKLOOK=Path(__file__).resolve().parents[1]/'shell/src/quicklook';sys.path.insert(0,str(QUICKLOOK))
@@ -36,6 +36,24 @@ except ValueError:copied=False
 print(json.dumps([kinds,copied,len(list((root/'target').iterdir()))]))"""
    result=subprocess.run([sys.executable,'-c',script,str(QUICKLOOK),folder],capture_output=True,text=True,timeout=20)
    self.assertEqual(result.returncode,0,result.stderr);self.assertEqual(json.loads(result.stdout),[['info']*3,False,0])
+ def test_preview_does_not_wait_for_file_work(self):
+  with tempfile.TemporaryDirectory() as folder:
+   root=Path(folder);(root/'bin').mkdir();program=root/'bin/ffmpeg';release=root/'release';os.mkfifo(release)
+   # The trims last until this test opens the pipe.
+   program.write_text('#!/bin/sh\nread line < "$RELEASE"\n');program.chmod(0o755)
+   for name in ['a.wav','b.wav','note.txt']:(root/name).write_text(name)
+   env=dict(os.environ,PATH=f"{root/'bin'}:{os.environ['PATH']}",RELEASE=str(release),HOME=folder,XDG_RUNTIME_DIR=folder,DBUS_SESSION_BUS_ADDRESS='unix:path='+folder+'/none')
+   worker=subprocess.Popen([sys.executable,str(QUICKLOOK/'backend.py')],stdin=subprocess.PIPE,stdout=subprocess.PIPE,stderr=subprocess.DEVNULL,text=True,env=env)
+   guard=threading.Timer(15,worker.kill);guard.start() # A missing answer ends the read below.
+   try:
+    for name in ['a.wav','b.wav']:worker.stdin.write(json.dumps({'action':'trim','path':str(root/name),'start':0,'end':1})+'\n')
+    worker.stdin.write(json.dumps({'action':'inspect','id':7,'path':str(root/'note.txt')})+'\n');worker.stdin.flush()
+    answers=[]
+    for line in worker.stdout:
+     answers.append(json.loads(line))
+     if answers[-1].get('id')==7:break
+    self.assertEqual(answers[-1].get('data',{}).get('text'),'note.txt',answers)
+   finally:guard.cancel();worker.kill();worker.wait();worker.stdin.close();worker.stdout.close();subprocess.run(['pkill','-f',str(program)],check=False)
  def test_huge_picture_is_still_previewed(self):
   with tempfile.TemporaryDirectory() as folder:
    def chunk(kind,data):return struct.pack('>I',len(data))+kind+data+struct.pack('>I',zlib.crc32(kind+data))
