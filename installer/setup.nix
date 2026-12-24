@@ -3,10 +3,8 @@
 { desktop, inputs }:
 let
   pkgs = desktop.pkgs;
-  system = pkgs.stdenv.hostPlatform.system;
   # Same expression as quickintoshQs in modules/packages/default.nix: one store path for both.
-  quickshell = (inputs.caelestia-shell.inputs.quickshell.packages.${system}.default.override { withX11 = false; withI3 = false; }).withModules
-    [ pkgs.qt6.qtimageformats inputs.caelestia-shell.inputs.m3shapes.packages.${system}.default ];
+  quickshell = (import ../modules/quickintosh/quickshell { inherit pkgs; inherit (inputs) caelestia-shell; }).wrapped;
   fonts = pkgs.makeFontsConf { fontDirectories = [ pkgs.inter ]; };
 in pkgs.runCommand "quickintosh-installer-setup" {} ''
   mkdir -p $out/bin $out/arch
