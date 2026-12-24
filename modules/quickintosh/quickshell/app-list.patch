@@ -1,7 +1,16 @@
 diff --git a/src/core/desktopentry.cpp b/src/core/desktopentry.cpp
 --- a/src/core/desktopentry.cpp
 +++ b/src/core/desktopentry.cpp
-@@ -207,7 +207,9 @@
+@@ -4,6 +4,8 @@
+ 
+ #include <qcontainerfwd.h>
+ #include <qdebug.h>
++#include <qdatetime.h>
++#include <qbytearray.h>
+ #include <qdir.h>
+ #include <qfile.h>
+ #include <qfileinfo.h>
+@@ -207,7 +209,9 @@
  	return data;
  }
  
@@ -12,7 +21,7 @@ diff --git a/src/core/desktopentry.cpp b/src/core/desktopentry.cpp
  	Qt::beginPropertyUpdateGroup();
  	this->bName = newState.name;
  	this->bGenericName = newState.genericName;
-@@ -225,6 +227,7 @@
+@@ -225,6 +229,7 @@
  
  	this->state = newState;
  	this->updateActions(newState.actions);
@@ -20,9 +29,78 @@ diff --git a/src/core/desktopentry.cpp b/src/core/desktopentry.cpp
  }
  
  void DesktopEntry::updateActions(const QVector<DesktopActionData>& newActions) {
-@@ -511,69 +514,52 @@
- 		}
- 	});
+@@ -351,6 +356,24 @@
+ }
+ 
+ void DesktopEntryScanner::run() {
++	// Any file made or removed near an applications folder ends up here, which every program does
++	// while it opens or closes. Reading hundreds of entries again only tells whether one of them
++	// changed, and so do their dates.
++	auto stamps = QByteArray();
++	for (const auto& path: DesktopEntryManager::desktopPaths()) {
++		stamps.append(QFileInfo(path).canonicalFilePath().toUtf8()).append('\0');
++		DesktopEntryScanner::stampDirectory(QDir(path), stamps);
++	}
++
++	if (this->manager->scannedOnce && stamps == this->manager->scannedStamps) {
++		qCDebug(logDesktopEntry) << "No desktop entry changed since the last scan";
++		QMetaObject::invokeMethod(this->manager, "onScanFinished", Qt::QueuedConnection);
++		return;
++	}
++
++	this->manager->scannedStamps = stamps;
++	this->manager->scannedOnce = true;
++
+ 	const auto& desktopPaths = DesktopEntryManager::desktopPaths();
+ 	auto scanResults = QList<ParsedDesktopEntryData>();
+ 
+@@ -369,6 +392,25 @@
+ 	);
+ }
+ 
++void DesktopEntryScanner::stampDirectory(const QDir& dir, QByteArray& stamps) {
++	const auto entries = dir.entryInfoList(QDir::Dirs | QDir::Files | QDir::NoDotAndDotDot);
++
++	for (const auto& entry: entries) {
++		if (entry.isDir()) {
++			stamps.append(entry.absoluteFilePath().toUtf8()).append('/');
++			DesktopEntryScanner::stampDirectory(QDir(entry.absoluteFilePath()), stamps);
++		} else if (entry.fileName().endsWith(".desktop")) {
++			stamps.append(entry.absoluteFilePath().toUtf8()).append('\0');
++			// A package manager can point a link at another version with the same date and size.
++			if (entry.isSymLink()) stamps.append(entry.canonicalFilePath().toUtf8()).append('\0');
++			stamps.append(QByteArray::number(entry.size())).append(' ');
++			stamps.append(QByteArray::number(entry.lastModified().toMSecsSinceEpoch())).append(' ');
++			stamps.append(QByteArray::number(entry.metadataChangeTime().toMSecsSinceEpoch()));
++			stamps.append(entry.isReadable() ? '\0' : '!');
++		}
++	}
++}
++
+ void DesktopEntryScanner::scanDirectory(
+     const QDir& dir,
+     const QString& idPrefix,
+@@ -502,78 +544,63 @@
+ 	return paths;
+ }
+ 
++void DesktopEntryManager::onScanFinished() {
++	this->scanInProgress = false;
++	if (this->scanQueued) {
++		this->scanQueued = false;
++		this->scanDesktopEntries();
++	}
++}
++
+ void DesktopEntryManager::onScanCompleted(const QList<ParsedDesktopEntryData>& scanResults) {
+-	auto guard = qScopeGuard([this] {
+-		this->scanInProgress = false;
+-		if (this->scanQueued) {
+-			this->scanQueued = false;
+-			this->scanDesktopEntries();
+-		}
+-	});
++	auto guard = qScopeGuard([this] { this->onScanFinished(); });
  
 -	auto oldEntries = this->desktopEntries;
 -	auto newEntries = QHash<QString, DesktopEntry*>();
@@ -145,6 +223,32 @@ diff --git a/src/core/desktopentry.hpp b/src/core/desktopentry.hpp
  
  	/// Run the application. Currently ignores @@runInTerminal and field codes.
  	///
+@@ -244,6 +249,7 @@
+ 	// clang-format off
+ 	void scanDirectory(const QDir& dir, const QString& idPrefix, QList<ParsedDesktopEntryData>& entries);
+ 	// clang-format on
++	static void stampDirectory(const QDir& dir, QByteArray& stamps);
+ 
+ private:
+ 	DesktopEntryManager* manager;
+@@ -270,6 +276,7 @@
+ private slots:
+ 	void handleFileChanges();
+ 	void onScanCompleted(const QList<ParsedDesktopEntryData>& scanResults);
++	void onScanFinished();
+ 
+ private:
+ 	explicit DesktopEntryManager();
+@@ -280,6 +287,9 @@
+ 	DesktopEntryMonitor* monitor = nullptr;
+ 	bool scanInProgress = false;
+ 	bool scanQueued = false;
++	// Only a scan uses these, and there is one at a time.
++	QByteArray scannedStamps;
++	bool scannedOnce = false;
+ 
+ 	friend class DesktopEntryScanner;
+ };
 diff --git a/src/core/model.hpp b/src/core/model.hpp
 --- a/src/core/model.hpp
 +++ b/src/core/model.hpp
