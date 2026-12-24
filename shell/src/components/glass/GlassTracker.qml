@@ -16,7 +16,9 @@ Singleton {
     readonly property var workspaceInventoryEvents: ["workspace", "workspacev2", "focusedmon", "movewindow", "movewindowv2", "openwindow", "closewindow", "minimized", "pin", "changefloatingmode"]
 
     IpcHandler{target:"performance";function status():string{return JSON.stringify({captureUsers:root.captureUsers,inventoryUsers:root.inventoryUsers,precisionUsers:root.precisionUsers,nativeRefreshes:root.nativeRefreshes,clientQueries:root.clientQueries,fast:root.fast})}}
-    property string clientsSignature:""
+    // The last replies as text. Two a second are the same as before; those are not parsed again.
+    property string clientsText:""
+    property string monitorsText:""
     property bool pairedInventory: false
     property string latestGeometry:""
     property string nativeGeometry:""
@@ -46,14 +48,15 @@ Singleton {
         command:[(Quickshell.env("QUICKINTOSH_ISOLATED")==="1" ? "@@query@@/bin/quickintosh-query" : "hyprctl"),"clients","-j"]
         onFinished:text=>{
                 try{
-                    const data=JSON.parse(text),signature=JSON.stringify(data)
+                    const changed=!text || text!==root.clientsText
+                    const data=changed ? JSON.parse(text):root.clientsSnapshot
                     if (clientsQuery.workspaceQueryEpoch === root.workspaceEpoch) {
-                        if (root.workspaceInventory.epoch !== root.workspaceEpoch || signature !== root.clientsSignature)
+                        if (root.workspaceInventory.epoch !== root.workspaceEpoch || changed)
                             root.workspaceInventory = {epoch: root.workspaceEpoch, clients: data}
                     } else root.snapshotAgain = true
 
-                    if(signature!==root.clientsSignature){
-                        root.clientsSignature=signature
+                    if(changed){
+                        root.clientsText=text
                         root.clientsSnapshot=data
                         root.latestGeometry=root.geometrySignature(data)
                     }
@@ -71,7 +74,8 @@ Singleton {
         onExited:if(root.monitorQueryAgain){root.monitorQueryAgain=false;Qt.callLater(function(){monitorQuery.running=true})}
         command: [(Quickshell.env("QUICKINTOSH_ISOLATED")==="1" ? "@@query@@/bin/quickintosh-query" : "hyprctl"), "monitors", "-j"]
         onFinished:text=>{
-                try { const data=JSON.parse(text);if(JSON.stringify(data)!==JSON.stringify(root.monitorSnapshots))root.monitorSnapshots=data }
+                if(text && text===root.monitorsText)return
+                try { root.monitorSnapshots=JSON.parse(text);root.monitorsText=text }
                 catch (error) { console.warn("Glass monitor query:", error) }
             }
     }

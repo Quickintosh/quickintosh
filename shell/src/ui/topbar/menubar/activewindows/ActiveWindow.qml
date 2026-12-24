@@ -35,20 +35,6 @@ Text {
         }
     }
 
-    Connections {
-        target: Hyprland
-        function onActiveToplevelChanged() {
-            Hyprland.refreshToplevels()
-        }
-        function onRawEvent(event) {
-            if (event.name === "openwindow" || event.name === "activewindow" || event.name === "activewindowv2") {
-                Hyprland.refreshToplevels()
-            }
-        }
-    }
-
-    Component.onCompleted: Hyprland.refreshToplevels()
-
     function findCommonWord(classStr, titleStr) {
         if (!classStr || !titleStr) return null
 
