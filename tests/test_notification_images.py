@@ -160,6 +160,36 @@ class NotificationImages(unittest.TestCase):
         self.assertEqual(report['sizes'], {'valid': '64x64'})
         self.assertEqual(report['failed'], 0)
 
+    def test_random_picture_headers(self):
+        seed = random.randrange(2**32)
+        print('seed', seed)
+        choice = random.Random(seed)
+        edge = (-2**31, -1, 0, 1, 3, 4, 63, 64, 65, 255, 256, 4096, 65535, 65536, 2**29, 2**31-1)
+        expected = {}
+
+        def send(sender):
+            for index in range(400):
+                small = choice.random() < .5
+                width, height = (choice.randint(1, 40) if small else choice.choice(edge) for _ in range(2))
+                alpha = choice.random() < .5
+                row = width*(4 if alpha else 3)
+                rowstride = choice.choice((row, row, row+4, row+1, row-1, choice.choice(edge)))
+                rowstride = max(-2**31, min(2**31-1, rowstride))
+                size = choice.choice((rowstride*height, rowstride*(height-1)+row, rowstride*height-1, choice.randint(0, 5000)))
+                data = bytes(max(0, min(size, 20000)))
+                bits, channels = choice.choice(((8, None),)*6+((16, None), (8, 1), (8, -4), (0, 0)))
+                if (width > 0 and height > 0 and bits == 8 and channels is None and rowstride >= row and (not alpha or rowstride % 4 == 0)
+                        and len(data) >= rowstride*(height-1)+row):
+                    expected[f'random {index}'] = f'{width}x{height}'
+                sender.notify(f'random {index}', {choice.choice(('image-data', 'image_data', 'icon_data')):
+                                                  Image(width, height, data, rowstride=rowstride, alpha=alpha, bits=bits, channels=channels)})
+        report, _ = self.run_shell(send)
+        self.assertEqual(len(report['kept']), 401)
+        self.assertGreater(len(expected), 20)
+        # Only the newest banners are still there to load their pictures.
+        for name, size in report['sizes'].items():
+            self.assertEqual(expected.get(name), size, name)
+
     def test_padded_and_tight_rows_both_load(self):
         report, _ = self.run_shell(lambda sender: [
             sender.notify('tight', {'image-data': Image(5, 3, bytes(45), alpha=False)}),
