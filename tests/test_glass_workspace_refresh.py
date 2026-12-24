@@ -17,6 +17,7 @@ class WorkspaceRefresh(unittest.TestCase):
    module('services','ShellConfig',"property var options:({performance:{maximumFps:0,glassFps:0,geometryFps:0,textureScale:.5,blurScale:.5,motionScale:1,prewarm:true,shadows:true,glassEnabled:true,blurEnabled:true,ambientAnimations:true,measureFrames:false}})")
    module('services','SettingsPreferences','property var accessibility:({reduceMotion:false,reduceTransparency:false})')
    module('services','GameMode','property bool enabled:false')
+   module('services','HardwareTier','property bool prepares:true')
    source=(ROOT/'shell/src/services/RenderingState.qml').read_text().replace('import Quickintosh.Render as Native','import qs.nativefake as Native')
    (root/'services/RenderingState.qml').write_text(source)
    with (root/'services/qmldir').open('a') as f:f.write('singleton RenderingState RenderingState.qml\n')

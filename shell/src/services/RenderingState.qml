@@ -11,7 +11,7 @@ Singleton {
  readonly property bool blurEnabled:options.blurEnabled
  readonly property bool shadows:options.shadows
  readonly property bool ambientAnimations:options.ambientAnimations && !SettingsPreferences.accessibility.reduceMotion && !GameMode.enabled
- readonly property bool prewarm:options.prewarm
+ readonly property bool prewarm:options.prewarm && HardwareTier.prepares
  readonly property int maximumFps:Math.max(0,Math.min(1000,options.maximumFps))
  readonly property int glassFps:Math.max(0,Math.min(1000,options.glassFps))
  readonly property int geometryFps:Math.max(0,Math.min(1000,options.geometryFps))
