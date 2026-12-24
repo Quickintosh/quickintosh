@@ -70,32 +70,16 @@ Scope {
         }
     }
 
-    property string _currentWs: ""
-    Process {
-        id: _wsGet
-        command: ["hyprctl", "activeworkspace", "-j"]
-        stdout: StdioCollector {
-            onStreamFinished: {
-                try {
-                    var ws = JSON.parse(text.trim())
-                    if (root._currentWs === "") {
-                        root._currentWs = ws.name
-                    } else if (ws.name !== root._currentWs) {
-                        root._currentWs = ws.name
-                        root.closeLargePanels()
-                        root.closing()
-                    }
-                } catch(e) {}
-            }
-        }
-    }
-
-    Timer {
-        interval: 300
-        running: root.opened
-        repeat: true
-        triggeredOnStart: true
-        onTriggered: _wsGet.running = true
+    // Going to another workspace leaves the Control Center. Between two monitors there is briefly none.
+    readonly property string workspace: Hyprland.focusedWorkspace?.name ?? ""
+    property string lastWorkspace: ""
+    onWorkspaceChanged: {
+        if (workspace === "" || workspace === lastWorkspace) return
+        const left = lastWorkspace !== ""
+        lastWorkspace = workspace
+        if (!left || !opened) return
+        root.closeLargePanels()
+        root.closing()
     }
 
     readonly property string musicTitle: MprisState.trackTitle || I18n.tr("Not Playing")
