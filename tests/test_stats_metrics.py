@@ -28,6 +28,19 @@ class StatsMetrics(unittest.TestCase):
  def test_drm_does_not_launch_nvidia(self):
   with tempfile.TemporaryDirectory() as tmp,mock.patch.object(gpu_stats.subprocess,'run') as run:
    path=Path(tmp)/'card0/device';path.mkdir(parents=True);(path/'gpu_busy_percent').write_text('50');gpu_stats.sample(Path(tmp));run.assert_not_called()
+ def test_a_sleeping_gpu_is_idle_and_is_not_woken(self):
+  def card(root,index,vendor,status,busy=None):
+   path=root/f'card{index}/device';(path/'power').mkdir(parents=True);(path/'vendor').write_text(vendor+'\n');(path/'power/runtime_status').write_text(status+'\n')
+   if busy is not None:(path/'gpu_busy_percent').write_text(busy)
+   return path
+  with tempfile.TemporaryDirectory() as tmp,mock.patch.object(gpu_stats.shutil,'which',return_value='/usr/bin/nvidia-smi'),mock.patch.object(gpu_stats.subprocess,'run') as run:
+   root=Path(tmp);run.return_value=mock.Mock(stdout='37\n')
+   card(root,0,'0x8086','active');sleeping=card(root,1,'0x10de','suspended')
+   self.assertEqual(gpu_stats.sample(root),dict(available=True,percent=0,devices=1));run.assert_not_called()
+   (sleeping/'power/runtime_status').write_text('active\n');self.assertEqual(gpu_stats.sample(root)['percent'],37);run.assert_called_once()
+  with tempfile.TemporaryDirectory() as tmp:
+   root=Path(tmp);card(root,0,'0x1002','active','12');card(root,1,'0x1002','suspended','99')
+   self.assertEqual(gpu_stats.sample(root),dict(available=True,percent=12,devices=2))
  def test_metric_selection_survives_restart_and_invalid_choice_is_rejected(self):
   with tempfile.TemporaryDirectory() as tmp:
    first=Shelf(tmp).handle({'action':'utilityPreferences','values':{'statsLeft':'network','statsRight':'disk','statsAll':True}})
