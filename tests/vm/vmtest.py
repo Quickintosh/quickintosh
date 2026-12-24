@@ -458,6 +458,10 @@ def compare(before, after, noise=None):
             # Packages that are no longer there at all are already reported above.
             extra = [n for n in extra if n.split(' ')[0] in packages_before]
             gone = [n for n in gone if n.split(' ')[0] in packages_after]
+        if name in ('units', 'user-units') and extra and upgraded:
+            # A new version enables its new units from its own folders. Units enabled by a link in /etc show up in the files.
+            own = {os.path.basename(p) for p, names in owned(after).items() if names & upgraded and p.startswith('/usr/lib/systemd/')}
+            extra = [n for n in extra if n not in own]
         if extra or gone:
             problems.append(f'{name}: +{extra[:40]} -{gone[:40]}')
     files_added = sorted(p for p in lines(after, 'files') - lines(before, 'files')
@@ -520,7 +524,8 @@ def add_desktop(vm, distro, desktop, work):
     """Install a desktop the way its packages do, log the tester in automatically, and boot into it."""
     install, manager, conf, autologin, _ = DESKTOPS[family(distro), desktop]
     log('install', desktop)
-    script = (f'set -e; export DEBIAN_FRONTEND=noninteractive; {install} </dev/null; '
+    # needrestart restarts the network and SSH under this very connection, which sometimes drops it; the VM reboots anyway.
+    script = (f'set -e; export DEBIAN_FRONTEND=noninteractive NEEDRESTART_SUSPEND=1; {install} </dev/null; '
               f'install -Dm644 /dev/stdin {conf} <<"EOF"\n{autologin}EOF\n'
               f'systemctl enable {manager}.service; systemctl set-default graphical.target')
     with open(work/'desktop-install.log', 'wb') as out:
