@@ -1,0 +1,393 @@
+diff --git a/src/core/iconimageprovider.cpp b/src/core/iconimageprovider.cpp
+index 1dbe3e7..8d2d892 100644
+--- a/src/core/iconimageprovider.cpp
++++ b/src/core/iconimageprovider.cpp
+@@ -4,11 +4,37 @@
+ #include <qcolor.h>
+ #include <qicon.h>
+ #include <qlogging.h>
++#include <qmutex.h>
+ #include <qpainter.h>
+ #include <qpixmap.h>
+ #include <qsize.h>
+ #include <qstring.h>
+ 
++namespace {
++// Separate locks, so that looking a name up does not wait for another icon to be drawn.
++QMutex lookupLock; // NOLINT
++QMutex renderLock; // NOLINT
++} // namespace
++
++QIcon ThemeIcons::find(const QString& name) {
++	auto locker = QMutexLocker(&lookupLock);
++	auto icon = QIcon::fromTheme(name);
++	// The icon only goes through the loader when it is first used. Do that while it is locked.
++	if (icon.isNull()) return QIcon();
++	return icon;
++}
++
++bool ThemeIcons::contains(const QString& name) {
++	auto locker = QMutexLocker(&lookupLock);
++	return QIcon::hasThemeIcon(name);
++}
++
++QPixmap ThemeIcons::render(const QIcon& icon, const QSize& size) {
++	// Icons of one name share the files they have loaded.
++	auto locker = QMutexLocker(&renderLock);
++	return icon.pixmap(size.width(), size.height());
++}
++
+ QPixmap
+ IconImageProvider::requestPixmap(const QString& id, QSize* size, const QSize& requestedSize) {
+ 	QString iconName;
+@@ -30,13 +56,13 @@ IconImageProvider::requestPixmap(const QString& id, QSize* size, const QSize& re
+ 		}
+ 	}
+ 
+-	auto icon = QIcon::fromTheme(iconName);
+-	if (icon.isNull() && !fallbackName.isEmpty()) icon = QIcon::fromTheme(fallbackName);
++	auto icon = ThemeIcons::find(iconName);
++	if (icon.isNull() && !fallbackName.isEmpty()) icon = ThemeIcons::find(fallbackName);
+ 	if (icon.isNull() && !path.isEmpty()) icon = QPixmap(path);
+ 
+ 	auto targetSize = requestedSize.isValid() ? requestedSize : QSize(100, 100);
+ 	if (targetSize.width() == 0 || targetSize.height() == 0) targetSize = QSize(2, 2);
+-	auto pixmap = icon.pixmap(targetSize.width(), targetSize.height());
++	auto pixmap = ThemeIcons::render(icon, targetSize);
+ 
+ 	if (pixmap.isNull()) {
+ 		qWarning() << "Could not load icon" << id << "at size" << targetSize << "from request";
+diff --git a/src/core/iconimageprovider.hpp b/src/core/iconimageprovider.hpp
+index 57e2604..32c5a0f 100644
+--- a/src/core/iconimageprovider.hpp
++++ b/src/core/iconimageprovider.hpp
+@@ -1,8 +1,18 @@
+ #pragma once
+ 
++#include <qicon.h>
+ #include <qpixmap.h>
+ #include <qquickimageprovider.h>
+ 
++// The only way Quickshell reads the icon theme. Qt's theme loader and its icon cache are not
++// synchronized, and Qt Quick asks providers for asynchronous images on its reader thread.
++class ThemeIcons {
++public:
++	static QIcon find(const QString& name);
++	static bool contains(const QString& name);
++	static QPixmap render(const QIcon& icon, const QSize& size);
++};
++
+ class IconImageProvider: public QQuickImageProvider {
+ public:
+ 	explicit IconImageProvider(): QQuickImageProvider(QQuickImageProvider::Pixmap) {}
+diff --git a/src/core/qmlglobal.cpp b/src/core/qmlglobal.cpp
+index 14991be..06a31bb 100644
+--- a/src/core/qmlglobal.cpp
++++ b/src/core/qmlglobal.cpp
+@@ -335,7 +335,7 @@ QString QuickshellGlobal::iconPath(const QString& icon) {
+ }
+ 
+ QString QuickshellGlobal::iconPath(const QString& icon, bool check) {
+-	if (check && QIcon::fromTheme(icon).isNull()) return "";
++	if (check && ThemeIcons::find(icon).isNull()) return "";
+ 	return IconImageProvider::requestString(icon);
+ }
+ 
+@@ -343,7 +343,7 @@ QString QuickshellGlobal::iconPath(const QString& icon, const QString& fallback)
+ 	return IconImageProvider::requestString(icon, "", fallback);
+ }
+ 
+-bool QuickshellGlobal::hasThemeIcon(const QString& icon) { return QIcon::hasThemeIcon(icon); }
++bool QuickshellGlobal::hasThemeIcon(const QString& icon) { return ThemeIcons::contains(icon); }
+ 
+ bool QuickshellGlobal::hasVersion(qint32 major, qint32 minor, const QStringList& features) {
+ 	return qs::scan::env::PreprocEnv::hasVersion(major, minor, features);
+diff --git a/src/dbus/dbusmenu/dbusmenu.cpp b/src/dbus/dbusmenu/dbusmenu.cpp
+index cbc6f63..fafce0d 100644
+--- a/src/dbus/dbusmenu/dbusmenu.cpp
++++ b/src/dbus/dbusmenu/dbusmenu.cpp
+@@ -1,5 +1,6 @@
+ #include "dbusmenu.hpp"
+ #include <algorithm>
++#include <utility>
+ 
+ #include <qbytearray.h>
+ #include <qcontainerfwd.h>
+@@ -13,6 +14,7 @@
+ #include <qimage.h>
+ #include <qlogging.h>
+ #include <qloggingcategory.h>
++#include <qmutex.h>
+ #include <qnamespace.h>
+ #include <qobject.h>
+ #include <qqmllist.h>
+@@ -172,18 +174,9 @@ void DBusMenuItem::updateProperties(const QVariantMap& properties, const QString
+ 
+ 	auto iconData = properties.value("icon-data");
+ 	if (iconData.canConvert<QByteArray>()) {
+-		auto data = iconData.value<QByteArray>();
+-		if (data.isEmpty()) {
+-			imageChanged = this->image.hasData();
+-			this->image.data.clear();
+-		} else if (!this->image.hasData() || this->image.data != data) {
+-			imageChanged = true;
+-			this->image.data = data;
+-			this->image.imageChanged();
+-		}
++		imageChanged = this->image.setData(iconData.value<QByteArray>());
+ 	} else if (removed.isEmpty() || removed.contains("icon-data")) {
+-		imageChanged = this->image.hasData();
+-		this->image.data.clear();
++		imageChanged = this->image.setData({});
+ 	}
+ 
+ 	auto type = properties.value("type");
+@@ -373,14 +366,26 @@ void DBusMenu::updateLayoutRecursive(
+ 	item->updateProperties(layout.properties);
+ 
+ 	if (depth != 0) {
++		// An id has one place in the tree. A client that repeats one, or puts an item below itself,
++		// would otherwise leave menus holding items that were deleted through another menu.
++		QVector<qint32> childIds;
++		for (const auto& child: layout.children) {
++			auto repeated = childIds.contains(child.id);
++			for (auto* menu = item; menu != nullptr; menu = menu->parentMenu) {
++				if (menu->id == child.id) repeated = true;
++			}
++
++			if (repeated) {
++				qCWarning(logDbusMenu) << "Ignoring repeated item" << child.id << "in" << item;
++			} else {
++				childIds.push_back(child.id);
++			}
++		}
++
+ 		auto childrenChanged = false;
+ 		auto iter = item->mChildren.begin();
+ 		while (iter != item->mChildren.end()) {
+-			auto existing = std::ranges::find_if(layout.children, [&](const DBusMenuLayout& layout) {
+-				return layout.id == *iter;
+-			});
+-
+-			if (!item->mShowChildren || existing == layout.children.end()) {
++			if (!item->mShowChildren || !childIds.contains(*iter)) {
+ 				qCDebug(logDbusMenu) << "Removing missing layout item" << this->items.value(*iter) << "from"
+ 				                     << item;
+ 				this->removeRecursive(*iter);
+@@ -392,9 +397,18 @@ void DBusMenu::updateLayoutRecursive(
+ 		}
+ 
+ 		for (const auto& child: layout.children) {
++			if (!childIds.contains(child.id)) continue;
++
+ 			if (item->mShowChildren && !item->mChildren.contains(child.id)) {
+ 				qCDebug(logDbusMenu) << "Creating new layout item" << child.id << "in" << item;
+-				// item->mChildren.push_back(child.id);
++
++				// The client moved it here from another menu, whose own update may never come.
++				if (auto* moved = this->items.value(child.id)) {
++					moved->parentMenu->mChildren.removeOne(child.id);
++					moved->parentMenu->onChildrenUpdated();
++					this->removeRecursive(child.id);
++				}
++
+ 				this->items.insert(child.id, nullptr);
+ 				childrenChanged = true;
+ 			}
+@@ -405,8 +419,9 @@ void DBusMenu::updateLayoutRecursive(
+ 		if (childrenChanged) {
+ 			// reset to preserve order
+ 			item->mChildren.clear();
+-			for (const auto& child: layout.children) {
+-				item->mChildren.push_back(child.id);
++			for (auto id: childIds) {
++				auto* child = this->items.value(id);
++				if (child != nullptr && child->parentMenu == item) item->mChildren.push_back(id);
+ 			}
+ 
+ 			item->onChildrenUpdated();
+@@ -495,6 +510,15 @@ QDebug operator<<(QDebug debug, DBusMenu* menu) {
+ 	return debug;
+ }
+ 
++bool DBusMenuPngImage::setData(QByteArray data) {
++	if (this->data == data) return false;
++	if (!data.isEmpty()) this->imageChanged();
++
++	auto locker = QMutexLocker(&QsImageHandle::registryLock());
++	std::swap(this->data, data);
++	return true;
++}
++
+ QImage
+ DBusMenuPngImage::requestImage(const QString& /*unused*/, QSize* size, const QSize& /*unused*/) {
+ 	auto image = QImage();
+diff --git a/src/dbus/dbusmenu/dbusmenu.hpp b/src/dbus/dbusmenu/dbusmenu.hpp
+index 06cbc34..0bb994e 100644
+--- a/src/dbus/dbusmenu/dbusmenu.hpp
++++ b/src/dbus/dbusmenu/dbusmenu.hpp
+@@ -35,10 +35,15 @@ class DBusMenuItem;
+ class DBusMenuPngImage: public QsIndexedImageHandle {
+ public:
+ 	explicit DBusMenuPngImage(): QsIndexedImageHandle(QQuickImageProvider::Image) {}
++	~DBusMenuPngImage() override { this->retire(); }
++	Q_DISABLE_COPY_MOVE(DBusMenuPngImage);
+ 
+ 	[[nodiscard]] bool hasData() const { return !this->data.isEmpty(); }
++	// Returns false if the data is the same.
++	bool setData(QByteArray data);
+ 	QImage requestImage(const QString& id, QSize* size, const QSize& requestedSize) override;
+ 
++private:
+ 	QByteArray data;
+ };
+ 
+@@ -84,6 +89,7 @@ public:
+ 	qint32 id = 0;
+ 	QString mText;
+ 	QVector<qint32> mChildren;
++	DBusMenuItem* parentMenu = nullptr;
+ 	bool mShowChildren = false;
+ 	bool childrenLoaded = false;
+ 	DBusMenu* menu = nullptr;
+@@ -108,7 +114,6 @@ private:
+ 	Qt::CheckState mCheckState = Qt::Unchecked;
+ 	bool displayChildren = false;
+ 	ObjectModel<DBusMenuItem> enabledChildren {this};
+-	DBusMenuItem* parentMenu = nullptr;
+ };
+ 
+ QDebug operator<<(QDebug debug, DBusMenuItem* item);
+diff --git a/src/services/status_notifier/dbus_item_types.cpp b/src/services/status_notifier/dbus_item_types.cpp
+index 6678e94..6b9dd9a 100644
+--- a/src/services/status_notifier/dbus_item_types.cpp
++++ b/src/services/status_notifier/dbus_item_types.cpp
+@@ -6,7 +6,6 @@
+ #include <qimage.h>
+ #include <qlogging.h>
+ #include <qmetatype.h>
+-#include <qsysinfo.h>
+ #include <qtypes.h>
+ 
+ bool DBusSniIconPixmap::operator==(const DBusSniIconPixmap& other) const {
+@@ -18,32 +17,26 @@ bool DBusSniTooltip::operator==(const DBusSniTooltip& other) const {
+ 	    && this->description == other.description && this->iconPixmaps == other.iconPixmaps;
+ }
+ 
++bool DBusSniIconPixmap::isValid() const {
++	if (this->width <= 0 || this->height <= 0) return false;
++	const auto pixels = this->data.size() / static_cast<qsizetype>(sizeof(quint32));
++	return pixels / this->width >= this->height;
++}
++
+ QImage DBusSniIconPixmap::createImage() const {
+-	// fix byte order if on a little endian machine
+-	if (QSysInfo::ByteOrder == QSysInfo::LittleEndian) {
+-		auto* newbuf = new quint32[this->data.size()];
+-		const auto* oldbuf = reinterpret_cast<const quint32*>(this->data.constData());
+-
+-		for (uint i = 0; i < this->data.size() / sizeof(quint32); ++i) {
+-			newbuf[i] = qFromBigEndian(oldbuf[i]); // NOLINT
+-		}
+-
+-		return QImage(
+-		    reinterpret_cast<const uchar*>(newbuf),
+-		    this->width,
+-		    this->height,
+-		    QImage::Format_ARGB32,
+-		    [](void* ptr) { delete[] reinterpret_cast<quint32*>(ptr); },
+-		    newbuf
+-		);
+-	} else {
+-		return QImage(
+-		    reinterpret_cast<const uchar*>(this->data.constData()),
+-		    this->width,
+-		    this->height,
+-		    QImage::Format_ARGB32
+-		);
+-	}
++	if (!this->isValid()) return QImage();
++
++	auto image = QImage(this->width, this->height, QImage::Format_ARGB32);
++	if (image.isNull()) return image;
++
++	// The wire format is big endian. Rows of a 32 bit image have no padding.
++	qFromBigEndian<quint32>(
++	    this->data.constData(),
++	    static_cast<qsizetype>(this->width) * this->height,
++	    image.bits()
++	);
++
++	return image;
+ }
+ 
+ const QDBusArgument& operator>>(const QDBusArgument& argument, DBusSniIconPixmap& pixmap) {
+diff --git a/src/services/status_notifier/dbus_item_types.hpp b/src/services/status_notifier/dbus_item_types.hpp
+index cef38f3..3a2f8e1 100644
+--- a/src/services/status_notifier/dbus_item_types.hpp
++++ b/src/services/status_notifier/dbus_item_types.hpp
+@@ -9,7 +9,8 @@ struct DBusSniIconPixmap {
+ 	qint32 height = 0;
+ 	QByteArray data;
+ 
+-	// valid only for the lifetime of the pixmap
++	// The size and the data come from the client separately.
++	[[nodiscard]] bool isValid() const;
+ 	[[nodiscard]] QImage createImage() const;
+ 
+ 	bool operator==(const DBusSniIconPixmap& other) const;
+diff --git a/src/services/status_notifier/item.cpp b/src/services/status_notifier/item.cpp
+index 67bde01..1572ab2 100644
+--- a/src/services/status_notifier/item.cpp
++++ b/src/services/status_notifier/item.cpp
+@@ -142,6 +142,8 @@ QPixmap StatusNotifierItem::createPixmap(const QSize& size) const {
+ 		const DBusSniIconPixmap* ret = nullptr;
+ 
+ 		for (const auto& pixmap: pixmaps) {
++			if (!pixmap.isValid()) continue;
++
+ 			if (ret == nullptr) {
+ 				ret = &pixmap;
+ 				continue;
+@@ -162,8 +164,8 @@ QPixmap StatusNotifierItem::createPixmap(const QSize& size) const {
+ 	QPixmap pixmap;
+ 	if (needsAttention) {
+ 		if (!this->bAttentionIconName.value().isEmpty()) {
+-			auto icon = QIcon::fromTheme(this->bAttentionIconName.value());
+-			pixmap = icon.pixmap(size.width(), size.height());
++			auto icon = ThemeIcons::find(this->bAttentionIconName.value());
++			pixmap = ThemeIcons::render(icon, size);
+ 		} else {
+ 			const auto* icon = closestPixmap(size, this->bAttentionIconPixmaps.value());
+ 
+@@ -180,8 +182,8 @@ QPixmap StatusNotifierItem::createPixmap(const QSize& size) const {
+ 		}
+ 	} else {
+ 		if (!this->bIconName.value().isEmpty()) {
+-			auto icon = QIcon::fromTheme(this->bIconName.value());
+-			pixmap = icon.pixmap(size.width(), size.height());
++			auto icon = ThemeIcons::find(this->bIconName.value());
++			pixmap = ThemeIcons::render(icon, size);
+ 		} else {
+ 			const auto* icon = closestPixmap(size, this->bIconPixmaps.value());
+ 
+@@ -195,8 +197,8 @@ QPixmap StatusNotifierItem::createPixmap(const QSize& size) const {
+ 
+ 		QPixmap overlay;
+ 		if (!this->bOverlayIconName.value().isEmpty()) {
+-			auto icon = QIcon::fromTheme(this->bOverlayIconName.value());
+-			overlay = icon.pixmap(pixmap.width(), pixmap.height());
++			auto icon = ThemeIcons::find(this->bOverlayIconName.value());
++			overlay = ThemeIcons::render(icon, pixmap.size());
+ 		} else {
+ 			const auto* icon = closestPixmap(pixmap.size(), this->bOverlayIconPixmaps.value());
+ 
+@@ -208,7 +210,7 @@ QPixmap StatusNotifierItem::createPixmap(const QSize& size) const {
+ 			}
+ 		}
+ 
+-		if (!overlay.isNull()) {
++		if (!overlay.isNull() && !pixmap.isNull()) {
+ 			auto painter = QPainter(&pixmap);
+ 			painter.drawPixmap(QRect(0, 0, pixmap.width(), pixmap.height()), overlay);
+ 			painter.end();

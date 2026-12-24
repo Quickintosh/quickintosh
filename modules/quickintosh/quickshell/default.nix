@@ -4,7 +4,11 @@ let
   system = pkgs.stdenv.hostPlatform.system;
   release = caelestia-shell.inputs.quickshell.packages.${system}.default.override { withX11 = false; withI3 = false; };
   unwrapped = release.unwrapped.overrideAttrs (old: {
-    patches = (old.patches or []) ++ [ ./notification-images.patch ];
+    patches = (old.patches or []) ++ [
+      ./notification-images.patch # A sender's picture is checked before it is read, and lives as long as it is shown.
+      ./icon-threads.patch # Theme icons are looked up on one thread at a time; tray pictures and menus are checked.
+      ./file-writes.patch # Saving never waits for the disk, and an edit made meanwhile is kept.
+    ];
   });
 in {
   inherit unwrapped;
