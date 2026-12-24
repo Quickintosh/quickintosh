@@ -1,10 +1,15 @@
 """Local Quick Look data, native Nautilus preview protocol and file transfers."""
 import tempfile,time,functools,importlib.util
-import concurrent.futures, hashlib, json, mimetypes, os, shutil, subprocess, sys, tarfile, threading, urllib.parse, zipfile
+import codecs, concurrent.futures, hashlib, json, mimetypes, os, re, shutil, subprocess, sys, tarfile, threading, urllib.parse, zipfile
 from pathlib import Path
 from stat import S_ISREG
 from xml.etree import ElementTree
 MAX_TEXT=2*1024*1024
+# The shell lays a preview out in one go, and nothing else on the desktop moves meanwhile.
+SHOWN_TEXT=512*1024
+# Changing font again and again within one endless line costs about fifty times more.
+SHOWN_MIXED_TEXT=32*1024
+LONG_LINE=16*1024
 TITLE='Quickintosh Quick Look'
 CACHE=Path.home()/'.cache/quickintosh/quicklook'
 _output=threading.Lock()
@@ -33,6 +38,16 @@ def opener_type(path):
   from gi.repository import Gio
   return Gio.content_type_guess(str(path),None)[0]
  except ImportError:return mimetypes.guess_type(path.name)[0] or 'application/octet-stream'
+
+def shown_text(text,truncated=False):
+ mixed=re.search('[^\0-\u024f]',text) and any(len(line)>LONG_LINE for line in text.split('\n'))
+ limit=SHOWN_MIXED_TEXT if mixed else SHOWN_TEXT
+ truncated=truncated or len(text)>limit
+ text=text[:limit]
+ # Looking for a place to break takes time that grows with the square of an unbroken run,
+ # such as a picture embedded in Markdown or minified JSON.
+ unbroken=bool(re.search('[!-~\u00a1-\u024f]{1024}',text))
+ return {'text':text+('\n… Preview truncated.' if truncated else ''),'unbroken':unbroken}
 
 def describe(value,page=1):
  p=local_path(value);st=p.stat()
@@ -76,7 +91,7 @@ def cached_description(value,page,mtime,size):
      data=archive.read(member);total+=len(data)
      try:text.append(' '.join(ElementTree.fromstring(data).itertext()))
      except ElementTree.ParseError:continue
-    result.update(kind='text',text='\n\n'.join(text) or 'No readable text in this document.')
+    result.update(kind='text',**shown_text('\n\n'.join(text) or 'No readable text in this document.'))
    else:result.update(kind='archive',entries=[{'name':m.filename,'size':m.file_size,'directory':m.is_dir()} for m in archive.infolist()[:1000]])
  elif p.suffix.lower() in ['.tar','.tgz','.gz','.bz2','.xz'] and tarfile.is_tarfile(p):
   with tarfile.open(p) as archive:
@@ -89,9 +104,11 @@ def cached_description(value,page,mtime,size):
  else:
   with p.open('rb') as f:data=f.read(MAX_TEXT+1)
   try:
-   text=data[:MAX_TEXT].decode('utf-8-sig')
+   truncated=len(data)>MAX_TEXT
+   # The end of what was read may be in the middle of a character.
+   text=codecs.getincrementaldecoder('utf-8-sig')().decode(data[:MAX_TEXT],not truncated)
    if '\0' in text:raise UnicodeError()
-   result.update(kind='text',text=text+('\n… Preview truncated at 2 MiB.' if len(data)>MAX_TEXT else ''))
+   result.update(kind='text',**shown_text(text,truncated))
   except UnicodeError:result.update(kind='binary',text='\n'.join(f'{i:08x}  '+data[i:i+16].hex(' ') for i in range(0,min(4096,len(data)),16)))
  return result
 

@@ -316,7 +316,7 @@ height:42;spacing:10
    }
   }
  }
- Component{id:textPreview;ScrollView{clip:true;TextArea{Keys.forwardTo:[keys];text:window.info.text || '';readOnly:true;selectByMouse:true;textFormat:TextEdit.PlainText;wrapMode:TextEdit.Wrap;font.family:'SF Mono';font.pixelSize:13;color:window.foreground;selectionColor:'#3878c8';selectedTextColor:'white';padding:14;background:null}}}
+ Component{id:textPreview;ScrollView{clip:true;TextArea{Keys.forwardTo:[keys];text:window.info.text || '';readOnly:true;selectByMouse:true;textFormat:TextEdit.PlainText;wrapMode:window.info.unbroken ? TextEdit.WrapAnywhere:TextEdit.Wrap;font.family:'SF Mono';font.pixelSize:13;color:window.foreground;selectionColor:'#3878c8';selectedTextColor:'white';padding:14;background:null}}}
  Component{id:directoryPreview
   ListView{clip:true;model:window.info.entries || [];spacing:2;ScrollBar.vertical:ScrollBar{}
    delegate:Rectangle{required property var modelData;required property int index;width:ListView.view.width;height:36;color:index%2 ? window.wash:'transparent';radius:6

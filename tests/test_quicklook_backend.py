@@ -67,6 +67,22 @@ print(json.dumps([kinds,copied,len(list((root/'target').iterdir()))]))"""
    p.write_text('a'*(b.MAX_TEXT+8));self.assertIn('truncated',b.describe(str(p))['text'])
   for uri in ['https://example.org/a','file://remote/tmp/a','relative.txt']:
    with self.assertRaises(ValueError):b.local_path(uri)
+ def test_text_is_never_too_long_to_lay_out(self):
+  with tempfile.TemporaryDirectory() as folder:
+   def preview(name,text):
+    p=Path(folder)/name;p.write_text(text,encoding='utf-8');return b.describe(str(p))
+   plain=preview('plain.md','# Title\n\nSome words. '*100)
+   self.assertEqual((plain['text'],plain['unbroken']),('# Title\n\nSome words. '*100,False))
+   picture=preview('picture.md','Before\n![x](data:image/png;base64,'+'iVBORw0K'*9000+')\nAfter')
+   self.assertTrue(picture['unbroken']);self.assertTrue(picture['text'].endswith('After'))
+   chinese=preview('chinese.md','漢字仮名交じり文'*1500);self.assertFalse(chinese['unbroken']);self.assertNotIn('truncated',chinese['text'])
+   self.assertLess(len(preview('line.json','"漢字": "x", '*90000)['text']),b.SHOWN_MIXED_TEXT+100)
+   self.assertLess(len(preview('long.txt','word '*300000)['text']),b.SHOWN_TEXT+100)
+ def test_text_cut_inside_a_character_is_still_text(self):
+  with tempfile.TemporaryDirectory() as folder:
+   p=Path(folder)/'long.md';p.write_text('a'+'é'*b.MAX_TEXT,encoding='utf-8')
+   self.assertEqual(b.describe(str(p))['kind'],'text')
+   p.write_bytes('é'.encode()*20+b'\xc3');self.assertEqual(b.describe(str(p))['kind'],'binary')
  def test_copy_move_collision_and_link(self):
   with tempfile.TemporaryDirectory() as folder:
    root=Path(folder);src=root/'source';dst=root/'target';src.mkdir();dst.mkdir();p=src/'sample.txt';p.write_text('preserve me');(dst/p.name).write_text('existing')
