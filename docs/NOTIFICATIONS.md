@@ -12,6 +12,14 @@ Control Center uses the same opening/closing motion approach. Its compact, singl
 
 The widget editor can be moved by dragging its title area. The card stays inside the display bounds. Double-clicking the title recenters it; its controls and native-file-dialog ownership are unchanged.
 
+## Hostile and hurried senders
+
+Any program on the session bus can send a picture with a notification. `modules/quickintosh/quickshell/notification-images.patch` makes Quickshell check its declared size against the bytes that arrived, and keeps the picture alive while a reader thread converts it. A picture that fails the check is refused with a warning; the notification is still delivered, with its application's icon.
+
+A burst never removes a notification from Notification Center or the unread count. Only the banners that fit on the screen are kept as banners, so the banner surface stays within the display and the GPU's texture limit.
+
+The island's history (`NotifHistory.qml`) writes one file at a time. Quickshell's `FileView` blocks a second write until the first is on the disk and then restores the older content, so the list may not live in its adapter.
+
 ## References
 
 - [Apple: notifications and actions](https://support.apple.com/guide/mac-help/get-notifications-mchl2fb1258f/mac)
@@ -27,7 +35,9 @@ Optional regression test, using the built source and a compatible Quickshell bin
 ```sh
 QUICKINTOSH_TEST_SOURCE=/path/to/built/source \
 QUICKINTOSH_TEST_QS=/path/to/qs \
-python3 -m unittest discover -s tests -p test_notification_delivery.py
+python3 -m unittest discover -s tests -p 'test_notification_*.py'
 ```
+
+`test_notification_images.py` sends malformed pictures and closes notifications while their pictures load; it prints the seed of its sequence.
 
 Dismissing a card or an entire application group now fades and contracts it before removing it from history. Repeated clicks are ignored during the exit. Animation durations respect the shell's motion settings.
