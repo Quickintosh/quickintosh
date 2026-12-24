@@ -47,8 +47,6 @@ Scope {
         { name: "Settings", cmd: "__settings-app__", icon: "preferences-system", iconPath: "", autostart: false }
     ]
 
-    readonly property string _stateDir:  "$HOME/.config/quickintosh/dock"
-    readonly property string _statePath: dockRoot._stateDir + "/dock-state.json"
     property bool _stateLoaded: false
     property bool _launchpadSeeded: false
 
@@ -63,11 +61,7 @@ Scope {
     }
 
     function saveState() {
-        var data    = JSON.stringify({ pinnedApps: dockRoot.pinnedApps, pinnedFiles: dockRoot.pinnedFiles, hiddenDestinations:dockRoot.hiddenDestinations, launchpadSeeded: true })
-        var escaped = data.replace(/'/g, "'\\''")
-        _stateSave.command = ["sh", "-c",
-            "mkdir -p " + dockRoot._stateDir + " && printf '%s' '" + escaped + "' > " + dockRoot._statePath]
-        _stateSave.running = true
+        _state.setText(JSON.stringify({ pinnedApps: dockRoot.pinnedApps, pinnedFiles: dockRoot.pinnedFiles, hiddenDestinations:dockRoot.hiddenDestinations, launchpadSeeded: true }))
     }
 
     function resolveIcon(appId) {
@@ -236,37 +230,37 @@ Scope {
         }
     }
 
-    Process {
-        id: _stateSave
-        command: ["true"]
+    FileView {
+        id: _state
+        path: Quickshell.env("HOME") + "/.config/quickintosh/dock/dock-state.json"
+        printErrors: false
+        onLoaded: dockRoot.restoreState(text())
+        onLoadFailed: dockRoot.restoreState("")
+        onSaveFailed: error => console.warn("Dock: the pinned items were not saved:", FileViewError.toString(error))
     }
 
-    Process {
-        id: _stateLoad
-        command: ["sh", "-c", "cat " + dockRoot._statePath + " 2>/dev/null"]
-        stdout: StdioCollector { id: _stateLoadOut }
-        onExited: {
-            var text = _stateLoadOut.text.trim()
-            if (text !== "") {
-                try {
-                    var data = JSON.parse(text)
-                    if (data.pinnedApps && data.pinnedApps.length > 0) dockRoot.pinnedApps = data.pinnedApps
-                    if (data.hiddenDestinations) dockRoot.hiddenDestinations=data.hiddenDestinations
-                    if (data.pinnedFiles) dockRoot.pinnedFiles = data.pinnedFiles
-                    dockRoot._launchpadSeeded = data.launchpadSeeded === true
-                } catch (e) {}
+    function restoreState(text) {
+        if (text !== "") {
+            try {
+                var data = JSON.parse(text)
+                if (data.pinnedApps && data.pinnedApps.length > 0) dockRoot.pinnedApps = data.pinnedApps
+                if (data.hiddenDestinations) dockRoot.hiddenDestinations=data.hiddenDestinations
+                if (data.pinnedFiles) dockRoot.pinnedFiles = data.pinnedFiles
+                dockRoot._launchpadSeeded = data.launchpadSeeded === true
+            } catch (e) {
+                console.warn("Dock: the pinned items could not be read:", e)
             }
-            var needSave = false
-            if (text !== "" && !dockRoot._launchpadSeeded) {
-                var has = dockRoot.pinnedApps.some(function(a) { return a.cmd === "__launchpad__" })
-                if (!has) {
-                    dockRoot.pinnedApps = [{ name: "Launchpad", cmd: "__launchpad__", icon: "", iconPath: "", autostart: false }].concat(dockRoot.pinnedApps)
-                    needSave = true
-                }
-            }
-            dockRoot._stateLoaded = true
-            if (needSave) dockRoot.saveState()
         }
+        var needSave = false
+        if (text !== "" && !dockRoot._launchpadSeeded) {
+            var has = dockRoot.pinnedApps.some(function(a) { return a.cmd === "__launchpad__" })
+            if (!has) {
+                dockRoot.pinnedApps = [{ name: "Launchpad", cmd: "__launchpad__", icon: "", iconPath: "", autostart: false }].concat(dockRoot.pinnedApps)
+                needSave = true
+            }
+        }
+        dockRoot._stateLoaded = true
+        if (needSave) dockRoot.saveState()
     }
 
     Process {
@@ -293,7 +287,6 @@ Scope {
     Component.onCompleted: {
         _hyprClients.running = true
         _hyprActive.running  = true
-        _stateLoad.running   = true
     }
 
     function _parseClients(json) {
