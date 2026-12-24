@@ -6,7 +6,7 @@ qt_standard_project_setup()
 qt_add_qml_module(quickintosh_render
  URI Quickintosh.Render VERSION 1.0
  OUTPUT_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/Quickintosh/Render
- SOURCES DockInk.h FramePacer.h FramePacer.cpp VideoFrameRelay.h EngineFrameSink.h MarkdownEditor.h)
+ SOURCES DockInk.h FrameDeadline.h FramePacer.h FramePacer.cpp VideoFrameRelay.h EngineFrameSink.h MarkdownEditor.h)
 set_target_properties(quickintosh_render quickintosh_renderplugin PROPERTIES INSTALL_RPATH "$ORIGIN")
 target_link_libraries(quickintosh_render PRIVATE Qt6::Core Qt6::Gui Qt6::Qml Qt6::Quick Qt6::Network Qt6::Multimedia Qt6::Concurrent)
 install(TARGETS quickintosh_render quickintosh_renderplugin LIBRARY DESTINATION lib/qt-6/qml/Quickintosh/Render)
@@ -28,6 +28,8 @@ if(BUILD_TESTING)
  qt_add_executable(engine_frame_sink_test EngineFrameSinkTest.cpp EngineFrameSink.h VideoFrameRelay.h)
  target_link_libraries(engine_frame_sink_test PRIVATE Qt6::Core Qt6::Gui Qt6::Qml Qt6::Multimedia Qt6::Concurrent)
  add_test(NAME engine_frame_sink COMMAND engine_frame_sink_test)
+ add_executable(frame_deadline_test FrameDeadlineTest.cpp FrameDeadline.h)
+ add_test(NAME frame_deadline COMMAND frame_deadline_test)
  qt_add_executable(geometry_packet_test FramePacerGeometryTest.cpp FramePacer.cpp FramePacer.h)
  target_link_libraries(geometry_packet_test PRIVATE Qt6::Core Qt6::Gui Qt6::Qml Qt6::Quick Qt6::Network)
  add_test(NAME geometry_packets COMMAND geometry_packet_test)

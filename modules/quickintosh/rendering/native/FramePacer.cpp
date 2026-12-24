@@ -1,4 +1,5 @@
 #include "FramePacer.h"
+#include "FrameDeadline.h"
 #include <QGuiApplication>
 #include <QQuickWindow>
 #include <QScreen>
@@ -34,7 +35,8 @@ struct WindowFrames {
  std::mutex mutex;
  std::array<double,240> intervals{};
  size_t size=0,index=0;
- Clock::time_point lastFrame{},deadline{};
+ Clock::time_point lastFrame{};
+ FrameDeadline deadline;
  int lastLimit=0;
 };
 FramePacer::FramePacer(QObject *parent):QObject(parent),policy(std::make_shared<FramePolicy>()) {
@@ -83,9 +85,8 @@ void FramePacer::attach(QQuickWindow *window){
   const int fps=shared->fps.load(std::memory_order_relaxed);
   if(fps<=0){state->lastLimit=0;return;}
   const auto now=Clock::now();const auto period=std::chrono::nanoseconds(1000000000LL/fps);
-  if(state->lastLimit!=fps || state->deadline<now-4*period){state->deadline=now;state->lastLimit=fps;}
-  if(state->deadline>now)std::this_thread::sleep_until(state->deadline);
-  state->deadline=Clock::now()+period;
+  const auto wait=state->deadline.begin(now,period,state->lastLimit!=fps);state->lastLimit=fps;
+  if(wait>now)std::this_thread::sleep_until(wait);
  },Qt::DirectConnection);
  connect(window,&QQuickWindow::frameSwapped,this,[shared,state]{
   if(!shared->measuring.load(std::memory_order_relaxed) || shared->stopping)return;
