@@ -44,12 +44,13 @@ Scope {
         motion.start()
     }
     function begin(){
-        if(prepared)return
+        if(prepared || !request)return
         prepared=true
         if(request.restoring){captureFinished=true;animationStarted=true;return}
         captureTexture.scheduleUpdate()
         captureTexture.grabToImage(function(result){
-            if(root.captureFinished)return
+            // The request can end first, when the screen locks.
+            if(root.captureFinished || !root.request)return
             if(!result || !result.url.toString()){root.failed();return}
             root.captureFinished=true;root.snapshot=result;root.captured(result)
             // Capture is immutable before hiding the client. The overlay remains input transparent.
@@ -60,6 +61,8 @@ Scope {
     Timer{interval:1500;running:!root.captureFinished;onTriggered:{root.captureFinished=true;root.failed()}}
     Connections {
         target:overlay.contentItem.Window.window
+        // The window is still drawn once after its request ended.
+        enabled:!!root.request
         function onFrameSwapped(){
             if(root.request.restoring && root.captureFinished && !root.motionStarted && snapshotImage.status===Image.Ready){root.start();return}
             if(!root.request.restoring && root.captureFinished && root.animationStarted && !root.hideRequested && snapshotImage.status===Image.Ready){

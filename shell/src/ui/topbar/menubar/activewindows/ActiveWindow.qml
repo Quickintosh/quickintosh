@@ -28,10 +28,10 @@ Text {
 
     Process {
         id: hostnameProc
-        command: ["hostname", "-s"]
+        command: ["uname", "-n"] // Arch does not install hostname by default.
         running: true
         stdout: SplitParser {
-            onRead: data => hostname = data.trim()
+            onRead: data => hostname = data.trim().split(".")[0]
         }
     }
 
