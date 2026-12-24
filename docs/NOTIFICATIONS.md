@@ -16,7 +16,7 @@ The widget editor can be moved by dragging its title area. The card stays inside
 
 Any program on the session bus can send a picture with a notification. `modules/quickintosh/quickshell/notification-images.patch` makes Quickshell check its declared size against the bytes that arrived, and keeps the picture alive while a reader thread converts it. A picture that fails the check is refused with a warning; the notification is still delivered, with its application's icon.
 
-A burst never removes a notification from Notification Center or the unread count. Only the banners that fit on the screen are kept as banners, so the banner surface stays within the display and the GPU's texture limit.
+A burst never removes a notification from Notification Center or the unread count. It keeps at most 32 banners, or as many as the screen could hold, and the banner surface never grows past the display: one taller than the GPU's texture limit shows nothing.
 
 The island's history (`NotifHistory.qml`) writes one file at a time. Quickshell's `FileView` blocks a second write until the first is on the disk and then restores the older content, so the list may not live in its adapter.
 

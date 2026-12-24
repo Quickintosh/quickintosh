@@ -180,8 +180,8 @@ Singleton {
     property bool dndEnabled:   false
     Connections{target:ShellConfig.options.session;function onFocusChanged(){root.dndEnabled=ShellConfig.options.session.focus}}
 
-    // How many banners can reach the screen. The presenter knows its height.
-    property int popupLimit:24
+    // More banners than can reach the screen. The presenter knows its height.
+    property int popupLimit:32
     property int nextPopupToken:0
     property var finishedPopupTokens:[]
     function finishPopup(token){root.finishedPopupTokens=root.finishedPopupTokens.concat([token]);Qt.callLater(root.flushFinishedPopups)}
@@ -373,7 +373,7 @@ Singleton {
 
         if (!root.centerOpened && present && !prefs.locked) {
             _popupModel.insert(0,{ notifObj: notification,popupToken:++root.nextPopupToken })
-            // The oldest banners of a burst are below the screen edge; Notification Center keeps them.
+            // The oldest banners of a burst never reach the screen; Notification Center keeps them.
             if(_popupModel.count>root.popupLimit)_popupModel.remove(root.popupLimit,_popupModel.count-root.popupLimit)
         }
     }
