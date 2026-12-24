@@ -1,17 +1,15 @@
 """Local Quick Look data, native Nautilus preview protocol and file transfers."""
-import tempfile,time,functools,importlib.util
-import codecs, concurrent.futures, hashlib, json, mimetypes, os, re, shutil, subprocess, sys, tarfile, threading, urllib.parse, zipfile
+import tempfile,functools
+import concurrent.futures, hashlib, json, mimetypes, os, shutil, subprocess, sys, threading, urllib.parse
 from pathlib import Path
 from stat import S_ISREG
-from xml.etree import ElementTree
-MAX_TEXT=2*1024*1024
-# The shell lays a preview out in one go, and nothing else on the desktop moves meanwhile.
+from preview_job import Job,trim_cache
+from preview_lane import Lane
+from readers import MIXED_TEXT as SHOWN_MIXED_TEXT,TRUNCATED,inspect,more,pillow
 SHOWN_TEXT=512*1024
-# Changing font again and again within one endless line costs about fifty times more.
-SHOWN_MIXED_TEXT=32*1024
-LONG_LINE=16*1024
 TITLE='Quickintosh Quick Look'
-CACHE=Path.home()/'.cache/quickintosh/quicklook'
+THUMBNAILS=Path.home()/'.cache/quickintosh/dock-thumbnails'
+THUMBNAIL_BYTES=64*1024*1024
 _output=threading.Lock()
 def emit(kind,**values):
  with _output:print(json.dumps({'type':kind,**values}),flush=True)
@@ -39,77 +37,16 @@ def opener_type(path):
   return Gio.content_type_guess(str(path),None)[0]
  except ImportError:return mimetypes.guess_type(path.name)[0] or 'application/octet-stream'
 
-def shown_text(text,truncated=False):
- mixed=re.search('[^\0-\u024f]',text) and any(len(line)>LONG_LINE for line in text.split('\n'))
- limit=SHOWN_MIXED_TEXT if mixed else SHOWN_TEXT
- truncated=truncated or len(text)>limit
- text=text[:limit]
- # Looking for a place to break takes time that grows with the square of an unbroken run,
- # such as a picture embedded in Markdown or minified JSON.
- unbroken=bool(re.search('[!-~\u00a1-\u024f]{1024}',text))
- return {'text':text+('\n… Preview truncated.' if truncated else ''),'unbroken':unbroken}
-
 def describe(value,page=1):
- p=local_path(value);st=p.stat()
- return cached_description(str(p),page,st.st_mtime_ns,st.st_size)
-
-@functools.lru_cache(maxsize=24)
-def cached_description(value,page,mtime,size):
- p=local_path(value);stat=p.stat();mime=mimetypes.guess_type(p.name)[0] or 'application/octet-stream'
- result={'path':str(p),'url':p.as_uri(),'name':p.name,'size':stat.st_size,'mime':mime,'kind':'info','page':page,'pages':1,'text':'','preview':''}
- result['application']=application_name(opener_type(p))
- if not p.is_dir() and not S_ISREG(stat.st_mode):
-  # Opening a pipe or a device can wait forever, and would take one of the two workers with it.
-  return result
- if p.is_dir():
-  result['kind']='directory';result['entries']=[{'name':f.name,'directory':f.is_dir(),'path':str(f)} for f in sorted(p.iterdir(),key=lambda f:(not f.is_dir(),f.name.casefold())) if not f.name.startswith('.')][:500]
- elif mime.startswith('image/') or p.suffix.lower() in ['.svg','.avif','.heic','.heif']:
-  result['kind']='image';result['preview']=p.as_uri()
-  try:
-   from PIL import Image
-   with Image.open(p) as image:result.update(pixelWidth=image.width,pixelHeight=image.height)
-  except (OSError,ValueError,Image.DecompressionBombError):pass # The size is optional; Qt draws the image.
- elif mime.startswith(('video/','audio/')):
-  result['kind']='video' if mime.startswith('video/') else 'audio'
- elif mime=='application/pdf':
-  info=subprocess.run(['pdfinfo',str(p)],capture_output=True,text=True,check=True,timeout=10)
-  result['pages']=int(next((line.split(':',1)[1].strip() for line in info.stdout.splitlines() if line.startswith('Pages:')),'1'))
-  page=max(1,min(int(page),result['pages']));result['page']=page
-  CACHE.mkdir(parents=True,exist_ok=True)
-  key=hashlib.sha256((str(p)+str(stat.st_mtime_ns)+str(stat.st_size)+str(page)).encode()).hexdigest();target=CACHE/(key+'.png')
-  if not target.exists():subprocess.run(['pdftoppm','-f',str(page),'-singlefile','-scale-to','1600','-png',str(p),str(target.with_suffix(''))],capture_output=True,check=True,timeout=20)
-  result.update(kind='pdf',preview=target.as_uri())
- elif zipfile.is_zipfile(p):
-  with zipfile.ZipFile(p) as archive:
-   ext=p.suffix.lower();names=archive.namelist()
-   if ext in ['.docx','.xlsx','.pptx','.odt','.ods','.odp','.epub']:
-    selected=[n for n in names if n in ['word/document.xml','content.xml','xl/sharedStrings.xml'] or n.startswith('ppt/slides/slide') and n.endswith('.xml') or ext=='.epub' and n.endswith(('.html','.xhtml'))][:100]
-    text=[];total=0
-    for name in selected:
-     member=archive.getinfo(name)
-     if member.file_size>MAX_TEXT or total+member.file_size>MAX_TEXT:continue
-     data=archive.read(member);total+=len(data)
-     try:text.append(' '.join(ElementTree.fromstring(data).itertext()))
-     except ElementTree.ParseError:continue
-    result.update(kind='text',**shown_text('\n\n'.join(text) or 'No readable text in this document.'))
-   else:result.update(kind='archive',entries=[{'name':m.filename,'size':m.file_size,'directory':m.is_dir()} for m in archive.infolist()[:1000]])
- elif p.suffix.lower() in ['.tar','.tgz','.gz','.bz2','.xz'] and tarfile.is_tarfile(p):
-  with tarfile.open(p) as archive:
-   entries=[]
-   for m in archive:
-    entries.append({'name':m.name,'size':m.size,'directory':m.isdir()})
-    if len(entries)>=1000:break
-   result.update(kind='archive',entries=entries)
- elif p.suffix.lower() in ['.ttf','.otf','.woff','.woff2']:result['kind']='font'
- else:
-  with p.open('rb') as f:data=f.read(MAX_TEXT+1)
-  try:
-   truncated=len(data)>MAX_TEXT
-   # The end of what was read may be in the middle of a character.
-   text=codecs.getincrementaldecoder('utf-8-sig')().decode(data[:MAX_TEXT],not truncated)
-   if '\0' in text:raise UnicodeError()
-   result.update(kind='text',**shown_text(text,truncated))
-  except UnicodeError:result.update(kind='binary',text='\n'.join(f'{i:08x}  '+data[i:i+16].hex(' ') for i in range(0,min(4096,len(data)),16)))
+ """All of a preview at once, for tools that have no window to fill step by step."""
+ path=local_path(value);result={}
+ job=Job(lambda **data:result.update(data))
+ inspect(path,page,job)
+ while result.get('next',-1)>=0 and len(result['text'])<SHOWN_TEXT:
+  following=more(path,result['next'],job,result['left']);result.update(following,text=result['text']+following['text'])
+ if result.pop('next',-1)>=0:result['text']+=TRUNCATED
+ for key in ('complete','left'):result.pop(key,None)
+ result['application']=application_name(opener_type(path))
  return result
 
 def trash_file(value):
@@ -212,11 +149,12 @@ def focus_preview(address):
 
 def thumbnail(value):
  source=local_path(value);stat=source.stat();key=hashlib.sha256((str(source)+str(stat.st_mtime_ns)+str(stat.st_size)).encode()).hexdigest()
- cache=Path.home()/'.cache/quickintosh/dock-thumbnails';cache.mkdir(parents=True,exist_ok=True);target=cache/(key+'.png')
+ cache=THUMBNAILS;cache.mkdir(parents=True,exist_ok=True);target=cache/(key+'.png')
  if target.exists():
   try:
    from PIL import Image
    with Image.open(target) as image:image.verify()
+   os.utime(target) # The longest unused ones are removed first.
    return target.as_uri()
   except (OSError,ValueError):pass
  fd,tmp=tempfile.mkstemp(prefix='.'+key+'-',suffix='.png',dir=cache);os.close(fd);tmp=Path(tmp)
@@ -248,7 +186,8 @@ def trim_media(value,start,end):
  return saved_copy(str(source),'trimmed',suffix,produce)
 
 def rotate_copy(value,degrees,document=None,page=1):
- from PIL import Image,ImageOps
+ from PIL import ImageOps
+ Image=pillow()
  def produce(target):
   with Image.open(local_path(value)) as original:ImageOps.exif_transpose(original).rotate(-float(degrees),expand=True).save(target,format='PNG')
  if document:
@@ -259,12 +198,10 @@ XML='''<node><interface name="org.gnome.NautilusPreviewer2"><method name="ShowFi
 
 def main():
  from gi.repository import Gio,GLib
- def invalidate_apps(*_):
-  application_name.cache_clear()
-  cached_description.cache_clear()
+ def invalidate_apps(*_):application_name.cache_clear()
  monitor=Gio.AppInfoMonitor.get()
  monitor.connect('changed',invalidate_apps)
- loop=GLib.MainLoop();inspect_future=None;thumb_pool=concurrent.futures.ThreadPoolExecutor(max_workers=2);pool=concurrent.futures.ThreadPoolExecutor(max_workers=2);file_pool=concurrent.futures.ThreadPoolExecutor(max_workers=2);bus=None;sender=None;visible=False;last_geometry=None
+ loop=GLib.MainLoop();thumb_pool=concurrent.futures.ThreadPoolExecutor(max_workers=2);pool=concurrent.futures.ThreadPoolExecutor(max_workers=2);file_pool=concurrent.futures.ThreadPoolExecutor(max_workers=2);bus=None;sender=None;visible=False;last_geometry=None
  def acquired(connection,name):
   nonlocal bus
   bus=connection
@@ -281,7 +218,6 @@ def main():
  def work(req):
   try:
    if req['action']=='thumbnail':emit('thumbnail',path=str(local_path(req['path'])),version=req.get('version',''),url=thumbnail(req['path']))
-   elif req['action']=='inspect':emit('preview',id=req['id'],data=describe(req['path'],req.get('page',1)))
    elif req['action']=='trim':emit('saved',path=trim_media(req['path'],req['start'],req['end']))
    elif req['action']=='rotate':emit('saved',path=rotate_copy(req['path'],req['degrees'],req.get('document'),req.get('page',1)))
    elif req['action']=='fileOperation':emit('fileOperation',id=req.get('id',0),operation=req['operation'],**file_operation(req['operation'],req.get('paths',[]),req.get('name',''),req.get('destination','')))
@@ -292,8 +228,16 @@ def main():
      monitors=json.loads(subprocess.check_output(['hyprctl','monitors','-j'],timeout=2));monitor=next((m for m in monitors if m['id']==window['monitor']),monitors[0]);emit('geometry',address=window['address'],x=window['at'][0]-monitor['x'],y=window['at'][1]-monitor['y'],monitor=monitor['name'])
    elif req['action']=='focus':focus_preview(req['address'])
   except Exception as error:emit('error',id=req.get('id',-1),operation=req.get('action',''),message=str(error))
+ def previewed(req,kind,value):
+  operation=req['action']
+  if kind=='failed':emit('error',id=req['id'],operation=operation,message=value)
+  elif kind=='data':
+   if operation=='inspect':
+    value['application']=application_name(value['mime']) if value['mime']=='inode/directory' else application_name(opener_type(Path(value['path'])))
+   emit('preview' if operation=='inspect' else 'more',id=req['id'],data=value)
+ lane=Lane(previewed,GLib.timeout_add,GLib.source_remove,GLib.idle_add)
  def dispatch(req):
-  nonlocal visible,inspect_future
+  nonlocal visible
   if req['action']=='visible':
    visible=bool(req['value'])
    if bus:bus.emit_signal(None,'/org/gnome/NautilusPreviewer','org.freedesktop.DBus.Properties','PropertiesChanged',GLib.Variant('(sa{sv}as)',('org.gnome.NautilusPreviewer2',{'Visible':GLib.Variant('b',visible)},[])))
@@ -325,17 +269,23 @@ def main():
    except Exception as error:failed(error)
   elif req['action']=='navigate':
    if bus and sender:bus.emit_signal(sender,'/org/gnome/NautilusPreviewer','org.gnome.NautilusPreviewer2','SelectionEvent',GLib.Variant('(u)',(int(req['direction']),)))
-  elif req['action']=='thumbnail':thumb_pool.submit(work,req)
-  elif req['action']=='inspect':
-   if inspect_future:inspect_future.cancel()
-   inspect_future=pool.submit(work,req)
+  elif req['action']=='thumbnail':thumb_pool.submit(work,req);tidy()
+  elif req['action'] in ('inspect','more'):
+   try:lane.submit(dict(req,path=str(local_path(req['path']))))
+   except ValueError as error:emit('error',id=req['id'],operation=req['action'],message=str(error))
+  elif req['action']=='rest':lane.rest()
   elif req['action'] in ('trim','rotate','fileOperation','transfer'):file_pool.submit(work,req) # These can take minutes; previews must not wait.
   else:pool.submit(work,req)
   return False
+ unswept=0
+ def tidy():
+  nonlocal unswept
+  if unswept%64==0:thumb_pool.submit(trim_cache,THUMBNAILS,THUMBNAIL_BYTES)
+  unswept+=1
  def stdin():
   for line in sys.stdin:
    try:GLib.idle_add(dispatch,json.loads(line))
    except (ValueError,KeyError):pass
   GLib.idle_add(loop.quit)
- threading.Thread(target=stdin,daemon=True).start();emit('ready',ownerPid=os.getppid());loop.run();thumb_pool.shutdown(wait=False,cancel_futures=True);pool.shutdown(wait=False,cancel_futures=True);file_pool.shutdown(wait=False,cancel_futures=True)
+ threading.Thread(target=stdin,daemon=True).start();emit('ready',ownerPid=os.getppid());loop.run();lane.stop();thumb_pool.shutdown(wait=False,cancel_futures=True);pool.shutdown(wait=False,cancel_futures=True);file_pool.shutdown(wait=False,cancel_futures=True)
 if __name__=='__main__':main()

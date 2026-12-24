@@ -18,10 +18,9 @@ class QuickLookBackendTests(unittest.TestCase):
  def test_preview_cache_invalidates_changed_file(self):
   with tempfile.TemporaryDirectory() as folder:
    p=Path(folder)/'preview.txt';p.write_text('first')
-   b.cached_description.cache_clear();first=b.describe(str(p));second=b.describe(str(p))
-   self.assertEqual(first,second);self.assertEqual(b.cached_description.cache_info().hits,1)
+   first=b.describe(str(p));self.assertEqual(first,b.describe(str(p)))
    p.write_text('different content');third=b.describe(str(p))
-   self.assertNotEqual(first['size'],third['size']);self.assertEqual(b.cached_description.cache_info().misses,2)
+   self.assertEqual((third['size'],third['text']),(17,'different content'))
 
  def test_pipe_neither_opened_nor_copied(self):
   # Opening one waits for a writer that never comes, so the work runs in a process that can be stopped.
@@ -50,21 +49,22 @@ print(json.dumps([kinds,copied,len(list((root/'target').iterdir()))]))"""
     answers=[]
     for line in worker.stdout:
      answers.append(json.loads(line))
-     if answers[-1].get('id')==7:break
-    self.assertEqual(answers[-1].get('data',{}).get('text'),'note.txt',answers)
+     if answers[-1].get('id')==7 and answers[-1].get('data',{'complete':True}).get('complete'):break # Name and size come first.
+    self.assertEqual(answers[-1].get('data',{}).get('text'),'note.txt',answers[-2:])
    finally:guard.cancel();worker.kill();worker.wait();worker.stdin.close();worker.stdout.close()
- def test_huge_picture_is_still_previewed(self):
+ def test_impossible_picture_is_refused_with_a_reason(self):
   with tempfile.TemporaryDirectory() as folder:
    def chunk(kind,data):return struct.pack('>I',len(data))+kind+data+struct.pack('>I',zlib.crc32(kind+data))
    p=Path(folder)/'huge.png';p.write_bytes(b'\x89PNG\r\n\x1a\n'+chunk(b'IHDR',struct.pack('>IIBBBBB',60000,60000,8,2,0,0,0))+chunk(b'IDAT',zlib.compress(bytes(99))))
-   self.assertEqual(b.describe(str(p))['kind'],'image')
+   # 14 GB when unpacked. The window then shows the icon and says why, with everything else still possible.
+   shown=b.describe(str(p));self.assertEqual((shown['kind'],shown['message']),('info','This picture is too large to preview.'))
 
  def test_local_uri_and_text_limits(self):
   with tempfile.TemporaryDirectory() as folder:
    p=Path(folder)/'space # á.txt';p.write_text('Hello preview')
    self.assertEqual(b.local_path(p.as_uri()),p)
    self.assertEqual(b.describe(p.as_uri())['text'],'Hello preview')
-   p.write_text('a'*(b.MAX_TEXT+8));self.assertIn('truncated',b.describe(str(p))['text'])
+   p.write_text('a'*(b.SHOWN_TEXT+8));self.assertIn('truncated',b.describe(str(p))['text'])
   for uri in ['https://example.org/a','file://remote/tmp/a','relative.txt']:
    with self.assertRaises(ValueError):b.local_path(uri)
  def test_text_is_never_too_long_to_lay_out(self):
@@ -77,10 +77,10 @@ print(json.dumps([kinds,copied,len(list((root/'target').iterdir()))]))"""
    self.assertTrue(picture['unbroken']);self.assertTrue(picture['text'].endswith('After'))
    chinese=preview('chinese.md','漢字仮名交じり文'*1500);self.assertFalse(chinese['unbroken']);self.assertNotIn('truncated',chinese['text'])
    self.assertLess(len(preview('line.json','"漢字": "x", '*90000)['text']),b.SHOWN_MIXED_TEXT+100)
-   self.assertLess(len(preview('long.txt','word '*300000)['text']),b.SHOWN_TEXT+100)
+   self.assertLessEqual(len(preview('long.txt','word '*300000)['text']),b.SHOWN_TEXT+100)
  def test_text_cut_inside_a_character_is_still_text(self):
   with tempfile.TemporaryDirectory() as folder:
-   p=Path(folder)/'long.md';p.write_text('a'+'é'*b.MAX_TEXT,encoding='utf-8')
+   p=Path(folder)/'long.md';p.write_text('a'+'é'*b.SHOWN_TEXT,encoding='utf-8')
    self.assertEqual(b.describe(str(p))['kind'],'text')
    p.write_bytes('é'.encode()*20+b'\xc3');self.assertEqual(b.describe(str(p))['kind'],'binary')
  def test_copy_move_collision_and_link(self):

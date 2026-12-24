@@ -22,7 +22,7 @@ rec {
   };
   quickintoshShellPackage = (pkgs.writeShellApplication {
     name = "quickintosh";
-    runtimeInputs = [ gamingTV pkgs.systemd gamingStream pkgs.mpv pkgs.yt-dlp pkgs.aria2 pkgs.libsecret pkgs.rclone pkgs.fuse3 pkgs.nodejs_24 pkgs.asar pkgs.codex pkgs.pipewire quickintoshQs rosaIslandd rosaTools pkgs.whisper-cpp pkgs.localsend pkgs.poppler-utils pkgs.tesseract pkgs.zbar pkgs.wf-recorder pkgs.ffmpeg pkgs.pulseaudio pkgs.libnotify pkgs.cava pkgs.psmisc pkgs.libcanberra-gtk3 pkgs.cups pkgs.python3 pkgs.imagemagick pkgs.brightnessctl pkgs.ddcutil
+    runtimeInputs = [ gamingTV pkgs.systemd gamingStream pkgs.mpv pkgs.yt-dlp pkgs.aria2 pkgs.libsecret pkgs.rclone pkgs.fuse3 pkgs.nodejs_24 pkgs.asar pkgs.codex pkgs.pipewire quickintoshQs rosaIslandd rosaTools pkgs.whisper-cpp pkgs.localsend pkgs.poppler-utils pkgs.librsvg pkgs.libarchive pkgs.tesseract pkgs.zbar pkgs.wf-recorder pkgs.ffmpeg pkgs.pulseaudio pkgs.libnotify pkgs.cava pkgs.psmisc pkgs.libcanberra-gtk3 pkgs.cups pkgs.python3 pkgs.imagemagick pkgs.brightnessctl pkgs.ddcutil
       desktopProfile finder pkgs.glib pkgs.trash-cli pkgs.seahorse pkgs.pika-backup settingsNetworkApplet pkgs.simple-scan pkgs.sane-backends
       pkgs.playerctl pkgs.khal pkgs.vdirsyncer pkgs.translate-shell pkgs.wl-clipboard pkgs.cliphist pkgs.grim pkgs.slurp
       pkgs.hyprpicker pkgs.jq pkgs.curl pkgs.xdg-utils pkgs.xdg-user-dirs

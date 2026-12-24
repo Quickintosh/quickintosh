@@ -48,6 +48,9 @@ def environment(bundle):
     env['QT_QPA_PLATFORM']='wayland'
     env['QT_QPA_PLATFORMTHEME']='xdgdesktopportal'
     env['NIXOS_OZONE_WL']='1'
+    # Which video decoder Qt tries first: the integrated GPU, which the desktop is drawn on and which needs
+    # the least power, then NVIDIA, then the older interface. Where none works the processor decodes.
+    env.setdefault('QT_FFMPEG_DECODING_HW_DEVICE_TYPES','vaapi,cuda,vdpau')
     env['MOZ_ENABLE_WAYLAND']='1'
     env['XCURSOR_THEME']='MacTahoe-cursors'
     env['XCURSOR_SIZE']='31'

@@ -16,7 +16,7 @@ let
   # The names are spelled out so that the files can use each other's packages.
   packages = {
     capturePython = pkgs.python3.withPackages (p: [ p.pillow ]);
-    quickLookPython = pkgs.python3.withPackages (p: [ p.pillow p.pygobject3 ]);
+    quickLookPython = pkgs.python3.withPackages (p: [ p.pillow p.pillow-heif p.pygobject3 ]);
     shelfPython = pkgs.python3.withPackages (p: [ p.pillow p.pygobject3 p.holidays p.icalendar p.pymupdf p.rembg p.onnxruntime ]);
     voicePython = pkgs.python3.withPackages (p: [ p.websockets ]);
     activityMonitorPython = pkgs.python3.withPackages (ps: [ ps.pyside6 ps.psutil ps.pygobject3 ]);
