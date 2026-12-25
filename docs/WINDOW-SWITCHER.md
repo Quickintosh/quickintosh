@@ -22,6 +22,9 @@ scale, not an Apple-published exact component specification. Existing Linux app
 icons remain the user's installed theme. Pixel-identical macOS font rasterization
 or icon assets are not claimed.
 
+Moving the pointer over an icon selects it and a click switches to it, with Command or Alt still
+held. A pointer that merely rests where the panel opens selects nothing.
+
 Entries, order and focus are decided in `shell/src/shell.qml`. Every window has its own entry. When
 an app has several, the caption shows the window title. No polling is added.
 

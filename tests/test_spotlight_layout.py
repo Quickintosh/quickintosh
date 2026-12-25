@@ -41,6 +41,9 @@ Scope {
   onTriggered:{
    if (win.step===0) {
     if(grid.x!==10 || grid.y!==10 || grid.width!==652 || grid.height!==460 || grid.rowModel.length!==58) {Qt.exit(2);return}
+    // Issue #15: the same margin on both sides, and tiles 78 px wide that never overlap.
+    const at=Array.from({length:grid.columns},(_,i)=>grid.columnX(i))
+    if(grid.columns!==7 || at[0]!==0 || at[6]!==652-78 || at.some((x,i)=>i && x-at[i-1]<88)) {console.log('COLUMNS',at);Qt.exit(4);return}
     win.gridMode=false
     win.changes=0
    } else if(win.step<=20) {

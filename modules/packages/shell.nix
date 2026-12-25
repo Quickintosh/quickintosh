@@ -44,6 +44,7 @@ rec {
           mode=login
         fi
         export QUICKINTOSH_SPLASH_MODE="$mode"
+        ${launcher.shellQt}
         splash=(${quickintoshQs}/bin/qs -p ${quickintoshRoot}/BootScreen.qml --no-duplicate)
         if [[ "''${2:-}" == --spawn ]]; then
           "''${splash[@]}" </dev/null >/dev/null 2>&1 &

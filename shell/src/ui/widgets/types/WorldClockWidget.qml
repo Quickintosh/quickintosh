@@ -112,7 +112,7 @@ WidgetBase {
                     color: root.fg2
                     font.pixelSize: 12 * root.k
                     font.family:root.widgetData?.widgetFont || "SF Pro Text"
-                    renderType: root.widgetData?.id === "preview" ? Text.CurveRendering : Text.NativeRendering
+                    renderType: root.widgetData?.id === "preview" ? Text.CurveRendering : TextRendering.at(Window.window?.devicePixelRatio ?? Screen.devicePixelRatio)
                     font.hintingPreference: Font.PreferVerticalHinting
                 }
 

@@ -27,3 +27,5 @@ WallpaperLayer WallpaperLayer.qml
 FileIndex FileIndex.qml
 
 ShellOutput ShellOutput.qml
+
+InstalledApplications InstalledApplications.qml

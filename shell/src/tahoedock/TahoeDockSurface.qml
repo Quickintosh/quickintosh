@@ -539,7 +539,7 @@ PadUI.ControllerScope {
        id:tile;entry:slot.modelData;
 function padActivate() { activated(0) }
        function padContext() { contextRequested() }
-gap:tiles.spacing/2;visible:!slot.separator;iconSize:root.actualSize;vertical:root.vertical;indicators:options.showIndicators;animateLaunch:options.animateOpening
+gap:tiles.spacing/2;visible:!slot.separator;iconSize:root.actualSize;vertical:root.vertical;indicators:options.showIndicators;animateLaunch:options.animateOpening;bounceHeight:options.bounceHeight;bounceSpeed:options.bounceSpeed
        thumbnailMap:root.thumbnails;dropTarget:stackDrop.containsDrag || trashDrop.containsDrag
        zoom:root.lensLayout.zooms[slot.index] || 1
        onHovered:on=>{if(root.dockDragging || root.stackOpen || root.stackPending)return;if(on){root.hoveredIndex=slot.index;root.hoverLabel=entry.name}else if(root.hoveredIndex===slot.index)root.hoverLabel=''}
@@ -600,12 +600,12 @@ DropArea{id:stackDrop;anchors.fill:parent;enabled:slot.modelData.kind==='stack'
     anchors.fill:parent;anchors.leftMargin:10;anchors.rightMargin:12;spacing:10
     Rectangle{
      anchors.verticalCenter:parent.verticalCenter;width:30;height:30;radius:15;color:'#5e75f7'
-     Text{anchors.centerIn:parent;text:MediaCaptureState.activeCallApp.charAt(0).toUpperCase();color:'white';font.family:'SF Pro Display';font.pixelSize:14;font.weight:Font.DemiBold;renderType:Text.NativeRendering}
+     Text{anchors.centerIn:parent;text:MediaCaptureState.activeCallApp.charAt(0).toUpperCase();color:'white';font.family:'SF Pro Display';font.pixelSize:14;font.weight:Font.DemiBold;renderType:TextRendering.at(Window.window?.devicePixelRatio ?? Screen.devicePixelRatio)}
     }
     Column{
      anchors.verticalCenter:parent.verticalCenter;width:parent.width-64;spacing:2
-     Text{width:parent.width;text:I18n.tr('En appel');color:'white';font.family:'SF Pro Text';font.pixelSize:12;font.weight:Font.DemiBold;elide:Text.ElideRight;renderType:Text.NativeRendering}
-     Text{width:parent.width;text:MediaCaptureState.activeCallApp;color:'#b8c0c8';font.family:'SF Pro Text';font.pixelSize:11;elide:Text.ElideRight;renderType:Text.NativeRendering}
+     Text{width:parent.width;text:I18n.tr('En appel');color:'white';font.family:'SF Pro Text';font.pixelSize:12;font.weight:Font.DemiBold;elide:Text.ElideRight;renderType:TextRendering.at(Window.window?.devicePixelRatio ?? Screen.devicePixelRatio)}
+     Text{width:parent.width;text:MediaCaptureState.activeCallApp;color:'#b8c0c8';font.family:'SF Pro Text';font.pixelSize:11;elide:Text.ElideRight;renderType:TextRendering.at(Window.window?.devicePixelRatio ?? Screen.devicePixelRatio)}
     }
     Image{anchors.verticalCenter:parent.verticalCenter;width:14;height:14;source:'file://'+Quickshell.shellDir+'/assets/icons/notch/phone-call.svg';smooth:true}
    }

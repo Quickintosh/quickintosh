@@ -1,0 +1,116 @@
+diff --git a/src/core/desktopentry.cpp b/src/core/desktopentry.cpp
+index 637f758..99dd241 100644
+--- a/src/core/desktopentry.cpp
++++ b/src/core/desktopentry.cpp
+@@ -581,6 +581,9 @@ void DesktopEntryManager::onScanCompleted(const QList<ParsedDesktopEntryData>& s
+ 	for (auto* entry: this->desktopEntries.values())
+ 		if (!entry->bNoDisplay) newApplications.append(entry);
+ 
++	// The hash has no stable order, and every entry that moves notifies everything using the list.
++	std::ranges::sort(newApplications, {}, &DesktopEntry::mId);
++
+ 	this->mApplications.diffUpdate(newApplications);
+ 
+ 	emit this->applicationsChanged();
+diff --git a/src/core/desktopentrymonitor.cpp b/src/core/desktopentrymonitor.cpp
+index bed6ef1..ed28232 100644
+--- a/src/core/desktopentrymonitor.cpp
++++ b/src/core/desktopentrymonitor.cpp
+@@ -5,6 +5,7 @@
+ #include <qfilesystemwatcher.h>
+ #include <qobject.h>
+ #include <qstring.h>
++#include <qstringlist.h>
+ #include <qtmetamacros.h>
+ 
+ #include "desktopentry.hpp"
+@@ -21,6 +22,13 @@ void addPathAndParents(QFileSystemWatcher& watcher, const QString& path) {
+ 		p = parent;
+ 	}
+ }
++
++QStringList resolveDesktopPaths() {
++	auto resolved = QStringList();
++	for (const auto& path: DesktopEntryManager::desktopPaths())
++		resolved.append(QFileInfo(path).canonicalFilePath());
++	return resolved;
++}
+ } // namespace
+ 
+ DesktopEntryMonitor::DesktopEntryMonitor(QObject* parent): QObject(parent) {
+@@ -44,8 +52,14 @@ DesktopEntryMonitor::DesktopEntryMonitor(QObject* parent): QObject(parent) {
+ }
+ 
+ void DesktopEntryMonitor::startMonitoring() {
++	this->resolvedPaths = resolveDesktopPaths();
++	this->entryDirs.clear();
++
++	// A replaced directory needs a new watch under its old name.
++	const auto watched = this->watcher.directories();
++	if (!watched.isEmpty()) this->watcher.removePaths(watched);
++
+ 	for (const auto& path: DesktopEntryManager::desktopPaths()) {
+-		if (!QDir(path).exists()) continue;
+ 		addPathAndParents(this->watcher, path);
+ 		this->scanAndWatch(path);
+ 	}
+@@ -56,13 +70,32 @@ void DesktopEntryMonitor::scanAndWatch(const QString& dirPath) {
+ 	if (!dir.exists()) return;
+ 
+ 	this->watcher.addPath(dirPath);
++	this->entryDirs.insert(dirPath);
+ 
+ 	auto subdirs = dir.entryInfoList(QDir::Dirs | QDir::NoDotAndDotDot | QDir::NoSymLinks);
+-	for (const auto& subdir: subdirs) this->watcher.addPath(subdir.absoluteFilePath());
++	for (const auto& subdir: subdirs) {
++		this->watcher.addPath(subdir.absoluteFilePath());
++		this->entryDirs.insert(subdir.absoluteFilePath());
++	}
+ }
+ 
+-void DesktopEntryMonitor::onDirectoryChanged(const QString& /*path*/) {
++void DesktopEntryMonitor::onDirectoryChanged(const QString& path) {
++	if (this->entryDirs.contains(path)) this->entriesChanged = true;
+ 	this->debounceTimer.start();
+ }
+ 
+-void DesktopEntryMonitor::processChanges() { emit this->desktopEntriesChanged(); }
+\ No newline at end of file
++void DesktopEntryMonitor::processChanges() {
++	// Parents such as the home directory are only watched to notice a desktop path that appears,
++	// disappears or leads elsewhere. Anything else that happens in them is not about entries.
++	if (!this->entriesChanged) {
++		// The folders leading to a desktop path can appear one at a time.
++		for (const auto& path: DesktopEntryManager::desktopPaths())
++			if (!QFileInfo::exists(path)) addPathAndParents(this->watcher, path);
++
++		if (resolveDesktopPaths() == this->resolvedPaths) return;
++	}
++
++	this->entriesChanged = false;
++	this->startMonitoring();
++	emit this->desktopEntriesChanged();
++}
+diff --git a/src/core/desktopentrymonitor.hpp b/src/core/desktopentrymonitor.hpp
+index eb3251d..5d1cbee 100644
+--- a/src/core/desktopentrymonitor.hpp
++++ b/src/core/desktopentrymonitor.hpp
+@@ -2,6 +2,7 @@
+ 
+ #include <qfilesystemwatcher.h>
+ #include <qobject.h>
++#include <qset.h>
+ #include <qstringlist.h>
+ #include <qtimer.h>
+ 
+@@ -28,5 +29,10 @@ private:
+ 	void scanAndWatch(const QString& dirPath);
+ 
+ 	QFileSystemWatcher watcher;
++	// The watched directories that can hold entries, without their parents.
++	QSet<QString> entryDirs;
++	// Where each desktop path led when it was last watched, empty if it did not exist.
++	QStringList resolvedPaths;
++	bool entriesChanged = false;
+ 	QTimer debounceTimer;
+ };

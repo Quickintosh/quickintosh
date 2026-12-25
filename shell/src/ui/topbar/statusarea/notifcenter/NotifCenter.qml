@@ -237,7 +237,7 @@ PadUI.ControllerScope {
                                         font.weight: Font.DemiBold
                                         font.family: "SF Pro Text"
                                         color: Theme.ink(parent, false)
-                                        renderType: Text.NativeRendering
+                                        renderType: TextRendering.at(Window.window?.devicePixelRatio ?? Screen.devicePixelRatio)
                                     }
 
                                     NotifControl {
@@ -260,7 +260,7 @@ PadUI.ControllerScope {
                                         font.pixelSize: 12
                                         font.family: "SF Pro Text"
                                         color: Qt.rgba(1, 1, 1, 0.40)
-                                        renderType: Text.NativeRendering
+                                        renderType: TextRendering.at(Window.window?.devicePixelRatio ?? Screen.devicePixelRatio)
                                     }
                                 }
 
@@ -484,7 +484,7 @@ function padActivate() { removeTarget.removeItem() }
                                         font.pixelSize: 12
                                         font.weight: Font.Medium
                                         font.family: "SF Pro Text"
-                                        renderType: Text.NativeRendering
+                                        renderType: TextRendering.at(Window.window?.devicePixelRatio ?? Screen.devicePixelRatio)
                                     }
 
                                     MouseArea {

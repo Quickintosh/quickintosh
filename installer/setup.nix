@@ -4,7 +4,7 @@
 let
   pkgs = desktop.pkgs;
   # Same expression as quickintoshQs in modules/packages/default.nix: one store path for both.
-  quickshell = (import ../modules/quickintosh/quickshell { inherit pkgs; inherit (inputs) caelestia-shell; }).wrapped;
+  quickshell = (import ../nix/quickshell { inherit (inputs) caelestia-shell; inherit pkgs; }).wrapped;
   fonts = pkgs.makeFontsConf { fontDirectories = [ pkgs.inter ]; };
 in pkgs.runCommand "quickintosh-installer-setup" {} ''
   mkdir -p $out/bin $out/arch

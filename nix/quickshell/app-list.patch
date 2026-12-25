@@ -1,16 +1,18 @@
 diff --git a/src/core/desktopentry.cpp b/src/core/desktopentry.cpp
+index 99dd241..4e0b3f7 100644
 --- a/src/core/desktopentry.cpp
 +++ b/src/core/desktopentry.cpp
-@@ -4,6 +4,8 @@
+@@ -2,7 +2,9 @@
+ #include <algorithm>
+ #include <utility>
  
- #include <qcontainerfwd.h>
- #include <qdebug.h>
-+#include <qdatetime.h>
 +#include <qbytearray.h>
+ #include <qcontainerfwd.h>
++#include <qdatetime.h>
+ #include <qdebug.h>
  #include <qdir.h>
  #include <qfile.h>
- #include <qfileinfo.h>
-@@ -207,7 +209,9 @@
+@@ -207,7 +209,9 @@ ParsedDesktopEntryData DesktopEntry::parseText(const QString& id, const QString&
  	return data;
  }
  
@@ -21,7 +23,7 @@ diff --git a/src/core/desktopentry.cpp b/src/core/desktopentry.cpp
  	Qt::beginPropertyUpdateGroup();
  	this->bName = newState.name;
  	this->bGenericName = newState.genericName;
-@@ -225,6 +229,7 @@
+@@ -225,6 +229,7 @@ void DesktopEntry::updateState(const ParsedDesktopEntryData& newState) {
  
  	this->state = newState;
  	this->updateActions(newState.actions);
@@ -29,13 +31,13 @@ diff --git a/src/core/desktopentry.cpp b/src/core/desktopentry.cpp
  }
  
  void DesktopEntry::updateActions(const QVector<DesktopActionData>& newActions) {
-@@ -351,6 +356,24 @@
+@@ -351,6 +356,24 @@ DesktopEntryScanner::DesktopEntryScanner(DesktopEntryManager* manager): manager(
  }
  
  void DesktopEntryScanner::run() {
-+	// Any file made or removed near an applications folder ends up here, which every program does
-+	// while it opens or closes. Reading hundreds of entries again only tells whether one of them
-+	// changed, and so do their dates.
++	// Installers touch these folders more often than the entries in them, for the caches of
++	// update-desktop-database for one. Reading hundreds of entries again only tells whether
++	// one of them changed, and so do their dates.
 +	auto stamps = QByteArray();
 +	for (const auto& path: DesktopEntryManager::desktopPaths()) {
 +		stamps.append(QFileInfo(path).canonicalFilePath().toUtf8()).append('\0');
@@ -54,7 +56,7 @@ diff --git a/src/core/desktopentry.cpp b/src/core/desktopentry.cpp
  	const auto& desktopPaths = DesktopEntryManager::desktopPaths();
  	auto scanResults = QList<ParsedDesktopEntryData>();
  
-@@ -369,6 +392,25 @@
+@@ -369,6 +392,25 @@ void DesktopEntryScanner::run() {
  	);
  }
  
@@ -80,7 +82,7 @@ diff --git a/src/core/desktopentry.cpp b/src/core/desktopentry.cpp
  void DesktopEntryScanner::scanDirectory(
      const QDir& dir,
      const QString& idPrefix,
-@@ -502,78 +544,63 @@
+@@ -502,78 +544,63 @@ const QStringList& DesktopEntryManager::desktopPaths() {
  	return paths;
  }
  
@@ -193,9 +195,10 @@ diff --git a/src/core/desktopentry.cpp b/src/core/desktopentry.cpp
  	this->lowercaseDesktopEntries = newLowercaseEntries;
  
 diff --git a/src/core/desktopentry.hpp b/src/core/desktopentry.hpp
+index 0d1eff2..36ebe0e 100644
 --- a/src/core/desktopentry.hpp
 +++ b/src/core/desktopentry.hpp
-@@ -25,6 +25,8 @@
+@@ -25,6 +25,8 @@ struct DesktopActionData {
  	QString execString;
  	QVector<QString> command;
  	QHash<QString, QString> entries;
@@ -204,7 +207,7 @@ diff --git a/src/core/desktopentry.hpp b/src/core/desktopentry.hpp
  };
  
  struct ParsedDesktopEntryData {
-@@ -44,6 +46,8 @@
+@@ -44,6 +46,8 @@ struct ParsedDesktopEntryData {
  	QVector<QString> keywords;
  	QHash<QString, QString> entries;
  	QVector<DesktopActionData> actions;
@@ -213,7 +216,7 @@ diff --git a/src/core/desktopentry.hpp b/src/core/desktopentry.hpp
  };
  
  /// A desktop entry. See @@DesktopEntries for details.
-@@ -92,7 +96,8 @@
+@@ -92,7 +96,8 @@ public:
  	explicit DesktopEntry(QString id, QObject* parent): QObject(parent), mId(std::move(id)) {}
  
  	static ParsedDesktopEntryData parseText(const QString& id, const QString& text);
@@ -223,7 +226,7 @@ diff --git a/src/core/desktopentry.hpp b/src/core/desktopentry.hpp
  
  	/// Run the application. Currently ignores @@runInTerminal and field codes.
  	///
-@@ -244,6 +249,7 @@
+@@ -244,6 +249,7 @@ public:
  	// clang-format off
  	void scanDirectory(const QDir& dir, const QString& idPrefix, QList<ParsedDesktopEntryData>& entries);
  	// clang-format on
@@ -231,7 +234,7 @@ diff --git a/src/core/desktopentry.hpp b/src/core/desktopentry.hpp
  
  private:
  	DesktopEntryManager* manager;
-@@ -270,6 +276,7 @@
+@@ -270,6 +276,7 @@ signals:
  private slots:
  	void handleFileChanges();
  	void onScanCompleted(const QList<ParsedDesktopEntryData>& scanResults);
@@ -239,7 +242,7 @@ diff --git a/src/core/desktopentry.hpp b/src/core/desktopentry.hpp
  
  private:
  	explicit DesktopEntryManager();
-@@ -280,6 +287,9 @@
+@@ -280,6 +287,9 @@ private:
  	DesktopEntryMonitor* monitor = nullptr;
  	bool scanInProgress = false;
  	bool scanQueued = false;
@@ -250,9 +253,10 @@ diff --git a/src/core/desktopentry.hpp b/src/core/desktopentry.hpp
  	friend class DesktopEntryScanner;
  };
 diff --git a/src/core/model.hpp b/src/core/model.hpp
+index 37b0447..fc40809 100644
 --- a/src/core/model.hpp
 +++ b/src/core/model.hpp
-@@ -81,7 +81,7 @@
+@@ -81,7 +81,7 @@ public:
  	[[nodiscard]] const QList<T*>& valueList() const { return this->mValuesList; }
  	[[nodiscard]] QList<T*>& valueList() { return this->mValuesList; }
  
@@ -261,7 +265,7 @@ diff --git a/src/core/model.hpp b/src/core/model.hpp
  		auto iindex = index == -1 ? this->mValuesList.length() : index;
  		emit this->objectInsertedPre(object, iindex);
  
-@@ -90,7 +90,7 @@
+@@ -90,7 +90,7 @@ public:
  		this->mValuesList.insert(iindex, object);
  		this->endInsertRows();
  
@@ -270,7 +274,7 @@ diff --git a/src/core/model.hpp b/src/core/model.hpp
  		emit this->objectInsertedPost(object, iindex);
  	}
  
-@@ -115,7 +115,7 @@
+@@ -115,7 +115,7 @@ public:
  		return true;
  	}
  
@@ -279,7 +283,7 @@ diff --git a/src/core/model.hpp b/src/core/model.hpp
  		auto* object = this->mValuesList.at(index);
  		emit this->objectRemovedPre(object, index);
  
-@@ -124,15 +124,18 @@
+@@ -124,15 +124,18 @@ public:
  		this->mValuesList.removeAt(index);
  		this->endRemoveRows();
  
@@ -300,7 +304,7 @@ diff --git a/src/core/model.hpp b/src/core/model.hpp
  		}
  
  		qsizetype oi = 0;
-@@ -141,12 +144,14 @@
+@@ -141,12 +144,14 @@ public:
  				// object may already be present further down (reorder case);
  				// drop the old row first so the same pointer is not inserted twice.
  				auto old = this->mValuesList.indexOf(object, oi);
@@ -318,6 +322,7 @@ diff --git a/src/core/model.hpp b/src/core/model.hpp
  
  	static ObjectModel<T>* emptyInstance() {
 diff --git a/src/core/test/objectmodel.cpp b/src/core/test/objectmodel.cpp
+index b9b1d62..a0378a9 100644
 --- a/src/core/test/objectmodel.cpp
 +++ b/src/core/test/objectmodel.cpp
 @@ -2,6 +2,7 @@
@@ -328,7 +333,7 @@ diff --git a/src/core/test/objectmodel.cpp b/src/core/test/objectmodel.cpp
  #include <qtest.h>
  #include <qtestcase.h>
  
-@@ -44,4 +45,26 @@
+@@ -44,4 +45,26 @@ void TestObjectModel::diffUpdateReorder() {
  	QCOMPARE(model.valueList(), (QList<QObject*> {&a, &b, &c, &d}));
  }
  
@@ -356,9 +361,10 @@ diff --git a/src/core/test/objectmodel.cpp b/src/core/test/objectmodel.cpp
 +
  QTEST_MAIN(TestObjectModel);
 diff --git a/src/core/test/objectmodel.hpp b/src/core/test/objectmodel.hpp
+index e3a10f9..877a493 100644
 --- a/src/core/test/objectmodel.hpp
 +++ b/src/core/test/objectmodel.hpp
-@@ -9,4 +9,5 @@
+@@ -9,4 +9,5 @@ class TestObjectModel: public QObject {
  private slots:
  	static void diffUpdateInsertRemove();
  	static void diffUpdateReorder();

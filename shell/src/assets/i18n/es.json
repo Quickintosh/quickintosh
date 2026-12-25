@@ -2493,6 +2493,8 @@
  "Restore…": "Restaurar",
  "Advanced settings…": "Configuración avanzada…",
  "Animate opening applications": "Animar la apertura de aplicaciones",
+ "Bounce height": "Altura del rebote",
+ "Bounces per second": "Rebotes por segundo",
  "Animation duration": "Duración de la animación",
  "Apply renderer": "Aplicar motor de renderizado",
  "Ask before emptying Trash": "Preguntar antes de vaciar la Papelera",

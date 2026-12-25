@@ -107,7 +107,7 @@ Item {
             font.pixelSize: 12
             font.family: "SF Pro Text"
             elide: Text.ElideRight
-            renderType: Text.NativeRendering
+            renderType: TextRendering.at(Window.window?.devicePixelRatio ?? Screen.devicePixelRatio)
         }
 
         Item {

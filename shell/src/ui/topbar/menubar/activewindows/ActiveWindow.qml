@@ -80,5 +80,5 @@ Text {
     color: TopBarStyle.colorFor(QsWindow.window ? QsWindow.window.screen : null,"left")
     font.pixelSize: 14
     font.bold: true
-    renderType: Text.NativeRendering
+    renderType: TextRendering.at(Window.window?.devicePixelRatio ?? Screen.devicePixelRatio)
 }

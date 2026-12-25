@@ -629,7 +629,6 @@
     "quickshell": {
       "inputs": {
         "nixpkgs": [
-          "caelestia-shell",
           "nixpkgs"
         ]
       },
@@ -640,11 +639,13 @@
         "rev": "c6a516096dd84d5255b409482eb4bf740b952f88",
         "revCount": 860,
         "type": "git",
-        "url": "https://git.outfoxxed.me/outfoxxed/quickshell"
+        "url": "https://github.com/quickshell-mirror/quickshell.git"
       },
       "original": {
+        "ref": "refs/heads/master",
+        "rev": "c6a516096dd84d5255b409482eb4bf740b952f88",
         "type": "git",
-        "url": "https://git.outfoxxed.me/outfoxxed/quickshell"
+        "url": "https://github.com/quickshell-mirror/quickshell.git"
       }
     },
     "root": {

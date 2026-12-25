@@ -106,7 +106,7 @@ PadUI.ControllerScope {
                                 font.pixelSize: 13
                                 font.weight: Font.Bold
                                 font.family: "SF Pro Text"
-                                renderType: Text.NativeRendering
+                                renderType: TextRendering.at(Window.window?.devicePixelRatio ?? Screen.devicePixelRatio)
                             }
 
                             Rectangle {
@@ -196,7 +196,7 @@ function padActivate(){controlBadge.activated()}
                                                 font.pixelSize: 11
                                                 font.weight: Font.Medium
                                                 font.family: "SF Pro Text"
-                                                renderType: Text.NativeRendering
+                                                renderType: TextRendering.at(Window.window?.devicePixelRatio ?? Screen.devicePixelRatio)
                                             }
                                         }
                                     }

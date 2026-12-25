@@ -102,9 +102,9 @@ Scope {
         onTriggered:{
             if(!spot.surface)return
             const w=spot.surface
-            if(step===0 && w.visible && w.mask.height===0)return
+            if(step===0 && w.presented && w.mask.height===0)return
             console.log("PHASE",step,w.visible,w.mask.height,w.testPanel.width,w.testPanel.opacity,w.testGrid.visible,w.testGrid.width,w.testGrid.height)
-            if(((step%4===1 && w.testPanel.opacity<0.99) || (step%4===0 && w.visible)) && retries<2) {
+            if(((step%4===1 && w.testPanel.opacity<0.99) || (step%4===0 && w.presented)) && retries<2) {
                 console.log("LATE_TRANSITION",step,Date.now()-openedAt,w.testPanel.opacity)
                 retries++
                 return
@@ -112,7 +112,7 @@ Scope {
             retries=0
             switch(step++%4){
             case 0:
-                if(w.visible || w.mask.height>0){Qt.exit(2);return}
+                if(w.presented || w.mask.height>0 || (w.visible && (w.width>1 || w.height>1))){Qt.exit(2);return}
                 openedAt=Date.now()
                 sent=false
                 spot.opened=true

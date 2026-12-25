@@ -1,0 +1,23 @@
+End the screen captures while the event socket they report to still exists. Without it Hyprland
+segfaults on every exit (logout, session switch) that happens during a capture, such as the glass's.
+Hyprland's main branch has since reworked this shutdown; drop the patch with 0.57.
+
+--- a/src/Compositor.cpp
++++ b/src/Compositor.cpp
+@@ -22,6 +22,7 @@
+ #include "managers/ANRManager.hpp"
+ #include "managers/eventLoop/EventLoopManager.hpp"
+ #include "managers/permissions/DynamicPermissionManager.hpp"
++#include "managers/screenshare/ScreenshareManager.hpp"
+ #include "state/FallbackState.hpp"
+ #include "state/MonitorState.hpp"
+ #include "state/WorkspaceState.hpp"
+@@ -621,6 +622,8 @@
+     g_pPluginSystem.reset();
+     Notification::overlay().reset();
+     Debug::overlay().reset();
++    // captures that are still running announce their end over Socket2
++    Screenshare::mgr().reset();
+     IPC::Socket2::sock().reset();
+     g_pSessionLockManager.reset();
+     g_pHyprRenderer.reset();

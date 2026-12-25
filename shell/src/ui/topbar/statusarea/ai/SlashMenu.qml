@@ -69,7 +69,7 @@ Item {
                     font.pixelSize: 13
                     font.bold: true
                     font.family: "SF Mono"
-                    renderType: Text.NativeRendering
+                    renderType: TextRendering.at(Window.window?.devicePixelRatio ?? Screen.devicePixelRatio)
                 }
                 Text {
                     text: delegateRoot.modelData.sub || ""
@@ -77,7 +77,7 @@ Item {
                     color: Theme.textPrimary
                     font.pixelSize: 12
                     font.family: "SF Mono"
-                    renderType: Text.NativeRendering
+                    renderType: TextRendering.at(Window.window?.devicePixelRatio ?? Screen.devicePixelRatio)
                 }
                 Item { Layout.fillWidth: true }
                 Text {
@@ -87,7 +87,7 @@ Item {
                     font.pixelSize: 11
                     elide: Text.ElideRight
                     Layout.maximumWidth: 150
-                    renderType: Text.NativeRendering
+                    renderType: TextRendering.at(Window.window?.devicePixelRatio ?? Screen.devicePixelRatio)
                 }
             }
 
@@ -125,7 +125,7 @@ Item {
             font.pixelSize: 12
             wrapMode: Text.Wrap
             horizontalAlignment: Text.AlignHCenter
-            renderType: Text.NativeRendering
+            renderType: TextRendering.at(Window.window?.devicePixelRatio ?? Screen.devicePixelRatio)
         }
     }
 }

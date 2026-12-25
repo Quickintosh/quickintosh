@@ -71,7 +71,7 @@ Item {
         color: root.tint
         font.family: root.fam
         font.pixelSize: root.glyphSize * 0.46
-        renderType: Text.NativeRendering
+        renderType: TextRendering.at(Window.window?.devicePixelRatio ?? Screen.devicePixelRatio)
     }
 
     Text {
@@ -82,6 +82,6 @@ Item {
         font.family: root.fam
         font.pixelSize: root.valueSize
         font.weight: Font.DemiBold
-        renderType: Text.NativeRendering
+        renderType: TextRendering.at(Window.window?.devicePixelRatio ?? Screen.devicePixelRatio)
     }
 }

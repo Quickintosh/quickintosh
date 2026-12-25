@@ -139,6 +139,8 @@
   },
   "dockAppearance": {
     "animateOpening": true,
+    "bounceHeight": 16,
+    "bounceSpeed": 3.0,
     "confirmEmptyTrash": true,
     "enable": true,
     "height": 60,

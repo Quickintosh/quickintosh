@@ -97,7 +97,7 @@ Item {
                 styleColor: Qt.rgba(0, 0, 0, 0.55)
                 font.pixelSize: 12
                 font.family: "SF Pro Text"
-                renderType: Text.NativeRendering
+                renderType: TextRendering.at(Window.window?.devicePixelRatio ?? Screen.devicePixelRatio)
             }
         }
     }

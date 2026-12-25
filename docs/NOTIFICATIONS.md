@@ -14,7 +14,7 @@ The widget editor can be moved by dragging its title area. The card stays inside
 
 ## Hostile and hurried senders
 
-Any program on the session bus can send a picture with a notification. `modules/quickintosh/quickshell/notification-images.patch` makes Quickshell check its declared size against the bytes that arrived, and keeps the picture alive while a reader thread converts it. A picture that fails the check is refused with a warning; the notification is still delivered, with its application's icon.
+Any program on the session bus can send a picture with a notification. `nix/quickshell/notification-images.patch` makes Quickshell check its declared size against the bytes that arrived, and keeps the picture alive while a reader thread converts it. A picture that fails the check is refused with a warning; the notification is still delivered, with its application's icon.
 
 A banner is a window that opens and closes again and again, and its glass shows a copy of the desktop widgets. An effect written inline as a property value (`source: ShaderEffectSource { … }`) kept its item tied to the closed window, so the second banner crashed the shell. Give such a source an id and a place among the children, as `CFClippingRect.qml` does; `tests/test_window_references.py` checks both the components and `window-references.patch`, which makes Quickshell survive the mistake.
 

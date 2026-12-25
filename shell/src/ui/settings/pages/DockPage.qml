@@ -228,6 +228,8 @@ ConfigSlider {
 ConfigSwitch {text:I18n.tr("Show recent applications");checked:ShellConfig.options.dockAppearance.showRecentApps;onToggled:v=>ShellConfig.options.dockAppearance.showRecentApps=v}
 ConfigSwitch {text:I18n.tr("Minimize windows into application icon");checked:ShellConfig.options.dockAppearance.minimizeToAppIcon;onToggled:v=>ShellConfig.options.dockAppearance.minimizeToAppIcon=v}
 ConfigSwitch {text:I18n.tr("Animate opening applications");checked:ShellConfig.options.dockAppearance.animateOpening;onToggled:v=>ShellConfig.options.dockAppearance.animateOpening=v}
+ConfigSlider {visible:ShellConfig.options.dockAppearance.animateOpening;text:I18n.tr("Bounce height");from:4;to:32;decimals:0;valueSuffix:" px";value:ShellConfig.options.dockAppearance.bounceHeight;onMoved:v=>ShellConfig.options.dockAppearance.bounceHeight=Math.round(v)}
+ConfigSlider {visible:ShellConfig.options.dockAppearance.animateOpening;text:I18n.tr("Bounces per second");from:1;to:5;decimals:1;value:ShellConfig.options.dockAppearance.bounceSpeed;onMoved:v=>ShellConfig.options.dockAppearance.bounceSpeed=v}
 ConfigSwitch {text:I18n.tr("Show indicators for open applications");checked:ShellConfig.options.dockAppearance.showIndicators;onToggled:v=>ShellConfig.options.dockAppearance.showIndicators=v}
 ConfigSlider {text:I18n.tr("Auto-hide delay");from:0;to:1500;decimals:0;valueSuffix:" ms";value:ShellConfig.options.dockAppearance.hideDelay;onMoved:v=>ShellConfig.options.dockAppearance.hideDelay=Math.round(v)}
 ConfigSwitch {

@@ -121,7 +121,7 @@ ListView {
             font.family:    root.fontFamilyMedium
             font.pixelSize: 12
             font.weight:    Font.DemiBold
-            renderType:     Text.NativeRendering
+            renderType:     TextRendering.at(Window.window?.devicePixelRatio ?? Screen.devicePixelRatio)
         }
 
         Item {
@@ -205,7 +205,7 @@ ListView {
             font.pixelSize: 15
             font.strikeout: !!(row.modelData.isTodoItem && row.modelData.todoDone)
             font.weight:    Font.Medium
-            renderType:     Text.NativeRendering
+            renderType:     TextRendering.at(Window.window?.devicePixelRatio ?? Screen.devicePixelRatio)
             elide:          Text.ElideRight
         }
 
@@ -227,7 +227,7 @@ ListView {
             color: Theme.textSecondary
             font.family:    root.fontFamily
             font.pixelSize: 12
-            renderType:     Text.NativeRendering
+            renderType:     TextRendering.at(Window.window?.devicePixelRatio ?? Screen.devicePixelRatio)
             elide:          Text.ElideRight
         }
 

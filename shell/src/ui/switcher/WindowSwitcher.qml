@@ -117,6 +117,12 @@ property bool individual:false
         if(!root.fromController) idleTimer.restart()
     }
 
+    function select(position) {
+        if (!root.opened || position < 0 || position >= root.apps.length) return
+        root.index = position
+        if(!root.fromController) idleTimer.restart()
+    }
+
     function cancel() {
         idleTimer.stop()
         revealTimer.stop()
@@ -312,6 +318,17 @@ PadUI.ControllerScope {
                     anchors.top: parent.top
                     anchors.topMargin: 20
                     anchors.horizontalCenter: parent.horizontalCenter
+
+                    HoverHandler {
+                        // The panel often opens under a resting pointer: only a movement chooses.
+                        property var last: null
+                        onPointChanged: {
+                            if (!hovered) return
+                            const at = point.scenePosition, before = last
+                            last = Qt.point(at.x, at.y)
+                            if (before && (before.x !== at.x || before.y !== at.y)) root.select(Math.floor(point.position.x / win.cell))
+                        }
+                    }
 
                     Repeater {
                         model: root.apps

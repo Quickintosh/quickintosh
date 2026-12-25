@@ -10,6 +10,7 @@ Scope {
     id:root
     required property var request
     required property var client
+    readonly property bool restoring:!!request?.restoring
     property var target:null
     property var frozenTarget:null
     property var snapshot:null
@@ -21,7 +22,30 @@ Scope {
     property bool prepared:false
     property bool emitted:false
     property bool captureFinished:false
-    property real progress:request?.restoring ? 1:0
+    property real progress:0
+    // Building this window and its shaders holds up the whole desktop. Between two
+    // animations it rests as one transparent pixel behind the wallpaper, without input.
+    // Where memory is short it goes away instead, and is built when it is needed.
+    property bool active:false
+    property bool resting:false
+    property var lastScreen:null
+    // The surface has its full size only once the compositor has answered.
+    readonly property bool spread:overlay.width>1 && overlay.height>1
+    onActiveChanged:active ? prepare():clear()
+    function prepare(){
+        clear()
+        lastScreen=screen
+        progress=restoring ? 1:0
+        captureTimeout.restart()
+        if(restoring)Qt.callLater(begin)
+        overlay.contentItem.Window.window?.update()
+    }
+    function clear(){
+        motion.stop();keepTimeout.stop();captureTimeout.stop()
+        frozenTarget=null;presentedFrames=0
+        animationStarted=motionStarted=hideRequested=prepared=emitted=captureFinished=false
+        if(!active)resting=true
+    }
     readonly property var monitor:Hyprland.monitors.values.find(m=>m.id===client?.monitor)
     readonly property var screen:Quickshell.screens.find(s=>s.name===monitor?.name) || Quickshell.screens[0]
     readonly property var frame:{const at=client?.at || [0,0],size=client?.size || [640,480];return Qt.rect(at[0]-(monitor?.x || 0),at[1]-(monitor?.y || 0),size[0],size[1])}
@@ -37,36 +61,47 @@ Scope {
     signal done(bool restoring)
     signal failed()
     function start(){
-        if(motionStarted)return
+        if(motionStarted || !active)return
         useScale=ShellConfig.options.dockAppearance.minimizeEffect==='scale'
         if(!frozenTarget)frozenTarget=target && (!target.monitor || target.monitor===screen?.name) ? Object.assign({},target):null
         animationStarted=true;motionStarted=true
         motion.start()
     }
     function begin(){
-        if(prepared || !request)return
+        if(prepared || !active)return
         prepared=true
         if(request.restoring){captureFinished=true;animationStarted=true;return}
         captureTexture.scheduleUpdate()
-        captureTexture.grabToImage(function(result){
-            // The request can end first, when the screen locks.
-            if(root.captureFinished || !root.request)return
-            if(!result || !result.url.toString()){root.failed();return}
-            root.captureFinished=true;root.snapshot=result;root.captured(result)
-            // Capture is immutable before hiding the client. The overlay remains input transparent.
-            root.frozenTarget=root.target && (!root.target.monitor || root.target.monitor===root.screen?.name) ? Object.assign({},root.target):null;root.animationStarted=true
-        })
     }
-    Component.onCompleted:if(request?.restoring)Qt.callLater(begin)
-    Timer{interval:1500;running:!root.captureFinished;onTriggered:{root.captureFinished=true;root.failed()}}
+    // The texture is immutable before hiding the client. The overlay remains input transparent.
+    function textureReady(){
+        if(!active || !prepared || captureFinished || restoring)return
+        captureFinished=true
+        frozenTarget=target && (!target.monitor || target.monitor===screen?.name) ? Object.assign({},target):null
+        animationStarted=true
+        overlay.contentItem.Window.window?.update()
+    }
+    function finish(){if(active && !emitted){emitted=true;done(!!request?.restoring)}}
+    // The picture for the way back is read from the GPU once nothing moves any more.
+    function keepSnapshot(){
+        keepTimeout.start()
+        if(!captureTexture.grabToImage(result=>{
+            if(root.emitted || !root.active)return
+            if(result?.url.toString())root.captured(result)
+            root.finish()
+        }))finish()
+    }
+    Timer{id:keepTimeout;interval:600;onTriggered:root.finish()}
+    Component.onCompleted:if(active)prepare();else resting=true
+    Timer{id:captureTimeout;interval:1500;onTriggered:if(!root.captureFinished){root.captureFinished=true;root.failed()}}
     Connections {
         target:overlay.contentItem.Window.window
-        // The window is still drawn once after its request ended.
-        enabled:!!root.request
         function onFrameSwapped(){
+            if(!root.request || !root.active || !root.spread)return
             if(root.request.restoring && root.captureFinished && !root.motionStarted && snapshotImage.status===Image.Ready){root.start();return}
-            if(!root.request.restoring && root.captureFinished && root.animationStarted && !root.hideRequested && snapshotImage.status===Image.Ready){
-                if(++root.presentedFrames>=3){root.hideRequested=true;root.hidden()}else overlay.contentItem.Window.window.update()
+            if(!root.request.restoring && root.captureFinished && root.animationStarted && !root.hideRequested){
+                // The second swap waits until the compositor has taken the first one.
+                if(++root.presentedFrames>=2){root.hideRequested=true;root.hidden()}else overlay.contentItem.Window.window.update()
             }
         }
     }
@@ -74,13 +109,16 @@ Scope {
     Binding on visible { when: Startup.Gate.pending; value: false }
 
         id:overlay
-        screen:root.screen
-        visible:!SettingsPreferences.locked
-        anchors{top:true;bottom:true;left:true;right:true}
+        screen:root.active ? root.screen:Quickshell.screens.includes(root.lastScreen) ? root.lastScreen:Quickshell.screens[0]
+        visible:!SettingsPreferences.locked && (root.active || root.resting && RenderingState.prewarm)
+        // Its monitor went away: the next animation makes a new window.
+        onClosed:root.resting=false
+        anchors{top:true;left:true;bottom:root.active;right:root.active}
+        implicitWidth:1;implicitHeight:1
         color:'transparent';exclusionMode:ExclusionMode.Ignore
         WlrLayershell.namespace:'quickintosh:window-genie'
         // The Dock's level, ordered beneath it by its layer rule: the window passes behind the Dock.
-        WlrLayershell.layer:WlrLayer.Top
+        WlrLayershell.layer:root.active ? WlrLayer.Top:WlrLayer.Background
         WlrLayershell.keyboardFocus:WlrKeyboardFocus.None
         mask:Region{}
         Item {
@@ -90,7 +128,7 @@ Scope {
             ScreencopyView {
                 id:copy
                 x:-root.frame.x;y:-root.frame.y;width:root.screen?.width || 1;height:root.screen?.height || 1
-                captureSource:!root.request?.restoring && !root.hideRequested ? root.captureSource:null
+                captureSource:root.active && !root.restoring && !root.hideRequested ? root.captureSource:null
                 live:false;paintCursor:false
                 onHasContentChanged:if(hasContent)Qt.callLater(root.begin)
             }
@@ -103,13 +141,14 @@ Scope {
             hideSource:true
             live:false
             visible:false
+            onScheduledUpdateCompleted:root.textureReady()
             textureSize:Qt.size(root.frame.width,root.frame.height)
         }
         Image{id:snapshotImage;source:root.snapshot?.url || '';visible:false;cache:false}
         ShaderEffect {
-            anchors.fill:parent
-            visible:!!root.snapshot && snapshotImage.status===Image.Ready && root.animationStarted
-            property variant source:snapshotImage
+            width:root.screen?.width || 1;height:root.screen?.height || 1
+            visible:root.active && (root.restoring ? snapshotImage.status===Image.Ready && root.animationStarted:root.prepared)
+            property variant source:root.restoring ? snapshotImage:captureTexture
             property vector4d windowRect:Qt.vector4d(root.renderFrame.x,root.renderFrame.y,root.renderFrame.width,root.renderFrame.height)
             property vector4d dockRect:Qt.vector4d(root.destination.x,root.destination.y,root.destination.width,root.destination.height)
             property vector4d contentRect:Qt.vector4d(root.padding,root.padding,root.frame.width,root.frame.height)
@@ -127,6 +166,6 @@ Scope {
     NumberAnimation {
         id:motion;target:root;property:'progress';from:root.request?.restoring ? 1:0;to:root.request?.restoring ? 0:1
         duration:root.useScale ? 280:480;easing.type:Easing.Linear
-        onFinished:{if(!root.emitted){root.emitted=true;root.done(!!root.request?.restoring)}}
+        onFinished:root.restoring ? root.finish():root.keepSnapshot()
     }
 }

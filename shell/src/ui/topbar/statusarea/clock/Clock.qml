@@ -11,6 +11,6 @@ Item{
   id:label;anchors.verticalCenter:parent.verticalCenter
   text:I18n.date(clock.date,ShellConfig.options.topbar.clockTextVisible ? ShellConfig.options.topbar.clockFormat:'HH:mm')
   color:root.color;font.family:'SF Pro Text';font.pixelSize:13;font.weight:Font.DemiBold
-  renderType:Text.NativeRendering
+  renderType:TextRendering.at(Window.window?.devicePixelRatio ?? Screen.devicePixelRatio)
  }
 }

@@ -85,6 +85,7 @@ Singleton {
     readonly property bool reduced: SettingsPreferences.accessibility.reduceMotion
     function registerTarget(address, rect, monitor, position) {
         if (!address || !rect || rect.width<=0) return
+        if(!scene.wanted && !sceneDelay.running)sceneDelay.start()
         const value={x:rect.x,y:rect.y,width:rect.width,height:rect.height,monitor:monitor,position:position}
         if (JSON.stringify(targets[address])===JSON.stringify(value)) return
         const copy=Object.assign({},targets);copy[address]=value;targets=copy
@@ -132,13 +133,16 @@ Singleton {
         if (!request || !client) {finish();return}
         if (reduced || !request.restoring && !client.quickintoshFrame) {perform(request.restoring?'restore':'minimize',request.address);return}
         if (request.restoring && !cache[request.address]) {perform('restore',request.address);return}
-        scene.active=true;watchdog.restart()
+        // Reading the item finishes loading it.
+        scene.wanted=true
+        if(!scene.item){perform(request.restoring?'restore':'minimize',request.address);return}
+        root.playing=true;watchdog.restart()
     }
     Timer {
         id: watchdog
         interval: 2500
         onTriggered: if(root.current && !native.running){
-            scene.active=false
+            root.playing=false
             root.perform(root.current.restoring?'restore':'minimize',root.current.address)
         }
     }
@@ -152,7 +156,7 @@ Singleton {
     function completed(restoring) {
         if(!current)return
         if(restoring)perform('restore',current.address)
-        else {animationDone=true;if(!native.running){scene.active=false;finish()}}
+        else {animationDone=true;if(!native.running){root.playing=false;finish()}}
     }
     IpcHandler {
         target:'windowManager'
@@ -160,18 +164,19 @@ Singleton {
         function restore(address:string):void{root.request(address,true)}
         function state():string{return JSON.stringify({busy:!!root.current,mode:root.mode,cached:Object.keys(root.cache).length})}
     }
-    Process {
-        id:inventory;command:root.current?.restoring ? ['hyprctl','clients','-j']:['hyprctl','quickintosh:window-frame',root.current?.address || '']
-        stdout:StdioCollector{id:clientsOutput}
-        onExited:code=>{
+    // Only a window that is leaving is measured; a returning one has its saved geometry.
+    CompositorQuery {
+        id:inventory
+        property string text:''
+        queries:['quickintosh:window-frame '+(root.current?.address || '')]
+        command:['hyprctl','quickintosh:window-frame',root.current?.address || '']
+        onFinished:text=>inventory.text=text
+        onExited:{
             if(!root.current){root.advance();return}
-            if(code!==0){root.perform(root.current.restoring?'restore':'minimize',root.current.address);return}
             try {
-                const result=JSON.parse(clientsOutput.text)
-                const address=root.current.address
-                const live=root.current.restoring ? result.find(c=>c.address===address):result
-                root.client=root.current.restoring ? root.cache[address]?.client || live:live
-                if(!live?.address){root.perform(root.current.restoring?'restore':'minimize',address);return}
+                const live=JSON.parse(inventory.text)
+                if(!live?.address){root.perform('minimize',root.current.address);return}
+                root.client=live
                 root.animateOrApply()
             }catch(e){console.warn('Window animation:',e);root.perform('minimize',root.current.address)}
         }
@@ -183,7 +188,7 @@ Singleton {
             else root.windowStateChanged()
             if(root.hideInFlight){root.hideInFlight=false;if(code===0){scene.item?.start();return}}
             if(root.current?.restoring && code===0){restoreHandoff.start();return}
-            scene.active=false
+            root.playing=false
             if(root.current?.restoring){const c=Object.assign({},root.cache);delete c[root.current.address];root.cache=c}
             root.finish()
         }
@@ -194,14 +199,20 @@ Singleton {
         onRunningChanged:if(running)frames=0
         onTriggered:{
             if(++frames<2)return
-            stop();scene.active=false
+            stop();root.playing=false
             if(root.current){const copy=Object.assign({},root.cache);delete copy[root.current.address];root.cache=copy}
             root.finish()
         }
     }
+    property bool playing:false
+    // Only the desktop's Dock registers targets; Settings and other programs share this file.
+    Timer{id:sceneDelay;interval:3000;onTriggered:if(RenderingState.prewarm)scene.wanted=true}
     LazyLoader {
         id:scene
+        property bool wanted:false
+        activeAsync:wanted
         WindowGenie {
+            active:root.playing
             request:root.current
             client:root.client
             target:root.targets[root.current?.address] || null
@@ -213,7 +224,7 @@ Singleton {
         }
     }
     // Locking stops scene presentation immediately. Never show cached content on a lock screen.
-    Connections{target:SettingsPreferences;function onLockedChanged(){if(SettingsPreferences.locked){scene.active=false;root.cache=({});root.pending=[];root.current=null;root.client=null}}}
+    Connections{target:SettingsPreferences;function onLockedChanged(){if(SettingsPreferences.locked){root.playing=false;root.cache=({});root.pending=[];root.current=null;root.client=null}}}
     Connections{target:ToplevelManager;function onActiveToplevelChanged(){root.focusMoved()}}
     Connections{target:Hyprland;function onRawEvent(event){if(event.name==='configreloaded')bootstrap.running=true
         if(event.name==='openwindow')root.learnClass(event.data.split(',')[2])

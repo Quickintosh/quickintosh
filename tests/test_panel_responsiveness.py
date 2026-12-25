@@ -84,6 +84,8 @@ Scope{
  property int opens:0
  property real maxFrame:0
  property real lastFrame:Date.now()
+ // Spotlight keeps its window, but only as one pixel behind everything (issue #16).
+ function closed(w){return !w.visible || (w.resting===true && !w.presented && w.width<=1 && w.height<=1 && w.WlrLayershell.layer===WlrLayer.Background)}
  function fail(message){console.error('READINESS_FAILED',message,index,phase);Qt.exit(2)}
  FrameAnimation{running:true;onTriggered:{
   const now=Date.now();if(phase>0)maxFrame=Math.max(maxFrame,now-lastFrame);lastFrame=now
@@ -95,7 +97,7 @@ Scope{
     const b=w.testBackdrop;
     // Menus take their glass from the compositor. The others prepare their own, then let the capture go.
     if(b && (!b.retained || b.prewarming || !b.materialPrepared)){fail('material not prepared '+[b.retained,b.prewarming,b.materialPrepared]);return}
-    if(w.visible){fail('closed prepared surface remains mapped');return}
+    if(!closed(w)){fail('closed prepared surface remains mapped');return}
     if(!w.mask || (w.mask.width>0 && w.mask.height>0)){fail('hidden surface has input area');return}
     if(w.WlrLayershell.keyboardFocus!==WlrKeyboardFocus.None){fail('hidden surface holds keyboard');return}
    }
@@ -110,7 +112,7 @@ Scope{
   }else if(phase===3 && now-openedAt>500){
    if(b && (!b.retained || !b.materialPrepared)){fail('scene discarded on close');return}
    if(b?.prewarming){fail('completed material prepared again on close');return}
-   if(w.visible){fail('closed surface still mapped after animation '+JSON.stringify({active:b?.presentationActive,opened:p.opened}));return}
+   if(!closed(w)){fail('closed surface still mapped after animation '+JSON.stringify({active:b?.presentationActive,opened:p.opened}));return}
    if(++opens<2){phase=1;return}opens=0;index++;if(index===panels.length){console.log('PANELS_REOPEN_READY_OK','MAX_FRAME',maxFrame);Qt.quit()}else phase=1
   }
  }}

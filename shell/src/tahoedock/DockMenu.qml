@@ -229,7 +229,7 @@ readonly property bool padAvailable: usable
                             }
                             // Keep the glyphs in sync with the highlight on the first hover frame.
                             Text {
-                                renderType: Text.NativeRendering
+                                renderType: TextRendering.at(Window.window?.devicePixelRatio ?? Screen.devicePixelRatio)
                                 font.family: "SF Pro Display"
                                 id: label
                                 anchors {

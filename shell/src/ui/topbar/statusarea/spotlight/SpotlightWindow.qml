@@ -94,6 +94,8 @@ Scope {
         }
     }
 
+    InstalledApplications { id: installed }
+
     ClipboardHistory {
         id: clipboardStore
         launcherOpen: root.opened
@@ -106,7 +108,7 @@ Scope {
     }
 
     // What a query can find; see SpotlightQuery.js.
-    readonly property var applications: DesktopEntries.applications.values
+    readonly property alias applications: installed.entries
     readonly property alias fileIndex: files
     readonly property var wallpapers: WallpaperLibrary.personal.map(item => Query.wallpaperRow(item, WallpaperLibrary.thumbnails[item.path]))
     readonly property var tasks: TasksState.tasks
@@ -201,10 +203,30 @@ Scope {
                         return true
                     }
                 }
-                visible: root.opened || hideAnim.running
-                mask: Region {x:0;y:32;width:win.width;height:root.opened && !win.closing ? Math.max(0,win.height-32):0}
+                // Quickshell destroys a layer window when it hides, and building the next one with its
+                // textures delays Launchpad. Closed, the window therefore rests as one transparent
+                // pixel behind the wallpaper, without input or keyboard, and keeps what it has drawn.
+                // Not where memory is short: it goes away then, like every other prepared panel.
+                readonly property bool presented: root.opened || hideAnim.running || prewarming
+                property bool prewarming: false
+                property bool settled: false
+                readonly property bool resting: settled && RenderingState.prewarm
+                Timer { id: rest; interval: 1000; running: true; onTriggered: win.settled = true }
+                // Its monitor went away. Rest again on the next one after it has been opened there.
+                onClosed: { rest.stop(); win.settled = false }
+                onPresentedChanged: if (presented) rest.restart()
+                visible: presented || resting
+                implicitWidth: 1
+                implicitHeight: 1
+                // The size it has when open, so that resting does not lay out its content again.
+                readonly property int stageWidth: screen?.width ?? 1920
+                readonly property int stageHeight: screen?.height ?? 1080
+                mask: Region {x:0;y:32;width:win.stageWidth;height:root.opened && !win.closing ? Math.max(0,win.stageHeight-32):0}
 
-                screen: {
+                // Chosen when it opens: resting must not follow the focus from monitor to monitor.
+                property var chosenScreen: focusedScreen()
+                screen: Quickshell.screens.includes(chosenScreen) ? chosenScreen : Quickshell.screens[0]
+                function focusedScreen() {
                     var focused = Hyprland.focusedMonitor
                     if (focused) {
                         var s = Quickshell.screens.find(function(sc) { return sc.name === focused.name })
@@ -213,12 +235,12 @@ Scope {
                     return Quickshell.screens[0]
                 }
 
-                WlrLayershell.layer:         WlrLayer.Overlay
+                WlrLayershell.layer:         win.presented ? WlrLayer.Overlay : WlrLayer.Background
                 WlrLayershell.namespace:     "quickshell:spotlight"
                 WlrLayershell.keyboardFocus: root.opened && !win.closing ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
                 color:         "transparent"
                 exclusiveZone: -1
-                anchors { top: true; left: true; right: true; bottom: true }
+                anchors { top: true; left: true; right: win.presented; bottom: win.presented }
 
                 property bool   actionsShown:   false
                 property bool   closing:        false
@@ -355,6 +377,7 @@ Scope {
                 }
 
                 function reopen() {
+                    win.chosenScreen = win.focusedScreen()
                     win.closing = false
                     hideAnim.stop()
                     nav.reset()
@@ -405,7 +428,7 @@ Scope {
                     bar: Qt.rect(bgPanel.x, bgPanel.y, bgPanel.width, bgPanel.height)
                     barRadius: bgPanel.radius
                     bubbleCenterY: bgPanel.y + 32
-                    rightEdge: win.width / 2 + 442
+                    rightEdge: win.stageWidth / 2 + 442
                     baseColor: registered?.nativeOverride && !Theme.plainSurfaces
                         ? Qt.alpha(Theme.window, Math.max(.01,Theme.glassValue("spotlight","tintAlpha")))
                         : Theme.plainSurfaces ? root.glassColor : Theme.glassTintFor("spotlight")
@@ -418,12 +441,14 @@ Scope {
                     readonly property bool compactAsk: root.askMode && !win.selectedAction && !searchField.text
                     z: 1; opacity: 0
                     anchors.top:              parent.top
-                    anchors.topMargin: Math.max(36, Math.min(200, win.height - height - 16))
-                    anchors.horizontalCenter: parent.horizontalCenter
-                    width: Math.min(win.width - 24, bgPanel.compactAsk ? 320 : nav.previewing ? 760 : win.clipboardMode ? 540 :
+                    anchors.topMargin: Math.max(36, Math.min(200, win.stageHeight - height - 16))
+                    x: Math.round((win.stageWidth - width) / 2)
+                    width: Math.min(win.stageWidth - 24, bgPanel.compactAsk ? 320 : nav.previewing ? 760 : win.clipboardMode ? 540 :
                         (win.gridMode || win.showingShellOutput || nav.files || nav.apps) ? (nav.apps && !win.showingShellOutput ? nav.panelWidth : 680) : (win.actionsShown ? 340 : 540))
-                    Behavior on width { enabled:root.opened && !win.gridMode && !win.clipboardMode; NumberAnimation { duration: Math.min(180, ShellMotion.split(1.5)); easing.type: Easing.InOutCubic } }
-                    implicitHeight: nav.previewing ? Math.min(win.height - 64,600) : win.clipboardMode ? clipboardPanel.implicitHeight :
+                    // It was prepared in the size of the grid; what opens has its own size from the first frame.
+                    readonly property bool settled: opacity === 1
+                    Behavior on width { enabled:root.opened && bgPanel.settled && !win.gridMode && !win.clipboardMode; NumberAnimation { duration: Math.min(180, ShellMotion.split(1.5)); easing.type: Easing.InOutCubic } }
+                    implicitHeight: nav.previewing ? Math.min(win.stageHeight - 64,600) : win.clipboardMode ? clipboardPanel.implicitHeight :
                         !root.askMode && !win.selectedAction && !searchField.text && !nav.browsing && !win.showingShellOutput
                         ? 64 : panelCol.implicitHeight + 8
                     readonly property real radius: Math.min(30, height/2)
@@ -516,7 +541,7 @@ Scope {
                                     font.weight:    Font.Medium
                                     color:          root.textColor
                                     opacity:        0.5
-                                    renderType:     Text.NativeRendering
+                                    renderType:     TextRendering.at(Window.window?.devicePixelRatio ?? Screen.devicePixelRatio)
                                     id: searchPlaceholder
                                     visible: searchField.text === "" && !searchField.hasPreedit
                                     elide:          Text.ElideRight
@@ -542,7 +567,7 @@ Scope {
                                     font.family:    "SF Pro Text"
                                     font.pixelSize: bgPanel.compactAsk ? 14 : 26
                                     font.weight:    Font.Medium
-                                    renderType:     Text.NativeRendering
+                                    renderType:     TextRendering.at(Window.window?.devicePixelRatio ?? Screen.devicePixelRatio)
                                 }
 
                                 Rectangle {
@@ -563,7 +588,7 @@ Scope {
                                         font.family:    "SF Pro Text"
                                         font.pixelSize: 13
                                         font.weight:    Font.Medium
-                                        renderType:     Text.NativeRendering
+                                        renderType:     TextRendering.at(Window.window?.devicePixelRatio ?? Screen.devicePixelRatio)
                                     }
                                 }
 
@@ -601,7 +626,7 @@ Scope {
                                     font.pixelSize:      bgPanel.compactAsk ? 14 : 26
                                     font.weight:         Font.Medium
                                     color:               root.textColor
-                                    renderType:          Text.NativeRendering
+                                    renderType:          TextRendering.at(Window.window?.devicePixelRatio ?? Screen.devicePixelRatio)
                                     background:          Item {}
                                     focus: root.opened && !win.closing
 
@@ -684,7 +709,7 @@ Scope {
                             Item {
                                 id: resultsContainer
                                 Layout.fillWidth: true
-                                Layout.preferredHeight: Math.max(0,Math.min(win.height - 164,
+                                Layout.preferredHeight: Math.max(0,Math.min(win.stageHeight - 164,
                                     win.showingShellOutput ? 320 : nav.calculation ? 0 :
                                     win.gridMode ? Math.min(nav.apps ? nav.visibleRows * 100 + 20 : nav.files ? 399 : 319, Math.max(70,Math.ceil(win.answers.length / grid.columns) * 100 + (nav.files ? 76 : 20))) :
                                     win.answers.length ? Math.min(nav.apps ? nav.visibleRows * (44 + results.spacing) - results.spacing : nav.actions ? 319 : 400,results.implicitHeight + 16) : nav.browsing ? 70 : 0))
@@ -693,7 +718,7 @@ Scope {
                                     anchors.centerIn: parent; text: I18n.tr("No matching items")
                                     color: Theme.textSecondary; font.pixelSize: 13
                                 }
-                                Behavior on Layout.preferredHeight { enabled: root.opened && !win.gridMode && (searchField.text.length > 0 || nav.browsing); NumberAnimation { duration: ShellMotion.spatial(0.8); easing.type: Easing.BezierSpline; easing.bezierCurve: ShellMotion.spatialCurve } }
+                                Behavior on Layout.preferredHeight { enabled: root.opened && bgPanel.settled && !win.gridMode && (searchField.text.length > 0 || nav.browsing); NumberAnimation { duration: ShellMotion.spatial(0.8); easing.type: Easing.BezierSpline; easing.bezierCurve: ShellMotion.spatialCurve } }
                                 clip: true
 
                                 SpotlightCategoryGrid {
@@ -786,6 +811,8 @@ Scope {
 
                 GlassBackdrop {
                     element: "spotlight"
+                    onPrewarmingChanged: win.prewarming = prewarming
+                    resting: win.resting
                     preload:true;hostWindow:win;warmItem:bgPanel;preparationRegion:Qt.rect((screenSize.width-bgPanel.width)/2,Math.max(0,bgPanel.y),bgPanel.width,Math.max(520,bgPanel.height));presentationActive:root.opened || hideAnim.running
                     ready: !nativeOverride && !Theme.plainSurfaces && (root.opened || hideAnim.running || prewarming)
                 }

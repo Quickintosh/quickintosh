@@ -9,7 +9,13 @@
     noctalia-legacy-src = { url = "git+https://github.com/noctalia-dev/noctalia.git?ref=legacy-v4"; inputs.nixpkgs.follows = "nixpkgs-patched"; };
     eqsh-src = { url = "git+https://github.com/eq-desktop/eqsh.git?submodules=1"; flake = false; };
     rosa-src = { url = "git+https://github.com/fedyaqq34356/rosa.git"; flake = false; };
-    caelestia-shell = { url = "git+https://github.com/caelestia-dots/shell.git"; inputs.nixpkgs.follows = "nixpkgs"; };
+    caelestia-shell = {
+      url = "git+https://github.com/caelestia-dots/shell.git";
+      inputs.nixpkgs.follows = "nixpkgs";
+      # Quickshell's own server stopped allowing anonymous downloads; this is its mirror.
+      inputs.quickshell.url = "git+https://github.com/quickshell-mirror/quickshell.git?ref=refs/heads/master&rev=c6a516096dd84d5255b409482eb4bf740b952f88";
+      inputs.quickshell.inputs.nixpkgs.follows = "nixpkgs";
+    };
   };
   outputs = inputs@{ self, nixpkgs, ... }: let
     system = "x86_64-linux";
@@ -66,7 +72,7 @@
       ardia = import ./nix/ardia { pkgs = demo.pkgs; };
       arch-noctalia = demo.pkgs.noctalia-shell.unwrapped;
       arch-qs-legacy = inputs.noctalia-legacy-src.inputs.noctalia-qs.packages.${system}.default;
-      arch-qs = (import ./modules/quickintosh/quickshell { inherit (demo) pkgs; inherit (inputs) caelestia-shell; }).unwrapped;
+      arch-qs = (import ./nix/quickshell { inherit (inputs) caelestia-shell; inherit (demo) pkgs; }).unwrapped;
       arch-mesa = import ./nix/gpu { pkgs = nixpkgs.legacyPackages.${system}; mesa = inputs.nixgl.packages.${system}.nixGLIntel; };
       arch = import ./nix/arch.nix { desktop = demo; inherit inputs; inherit (self.packages.${system}) hyprland-config workspace-scripts; };
       installer-setup = import ./installer/setup.nix { desktop = demo; inherit inputs; };

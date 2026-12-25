@@ -20,16 +20,17 @@ def read(name):
     return (ROOT/name).read_text()
 
 
-def panel_layer(source, namespace):
-    """The layer declared next to a namespace in a QML PanelWindow."""
+def panel_layer(source, namespace, animating=False):
+    """The layer declared next to a namespace in a QML PanelWindow; animating, the one it is raised to."""
     at = source.index(namespace)
     window = source.rfind('PanelWindow', 0, at)
     following = source.find('PanelWindow', at)
     block = source[window:following if following > 0 else len(source)]
     # A conditional layer names the resting one last.
-    found = re.findall(r'WlrLayershell\.layer\s*:\s*(?:[\w.]+\s*\?\s*WlrLayer\.\w+\s*:\s*)?WlrLayer\.(\w+)', block)
+    found = re.findall(r'WlrLayershell\.layer\s*:\s*(?:[\w.]+\s*\?\s*WlrLayer\.(\w+)\s*:\s*)?WlrLayer\.(\w+)', block)
     assert len(found) == 1, (namespace, found)
-    return found[0]
+    raised, resting = found[0]
+    return raised if animating and raised else resting
 
 
 def layer_rules():
@@ -72,7 +73,7 @@ class GenieBehindDock(unittest.TestCase):
     dock_ns = 'quickshell:dock'
 
     def setUp(self):
-        self.genie = panel_layer(read('shell/src/services/WindowGenie.qml'), self.genie_ns)
+        self.genie = panel_layer(read('shell/src/services/WindowGenie.qml'), self.genie_ns, animating=True)
         self.dock = panel_layer(read('shell/src/tahoedock/TahoeDockSurface.qml'), self.dock_ns)
 
     def test_genie_shares_the_dock_level_above_windows(self):

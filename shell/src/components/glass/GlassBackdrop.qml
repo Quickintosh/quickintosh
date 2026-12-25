@@ -37,6 +37,8 @@ LiquidGlassBackdrop {
     onPreloadReadyChanged:if(preloadReady && preload)GlassPrewarm.enqueue(root)
     property bool materialPrepared:false
     property bool prewarming:false
+    // The window stays mapped while closed, reduced to a single pixel by its owner.
+    property bool resting:false
     property bool presentationActive:root.win!==null && root.win.visible
     property bool warmupHeld:false
     function syncPresentation(){
@@ -49,7 +51,7 @@ LiquidGlassBackdrop {
         syncPresentation()
     }
     // Keep the prepared QML/scene graph, not a mapped full-screen transparent surface.
-    Binding{target:root.win;property:"visible";value:root.prewarming || root.presentationActive;when:root.preload && root.win!==null}
+    Binding{target:root.win;property:"visible";value:root.prewarming || root.presentationActive || root.resting;when:root.preload && root.win!==null}
     property Item warmItem:null
     // Child visibility follows its parent; restoring an inherited false value
     // after warm-up would pin the panel content invisible.

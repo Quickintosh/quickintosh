@@ -333,6 +333,8 @@
    "Minimize windows into application icon",
    "Animate opening applications",
    "Show indicators for open applications",
+   "Bounce height",
+   "Bounces per second",
    "Auto-hide delay",
    "Masquer et afficher automatiquement le Dock",
    "Folders & Trash",

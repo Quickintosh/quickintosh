@@ -105,12 +105,16 @@ Item {
             font.family: root.fontFamilyMedium
             font.weight: Font.Medium
             font.pixelSize: 12
-            renderType: Text.NativeRendering
+            renderType: TextRendering.at(Window.window?.devicePixelRatio ?? Screen.devicePixelRatio)
         }
         MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onWheel:event=>root.scrollCategoryWheel(event);onClicked: pill.clicked() }
     }
 
     readonly property int columns: Math.max(1, Math.floor((root.width + 10) / 88))
+    // The first and the last column touch the edges, so that both margins are equal.
+    function columnX(column) {
+        return root.columns > 1 ? Math.round(column * (root.width - 78) / (root.columns - 1)) : Math.round((root.width - 78) / 2)
+    }
     readonly property var rowModel: {
         var groups = root.sectioned
             ? [{title: I18n.tr("Suggestions"), items: root.filteredItems.slice(0, root.suggestionsCount)},
@@ -213,7 +217,7 @@ Item {
                                         wrapMode:       Text.WordWrap
                                         maximumLineCount: 2
                                         elide:          Text.ElideRight
-                                        renderType:     Text.NativeRendering
+                                        renderType:     TextRendering.at(Window.window?.devicePixelRatio ?? Screen.devicePixelRatio)
                                     }
 
                                     MouseArea {
@@ -305,14 +309,11 @@ Item {
                     font.family: root.fontFamilyMedium
                     font.pixelSize: 13
                     font.weight: Font.DemiBold
-                    renderType: Text.NativeRendering
+                    renderType: TextRendering.at(Window.window?.devicePixelRatio ?? Screen.devicePixelRatio)
                 }
-                Row {
-                    spacing: 10
-                    Repeater {
-                        model: parent.parent.modelData.items
-                        delegate: Tile {}
-                    }
+                Repeater {
+                    model: parent.modelData.items
+                    delegate: Tile { required property int index; x: root.columnX(index) }
                 }
             }
         }

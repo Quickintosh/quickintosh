@@ -22,7 +22,8 @@ PANELS = [
     'ui/topbar/statusarea/volume/VolumePanel.qml',
     'ui/topbar/statusarea/controlcenter/panels/EthernetPanel.qml',
 ]
-POLICY = re.compile(r'Math\.abs\((\w+)\s*-\s*Math\.round\(\1\)\)\s*<\s*0?\.01\s*\?\s*Text\.NativeRendering\s*:\s*Text\.QtRendering')
+TEXTRENDERING = SHELL/'services/TextRendering.qml'
+POLICY = re.compile(r'TextRendering\.at\((glyphPixelRatio|Window\.window\?\.devicePixelRatio \?\? Screen\.devicePixelRatio)\)')
 RUNNER = os.environ.get('QUICKINTOSH_TEST_QML') or shutil.which('qml6') or next(
     (p for p in ['/usr/lib/qt6/bin/qml'] if Path(p).is_file()), None)
 
@@ -38,6 +39,12 @@ class SharedPolicy(unittest.TestCase):
         self.assertRegex(text, r'readonly property real glyphPixelRatio:\s*Window\.window\?\.devicePixelRatio \?\? Screen\.devicePixelRatio')
         self.assertTrue(POLICY.search(text), text)
         self.assertIn('renderTypeQuality: Text.VeryHighRenderTypeQuality', text)
+
+    def test_no_text_forces_native_glyphs(self):
+        # Issue #14: the app grid, the Apple menu and others chose them by themselves.
+        forced = [f'{path.relative_to(SHELL)}: {line.strip()[:120]}' for path in sorted(SHELL.rglob('*.qml')) if path != TEXTRENDERING
+                  for line in path.read_text().splitlines() if 'Text.NativeRendering' in line and 'Apple Color Emoji' not in line]
+        self.assertEqual(forced, [])
 
     def check_panels(self, base):
         for name in PANELS:
@@ -67,12 +74,13 @@ class OffscreenScales(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             (root/'Quickshell').mkdir()
-            (root/'Quickshell/qmldir').write_text('module Quickshell\nShellStub ShellStub.qml\n')
-            (root/'Quickshell/ShellStub.qml').write_text('import QtQuick\nQtObject {}\n')
+            (root/'Quickshell/qmldir').write_text('module Quickshell\nSingleton Singleton.qml\n')
+            (root/'Quickshell/Singleton.qml').write_text('import QtQuick\nQtObject {}\n')
             services = root/'qs/services'
             services.mkdir(parents=True)
-            (services/'qmldir').write_text('module qs.services\nsingleton Theme Theme.qml\n')
+            (services/'qmldir').write_text('module qs.services\nsingleton Theme Theme.qml\nsingleton TextRendering TextRendering.qml\n')
             (services/'Theme.qml').write_text('pragma Singleton\nimport QtQuick\nQtObject { function ink(item, gray) { return gray ? "gray" : "black" } }\n')
+            shutil.copyfile(TEXTRENDERING, services/'TextRendering.qml')
             components = root/'qs/components'
             components.mkdir()
             (components/'qmldir').write_text('module qs.components\nCFText CFText.qml\n')
