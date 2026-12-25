@@ -21,7 +21,7 @@ in pkgs.mkShell {
     python nodejs lua sway-unwrapped weston wtype foot grim dbus pulseaudio pipewire
     ffmpeg-headless imagemagick librsvg libarchive poppler-utils fontconfig pkg-config wayland-scanner
     gobject-introspection glslang rclone wl-clipboard
-    qt6.qtdeclarative qt6.qtshadertools qt6.qtbase
+    qt6.qtdeclarative qt6.qtshadertools qt6.qtbase xwayland
   ];
   buildInputs = with pkgs; [ gtk4 libadwaita json-glib wayland wlr-protocols ];
   QUICKINTOSH_NAUTILUS_SOURCE = "${nautilus}/src";

@@ -288,7 +288,18 @@ Title* barOf(PHLWINDOW w) {
 bool freelyPlaced(PHLWINDOW w) { return validMapped(w) && w->isFloating() && mode(w)==Fullscreen::FSMODE_NONE && w->layoutTarget(); }
 // The frame of a floating window stays where it is: the bar takes its height from
 // the content and gives it back. `delta` is positive when a bar appears.
+// A window that fills the screen makes room at once, and its restored frame later.
+std::unordered_map<Desktop::View::CWindow*,double> owed;
 void exchange(PHLWINDOW w, double delta) {
+    if (w->isFloating() && mode(w)!=Fullscreen::FSMODE_NONE) {
+        if ((owed[w.get()]+=delta)==0) owed.erase(w.get());
+        if (mode(w)!=Fullscreen::FSMODE_MAXIMIZED || !w->m_workspace || !w->m_workspace->space()) return;
+        auto& queued=Fullscreen::controller()->m_windowPosSettingQueued;
+        queued=true;
+        w->layoutTarget()->setPositionGlobal(w->m_workspace->space()->workArea(true));
+        queued=false;
+        return;
+    }
     if (!freelyPlaced(w) || !resizable(w)) return;
     auto box=w->layoutTarget()->position();
     if (box.h-delta<leastHeight(w)) return;
@@ -311,6 +322,14 @@ void reveal(PHLWINDOW w) {
     box.y=top;
     if (box.y+box.h>bottom && resizable(w)) box.h=std::max(leastHeight(w),bottom-top);
     g_layoutManager->setTargetGeom(box,w->layoutTarget());
+}
+void settleRestored(PHLWINDOW w) {
+    const auto it=owed.find(w.get());
+    if (it==owed.end() || !freelyPlaced(w)) return;
+    const double delta=it->second;
+    owed.erase(it);
+    exchange(w,delta);
+    if (delta>0) reveal(w);
 }
 // Bring one window in line with the chosen applications.
 void settle(PHLWINDOW w) {
@@ -366,6 +385,20 @@ std::string configureDrag(const std::string& request) {
         belowMenuBar=word=="1";
     }
     return std::format("ok {}",int(belowMenuBar));
+}
+// An application has to know that its window is maximized, or its own button asks for the
+// same thing again instead of restoring. Hyprland leaves two gaps: X11 windows are never
+// told, and a window maximized from outside (menu, shortcut) keeps a client state that
+// makes Hyprland ignore the application's request to restore.
+void tellClient(PHLWINDOW w) {
+    if (!validMapped(w)) return;
+    const auto modes=Fullscreen::controller()->getFullscreenModes(w);
+    // Fullscreen covers a maximized window and returns to it: nothing changes for the client.
+    if (modes.internal==Fullscreen::FSMODE_FULLSCREEN) return;
+    const bool maximized=modes.internal==Fullscreen::FSMODE_MAXIMIZED;
+    if (maximized && modes.client==Fullscreen::FSMODE_NONE)
+        Fullscreen::controller()->setFullscreenMode(w,std::nullopt,Fullscreen::FSMODE_MAXIMIZED);
+    w->backend().setMaximized(maximized);
 }
 // Runs after Hyprland has placed the dragged window and before anything is drawn.
 void limitDrag() {
@@ -432,8 +465,8 @@ APICALL EXPORT PLUGIN_DESCRIPTION_INFO PLUGIN_INIT(HANDLE handle) {
     placed=Event::bus()->m_events.window.openLate.listen(reveal);
     classChanged=Event::bus()->m_events.window.class_.listen(settle);
     dragged=g_layoutManager->dragController()->m_events.motion.listen(limitDrag);
-    closed=Event::bus()->m_events.window.close.listen([](PHLWINDOW w){bars.erase(w.get());});
-    fullscreen=Event::bus()->m_events.window.fullscreen.listen([](PHLWINDOW w){if(auto it=bars.find(w.get());it!=bars.end()) if(auto b=it->second.lock()) b->refresh();});
+    closed=Event::bus()->m_events.window.close.listen([](PHLWINDOW w){bars.erase(w.get());owed.erase(w.get());});
+    fullscreen=Event::bus()->m_events.window.fullscreen.listen([](PHLWINDOW w){tellClient(w);settleRestored(w);if(auto it=bars.find(w.get());it!=bars.end()) if(auto b=it->second.lock()) b->refresh();});
     titleChanged=Event::bus()->m_events.window.title.listen([](PHLWINDOW w){if(auto it=bars.find(w.get());it!=bars.end()) if(auto b=it->second.lock()) b->damageEntire();});
     motion=Event::bus()->m_events.input.mouse.move.listen([](Vector2D pos,Event::SCallbackInfo&){
         for(auto& [_,weak]:bars) if(auto b=weak.lock()) b->pointer(pos,false);
@@ -442,8 +475,8 @@ APICALL EXPORT PLUGIN_DESCRIPTION_INFO PLUGIN_INIT(HANDLE handle) {
         if (e.state==WL_POINTER_BUTTON_STATE_RELEASED)
             for(auto& [_,weak]:bars) if(auto b=weak.lock()) b->cancelOutside(g_pInputManager->getMouseCoordsInternal());
     });
-    for(auto& w:Desktop::windowState()->windows()) attach(w);
-    return {"quickintosh-terminal","Window title bars","Quickintosh","1.1"};
+    for(auto& w:Desktop::windowState()->windows()) { attach(w); tellClient(w); }
+    return {"quickintosh-terminal","Window title bars and maximize state","Quickintosh","1.2"};
 }
 APICALL EXPORT void PLUGIN_EXIT(){
     dragged.reset();classChanged.reset();placed.reset();opened.reset();closed.reset();fullscreen.reset();titleChanged.reset();motion.reset();button.reset();

@@ -330,6 +330,16 @@ def main():
             # Finder draws its own controls.
             options('org.gnome.nautilus', 'org.gnome.Nautilus')
             assert json.loads(qa('row', 'title-bar', 'true')) is None
+            # Switched while the window is maximized: room at once, and the same frame afterwards.
+            frame = box('qi.two')
+            zoom = 'hl.dsp.window.fullscreen({mode="maximized",action="toggle",window="address:%s"})' % clients()['qi.two']['address']
+            for chosen, high, low in ((['qi.two'], BAR, BAR), ([], 0, 0)):
+                dispatch(zoom)
+                eventually(lambda: clients()['qi.two']['fullscreen'] == 1, 'maximized')
+                ctl('quickintosh:titlebars', 'set', *chosen)
+                eventually(lambda: box('qi.two') == [0, MENU + high, 1920, 1080 - MENU - high], 'room while maximized')
+                dispatch(zoom)
+                eventually(lambda: box('qi.two') == [frame[0], frame[1] + low, frame[2], frame[3] - low], 'frame after restoring')
             # A tiled window makes room inside its own place.
             window('tile.one', 'Tiled')
             x, y, w, h = box('tile.one')

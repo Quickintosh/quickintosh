@@ -120,6 +120,21 @@ function M.install(hl, modeFor, applyMode, stateDirectory, managed)
         if on and normal(w) then wm.request(w.address,false) end
         if not on and w and wm.minimized[w.address] then wm.request(w.address,true) end
     end)
+    -- Restoring has many routes: a drag, the application's own button, a shortcut. The timer
+    -- skips the moment in which a move between workspaces takes the state off and back on.
+    hl.on('window.fullscreen',function(w)
+        if not w or w.fullscreen~=0 then return end
+        local address=w.address
+        hl.timer(function()
+            local live=window(address)
+            if not live or live.fullscreen~=0 then return end
+            for _,tag in ipairs(live.tags or {}) do
+                if tag=='quickintosh-maximized' then hl.dispatch(hl.dsp.window.tag({tag='-quickintosh-maximized',window=selector(live)})) end
+            end
+            -- One that was fullscreen when the mode was applied still has to follow it.
+            if normal(live) and not live.floating and modeFor(live.workspace)=='macos' then applyMode(live,live.workspace) end
+        end,{timeout=1,type='oneshot'})
+    end)
     hl.on('window.close',function(w)if w then wm.minimized[w.address]=nil end end)
     -- An application can activate itself while minimized or hidden (a notification, a
     -- link opened elsewhere). Hyprland then opens its parking workspace as an overlay

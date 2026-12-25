@@ -111,3 +111,14 @@ display above. Moving a window that is already under the bar brings it back. Til
 windows, commands that place a window, and the Canvas mode are not limited.
 
 `tests/check_title_bars_ui.py` runs both in a private Hyprland with a real pointer.
+
+## Maximize state
+
+An application's own maximize button asks for the opposite of what the application
+believes, so it has to know the state. Hyprland 0.57 never tells X11 windows, and
+ignores the request to restore a window that was maximized from outside, by the menu
+bar or a shortcut. `quickintosh-terminal` closes both gaps on every change of the
+state. A maximized window that is dragged is restored under the pointer, which keeps
+hold of the same place in its header (`binds.drag_center_window = false`), and can be
+maximized again at once. `tests/check_maximize_ui.py` covers every order of button,
+zoom and drag for a Wayland and an X11 client with the installed configuration.
