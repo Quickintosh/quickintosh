@@ -25,7 +25,7 @@ Rectangle {
         font.pixelSize: 12
         font.weight: Font.Medium
         font.family: "SF Pro Text"
-        renderType: Text.NativeRendering
+        renderType: TextRendering.at(Window.window?.devicePixelRatio ?? Screen.devicePixelRatio)
     }
 
     MouseArea {

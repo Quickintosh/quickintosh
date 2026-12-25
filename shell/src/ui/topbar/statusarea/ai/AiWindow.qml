@@ -172,7 +172,7 @@ Scope {
                                     text: I18n.tr("…")
                                     color: "#888"
                                     font.pixelSize: 18
-                                    renderType: Text.NativeRendering
+                                    renderType: TextRendering.at(Window.window?.devicePixelRatio ?? Screen.devicePixelRatio)
                                     anchors.verticalCenter: parent.verticalCenter
                                 }
                             }
@@ -228,7 +228,7 @@ Scope {
                                     text:              content
                                     color: Theme.ink(parent, false)
                                     font.pixelSize:    13
-                                    renderType:        Text.NativeRendering
+                                    renderType:        TextRendering.at(Window.window?.devicePixelRatio ?? Screen.devicePixelRatio)
                                     wrapMode:          Text.WrapAtWordBoundaryOrAnywhere
                                     readOnly:          true
                                     selectByMouse:     true
@@ -281,7 +281,7 @@ Scope {
                                     color: "#FFAA44"
                                     font.pixelSize: 11
                                     font.weight: Font.Medium
-                                    renderType: Text.NativeRendering
+                                    renderType: TextRendering.at(Window.window?.devicePixelRatio ?? Screen.devicePixelRatio)
                                 }
 
                                 Item { width: parent.width - 140; height: 1 }
@@ -291,7 +291,7 @@ Scope {
                                     text: I18n.tr("+") + (conversation.tools.queue.length - 1) + " en attente"
                                     color: "#CC8844"
                                     font.pixelSize: 10
-                                    renderType: Text.NativeRendering
+                                    renderType: TextRendering.at(Window.window?.devicePixelRatio ?? Screen.devicePixelRatio)
                                 }
                             }
 
@@ -309,7 +309,7 @@ Scope {
                                     color: "#FFDD88"
                                     font.pixelSize: 12
                                     font.family: "SF Mono"
-                                    renderType: Text.NativeRendering
+                                    renderType: TextRendering.at(Window.window?.devicePixelRatio ?? Screen.devicePixelRatio)
                                     wrapMode: Text.Wrap
                                 }
                             }
@@ -324,7 +324,7 @@ Scope {
                                     color: "#FFDD88"
                                     font.pixelSize: 12
                                     font.family: "SF Mono"
-                                    renderType: Text.NativeRendering
+                                    renderType: TextRendering.at(Window.window?.devicePixelRatio ?? Screen.devicePixelRatio)
                                 }
                                 Rectangle {
                                     width: parent.width
@@ -344,7 +344,7 @@ Scope {
                                             color: "#88DD88"
                                             font.pixelSize: 11
                                             font.family: "SF Mono"
-                                            renderType: Text.NativeRendering
+                                            renderType: TextRendering.at(Window.window?.devicePixelRatio ?? Screen.devicePixelRatio)
                                             wrapMode: Text.Wrap
                                         }
                                     }
@@ -361,7 +361,7 @@ Scope {
                                     color: "#FFDD88"
                                     font.pixelSize: 12
                                     font.family: "SF Mono"
-                                    renderType: Text.NativeRendering
+                                    renderType: TextRendering.at(Window.window?.devicePixelRatio ?? Screen.devicePixelRatio)
                                 }
                                 Repeater {
                                     model: win.pendingItem && win.pendingItem.type === "edit" ? win.pendingItem.edits : []
@@ -381,7 +381,7 @@ Scope {
                                                 color: "#FF8888"
                                                 font.pixelSize: 11
                                                 font.family: "SF Mono"
-                                                renderType: Text.NativeRendering
+                                                renderType: TextRendering.at(Window.window?.devicePixelRatio ?? Screen.devicePixelRatio)
                                                 wrapMode: Text.Wrap
                                             }
                                             Text {
@@ -390,7 +390,7 @@ Scope {
                                                 color: "#88DD88"
                                                 font.pixelSize: 11
                                                 font.family: "SF Mono"
-                                                renderType: Text.NativeRendering
+                                                renderType: TextRendering.at(Window.window?.devicePixelRatio ?? Screen.devicePixelRatio)
                                                 wrapMode: Text.Wrap
                                             }
                                         }
@@ -408,7 +408,7 @@ Scope {
                                     radius: 14
                                     color: Qt.rgba(1, 1, 1, rejectMa.containsMouse ? 0.18 : 0.10)
                                     Behavior on color { ColorAnimation { duration: 100 } }
-                                    Text { anchors.centerIn: parent; text: I18n.tr("Rejeter"); color: "#CCCCCC"; font.pixelSize: 12; renderType: Text.NativeRendering }
+                                    Text { anchors.centerIn: parent; text: I18n.tr("Rejeter"); color: "#CCCCCC"; font.pixelSize: 12; renderType: TextRendering.at(Window.window?.devicePixelRatio ?? Screen.devicePixelRatio) }
                                     MouseArea { id: rejectMa; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: conversation.tools.rejectCurrent() }
                                 }
 
@@ -422,7 +422,7 @@ Scope {
                                     Text {
                                         anchors.centerIn: parent
                                         text: conversation.tools.busy ? "…" : I18n.tr("Approuver")
-                                        color: "#FFFFFF"; font.pixelSize: 12; font.weight: Font.Medium; renderType: Text.NativeRendering
+                                        color: "#FFFFFF"; font.pixelSize: 12; font.weight: Font.Medium; renderType: TextRendering.at(Window.window?.devicePixelRatio ?? Screen.devicePixelRatio)
                                     }
                                     MouseArea {
                                         id: approveMa
@@ -495,7 +495,7 @@ Scope {
                                     color: Theme.ink(parent, false)
                                     background:          null
                                     font.pixelSize:      13
-                                    renderType:          Text.NativeRendering
+                                    renderType:          TextRendering.at(Window.window?.devicePixelRatio ?? Screen.devicePixelRatio)
                                     enabled:             !conversation.loading
                                     focus:               true
                                     wrapMode:            TextArea.Wrap
@@ -597,7 +597,7 @@ Scope {
                                         text: I18n.tr("…")
                                         color: "#888"
                                         font.pixelSize: 13
-                                        renderType: Text.NativeRendering
+                                        renderType: TextRendering.at(Window.window?.devicePixelRatio ?? Screen.devicePixelRatio)
                                     }
                                     MouseArea {
                                         id: micMa

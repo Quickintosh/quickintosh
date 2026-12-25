@@ -129,7 +129,7 @@ readonly property bool padAvailable:!isDisabled && !isSeparator
                         color: row.isDisabled ? Theme.textSecondary : area.containsMouse ? "white" : (row.modelData.danger === true && !area.containsMouse ? "#ff6961" : Theme.textPrimary)
                         font.pixelSize: 13
                         font.family: "SF Pro Text"
-                        renderType: Text.NativeRendering
+                        renderType: TextRendering.at(Window.window?.devicePixelRatio ?? Screen.devicePixelRatio)
                     }
 
                     Text {
@@ -141,7 +141,7 @@ readonly property bool padAvailable:!isDisabled && !isSeparator
                         color: Theme.textPrimary
                         font.pixelSize: 16
                         font.family: "SF Pro Text"
-                        renderType: Text.NativeRendering
+                        renderType: TextRendering.at(Window.window?.devicePixelRatio ?? Screen.devicePixelRatio)
                     }
 
                     MouseArea {

@@ -148,7 +148,7 @@ Item {
             selectByMouse: true
             font.pixelSize: 12
             font.family: "SF Pro Text"
-            renderType: Text.NativeRendering
+            renderType: TextRendering.at(Window.window?.devicePixelRatio ?? Screen.devicePixelRatio)
             onAccepted: {
                 DesktopFiles.rename(root.filePath, renameInput.text)
                 DesktopFiles.renaming = ""

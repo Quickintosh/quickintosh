@@ -42,7 +42,7 @@ Item {
                 font.pixelSize: 16
                 font.weight: Font.Bold
                 font.family: "SF Pro Text"
-                renderType: Text.NativeRendering
+                renderType: TextRendering.at(Window.window?.devicePixelRatio ?? Screen.devicePixelRatio)
             }
 
             Repeater {
@@ -64,7 +64,7 @@ Item {
                         color: Qt.rgba(1, 1, 1, 0.55)
                         font.pixelSize: 12
                         font.family: "SF Pro Text"
-                        renderType: Text.NativeRendering
+                        renderType: TextRendering.at(Window.window?.devicePixelRatio ?? Screen.devicePixelRatio)
                     }
 
                     Text {
@@ -74,7 +74,7 @@ Item {
                         color: "#ffffff"
                         font.pixelSize: 12
                         font.family: "SF Pro Text"
-                        renderType: Text.NativeRendering
+                        renderType: TextRendering.at(Window.window?.devicePixelRatio ?? Screen.devicePixelRatio)
                     }
                 }
             }

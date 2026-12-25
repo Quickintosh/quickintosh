@@ -190,7 +190,7 @@ Item {
                             font.pixelSize: 13
                             font.weight: Font.DemiBold
                             elide: Text.ElideRight
-                            renderType: Text.NativeRendering
+                            renderType: TextRendering.at(Window.window?.devicePixelRatio ?? Screen.devicePixelRatio)
                         }
 
                         Text {
@@ -201,7 +201,7 @@ Item {
                             color: "#99ffffff"
                             font.family: "SF Pro Display"
                             font.pixelSize: 11
-                            renderType: Text.NativeRendering
+                            renderType: TextRendering.at(Window.window?.devicePixelRatio ?? Screen.devicePixelRatio)
                         }
                     }
 
@@ -215,7 +215,7 @@ Item {
                         wrapMode: Text.Wrap
                         maximumLineCount: 2
                         elide: Text.ElideRight
-                        renderType: Text.NativeRendering
+                        renderType: TextRendering.at(Window.window?.devicePixelRatio ?? Screen.devicePixelRatio)
                     }
                 }
             }
@@ -232,7 +232,7 @@ Item {
             font.family: "SF Pro Display"
             font.pixelSize: 12
             font.weight: Font.Medium
-            renderType: Text.NativeRendering
+            renderType: TextRendering.at(Window.window?.devicePixelRatio ?? Screen.devicePixelRatio)
         }
     }
 }

@@ -508,7 +508,7 @@ ContentPage {
                 placeholderText: I18n.tr("Mot de passe")
                 color: Theme.textPrimary
                 font.pixelSize: 13
-                renderType: Text.NativeRendering
+                renderType: TextRendering.at(Window.window?.devicePixelRatio ?? Screen.devicePixelRatio)
                 selectionColor: "#50ffffff"
                 selectedTextColor: "#ffffff"
                 placeholderTextColor: "#60ffffff"
@@ -1047,7 +1047,7 @@ ContentPage {
                             placeholderText: I18n.tr("Nom du réseau")
                             color: Theme.textPrimary
                             font.pixelSize: 13
-                            renderType: Text.NativeRendering
+                            renderType: TextRendering.at(Window.window?.devicePixelRatio ?? Screen.devicePixelRatio)
                             selectionColor: "#50ffffff"
                             selectedTextColor: "#ffffff"
                             placeholderTextColor: "#60ffffff"
@@ -1094,7 +1094,7 @@ ContentPage {
                             placeholderText: I18n.tr("Mot de passe")
                             color: Theme.textPrimary
                             font.pixelSize: 13
-                            renderType: Text.NativeRendering
+                            renderType: TextRendering.at(Window.window?.devicePixelRatio ?? Screen.devicePixelRatio)
                             selectionColor: "#50ffffff"
                             selectedTextColor: "#ffffff"
                             placeholderTextColor: "#60ffffff"

@@ -144,7 +144,7 @@ readonly property bool padAvailable:!dimmed
             text: _mr.label
             color: _mr.dimmed ? root.dimColor : (_mr._hovered ? root.hoverTextColor : root.textColor)
             font.pixelSize: 13
-            renderType: Text.NativeRendering
+            renderType: TextRendering.at(Window.window?.devicePixelRatio ?? Screen.devicePixelRatio)
         }
 
         Text {
@@ -154,7 +154,7 @@ readonly property bool padAvailable:!dimmed
             text: _mr.shortcut
             color: _mr._hovered ? root.hoverTextColor : Qt.rgba(1, 1, 1, 0.45)
             font.pixelSize: 12
-            renderType: Text.NativeRendering
+            renderType: TextRendering.at(Window.window?.devicePixelRatio ?? Screen.devicePixelRatio)
             visible: !_mr.hasSub
         }
 
@@ -385,7 +385,7 @@ PadUI.ControllerScope {
                     text: I18n.tr("No Recent Items")
                     color: root.dimColor
                     font.pixelSize: 13
-                    renderType: Text.NativeRendering
+                    renderType: TextRendering.at(Window.window?.devicePixelRatio ?? Screen.devicePixelRatio)
                 }
             }
 
@@ -430,7 +430,7 @@ PadUI.ControllerScope {
                         elide: Text.ElideMiddle
                         color: recentItem.hovered ? root.hoverTextColor : root.textColor
                         font.pixelSize: 13
-                        renderType: Text.NativeRendering
+                        renderType: TextRendering.at(Window.window?.devicePixelRatio ?? Screen.devicePixelRatio)
                     }
 
                     MouseArea {

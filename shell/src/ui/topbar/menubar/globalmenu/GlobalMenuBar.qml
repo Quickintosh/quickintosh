@@ -132,7 +132,7 @@ function padActivate() {root.openMenu(index,mapToItem(null,0,height).x,modelData
             BarMenuHighlight{width:parent.width;active:root.openIndex===menuLabel.index}
             color: TopBarStyle.colorFor(QsWindow.window ? QsWindow.window.screen : null,"left")
             font.pixelSize: 13
-            renderType: Text.NativeRendering
+            renderType: TextRendering.at(Window.window?.devicePixelRatio ?? Screen.devicePixelRatio)
             Layout.alignment: Qt.AlignVCenter
 
             MouseArea {
@@ -171,7 +171,7 @@ function padActivate() {root.openOverflow(mapToItem(null,0,height).x)}
         BarMenuHighlight{width:parent.width;active:root.openIndex===-2}
         color: TopBarStyle.colorFor(QsWindow.window ? QsWindow.window.screen : null,"left")
         font.pixelSize: 13
-        renderType: Text.NativeRendering
+        renderType: TextRendering.at(Window.window?.devicePixelRatio ?? Screen.devicePixelRatio)
         Layout.alignment: Qt.AlignVCenter
 
         MouseArea {

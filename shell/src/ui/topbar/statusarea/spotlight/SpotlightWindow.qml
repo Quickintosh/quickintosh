@@ -518,7 +518,7 @@ Scope {
                                     font.weight:    Font.Medium
                                     color:          root.textColor
                                     opacity:        0.5
-                                    renderType:     Text.NativeRendering
+                                    renderType:     TextRendering.at(Window.window?.devicePixelRatio ?? Screen.devicePixelRatio)
                                     id: searchPlaceholder
                                     visible: searchField.text === "" && !searchField.hasPreedit
                                     elide:          Text.ElideRight
@@ -544,7 +544,7 @@ Scope {
                                     font.family:    "SF Pro Text"
                                     font.pixelSize: bgPanel.compactAsk ? 14 : 26
                                     font.weight:    Font.Medium
-                                    renderType:     Text.NativeRendering
+                                    renderType:     TextRendering.at(Window.window?.devicePixelRatio ?? Screen.devicePixelRatio)
                                 }
 
                                 Rectangle {
@@ -565,7 +565,7 @@ Scope {
                                         font.family:    "SF Pro Text"
                                         font.pixelSize: 13
                                         font.weight:    Font.Medium
-                                        renderType:     Text.NativeRendering
+                                        renderType:     TextRendering.at(Window.window?.devicePixelRatio ?? Screen.devicePixelRatio)
                                     }
                                 }
 
@@ -603,7 +603,7 @@ Scope {
                                     font.pixelSize:      bgPanel.compactAsk ? 14 : 26
                                     font.weight:         Font.Medium
                                     color:               root.textColor
-                                    renderType:          Text.NativeRendering
+                                    renderType:          TextRendering.at(Window.window?.devicePixelRatio ?? Screen.devicePixelRatio)
                                     background:          Item {}
                                     focus: root.opened && !win.closing
 

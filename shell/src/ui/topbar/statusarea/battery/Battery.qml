@@ -25,7 +25,7 @@ RowLayout {
         color:          TopBarStyle.colorFor(QsWindow.window ? QsWindow.window.screen : null,"right")
         font.family:    "SF Pro Text"
         font.pixelSize: 13
-        renderType:     Text.NativeRendering
+        renderType:     TextRendering.at(Window.window?.devicePixelRatio ?? Screen.devicePixelRatio)
         Layout.alignment: Qt.AlignVCenter
         visible: ShellConfig.options.topbar.batteryTextVisible
     }

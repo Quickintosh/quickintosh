@@ -227,7 +227,7 @@ WlSessionLockSurface {
             font.family: "SF Pro Display"
             font.pixelSize: Math.round(25 * Math.max(0.6, parent.height / 1200))
             font.weight: Font.DemiBold
-            renderType: Text.NativeRendering
+            renderType: TextRendering.at(Window.window?.devicePixelRatio ?? Screen.devicePixelRatio)
             layer.enabled: true
             layer.effect: MultiEffect {
                 shadowEnabled:RenderPolicy.RenderingState.shadows && (true)
@@ -466,7 +466,7 @@ WlSessionLockSurface {
                             font.family: "SF Pro Display"
                             font.pixelSize: 28 * root.layoutScale
                             font.weight: Font.DemiBold
-                            renderType: Text.NativeRendering
+                            renderType: TextRendering.at(Window.window?.devicePixelRatio ?? Screen.devicePixelRatio)
                         }
                     }
                 }
@@ -488,7 +488,7 @@ WlSessionLockSurface {
                 font.family: "SF Pro Display"
                 font.pixelSize: 15 * root.layoutScale
                 font.weight: Font.DemiBold
-                renderType: Text.NativeRendering
+                renderType: TextRendering.at(Window.window?.devicePixelRatio ?? Screen.devicePixelRatio)
                 layer.enabled: true
                 layer.effect: MultiEffect {
                     shadowEnabled:RenderPolicy.RenderingState.shadows && (true)

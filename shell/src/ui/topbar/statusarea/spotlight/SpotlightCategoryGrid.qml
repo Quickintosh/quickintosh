@@ -105,7 +105,7 @@ Item {
             font.family: root.fontFamilyMedium
             font.weight: Font.Medium
             font.pixelSize: 12
-            renderType: Text.NativeRendering
+            renderType: TextRendering.at(Window.window?.devicePixelRatio ?? Screen.devicePixelRatio)
         }
         MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onWheel:event=>root.scrollCategoryWheel(event);onClicked: pill.clicked() }
     }
@@ -207,7 +207,7 @@ Item {
                                         wrapMode:       Text.WordWrap
                                         maximumLineCount: 2
                                         elide:          Text.ElideRight
-                                        renderType:     Text.NativeRendering
+                                        renderType:     TextRendering.at(Window.window?.devicePixelRatio ?? Screen.devicePixelRatio)
                                     }
 
                                     MouseArea {
@@ -299,7 +299,7 @@ Item {
                     font.family: root.fontFamilyMedium
                     font.pixelSize: 13
                     font.weight: Font.DemiBold
-                    renderType: Text.NativeRendering
+                    renderType: TextRendering.at(Window.window?.devicePixelRatio ?? Screen.devicePixelRatio)
                 }
                 Row {
                     spacing: 10

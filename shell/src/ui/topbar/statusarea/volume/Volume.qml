@@ -54,7 +54,7 @@ RowLayout {
         text: Math.round(root.volume * 100) + "%"
         color: TopBarStyle.colorFor(QsWindow.window ? QsWindow.window.screen : null,"right")
         font.pixelSize: 13
-        renderType: Text.NativeRendering
+        renderType: TextRendering.at(Window.window?.devicePixelRatio ?? Screen.devicePixelRatio)
         visible: Pipewire.ready && !root.muted && root.volume > 0
         Layout.alignment: Qt.AlignVCenter
     }

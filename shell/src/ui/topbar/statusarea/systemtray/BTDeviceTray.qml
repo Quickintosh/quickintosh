@@ -42,7 +42,7 @@ RowLayout {
                     font.family:    "SF Pro Text"
                     font.weight:    Font.Medium
                     color:          _item._battColor()
-                    renderType:     Text.NativeRendering
+                    renderType:     TextRendering.at(Window.window?.devicePixelRatio ?? Screen.devicePixelRatio)
                     visible:        _item._hasBatt
                     Layout.alignment: Qt.AlignVCenter
                 }

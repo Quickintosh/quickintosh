@@ -477,7 +477,7 @@ function padActivate() {
                 font.family:             "SF Pro Text"
                 // Same glyph policy as CFText: native only at whole-pixel ratios.
                 readonly property real glyphPixelRatio: Window.window?.devicePixelRatio ?? Screen.devicePixelRatio
-                renderType:              Math.abs(glyphPixelRatio - Math.round(glyphPixelRatio)) < 0.01 ? Text.NativeRendering : Text.QtRendering
+                renderType:              TextRendering.at(glyphPixelRatio)
                 selectionColor:          "#50ffffff"
                 selectedTextColor:       "#ffffff"
                 placeholderTextColor:    "#60ffffff"

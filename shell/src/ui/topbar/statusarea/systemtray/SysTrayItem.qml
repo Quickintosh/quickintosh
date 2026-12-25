@@ -103,7 +103,7 @@ MouseArea {
             text: root.labelText
             color: root.foreground
             font.pixelSize: 13
-            renderType: Text.NativeRendering
+            renderType: TextRendering.at(Window.window?.devicePixelRatio ?? Screen.devicePixelRatio)
             Layout.alignment: Qt.AlignVCenter
             Layout.fillWidth: root.showLabel
             elide: Text.ElideRight

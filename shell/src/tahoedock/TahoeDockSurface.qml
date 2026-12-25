@@ -594,12 +594,12 @@ DropArea{id:stackDrop;anchors.fill:parent;enabled:slot.modelData.kind==='stack'
     anchors.fill:parent;anchors.leftMargin:10;anchors.rightMargin:12;spacing:10
     Rectangle{
      anchors.verticalCenter:parent.verticalCenter;width:30;height:30;radius:15;color:'#5e75f7'
-     Text{anchors.centerIn:parent;text:MediaCaptureState.activeCallApp.charAt(0).toUpperCase();color:'white';font.family:'SF Pro Display';font.pixelSize:14;font.weight:Font.DemiBold;renderType:Text.NativeRendering}
+     Text{anchors.centerIn:parent;text:MediaCaptureState.activeCallApp.charAt(0).toUpperCase();color:'white';font.family:'SF Pro Display';font.pixelSize:14;font.weight:Font.DemiBold;renderType:TextRendering.at(Window.window?.devicePixelRatio ?? Screen.devicePixelRatio)}
     }
     Column{
      anchors.verticalCenter:parent.verticalCenter;width:parent.width-64;spacing:2
-     Text{width:parent.width;text:I18n.tr('En appel');color:'white';font.family:'SF Pro Text';font.pixelSize:12;font.weight:Font.DemiBold;elide:Text.ElideRight;renderType:Text.NativeRendering}
-     Text{width:parent.width;text:MediaCaptureState.activeCallApp;color:'#b8c0c8';font.family:'SF Pro Text';font.pixelSize:11;elide:Text.ElideRight;renderType:Text.NativeRendering}
+     Text{width:parent.width;text:I18n.tr('En appel');color:'white';font.family:'SF Pro Text';font.pixelSize:12;font.weight:Font.DemiBold;elide:Text.ElideRight;renderType:TextRendering.at(Window.window?.devicePixelRatio ?? Screen.devicePixelRatio)}
+     Text{width:parent.width;text:MediaCaptureState.activeCallApp;color:'#b8c0c8';font.family:'SF Pro Text';font.pixelSize:11;elide:Text.ElideRight;renderType:TextRendering.at(Window.window?.devicePixelRatio ?? Screen.devicePixelRatio)}
     }
     Image{anchors.verticalCenter:parent.verticalCenter;width:14;height:14;source:'file://'+Quickshell.shellDir+'/assets/icons/notch/phone-call.svg';smooth:true}
    }
