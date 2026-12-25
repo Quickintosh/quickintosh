@@ -115,7 +115,11 @@ class Pointer:
             time.sleep(.03)
 
     def click(self, x, y):
-        self(f'at {round(x)} {round(y)}', 'down', 'up')
+        self(f'at {round(x)} {round(y)}')
+        time.sleep(.2)
+        self('down')
+        time.sleep(.08)
+        self('up')
         time.sleep(.15)
 
     def drag(self, start, end, steps=8):
@@ -150,24 +154,41 @@ def main():
         def qa(*args):
             return subprocess.run([QS, '-p', app, 'ipc', 'call', 'qa', *map(str, args)], capture_output=True, text=True, timeout=8, check=True).stdout.strip()
 
-        def choose(key, classes, expected):
-            """Options → Show Title Bar, with the pointer; returns whether it was checked."""
+        def settled(name, nested):
+            """A row of the open menu, once the menu has found its size and place."""
+            last = []
+
+            def same():
+                last.append(qa('row', name, nested))
+                time.sleep(.1)
+                return last[-1] != 'null' and last[-5:] == last[-1:] * 5
+            eventually(same, name)
+            return json.loads(last[-1])
+
+        def options(key, classes):
+            """Open the Dock's menu of an application, and Options with the pointer."""
             qa('open', key, classes)
-            time.sleep(.3)
-            row = json.loads(qa('row', 'options', 'false'))
+            row = settled('options', 'false')
             pointer(f"at {round(row['x'])} {round(row['y'])}")
-            time.sleep(.4)
+            settled('keep', 'true')
             assert json.loads(qa('row', 'title-bar', 'false')) is None, 'only under Options'
-            row = json.loads(qa('row', 'title-bar', 'true'))
+
+        def choose(key, classes, expected):
+            """Options → Show Title Bar, which has to be checked as expected before."""
+            options(key, classes)
+            row = settled('title-bar', 'true')
             assert row['caption'] == 'Show Title Bar' and row['checked'] is expected, row
             capture(f'menu-{key}-{expected}')
+            stored = qa('stored')
             pointer.click(row['x'], row['y'])
+            eventually(lambda: qa('stored') != stored, f'{key}: {row}')
 
         try:
             assert ctl('eval', 'hl.config({general={gaps_out=0},decoration={rounding=12}})') == 'ok'
             for rule in ('float=true', 'no_anim=true'):
                 assert ctl('eval', 'hl.window_rule({match={class="^qi[.].*"},%s})' % rule) == 'ok'
-            processes.append(subprocess.Popen([QS, '-p', app], stdout=log, stderr=log))
+            shell = subprocess.Popen([QS, '-p', app], stdout=log, stderr=log)
+            processes.append(shell)
             eventually(lambda: json.loads(ctl('-j', 'monitors'))[0]['reserved'][1] == MENU, 'menu bar')
             eventually(lambda: ctl('quickintosh:below-menubar') == 'ok 1', 'the setting is on by default')
             assert ctl('quickintosh:titlebars') == 'ok 0 0'
@@ -295,14 +316,26 @@ def main():
             eventually(lambda: ctl('quickintosh:terminal').split()[2] == 'false', 'Kitty')
             settings = Path.home() / '.config/quickintosh/core/settings-preferences.json'
             eventually(lambda: json.loads(settings.read_text())['windows']['titleBars'] == saved, 'saved')
+            # A restart of the shell leaves the open windows alone.
+            shell.terminate()
+            shell.wait(timeout=10)
+            shell = subprocess.Popen([QS, '-p', app], stdout=log, stderr=log)
+            processes.append(shell)
+            late, until, seen = box('qi.Late App'), time.monotonic() + 5, False
+            while time.monotonic() < until:
+                assert ctl('quickintosh:titlebars') == 'ok 1 1' and box('qi.Late App') == late
+                seen = seen or json.loads(ctl('-j', 'monitors'))[0]['reserved'][1] == MENU
+                time.sleep(.05)
+            assert seen, 'the shell did not return'
             # Finder draws its own controls.
-            qa('open', 'org.gnome.nautilus', 'org.gnome.Nautilus')
-            time.sleep(.3)
-            row = json.loads(qa('row', 'options', 'false'))
-            pointer(f"at {round(row['x'])} {round(row['y'])}")
-            time.sleep(.4)
+            options('org.gnome.nautilus', 'org.gnome.Nautilus')
             assert json.loads(qa('row', 'title-bar', 'true')) is None
-            assert json.loads(ctl('-j', 'plugin', 'list')), 'the compositor is alive'
+            # A tiled window makes room inside its own place.
+            window('tile.one', 'Tiled')
+            x, y, w, h = box('tile.one')
+            for chosen, expected in ((['tile.one'], [x, y + BAR, w, h - BAR]), ([], [x, y, w, h])):
+                ctl('quickintosh:titlebars', 'set', *chosen)
+                eventually(lambda: box('tile.one') == expected, 'tiled')
         finally:
             for process in reversed(processes):
                 process.terminate()
