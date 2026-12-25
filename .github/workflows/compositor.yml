@@ -12,6 +12,7 @@ on:
       - 'modules/packages/**'
       - 'modules/hyprland-0.57-*.patch'
       - 'nix/overlay.nix'
+      - 'nix/quickshell/**'
       - 'modules/quickintosh/islandd-*.patch'
       - '.github/workflows/compositor.yml'
 permissions:
@@ -47,3 +48,14 @@ jobs:
         run: |
           nix build --no-write-lock-file --no-link -L .#glass-plugin
           nix build --no-write-lock-file --no-link -L .#quickintosh .#arch
+      - name: Prepare the tests' sandbox
+        # Ubuntu denies user namespaces to programs without an AppArmor profile.
+        run: |
+          sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
+          sudo apt-get update -q && sudo apt-get install -qy --no-install-recommends gsettings-desktop-schemas libglib2.0-bin
+      - name: Test the application list
+        run: |
+          nix build --no-write-lock-file -o "$RUNNER_TEMP/bundle" .#arch
+          # Ubuntu's own bubblewrap is too old for overlays.
+          nix shell --inputs-from . nixpkgs#bubblewrap -c tests/run.py --bundle "$RUNNER_TEMP/bundle" --output "$RUNNER_TEMP/tests" desktop_entry_rescan ||
+            { cat "$RUNNER_TEMP"/tests/tests/tests/*/log; exit 1; }

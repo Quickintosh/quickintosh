@@ -94,6 +94,8 @@ Scope {
         }
     }
 
+    InstalledApplications { id: installed }
+
     ClipboardHistory {
         id: clipboardStore
         launcherOpen: root.opened
@@ -106,7 +108,7 @@ Scope {
     }
 
     // What a query can find; see SpotlightQuery.js.
-    readonly property var applications: DesktopEntries.applications.values
+    readonly property alias applications: installed.entries
     readonly property alias fileIndex: files
     readonly property var wallpapers: WallpaperLibrary.personal.map(item => Query.wallpaperRow(item, WallpaperLibrary.thumbnails[item.path]))
     readonly property var tasks: TasksState.tasks

@@ -22,7 +22,7 @@ let
     activityMonitorPython = pkgs.python3.withPackages (ps: [ ps.pyside6 ps.psutil ps.pygobject3 ]);
     iconMaterialPython = pkgs.python3.withPackages (p: [ p.pillow p.numpy ]);
     gamingPython = pkgs.python3.withPackages (p: [ p.pyyaml p.jeepney p.pillow p.pygobject3 p.mutagen p.qrcode ]);
-    quickintoshQs = (caelestia-shell.inputs.quickshell.packages.${system}.default.override { withX11 = false; withI3 = false; }).withModules [ pkgs.qt6.qtimageformats caelestia-shell.inputs.m3shapes.packages.${system}.default ];
+    quickintoshQs = (import ../../nix/quickshell { inherit caelestia-shell system; }).withModules [ pkgs.qt6.qtimageformats caelestia-shell.inputs.m3shapes.packages.${system}.default ];
     quickintoshWindowGlass = pkgs.callPackage ../quickintosh/compositor/hyprglass.nix {};
     quickintoshWindowFrames = pkgs.callPackage ../quickintosh/window-manager/frame.nix { inherit (packages) tahoeGtk; };
     quickintoshGeometry = pkgs.callPackage ../quickintosh/rendering/geometry {};
