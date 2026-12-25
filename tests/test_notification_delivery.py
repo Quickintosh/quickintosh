@@ -176,6 +176,43 @@ Scope{
   console.log('NOTIFICATION_BURST_OK');Qt.quit()
  }}
 }''');self.assertIn('NOTIFICATION_BURST_OK',output)
+ def test_history_has_an_end(self):
+  with tempfile.TemporaryDirectory() as directory:
+   prepare_service(directory)
+   output=qml.Interface.run_qml(self,directory,'''import QtQuick
+import Quickshell
+Scope{
+ NotifService{id:service;popupLimit:3;historyLimit:20;unreadLimit:60;historySlack:5}
+ property var ends:[]
+ Component{id:message;QtObject{signal closed();property int id:0;property string appName:'App'+id%3;property string summary:'';property int urgency:1;property var actions:[]
+  function dismiss(){ends.push('dismissed');closed()}function expire(){ends.push(id);closed()}}}
+ function check(ok,label){if(!ok){console.error(label,service.trackedCount,JSON.stringify(ends),JSON.stringify(ids()));Qt.exit(84)}}
+ function ids(){return service.gameMessages.map(n=>n.id).reverse()}
+ function range(a,b){const out=[];for(let i=a;i<=b;i++)out.push(i);return out}
+ function same(a,b){return JSON.stringify(a)===JSON.stringify(b)}
+ property int last:0
+ function push(count,urgency){for(let i=0;i<count;i++)service.pushPopup(message.createObject(null,{id:++last,urgency:urgency || 1}))}
+ Timer{interval:80;running:true;onTriggered:{
+  push(1,2);push(39)
+  check(service.trackedCount===40 && !ends.length,'unread ones stay')
+  service.centerOpened=true;push(1)
+  check(service.trackedCount===41 && !ends.length,'nothing leaves while someone reads')
+  service.centerOpened=false
+  // 1 is critical; the last three are on the screen, and newest anyway.
+  check(service.trackedCount===20 && same(ends,range(2,22)),'the oldest that were read leave, as expired')
+  check(same(ids(),[1].concat(range(23,41))),'critical ones stay')
+  const quick=JSON.stringify([ids(),service.appGroupsList.map(g=>g.items.map(n=>n.id))]);service.rebuild()
+  check(quick===JSON.stringify([ids(),service.appGroupsList.map(g=>g.items.map(n=>n.id))]),'the groups agree')
+  service.unread=[];push(5);service.unread=[];push(1);check(service.trackedCount===26,'a few more wait for the next round')
+  service.unread=[];push(1);check(service.trackedCount===21,'then they leave in one go')
+  // Nobody looks for weeks.
+  ends=[];push(500)
+  check(service.unreadCount<=65 && service.unreadCount>=60 && service.trackedCount<=90 && ids()[0]===1 && ids().includes(last),'unread ones have an end too')
+  check(!ends.includes('dismissed') && !ends.includes(1),'nobody dismissed them')
+  service.dismissAll();check(service.trackedCount===0,'clear all')
+  console.log('NOTIFICATION_HISTORY_OK');Qt.quit()
+ }}
+}''');self.assertIn('NOTIFICATION_HISTORY_OK',output)
  def test_stack_clears_when_a_sender_closes_during_its_exit(self):
   stack=(Path(SOURCE)/'ui/topbar/statusarea/notifcenter/NotifStack.qml').read_text().splitlines()
   body='\n'.join(line for line in stack if line.startswith((' property bool dismissing',' property var dismissTargets',' property real departure',' function dismissAnimated',' NumberAnimation{id:exit;')))

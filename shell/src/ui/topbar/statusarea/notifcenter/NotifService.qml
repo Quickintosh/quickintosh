@@ -111,6 +111,27 @@ Singleton {
         root.rebuild()
     }
 
+    // Months of messages are not history any more, and each one takes memory and time to list. The oldest
+    // leave in one go, and unread ones only when there are far more of them. What is critical or still on
+    // the screen stays, and nothing leaves while someone reads.
+    property int historyLimit: 500
+    property int unreadLimit: 2000
+    property int historySlack: 50
+    function trimHistory() {
+        if (root.centerOpened || root.readingInGame) return
+        const readOver = _centerModel.count - root.unread.length - root.historyLimit
+        const unreadOver = root.unread.length - root.unreadLimit
+        if (Math.max(readOver, unreadOver) <= root.historySlack) return
+        const waiting = new Set(root.unread), shown = new Set()
+        for (let i = 0; i < _popupModel.count; i++) shown.add(_popupModel.get(i).notifObj)
+        const oldest = root.gameMessages.filter(item => item.urgency !== NotificationUrgency.Critical && !shown.has(item)).reverse()
+        const leaving = oldest.filter(item => !waiting.has(item)).slice(0, Math.max(0, readOver))
+            .concat(oldest.filter(item => waiting.has(item)).slice(0, Math.max(0, unreadOver)))
+        if (!leaving.length) return
+        // The sender learns that it expired, not that someone dismissed it.
+        root.removeItems(leaving.reverse(), item => item.expire ? item.expire() : item.dismiss())
+    }
+
     function dismissAll() {
         root.dismissItems(root.gameMessages)
     }
@@ -119,8 +140,12 @@ Singleton {
         if (items) root.dismissItems(items)
     }
 
-    // Everything leaves the models before the senders are told, and the groups are rebuilt once.
     function dismissItems(items) {
+        root.removeItems(items, item => item.dismiss())
+    }
+
+    // Everything leaves the models before the senders are told, and the groups are rebuilt once.
+    function removeItems(items, close) {
         const leaving = items.slice()
         const rows = leaving.map(root.centerRow).filter(row => row >= 0).sort((a, b) => b - a)
         root.unread = root.unread.filter(item => !leaving.includes(item))
@@ -128,7 +153,7 @@ Singleton {
         if (rows.length) root.rebuild()
         for (let i = _popupModel.count - 1; i >= 0; i--)
             if (leaving.includes(_popupModel.get(i).notifObj)) _popupModel.remove(i)
-        for (let i = leaving.length - 1; i >= 0; i--) leaving[i].dismiss()
+        for (let i = leaving.length - 1; i >= 0; i--) close(leaving[i])
     }
 
     readonly property alias popupModel: _popupModel
@@ -170,7 +195,9 @@ Singleton {
         function onReadyChanged() { root._restoreFocus() }
     }
 
+    onReadingInGameChanged: root.trimHistory()
     onCenterOpenedChanged: {
+        root.trimHistory()
         if (root.centerOpened) {
             root.markRead()
             _groupTimer.stop()
@@ -360,6 +387,7 @@ Singleton {
         if(!root.centerOpened)root.unread=root.unread.concat([notification])
         _centerModel.append({ notifObj: notification, receivedAt: Date.now() })
         root.addToGroups(notification)
+        root.trimHistory()
         if(GameMode.quickGaming) {
             if (present && !root.dndEnabled && !prefs.locked && !root.readingInGame && prefs.accessibility.gamingAlerts)
                 root.gamingAlert(prefs.canPreview() ? String(notification.appName || "").slice(0,120) : "")
