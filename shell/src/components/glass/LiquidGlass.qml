@@ -86,6 +86,7 @@ Item {
     onParentChanged: updatePosition()
     onVisibleChanged:{if(visible)updatePosition();invalidate()}
     onScreenPositionChanged: invalidate()
+    onScreenExtentChanged: invalidate()
     Component.onCompleted: {
         syncRegistration()
         updatePosition()

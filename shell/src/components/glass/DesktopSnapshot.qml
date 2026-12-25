@@ -6,6 +6,9 @@ Item {
     id: root
 
     property bool shown: true
+    // What the surface above can show. Only widgets inside have a replica: even a
+    // hidden one makes the window of the surface draw with every tick of its clock.
+    property rect region: Qt.rect(0, 0, width, height)
     // Prepare replicas only for a backdrop that has actually needed them.
     // Once prepared, retain them: reopening must not rebuild the scene.
     property bool snapshotRetained:false
@@ -36,8 +39,13 @@ Item {
                 height: dims.h
                 x: WidgetState.widgetX(wl.spec.x, width)
                 y: WidgetState.widgetY(wl.spec.y, dims.h)
-                Component.onCompleted: wl.setSource(Qt.resolvedUrl("../../ui/widgets/WidgetSnapshot.qml"), { widgetData: wl.spec })
-                onLoaded: wl.item.widgetData = Qt.binding(function() { return wl.spec })
+                active: x + WidgetState.desktopOffsetX < root.region.x + root.region.width
+                    && y + WidgetState.desktopOffsetY < root.region.y + root.region.height
+                    && x + WidgetState.desktopOffsetX + width > root.region.x && y + WidgetState.desktopOffsetY + height > root.region.y
+                sourceComponent: Loader {
+                    Component.onCompleted: setSource(Qt.resolvedUrl("../../ui/widgets/WidgetSnapshot.qml"), { widgetData: wl.spec })
+                    onLoaded: item.widgetData = Qt.binding(() => wl.spec)
+                }
             }
         }
     }

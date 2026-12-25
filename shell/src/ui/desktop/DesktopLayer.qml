@@ -52,6 +52,7 @@ Scope {
             captureWindows: false
             gateEnabled: false
             showDesktopWidgets: false
+            wholeScreen: true // Glass clocks and texts read it directly.
         }
 
         DesktopIconGrid {

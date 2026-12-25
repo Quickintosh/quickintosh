@@ -37,6 +37,7 @@ WlSessionLockSurface {
     LiquidGlassBackdrop {
         id: lockBackdrop
         frozenSource: background
+        wholeScreen: true
         captureWindows: false
         showDesktopItems: false
         showDesktopWidgets: false

@@ -18,6 +18,7 @@ Item {
     readonly property int hours: localClock ? tick.hours : reading?.hour || 0
     SystemClock {
         id: tick
+        enabled: dial.visible
         precision: SettingsPreferences.accessibility.reduceMotion || dial.digital ? SystemClock.Minutes : SystemClock.Seconds
     }
     Item {

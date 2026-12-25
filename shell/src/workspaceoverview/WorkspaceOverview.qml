@@ -261,6 +261,7 @@ Scope {
                     visible: false
                     sourceComponent: LiquidGlassBackdrop {
                         frozenSource: sampler.scene
+                        wholeScreen: true
                         screenSize: Qt.size(page.width, page.height)
                         blurRadius: Theme.glassValue(element, "blurRadius") * 2.5
                         captureWindows: false
