@@ -70,6 +70,8 @@ function optionItems(kind, context) {
     const result = [];
     result.push(item('keep', 'Keep in Dock', {checked: !!context.pinned}));
     if (kind !== 'launchpad') result.push(item('login', 'Open at Login', {checked: !!context.autostart, enabled: !!context.pinned}));
+    // Quickintosh's own applications draw their controls themselves.
+    if (!kind) result.push(item('title-bar', 'Show Title Bar', {checked: !!context.titleBar}));
     if (context.desktopId && !kind) result.push(item('reveal', 'Show in Finder', {value: context.desktopId}));
     const groups = [result];
     const movable = context.windows.filter(native);

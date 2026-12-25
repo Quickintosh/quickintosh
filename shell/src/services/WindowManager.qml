@@ -5,6 +5,7 @@ import Quickshell.Io
 import Quickshell.Hyprland
 import Quickshell.Wayland
 import qs.services
+import "TitleBars.js" as TitleBars
 Singleton {
     id: root
     readonly property var chrome: ShellConfig.options.terminalChrome
@@ -13,7 +14,29 @@ Singleton {
     readonly property string chromeArgs: [Number(chrome.enabled),chrome.height,chrome.titleMode,
         opaqueChrome ? 100 : chrome.opacity,chrome.radius,Number(chrome.blur && !opaqueChrome && RenderingState.blurEnabled),
         Number(chrome.glass && !opaqueChrome && RenderingState.glassEnabled),Number(chrome.doubleClick),Number(Theme.isLight)].join(" ")
-    onChromeArgsChanged: chromeDelay.restart()
+    readonly property bool canvas: mode === 'canvas'
+    // On the endless canvas a window may be anywhere, also above the screen.
+    readonly property bool belowMenuBar: SettingsPreferences.windows.belowMenuBar && !canvas
+    // Everything the compositor's title bar plugin has to know, in one request.
+    readonly property string decorations: ['quickintosh:terminal ' + chromeArgs, TitleBars.command(SettingsPreferences.windows.titleBars),
+        'quickintosh:below-menubar ' + Number(belowMenuBar)].join(' ; ')
+    onDecorationsChanged: chromeDelay.restart()
+
+    // Kitty has a title bar of its own with a switch in Settings; the Dock shows the same one.
+    function titleBarShown(app) {
+        const key = WorkspaceOverviewState.assignmentKey(app)
+        return key === 'kitty' ? chrome.enabled : TitleBars.has(SettingsPreferences.windows.titleBars, key)
+    }
+    function showTitleBar(app, shown, classes) {
+        const key = WorkspaceOverviewState.assignmentKey(app)
+        if (key === 'kitty') chrome.enabled = shown
+        else SettingsPreferences.windows.titleBars = TitleBars.choose(SettingsPreferences.windows.titleBars, key, shown, classes)
+    }
+    function learnClass(name) {
+        if (!Object.keys(SettingsPreferences.windows.titleBars).length) return
+        const next = TitleBars.learn(SettingsPreferences.windows.titleBars, WorkspaceOverviewState.assignmentKey(name), name)
+        if (next) SettingsPreferences.windows.titleBars = next
+    }
     Timer {
         id: chromeDelay
         interval: 100
@@ -21,7 +44,7 @@ Singleton {
         onTriggered: {
             if (!Quickshell.env('HYPRLAND_INSTANCE_SIGNATURE')) return
             if (chromeRequest.running) { restart(); return }
-            chromeRequest.command = ['hyprctl','quickintosh:terminal'].concat(root.chromeArgs.split(" "))
+            chromeRequest.command = ['hyprctl', '--batch', root.decorations]
             chromeRequest.running = true
         }
     }
@@ -191,6 +214,7 @@ Singleton {
     Connections{target:SettingsPreferences;function onLockedChanged(){if(SettingsPreferences.locked){scene.active=false;root.cache=({});root.pending=[];root.current=null;root.client=null}}}
     Connections{target:ToplevelManager;function onActiveToplevelChanged(){root.focusMoved()}}
     Connections{target:Hyprland;function onRawEvent(event){if(event.name==='configreloaded')bootstrap.running=true
+        if(event.name==='openwindow')root.learnClass(event.data.split(',')[2])
         if(event.name==='closewindow'){const key=event.data.startsWith('0x')?event.data:'0x'+event.data;const c=Object.assign({},root.cache);delete c[key];root.cache=c}}}
     FileView {
         id:modeFile;path:Quickshell.env('XDG_RUNTIME_DIR')+'/quickintosh-window-mode';watchChanges:true

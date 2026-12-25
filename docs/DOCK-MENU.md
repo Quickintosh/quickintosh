@@ -9,7 +9,8 @@ of the gap to its neighbours.
 - The application's own commands: `Actions` from its desktop entry, media controls
   when it has an MPRIS player, and curated entries for Finder, Settings,
   Calculator and Ardia.
-- Options: Keep in Dock, Open at Login, Show in Finder, Assign To.
+- Options: Keep in Dock, Open at Login, Show Title Bar, Show in Finder, Assign To.
+  [Show Title Bar](WINDOW-CONTROLS.md#title-bars-for-other-applications) applies to that application only.
 - Show All Windows (Mission Control), Hide or Show, and Quit; Open when closed.
 
 Open at Login applies to applications kept in the Dock. The shell opens them once

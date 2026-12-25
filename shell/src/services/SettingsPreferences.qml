@@ -10,6 +10,7 @@ Singleton{
  property bool locked:false
  property alias spaceOrder:adapter.spaceOrder
  property alias spaceAssignments:adapter.spaceAssignments
+ property alias windows:adapter.windows
  property alias stageManager:adapter.stageManager
  property alias accessibility:adapter.accessibility
  property alias notifications:adapter.notifications
@@ -50,6 +51,12 @@ Singleton{
    property var inputOverrides:({})
    property var spaceOrder:[]
    property var spaceAssignments:({})
+   property JsonObject windows:JsonObject {
+    // A dragged window stops at the menu bar instead of slipping under it.
+    property bool belowMenuBar:true
+    // {application: [window classes]}, chosen in the Dock; see TitleBars.js.
+    property var titleBars:({})
+   }
    property var defaultApps:({})
    property list<var> servers:[]
    property JsonObject profile:JsonObject{property string displayName:'';property string avatar:'';property bool hideSystemAvatar:false;property bool autoAppearance:false;property bool showLockNetwork:true}

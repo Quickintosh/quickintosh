@@ -1,4 +1,7 @@
-// A reserved decoration follows Kitty through layout, damage and workspace transforms.
+// A reserved decoration follows its window through layout, damage and workspace
+// transforms. Kitty always has one, with its own appearance settings; any other
+// application only after "Show Title Bar" was chosen for it in the Dock. The same
+// plugin keeps a dragged window from slipping under the menu bar.
 #include <hyprland/src/plugins/PluginAPI.hpp>
 #include <hyprland/src/Compositor.hpp>
 #include <hyprland/src/desktop/state/FocusState.hpp>
@@ -9,6 +12,8 @@
 #include <hyprland/src/event/EventBus.hpp>
 #include <hyprland/src/ipc/s1/S1.hpp>
 #include <hyprland/src/layout/LayoutManager.hpp>
+#include <hyprland/src/layout/supplementary/DragController.hpp>
+#include <hyprland/src/layout/space/Space.hpp>
 #include <hyprland/src/layout/target/WindowTarget.hpp>
 #include <hyprland/src/managers/fullscreen/FullscreenController.hpp>
 #include <hyprland/src/managers/input/InputManager.hpp>
@@ -17,9 +22,13 @@
 #include <hyprland/src/desktop/view/window/WindowEffectsController.hpp>
 #include <hyprland/src/render/Renderer.hpp>
 #include <hyprland/src/render/Texture.hpp>
+#include <hyprland/src/output/Monitor.hpp>
+#include <hyprland/src/state/MonitorState.hpp>
+#include <hyprland/src/workspace/HLWorkspace.hpp>
 #include <pango/pangocairo.h>
 #include <sstream>
 #include <chrono>
+#include <unordered_set>
 
 namespace {
 using namespace Render;
@@ -30,13 +39,27 @@ struct Options {
     bool blur = true, glass = true, doubleClick = true, light = false;
     bool operator==(const Options&) const = default;
 } config;
+constexpr int APP_HEIGHT = 30;
 HANDLE owner;
-SP<IPC::Socket1::SCommand> command;
-CHyprSignalListener opened, closed, fullscreen, titleChanged, motion, button;
+SP<IPC::Socket1::SCommand> command, appCommand, dragCommand;
+CHyprSignalListener opened, placed, closed, fullscreen, titleChanged, classChanged, motion, button, dragged;
+// Window classes that were given a title bar in the Dock.
+std::unordered_set<std::string> apps;
+bool belowMenuBar = false;
 class Title;
 std::unordered_map<void*, WP<Title>> bars;
 
 auto mode(PHLWINDOW w) { return Fullscreen::controller()->getFullscreenModes(w).internal; }
+// The highest place of a window's outer frame: below the menu bar, or the edge of
+// the screen where the bar is hidden.
+double topLimit(PHLMONITOR m) { return m->m_position.y+m->m_reservedArea.top(); }
+bool resizable(PHLWINDOW w) {
+    const auto low=w->layoutTarget()->minSize(), high=w->layoutTarget()->maxSize();
+    return !low || !high || high->y<=1 || low->y!=high->y;
+}
+double leastHeight(PHLWINDOW w) {
+    return std::max(double(MIN_WINDOW_SIZE),w->layoutTarget()->minSize().value_or(Vector2D{}).y);
+}
 class Title final : public IHyprWindowDecoration {
     CBox assigned;
     SP<ITexture> texture;
@@ -44,6 +67,7 @@ class Title final : public IHyprWindowDecoration {
     steady_clock::time_point lastPress{};
     Vector2D lastPoint;
     int hover = -1, pressed = -1;
+    const bool terminal;
 
     CBox global() {
         auto w = owningWindow();
@@ -61,8 +85,11 @@ class Title final : public IHyprWindowDecoration {
         const bool active = Desktop::focusState()->isWindowActive(w);
         const bool zoomed = mode(w)==Fullscreen::FSMODE_MAXIMIZED;
         const auto& title = w->metadata().title();
-        const std::string text = config.title==2 ? "" : config.title==1 && !title.empty() ? title : "Kitty";
-        auto next=std::format("{}:{}:{}:{}:{}:{}:{}:{}:{}",width,height,scale,active,zoomed,hover,pressed,config.light,text);
+        const std::string text = !terminal ? title.empty() ? w->metadata().appID() : title :
+            config.title==2 ? "" : config.title==1 && !title.empty() ? title : "Kitty";
+        // An application's own corners follow the window; Kitty's are a setting.
+        const double corner = terminal ? config.radius : w->presentation().rounding();
+        auto next=std::format("{}:{}:{}:{}:{}:{}:{}:{}:{}:{}",width,height,scale,active,zoomed,hover,pressed,config.light,corner,text);
         if (key==next && texture) return;
         key=next;
         auto surface=cairo_image_surface_create(CAIRO_FORMAT_ARGB32,width,height);
@@ -72,7 +99,7 @@ class Title final : public IHyprWindowDecoration {
         // One texture keeps the background and controls in the same local
         // space even when the compositor redirects the window into a smaller
         // animation framebuffer. A monitor-space clip would cut the plate.
-        const double r=std::min({double(config.radius),mid,width/scale/2});
+        const double r=std::min({corner,mid,width/scale/2});
         cairo_save(cr);
         cairo_new_sub_path(cr);
         cairo_arc(cr,r,r,r,M_PI,1.5*M_PI);
@@ -83,9 +110,16 @@ class Title final : public IHyprWindowDecoration {
         cairo_clip(cr);
         // Only a tint: the window's Liquid Glass below supplies the blur,
         // refraction and rim, so no highlight of its own is painted here.
-        const double base=config.light ? 1. : (active ? .135 : .165);
-        cairo_set_source_rgba(cr,base,base,config.light ? base : base+.012,config.opacity/100.);
+        // Other applications have no such material, so their bar is a solid plate.
+        const double base=terminal ? config.light ? 1. : (active ? .135 : .165) : config.light ? (active ? .965 : .93) : (active ? .175 : .145);
+        cairo_set_source_rgba(cr,base,base,config.light ? base : base+.012,terminal ? config.opacity/100. : 1.);
         cairo_paint(cr);
+        if (!terminal) {
+            const double line=config.light ? 0. : 1.;
+            cairo_set_source_rgba(cr,line,line,line,.1);
+            cairo_rectangle(cr,0,2*mid-1/scale,width/scale,1/scale);
+            cairo_fill(cr);
+        }
         cairo_restore(cr);
         for (int i=0;i<3;i++) {
             const auto kind=i==0?"close":i==1?"minimize":zoomed?"restore":"maximize";
@@ -102,24 +136,28 @@ class Title final : public IHyprWindowDecoration {
             }
             cairo_surface_destroy(icon);
         }
-        if (!text.empty() && width/scale>132) {
-            auto folder=cairo_image_surface_create_from_png(QI_FOLDER);
-            if (cairo_surface_status(folder)==CAIRO_STATUS_SUCCESS) {
-                cairo_set_source_surface(cr,folder,76,mid-8);
-                cairo_paint_with_alpha(cr,active ? 1:.78);
+        // Kitty: a folder and the title beside the controls. Others: centred, as on macOS.
+        const double inset=terminal ? 96 : 80, room=width/scale-(terminal ? 108 : 160);
+        if (!text.empty() && room>24) {
+            if (terminal) {
+                auto folder=cairo_image_surface_create_from_png(QI_FOLDER);
+                if (cairo_surface_status(folder)==CAIRO_STATUS_SUCCESS) {
+                    cairo_set_source_surface(cr,folder,76,mid-8);
+                    cairo_paint_with_alpha(cr,active ? 1:.78);
+                }
+                cairo_surface_destroy(folder);
             }
-            cairo_surface_destroy(folder);
             auto layout=pango_cairo_create_layout(cr);
             auto font=pango_font_description_from_string("SF Pro Text Medium 13px");
             pango_layout_set_font_description(layout,font);
             pango_layout_set_single_paragraph_mode(layout,true);
             pango_layout_set_text(layout,text.c_str(),-1);
-            pango_layout_set_width(layout,int(width/scale-108)*PANGO_SCALE);
+            pango_layout_set_width(layout,int(room)*PANGO_SCALE);
             pango_layout_set_ellipsize(layout,PANGO_ELLIPSIZE_END);
-            pango_layout_set_alignment(layout,PANGO_ALIGN_LEFT);
+            pango_layout_set_alignment(layout,terminal ? PANGO_ALIGN_LEFT : PANGO_ALIGN_CENTER);
             int h;
             pango_layout_get_pixel_size(layout,nullptr,&h);
-            cairo_move_to(cr,96,std::round((mid-h/2.)*scale)/scale);
+            cairo_move_to(cr,inset,std::round((mid-h/2.)*scale)/scale);
             const double ink=config.light?.09:.97;
             cairo_set_source_rgba(cr,ink,ink,ink,active?.93:.75);
             pango_cairo_show_layout(cr,layout);
@@ -132,17 +170,18 @@ class Title final : public IHyprWindowDecoration {
         cairo_surface_destroy(surface);
     }
   public:
-    explicit Title(PHLWINDOW w):IHyprWindowDecoration(w) {}
+    explicit Title(PHLWINDOW w):IHyprWindowDecoration(w),terminal(w->metadata().appID()=="kitty") {}
+    bool forTerminal() const { return terminal; }
     bool visible() {
         auto w=owningWindow();
-        return config.enabled && validMapped(w) && mode(w)!=Fullscreen::FSMODE_FULLSCREEN;
+        return (!terminal || config.enabled) && validMapped(w) && mode(w)!=Fullscreen::FSMODE_FULLSCREEN;
     }
     SDecorationPositioningInfo getPositioningInfo() override {
         SDecorationPositioningInfo info;
         info.policy=DECORATION_POSITION_STICKY;
         info.edges=DECORATION_EDGE_TOP;
         info.reserved=true;
-        info.desiredExtents={{0.,visible()?double(config.height):0.},{0,0}};
+        info.desiredExtents={{0.,visible()?double(terminal ? config.height : APP_HEIGHT):0.},{0,0}};
         return info;
     }
     void onPositioningReply(const SDecorationPositioningReply& r) override { assigned=r.assignedGeometry; }
@@ -189,7 +228,7 @@ class Title final : public IHyprWindowDecoration {
         damageEntire();
         if (n>=0) return true;
         auto now=steady_clock::now();
-        if (config.doubleClick && now-lastPress<milliseconds(350) && (point-lastPoint).size()<5) {
+        if ((!terminal || config.doubleClick) && now-lastPress<milliseconds(350) && (point-lastPoint).size()<5) {
             lastPress={};
             zoom(w);
         } else {
@@ -221,17 +260,147 @@ class Title final : public IHyprWindowDecoration {
         // would cover it. Composite over the live glass like the client body.
         // Without Liquid Glass, use Hyprland's blur. As for client surfaces,
         // avoid sampling a redirected animation framebuffer as the backdrop.
-        fg.blur=config.blur && (!config.glass || w->shouldBlur(presentation)) && !w->effects().hasActiveTransformers();
+        fg.blur=terminal && config.blur && (!config.glass || w->shouldBlur(presentation)) && !w->effects().hasActiveTransformers();
         fg.blurA=alpha;
         fg.blurOwner=w;
         g_pHyprRenderer->addPassElement(ctx,makeUnique<CTexPassElement>(fg));
     }
 };
-void attach(PHLWINDOW w) {
-    if (!validMapped(w) || w->metadata().appID()!="kitty" || bars.contains(w.get())) return;
+void add(PHLWINDOW w) {
     auto bar=makeShared<Title>(w);
     bars[w.get()]=bar;
     if (!HyprlandAPI::addWindowDecoration(owner,w,std::move(bar))) bars.erase(w.get());
+}
+void attach(PHLWINDOW w) {
+    if (!validMapped(w) || bars.contains(w.get())) return;
+    if (w->metadata().appID()!="kitty") {
+        if (!apps.contains(w->metadata().appID())) return;
+        // X11 menus, tooltips and splash screens carry their application's class too.
+        const auto traits=w->backend().traits();
+        if (traits.overrideRedirect || traits.suggestsNoBorder) return;
+    }
+    add(w);
+}
+Title* barOf(PHLWINDOW w) {
+    const auto it=bars.find(w.get());
+    return it==bars.end() ? nullptr : it->second.lock().get();
+}
+bool freelyPlaced(PHLWINDOW w) { return validMapped(w) && w->isFloating() && mode(w)==Fullscreen::FSMODE_NONE && w->layoutTarget(); }
+// The frame of a floating window stays where it is: the bar takes its height from
+// the content and gives it back. `delta` is positive when a bar appears.
+void exchange(PHLWINDOW w, double delta) {
+    if (!freelyPlaced(w) || !resizable(w)) return;
+    auto box=w->layoutTarget()->position();
+    if (box.h-delta<leastHeight(w)) return;
+    const auto high=w->layoutTarget()->maxSize();
+    if (high && high->y>1 && box.h-delta>high->y) return;
+    box.y+=delta;
+    box.h-=delta;
+    g_layoutManager->setTargetGeom(box,w->layoutTarget());
+}
+// A new window is placed by its content, which can leave the bar out of reach.
+void reveal(PHLWINDOW w) {
+    const auto bar=barOf(w);
+    if (!bar || bar->forTerminal() || !freelyPlaced(w)) return;
+    const auto monitor=w->m_monitor.lock();
+    if (!monitor) return;
+    auto box=w->layoutTarget()->position();
+    const double top=topLimit(monitor)+w->getFullWindowReservedArea().topLeft.y;
+    if (box.y>=top) return;
+    const double bottom=monitor->m_position.y+monitor->m_size.y-monitor->m_reservedArea.bottom();
+    box.y=top;
+    if (box.y+box.h>bottom && resizable(w)) box.h=std::max(leastHeight(w),bottom-top);
+    g_layoutManager->setTargetGeom(box,w->layoutTarget());
+}
+// Bring one window in line with the chosen applications.
+void settle(PHLWINDOW w) {
+    if (!validMapped(w)) return;
+    const auto bar=barOf(w);
+    if (bar && bar->forTerminal()) return;
+    if (!bar) {
+        attach(w);
+        if (barOf(w)) { exchange(w,APP_HEIGHT); reveal(w); }
+    } else if (!apps.contains(w->metadata().appID())) {
+        bar->damageEntire();
+        bars.erase(w.get());
+        HyprlandAPI::removeWindowDecoration(owner,bar);
+        exchange(w,-APP_HEIGHT);
+    }
+}
+// Classes arrive percent-encoded: X11 allows spaces in them.
+std::string decode(const std::string& word) {
+    std::string out;
+    for (size_t i=0;i<word.size();i++) {
+        if (word[i]=='%' && i+2<word.size() && std::isxdigit((unsigned char)word[i+1]) && std::isxdigit((unsigned char)word[i+2])) {
+            out+=char(std::stoi(word.substr(i+1,2),nullptr,16));
+            i+=2;
+        } else out+=word[i];
+    }
+    return out;
+}
+// "quickintosh:titlebars set CLASS…" replaces the whole list; without "set" it only reports.
+std::string configureApps(const std::string& request) {
+    std::istringstream input(request);
+    std::string word;
+    input>>word;
+    if (input>>word) {
+        if (word!="set") return "invalid";
+        std::unordered_set<std::string> next;
+        while (input>>word) next.insert(decode(word));
+        if (next!=apps) {
+            apps=std::move(next);
+            // Attaching and detaching move windows, which can change the list walked here.
+            const auto windows=Desktop::windowState()->windows();
+            for (const auto& w:windows) settle(w);
+        }
+    }
+    const auto shown=std::ranges::count_if(bars,[](const auto& entry){const auto b=entry.second.lock();return b && !b->forTerminal();});
+    return std::format("ok {} {}",apps.size(),shown);
+}
+std::string configureDrag(const std::string& request) {
+    std::istringstream input(request);
+    std::string word;
+    input>>word;
+    if (input>>word) {
+        if (word!="0" && word!="1") return "invalid";
+        belowMenuBar=word=="1";
+    }
+    return std::format("ok {}",int(belowMenuBar));
+}
+// Runs after Hyprland has placed the dragged window and before anything is drawn.
+void limitDrag() {
+    if (!belowMenuBar) return;
+    const auto& drag=g_layoutManager->dragController();
+    const auto target=drag->target();
+    const auto w=target ? target->window() : nullptr;
+    // A tiled window only leaves its place for the duration of the drag.
+    if (!w || drag->draggingTiled() || !target->floating() || !freelyPlaced(w)) return;
+    // The screen under the pointer decides, so a window can still be taken to one above.
+    const auto monitor=State::monitorState()->query().vec(g_pInputManager->getMouseCoordsInternal()).run();
+    if (!monitor) return;
+    auto box=target->position();
+    const double top=topLimit(monitor)+w->getFullWindowReservedArea().topLeft.y;
+    if (box.y>=top) return;
+    const auto screen=[](const CBox& b) {
+        const auto m=State::monitorState()->query().vec(b.middle()).run();
+        return m && m->logicalBox().containsPoint(b.middle()) ? m : nullptr;
+    };
+    const auto home=screen(box);
+    if (home && home!=monitor && home->m_position.y<monitor->m_position.y) return;
+    if (drag->mode()==MBIND_MOVE) box.y=top;
+    else {
+        // The upper edge stops; the lower one stays where it is.
+        if (drag->mode()==MBIND_RESIZE_FORCE_RATIO || w->m_ruleApplicator->keepAspectRatio().valueOrDefault()) return;
+        box.h=std::max(leastHeight(w),box.y+box.h-top);
+        box.y=top;
+    }
+    target->setPositionGlobal(box);
+    target->warpPositionSize();
+    // The step that was just taken back must not leave a trail.
+    w->effects().resetMotionBlur();
+    const auto now=screen(box);
+    if (now && now!=home && now->m_activeWorkspace)
+        target->assignToSpace((now->m_activeSpecialWorkspace ? now->m_activeSpecialWorkspace : now->m_activeWorkspace)->space());
 }
 std::string configure(const std::string& request) {
     std::istringstream input(request);
@@ -254,8 +423,15 @@ APICALL EXPORT PLUGIN_DESCRIPTION_INFO PLUGIN_INIT(HANDLE handle) {
     owner=handle;
     command=HyprlandAPI::registerHyprCtlCommand(handle,{"quickintosh:terminal",IPC::Socket1::COMMAND_MATCH_PREFIX,
         [](const IPC::Socket1::SRequest& r){return IPC::Socket1::SResponse{configure(r.command)};}});
-    if (!command) throw std::runtime_error("Terminal IPC registration failed");
+    appCommand=HyprlandAPI::registerHyprCtlCommand(handle,{"quickintosh:titlebars",IPC::Socket1::COMMAND_MATCH_PREFIX,
+        [](const IPC::Socket1::SRequest& r){return IPC::Socket1::SResponse{configureApps(r.command)};}});
+    dragCommand=HyprlandAPI::registerHyprCtlCommand(handle,{"quickintosh:below-menubar",IPC::Socket1::COMMAND_MATCH_PREFIX,
+        [](const IPC::Socket1::SRequest& r){return IPC::Socket1::SResponse{configureDrag(r.command)};}});
+    if (!command || !appCommand || !dragCommand) throw std::runtime_error("Terminal IPC registration failed");
     opened=Event::bus()->m_events.window.open.listen(attach);
+    placed=Event::bus()->m_events.window.openLate.listen(reveal);
+    classChanged=Event::bus()->m_events.window.class_.listen(settle);
+    dragged=g_layoutManager->dragController()->m_events.motion.listen(limitDrag);
     closed=Event::bus()->m_events.window.close.listen([](PHLWINDOW w){bars.erase(w.get());});
     fullscreen=Event::bus()->m_events.window.fullscreen.listen([](PHLWINDOW w){if(auto it=bars.find(w.get());it!=bars.end()) if(auto b=it->second.lock()) b->refresh();});
     titleChanged=Event::bus()->m_events.window.title.listen([](PHLWINDOW w){if(auto it=bars.find(w.get());it!=bars.end()) if(auto b=it->second.lock()) b->damageEntire();});
@@ -267,10 +443,10 @@ APICALL EXPORT PLUGIN_DESCRIPTION_INFO PLUGIN_INIT(HANDLE handle) {
             for(auto& [_,weak]:bars) if(auto b=weak.lock()) b->cancelOutside(g_pInputManager->getMouseCoordsInternal());
     });
     for(auto& w:Desktop::windowState()->windows()) attach(w);
-    return {"quickintosh-terminal","Kitty title bar","Quickintosh","1.0"};
+    return {"quickintosh-terminal","Window title bars","Quickintosh","1.1"};
 }
 APICALL EXPORT void PLUGIN_EXIT(){
-    opened.reset();closed.reset();fullscreen.reset();titleChanged.reset();motion.reset();button.reset();
-    if(command) HyprlandAPI::unregisterHyprCtlCommand(owner,command);
+    dragged.reset();classChanged.reset();placed.reset();opened.reset();closed.reset();fullscreen.reset();titleChanged.reset();motion.reset();button.reset();
+    for(auto* c:{&command,&appCommand,&dragCommand}) if(*c) {HyprlandAPI::unregisterHyprCtlCommand(owner,*c);c->reset();}
     bars.clear();
 }

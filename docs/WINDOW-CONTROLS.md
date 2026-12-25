@@ -73,6 +73,41 @@ The Terminal reset restores its own defaults.
 
 The bundled Hyprland decoration reserves space above the client. It uses the
 same PNG controls as the desktop, hides in fullscreen, and routes minimization
-through the shell's window manager. It only attaches to the Kitty app ID.
+through the shell's window manager. Without the choice below it only attaches
+to the Kitty app ID.
 Kitty's own font, color scheme, shell and terminal contents remain independent.
 The plugin checks the compositor ABI before attaching.
+
+## Title bars for other applications
+
+**Dock → right-click an application → Options → Show Title Bar** gives the windows
+of that one application a title bar with its title, close, minimize and maximize.
+It is meant for applications that draw no controls of their own; one that does
+then shows both. The entry is missing for Finder, Settings, Calculator, Ardia and
+Launchpad, which have their controls. For Kitty it is the switch described above.
+
+The same plugin draws it: 30 logical pixels, a solid plate in the system's
+appearance, the title in the centre, the window's own corner radius. Dragging
+moves the window, a double-click maximizes it, and it hides in fullscreen. The
+frame of a floating window keeps its size: the bar takes its height from the
+content and returns it when it is switched off. A new window that would open with
+its bar under the menu bar is moved below it.
+
+The choice is stored for each application in `windows.titleBars` of
+`~/.config/quickintosh/core/settings-preferences.json`, with the window classes it
+covers. A class seen for the first time is added when such a window opens, so the
+choice can be made before the application runs. Programs that share one class, such
+as Electron applications started without a class of their own, share the choice.
+X11 menus, tooltips and splash screens stay without a bar.
+
+## Windows stay below the menu bar
+
+**Appearance → Advanced Settings → Windows & Effects → Window Management → Keep
+windows below the menu bar** is on by default. The top of a window that is dragged,
+or resized at its upper edge, stops at the menu bar, title bar included. The sides
+and the lower edge stay free. With a hidden menu bar the edge of the screen is the
+limit. The screen under the pointer decides, so a window can still be dragged to a
+display above. Moving a window that is already under the bar brings it back. Tiled
+windows, commands that place a window, and the Canvas mode are not limited.
+
+`tests/check_title_bars_ui.py` runs both in a private Hyprland with a real pointer.

@@ -19,7 +19,7 @@ expected = {
                                     'if (!root.desktopSampling) return'],
     'services/PrivacyPresentation.qml': ['!GameMode.quickGaming', 'running:root.observing'],
     'services/ShelfState.qml': ['!Native.GameMode.quickGaming && !IslandBus.locked', 'root.desktopTasks'],
-    'services/BrightnessController.qml': ['running:!GameMode.quickGaming'],
+    'services/BrightnessController.qml': ['running:root.viewed && !GameMode.quickGaming'],
     'services/qmldir': ['singleton Controllers Controllers.qml'],
     'services/ControlCatalog.qml': ['id: "controllersWidget"', 'id: "gameModeWidget"'],
     'services/WidgetRegistry.qml': ['file: "ControllerBatteries"'],

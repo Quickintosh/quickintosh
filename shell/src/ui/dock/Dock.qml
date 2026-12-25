@@ -198,6 +198,7 @@ Scope {
             }
             groups[key].instances.push({
                 address: c.address,
+                cls:     c.cls,
                 title:   c.title,
                 pid:     c.pid,
                 ws:      c.ws,
@@ -398,7 +399,7 @@ Scope {
             var c     = clientList[i]
             var appId = resolveAppId(c).toLowerCase()
             if (cmd !== "" && AppIdentity.same(appId,cmd))
-                result.push({ address: c.address, title: c.title, pid: c.pid, ws: c.ws, focusOrder:c.focusOrder, wsName: c.wsName, w: c.w, h: c.h, pinned: c.pinned, floating: c.floating })
+                result.push({ address: c.address, cls: c.cls, title: c.title, pid: c.pid, ws: c.ws, focusOrder:c.focusOrder, wsName: c.wsName, w: c.w, h: c.h, pinned: c.pinned, floating: c.floating })
         }
         return result
     }

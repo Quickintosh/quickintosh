@@ -38,6 +38,27 @@ assert.ok(find(menu, 'show') && !find(menu, 'hide'));
 menu = build({key: 'kitty', name: 'Terminal', windows: [win('a', {wsName: 'special:hidden_qimin_1_1'})]});
 assert.equal(find(menu, 'hide').enabled, false, 'a minimized window is already out of the way');
 
+// A title bar is offered under Options only, and not to applications that draw their own controls.
+menu = build({key: 'spotify', name: 'Spotify', titleBar: true, windows: [win('Song')]});
+assert.ok(!menu.some(i => i.id === 'title-bar') && find(menu, 'options').submenu.find(i => i.id === 'title-bar').checked);
+assert.equal(find(build({key: 'kitty', name: 'Terminal'}), 'title-bar').checked, false);
+for (const key of ['launchpad', 'settings-app', 'org.gnome.nautilus', 'org.quickintosh.calculator', 'ardia'])
+    assert.equal(find(build({key, name: key, windows: [win('a')]}), 'title-bar'), undefined, key);
+
+const bars = vm.createContext({});
+vm.runInContext(fs.readFileSync(path.join(root, 'shell/src/services/TitleBars.js'), 'utf8').replace(/^\.pragma library\r?\n/, ''), bars);
+const plain = value => JSON.parse(JSON.stringify(value));
+const none = {}, one = bars.choose(none, 'spotify', true, ['Spotify', undefined, 'Spotify', '']);
+assert.deepEqual([none, plain(one)], [{}, {spotify: ['Spotify']}], 'a new object, or the change is not saved');
+const two = bars.choose(one, 'gimp', true, []);
+assert.equal(bars.learn(two, 'gimp', 'Gimp; 2.10').gimp[0], 'Gimp; 2.10');
+assert.equal(bars.learn(two, 'spotify', 'Spotify'), null);
+assert.equal(bars.learn(two, 'other', 'other'), null, 'only applications that were chosen');
+assert.equal(bars.has(two, 'constructor'), false);
+assert.equal(bars.command(bars.learn(two, 'gimp', 'Gimp; 2.10')), 'quickintosh:titlebars set Gimp%3B%202.10 Spotify');
+assert.deepEqual(plain(bars.choose(two, 'spotify', false)), {gimp: []}, 'each application on its own');
+assert.equal(bars.command({}), 'quickintosh:titlebars set');
+
 // Finder stays open by design and is not given its window command twice.
 menu = build({key: 'org.gnome.nautilus', name: 'Finder', windows: [win('Home')], actions: [{id: 'new-window', name: 'New Window'}]});
 assert.ok(labels(menu).includes('New Finder Window') && !labels(menu).includes('New Window'));

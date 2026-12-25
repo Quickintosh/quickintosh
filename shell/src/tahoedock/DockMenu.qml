@@ -32,6 +32,10 @@ Loader {
     }
     // Looked up by identity: a minimized window's own tile is not marked as pinned.
     function pin() { return controller.pinnedApps.find(p => controller.pinnedKey(p) === entry.key) || null }
+    // The tile of a minimized window has a key of its own, not its application's.
+    function titleBarApp(application, entry) {
+        return application?.id || (/^minimized-/.test(entry.key) && entry.instances[0]?.cls) || entry.key
+    }
     function playerFor(application) {
         const names = [entry.key, application?.id, application?.startupClass].filter(Boolean).map(v => String(v).toLowerCase())
         return MprisState.players.find(p => names.includes(String(p.desktopEntry || '').toLowerCase())
@@ -51,6 +55,7 @@ Loader {
             windows: Array.from(entry.instances || []), trashCount: surface.trashCount,
             assignment: SettingsPreferences.spaceAssignments[WorkspaceOverviewState.assignmentKey(application?.id || entry.key)],
             currentSpace: WorkspaceOverviewState.current?.id,
+            titleBar: mode === 'app' && WindowManager.titleBarShown(titleBarApp(application, entry)),
             autostart: !!pin()?.autostart,
             desktopId: application?.id || '', newWindow: /TerminalEmulator/.test(String(application?.categories || '')),
             actions: application ? Array.from(application.actions).map(a => ({id: a.id, name: a.name})) : [],
@@ -93,6 +98,10 @@ Loader {
             break
         case 'keep': controller.toggleKeepInDock(); break
         case 'login': controller.toggleAutostart(); break
+        case 'title-bar':
+            WindowManager.showTitleBar(titleBarApp(application, target), !row.checked,
+                Array.from(target.instances || []).map(w => w.cls).concat([application?.startupClass]))
+            break
         case 'reveal': Quickshell.execDetached(['sh', '-c', 'IFS=:; for d in "${XDG_DATA_HOME:-$HOME/.local/share}" $XDG_DATA_DIRS; do f="$d/applications/$1.desktop"; [ -e "$f" ] && exec quickintosh-finder --select "$f"; done', '_', value]); break
         case 'assign':
             if (value === 'all') controller.assignAllDesktops()
