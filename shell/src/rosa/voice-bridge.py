@@ -1,8 +1,13 @@
-"""Loopback call metadata broker. Only bounded avatar images are cached on disk."""
+"""Loopback call metadata broker. Only bounded avatar images are cached on disk.
+
+The shell starts it when a client first calls the port, and it ends once no client is left. Calls without
+the companion are recognised from the PipeWire streams, in services/voice-streams.js."""
 import asyncio,json,re,sys,os,signal,ctypes,time,uuid
 from websockets.asyncio.server import serve
 from avatar_cache import AvatarCache, normalize_image
 CLIENTS=('canary','ptb','stable','equibop')
+PORT=6891
+REST=30 # seconds without a client; the companion tries again after 2.5
 ORIGINS=('https://canary.discord.com','https://ptb.discord.com','https://discord.com')
 
 def parent_lifetime():
@@ -27,13 +32,11 @@ def clean(value):
         guild=str(value.get('guild',''))[:160],streamer=value.get('streamer') is True,participants=participants)
 
 class Broker:
-    def __init__(self,emit): self.sessions={}; self.emit=emit; self.generic=None; self.images=None; self.external={}
+    def __init__(self,emit): self.sessions={}; self.emit=emit; self.images=None
     def publish(self):
         # One snapshot per client, newest connection wins; never combine accounts.
         clients={}
         for value in self.sessions.values(): clients[value['client']]=value
-        for name,value in self.external.items():
-            if not clients.get(name,{}).get('active'):clients[name]=value
         if self.images:
             self.images.needed=set()
             cached={}
@@ -42,7 +45,7 @@ class Broker:
                 data['participants']=[dict(p,avatar=self.images.image(p.get('avatar',''))) for p in call['participants']]
                 cached[name]=data
             clients=cached
-        self.emit(dict(clients=clients,generic=self.generic))
+        self.emit(dict(clients=clients))
     def update(self,key,value):
         value=clean(value)
         if value is not None:
@@ -52,57 +55,12 @@ class Broker:
     def remove(self,key):
         self.sessions.pop(key,None); self.publish()
 
-async def pipewire(broker):
-    """Only explicit Communication roles; microphone usage alone is not a call."""
-    nodes={}; process=None
-    try:
-        process=await asyncio.create_subprocess_exec('pw-dump','-m',stdout=asyncio.subprocess.PIPE,stderr=asyncio.subprocess.DEVNULL,preexec_fn=parent_lifetime)
-        decoder=json.JSONDecoder(); buffer=''; previous=None
-        while True:
-            chunk=await process.stdout.read(65536)
-            if not chunk: break
-            buffer+=chunk.decode('utf-8',errors='replace')
-            while buffer.strip():
-                buffer=buffer.lstrip()
-                try: events,end=decoder.raw_decode(buffer)
-                except ValueError: break
-                buffer=buffer[end:]
-                if not isinstance(events,list): continue
-                for event in events:
-                    if not isinstance(event,dict): continue
-                    node_id=event.get('id'); info=event.get('info')
-                    if not info: nodes.pop(node_id,None); continue
-                    if node_id in nodes and info.get('state'):nodes[node_id]['_state']=info['state']
-                    if event.get('type','').endswith(':Node'):
-                        props=info.get('props')
-                        if isinstance(props,dict): nodes[node_id]=dict(props,**{'_state':info.get('state','running')})
-                # Discord exposes a distinct WebRTC duplex stream during voice.
-                # Use it only as a degraded fallback, never as fabricated metadata.
-                external={}
-                for client,binary in [('canary','discordcanary'),('ptb','discordptb'),('stable','discord'),('equibop','equibop')]:
-                    matching=[p for p in nodes.values() if str(p.get('application.process.binary','')).lower().strip('.').removesuffix('-wrapped')==binary and str(p.get('application.name','')).lower()=='webrtc voiceengine' and p.get('_state')=='running']
-                    kinds={p.get('media.class') for p in matching}
-                    if {'Stream/Input/Audio','Stream/Output/Audio'}.issubset(kinds):
-                        external[client]=dict(client=client,active=True,channel='Discord '+client.title()+' call',channelId='',image='',controls=False,guild='',streamer=False,participants=[],external=True)
-                external_changed=external!=broker.external
-                broker.external=external
-                calls=sorted({str(p.get('application.name') or p.get('application.process.binary') or 'Communication app')[:100]
-                    for p in nodes.values() if str(p.get('media.role','')).lower() in ('communication','phone')
-                    and p.get('_state')=='running' and str(p.get('media.class','')).startswith('Stream/')
-                    and not any(x in str(p.get('application.name','')).lower() for x in ('discord','equibop'))})
-                value=dict(client='system',active=True,channel=' · '.join(calls),guild='',streamer=False,participants=[]) if calls else None
-                if value!=previous or external_changed: previous=value; broker.generic=value; broker.publish()
-            if len(buffer)>8*1024*1024: break
-    except (OSError,ValueError): pass
-    finally:
-        broker.generic=None; broker.external={}; broker.publish()
-        if process and process.returncode is None:
-            process.terminate(); await process.wait()
-
 async def main():
     broker=Broker(lambda value:print(json.dumps(value,separators=(',',':')),flush=True))
     broker.images=AvatarCache(broker.publish)
+    connected=set();empty=asyncio.Event();empty.set();called=asyncio.Event()
     async def connection(ws):
+        connected.add(ws);empty.clear();called.set()
         try:
             async for data in ws:
                 if not isinstance(data,str): continue
@@ -119,22 +77,22 @@ async def main():
                 except (ValueError,TypeError): continue
         finally:
             if ws in broker.sessions: broker.remove(ws)
+            connected.discard(ws)
+            if not connected: called.clear();empty.set()
     broker.publish()
     try:
-        async with serve(connection,'127.0.0.1',6891,origins=ORIGINS,max_size=65536,max_queue=8,ping_interval=15,ping_timeout=10):
-            monitor=asyncio.create_task(pipewire(broker))
-            try: await asyncio.Future()
-            finally:
-                monitor.cancel()
-                try: await monitor
-                except asyncio.CancelledError: pass
+        async with serve(connection,'127.0.0.1',PORT,origins=ORIGINS,max_size=65536,max_queue=8,ping_interval=15,ping_timeout=10):
+            while True:
+                await empty.wait()
+                try: await asyncio.wait_for(called.wait(),REST)
+                except TimeoutError: return 0
     except OSError:
         # Status goes to UI, never silently reuse an unrelated local service.
-        print(json.dumps({'clients':{},'error':'Voice bridge port 6891 is already in use'}),flush=True)
+        print(json.dumps({'clients':{},'error':f'Voice bridge port {PORT} is already in use'}),flush=True)
         return 1
 async def send_control():
     from websockets.asyncio.client import connect
-    async with connect('ws://127.0.0.1:6891/voice',origin='https://discord.com') as ws:
+    async with connect(f'ws://127.0.0.1:{PORT}/voice',origin='https://discord.com') as ws:
         await ws.send(json.dumps(dict(type='control',session=sys.argv[2],channelId=sys.argv[3],action=sys.argv[4])))
 
 if __name__=='__main__':

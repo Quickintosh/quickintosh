@@ -17,6 +17,7 @@ Singleton{
  property int secondsLeft:0
  readonly property int activeCount:drafts.filter(s=>!s.disabled && !s.mirror).length
  readonly property bool editable:!loading && !pending
+ // False until the service has answered, and again after it failed.
  property bool started:false
  property var baseline:[]
  function setDrafts(next){
@@ -32,8 +33,9 @@ Singleton{
   })
  }
  function spec(m){return {output:m.name,mode:m.width ? m.width+'x'+m.height+'@'+Number(m.refreshRate || 60).toFixed(3):'preferred',position:(m.x || 0)+'x'+(m.y || 0),scale:m.scale || 1,transform:m.transform || 0,disabled:!!m.disabled,mirror:m.mirrorOf && m.mirrorOf!=='none' ? m.mirrorOf:'',vrr:m.vrr ? 1:0,bitdepth:(m.currentFormat || '').includes('2101010') ? 10:8,cm:m.colorManagementPreset || 'auto'}}
- function send(data){if(loading || !started)return;loading=true;error='';worker.write(JSON.stringify(data)+'\n')}
- function refresh(){if(!started){worker.running=true;return}send({action:'refresh'})}
+ function send(data){if(loading)return;loading=true;error='';worker.ask(data)}
+ function refresh(){send({action:started ? 'refresh':'restore'})}
+ Component.onCompleted:send({action:'restore'})
  function reset(){if(!pending){drafts=baseline.slice();dirty=false;error=''}}
  function update(output,patch){
   if(!editable)return
@@ -84,12 +86,14 @@ Singleton{
  function dimensions(s){const m=String(s.mode || "preferred").match(/^(\d+)x(\d+)/),raw=monitors.find(m=>m.name===s.output);let w=m ? Number(m[1]):(raw?.width || 1920),h=m ? Number(m[2]):(raw?.height || 1080);const scale=DisplayLayout.effectiveScale(w,h,s.scale);if(s.transform%2){const swap=w;w=h;h=swap}return {w:Math.round(w/scale),h:Math.round(h/scale)}}
  function position(s){const m=String(s.position || "0x0").match(/^(-?\d+)x(-?\d+)$/);return {x:m ? Number(m[1]):0,y:m ? Number(m[2]):0}}
  function beside(output,other,direction){const a=drafts.find(s=>s.output===output),b=drafts.find(s=>s.output===other);if(!a || !b)return;const p=position(b),ad=dimensions(a),bd=dimensions(b);update(output,{position:Math.round(p.x+(direction==='right' ? bd.w:direction==='left' ? -ad.w:0))+'x'+Math.round(p.y+(direction==='below' ? bd.h:direction==='above' ? -ad.h:0))})}
- Process{
-  id:worker;running:true;stdinEnabled:true;command:['@@python@@/bin/python3',Quickshell.shellDir+'/tools/display-manager.py']
+ OnDemandWorker{
+  // A preview is undone by a process of its own, so nothing is lost when this one ends.
+  id:worker;busy:()=>root.loading;command:['@@python@@/bin/python3',Quickshell.shellDir+'/tools/display-manager.py']
   stdout:SplitParser{onRead:line=>{
    try {
     const e=JSON.parse(line)
-    if(e.ready){root.started=true;root.send({action:'restore'});return}
+    if(e.ready){worker.greeted();return}
+    root.started=true
     root.loading=false
     if(!e.ok){root.error=e.error;return}
     if(e.profiles)root.profiles=e.profiles
@@ -103,9 +107,14 @@ Singleton{
     }
    } catch(err){root.loading=false;root.error=String(err)}
   }}
-  onExited:code=>{root.started=false;root.loading=false;root.error=I18n.tr('Display service stopped')}
+  onExited:code=>{
+   // One that rested ends without a request to answer, or with one that came as it left.
+   if(!root.loading || code===0 && worker.waiting.length)return
+   worker.forget() // A change to the displays must not happen later, on its own.
+   root.started=false;root.loading=false;root.error=I18n.tr('Display service stopped')
+  }
  }
  Timer{id:tick;interval:500;running:root.pending!==null;repeat:true;onTriggered:{if(!root.pending){root.secondsLeft=0;return}root.secondsLeft=Math.max(0,Math.ceil(root.pending.deadline-Date.now()/1000));if(root.secondsLeft===0 && !root.loading)root.refresh()}}
- Timer{id:hotplug;interval:700;onTriggered:if(!root.dirty && !root.pending)root.refresh()}
+ Timer{id:hotplug;interval:700;onTriggered:if(root.loading)restart();else if(!root.dirty && !root.pending)root.refresh()}
  Connections{target:Hyprland;function onRawEvent(event){if(event.name==='configreloaded' && !root.dirty && !root.pending && !root.loading){root.send({action:'restore'});return}if(['monitoradded','monitorremoved','monitoraddedv2'].includes(event.name))hotplug.restart()}}
 }

@@ -1,3 +1,4 @@
+import json
 import unittest
 import importlib.util
 from pathlib import Path
@@ -25,17 +26,6 @@ class BridgeTests(unittest.TestCase):
  def test_bad_participants(self):
   v=self.event();v['participants']=[{'id':'bad'},None];self.assertEqual(clean(v)['participants'],[])
  def test_privacy_flag(self): self.assertTrue(clean(self.event(streamer=True))['streamer'])
-if __name__=='__main__': unittest.main()
-
-class ExternalFallbackTests(unittest.TestCase):
- def test_native_metadata_wins_and_fallback_recovers_disconnect(self):
-  values=[];broker=Broker(values.append)
-  broker.external={'canary':dict(client='canary',active=True,channel='Discord Canary call',participants=[],external=True)}
-  broker.publish();self.assertTrue(values[-1]['clients']['canary']['external'])
-  broker.update('client',dict(type='voice',version=1,client='canary',active=True,channel='Actual server',participants=[]))
-  self.assertEqual(values[-1]['clients']['canary']['channel'],'Actual server')
-  broker.remove('client');self.assertTrue(values[-1]['clients']['canary']['external'])
-
 class IncomingTests(unittest.TestCase):
  def test_incoming_state_and_capability_are_kept(self):
   event=dict(type='voice',version=1,client='stable',active=True,state='incoming',incomingControls=True,channelId='22',participants=[])
@@ -44,3 +34,30 @@ class IncomingTests(unittest.TestCase):
  def test_unknown_state_cannot_become_incoming(self):
   event=dict(type='voice',version=1,client='stable',active=True,state='unknown',participants=[])
   self.assertEqual(clean(event)['state'],'active');self.assertFalse(clean(event)['incomingControls'])
+
+class LifeTests(unittest.TestCase):
+ def test_it_ends_when_the_last_client_has_left(self):
+  import asyncio,contextlib,io,socket
+  from unittest import mock
+  from websockets.asyncio.client import connect
+  with socket.socket() as probe:probe.bind(('127.0.0.1',0));port=probe.getsockname()[1]
+  async def life():
+   running=asyncio.create_task(bridge.main());loop=asyncio.get_running_loop()
+   async def client(seconds):
+    for _ in range(50):
+     try:connection=await connect(f'ws://127.0.0.1:{port}',origin='https://discord.com');break
+     except OSError:await asyncio.sleep(.02)
+    async with connection as ws:
+     await ws.send(json.dumps(BridgeTests().event(channel='Room')));await asyncio.sleep(seconds)
+   # Longer than the rest with a client, and again with one that came back in time.
+   await client(.9);self.assertFalse(running.done());await asyncio.sleep(.2);await client(.6);left=loop.time()
+   self.assertFalse(running.done())
+   self.assertEqual(await asyncio.wait_for(running,5),0)
+   return loop.time()-left
+  output=io.StringIO()
+  with mock.patch.multiple(bridge,PORT=port,REST=.4),mock.patch.object(bridge,'AvatarCache',lambda publish:None),contextlib.redirect_stdout(output):rested=asyncio.run(life())
+  self.assertGreater(rested,.3)
+  lines=[json.loads(line)['clients'] for line in output.getvalue().splitlines()]
+  self.assertEqual([line.get('canary',{}).get('channel') for line in lines],[None,'Room',None,'Room',None])
+
+if __name__=='__main__': unittest.main()

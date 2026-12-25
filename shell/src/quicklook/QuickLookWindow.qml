@@ -104,7 +104,7 @@ FloatingWindow {
  function actionIcon(label){return ({'✂':'scissors','×':'x','⛶':'maximize','‹':'chevron-left','›':'chevron-right','✎':'edit-3','↶':'rotate-ccw','▦':'grid','↗':'external-link','⋯':'more-horizontal','−':'minus','+':'plus','Ⅱ':'pause','▶':'play','󰖁':'volume-x','󰕾':'volume-2'})[label] || ''}
  readonly property bool fileReady:!!filePath && !QuickLookState.error && !QuickLookState.loading && !QuickLookState.opening
  readonly property bool canEdit:fileReady && !window.info.provisional && raster && !!previewUrl && !indexSheet && !QuickLookState.error
- readonly property bool canMarkup:canEdit && CaptureState.enabled && CaptureState.workerReady && !CaptureState.busy
+ readonly property bool canMarkup:canEdit && CaptureState.enabled && !CaptureState.busy
  readonly property bool canTrim:fileReady && !indexSheet && player.duration>0 && !QuickLookState.saving && !QuickLookState.error
  readonly property bool browseFiles:QuickLookState.paths.length>1 || QuickLookState.finderPreview
  function markup(){
