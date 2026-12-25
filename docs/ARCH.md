@@ -165,6 +165,14 @@ journalctl --user -b -u quickintosh-portal-hyprland.service -u xdg-desktop-porta
 
 A configuração de portal desta sessão fica em `~/.config/xdg-desktop-portal/quickintosh-portals.conf`. Saia completamente da sessão antes de testar outra sessão gráfica. Um portal antigo pode exigir reiniciar os serviços de usuário da nova sessão.
 
+### A tela congela ao trocar de aplicativo
+
+O relatório mede durante o congelamento e diz o que ele esperava: memória (swap), memória de vídeo, disco ou processador. Rode dentro da sessão e troque para os aplicativos pesados até a tela congelar. Ele não muda nada, não envia nada e cita programas, nunca títulos de janelas.
+
+```sh
+~/.local/bin/quickintosh freeze-report 60
+```
+
 ## 5. Discord
 
 O Arch não usa a opção `quickintosh.discord` do módulo NixOS. Instale/use seu Discord ou Equibop normalmente e siga [DISCORD.md](DISCORD.md), seções de mod existente/Equibop/Shade:

@@ -163,7 +163,7 @@ def main(argv):
     if name=='quickintosh-finder' and args==['--gapplication-service']:
         own_session=own_session or os.environ.get('XDG_SESSION_DESKTOP')=='quickintosh' or session_running()
     gui={'quickintosh','quickintosh-finder','rice-file-manager','kitty','noctalia','noctalia-legacy','caelestia','eqsh'}
-    inspect_only=bool(args and args[0] in ['ipc','list','log','--help','--version','brightness','settings-restore','update'])
+    inspect_only=bool(args and args[0] in ['ipc','list','log','--help','--version','brightness','settings-restore','update','freeze-report'])
     lifecycle=name=='rice-shell' and (not args or args[0] not in ['status','list','capabilities'])
     if not own_session and data.get('platform') and name=='quickintosh' and args[:2]==['spotify-queue','--launch']:
         os.execvp('flatpak',['flatpak','run','com.spotify.Client',*args[2:]])

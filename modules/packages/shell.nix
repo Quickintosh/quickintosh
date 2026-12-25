@@ -63,6 +63,10 @@ rec {
           shift
           exec ${pkgs.python3}/bin/python3 ${quickintoshRoot}/tools/brightness.py "$@"
           ;;
+        freeze-report)
+          shift
+          exec ${pkgs.python3}/bin/python3 -I ${quickintoshRoot}/tools/freeze-report.py "$@"
+          ;;
         settings-restore)
           exec ${quickLookPython}/bin/python3 ${quickintoshRoot}/settingsapp/backend.py --restore
           ;;
