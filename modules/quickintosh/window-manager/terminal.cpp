@@ -199,7 +199,7 @@ class Title final : public IHyprWindowDecoration {
   public:
     explicit Title(PHLWINDOW w):IHyprWindowDecoration(w),terminal(w->metadata().appID()=="kitty") {}
     bool forTerminal() const { return terminal; }
-    bool showsGlass() const { return terminal ? config.glass && config.opacity<100 : material.glass; }
+    bool showsGlass() const { return terminal ? config.glass : material.glass; }
     bool visible() {
         auto w=owningWindow();
         return (!terminal || config.enabled) && validMapped(w) && mode(w)!=Fullscreen::FSMODE_FULLSCREEN;
