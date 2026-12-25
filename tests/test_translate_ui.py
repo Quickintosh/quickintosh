@@ -58,8 +58,7 @@ ShellRoot {
     raise AssertionError(last)
    def capture(name):
     state=json.loads(ipc('state'));records.append(dict(name=name,**state));subprocess.run(['grim',str(a.output/(name+'.png'))],env=e,check=True,timeout=10)
-   state=wait(lambda s:s.get('ready') and s.get('sourceCount')==11 and s.get('targetCount')==10);capture('empty')
-   assert state['geometry']['inputWidth']>200 and state['geometry']['resultWidth']>200,state
+   state=wait(lambda s:s.get('ready') and s.get('sourceCount')==11 and s.get('targetCount')==10 and s['geometry']['inputWidth']>200 and s['geometry']['resultWidth']>200);capture('empty')
    ipc('click','translate-source');wait(lambda s:s['sourcePopup']);time.sleep(.2);ipc('choose','translate-source','2');wait(lambda s:s['source']==2 and not s['sourcePopup']);time.sleep(.2)
    ipc('input','Good morning');ipc('click','translate-run');state=wait(lambda s:s['busy']);assert state['inputReadOnly'] and state['run']=='Cancel',state;capture('running');state=wait(lambda s:s['result']=='Bom dia' and not s['busy']);assert state['input']=='Good morning' and state['copyEnabled'];capture('translated')
    call=json.loads((root/'calls.jsonl').read_text().splitlines()[-1]);assert call['text']=='Good morning' and 'Good morning' not in call['args'];assert call['args'][call['args'].index('-source')+1]=='en' and call['args'][call['args'].index('-target')+1]=='pt',call

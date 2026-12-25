@@ -771,7 +771,7 @@ exec {shlex.quote(str(native))} "$@"
                 time.sleep(.45)
                 expand()
                 wait(lambda: (runtime/'second').exists(), 'fresh capture held on reopen')
-                assert state()['planes']['workspace-plane-1'] == height
+                wait(lambda: state()['planes']['workspace-plane-1'] == height, 'previous frame while the fresh one is held')
                 (runtime/'hold').unlink()
                 ipc('workspaces', 'close')
                 closed()
@@ -830,8 +830,8 @@ exec {shlex.quote(str(native))} "$@"
             wait(lambda: 'quickintosh:stage-manager' in layers(), 'single window rail', 3)
             assert 'quickintosh:stage-feedback' not in layers()
             time.sleep(.45)
-            preview = shot('stage-single')
-            assert all(abs(a-b)<15 for a,b in zip(preview.getpixel((56, HEIGHT//2)), bytes.fromhex(COLORS['Alpha'][1:]))), 'single window missing'
+            wait(lambda: all(abs(a-b)<15 for a,b in zip(shot('stage-single').getpixel((56, HEIGHT//2)), bytes.fromhex(COLORS['Alpha'][1:]))),
+                 'single window on the rail', 4)
             subprocess.run([keyboard],env=env,check=True,timeout=5)
             wait(lambda: ipc('stageManager','status') == 'disabled' and 'quickintosh:stage-manager' not in layers(), 'toggle off')
             assert 'quickintosh:stage-feedback' not in layers()

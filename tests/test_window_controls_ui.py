@@ -433,7 +433,7 @@ def exercise_controls(args, env, out, scale, state, ipc, client, run, reports, s
         focused(1); other = baseline(1)
         click(0,'minimize')
         settled(lambda s:s[0]['controlsMin'], 'yellow tracks minimized A')
-        eventually(lambda: client(0) is None or (args.hyprland and (client(0).get('hidden') or not client(0).get('mapped', True) or not client(0).get('visible', True))), 'yellow actually hides A; raw xdg minimized request is insufficient')
+        eventually(lambda: (a := client(0)) is None or (args.hyprland and (a.get('hidden') or not a.get('mapped', True) or not a.get('visible', True))), 'yellow actually hides A; raw xdg minimized request is insufficient')
         assert state()[0]['sentinel']==retained, state()
         unchanged(1, other); capture('minimized')
         if args.hyprland:

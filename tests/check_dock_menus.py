@@ -138,7 +138,7 @@ with tempfile.TemporaryDirectory() as tmp, (out/'menus.log').open('w') as log:
                 assert eventually(lambda state: state.get('open') == 'effects').get('open') == 'effects'
                 time.sleep(.18)
                 call('diagonal')
-                state = inspect()
+                state = eventually(lambda state: state['nested'])
                 assert state['main'] == ['effects'] and state['nested'] == ['minimize-effect'], state
                 assert not state['duplicates'], state
                 call('close')

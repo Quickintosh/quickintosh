@@ -187,8 +187,8 @@ Scope {
      get("display-apply").clicked()
      break
     case 7:
-     if(MonitorState.pending){phase--;return}
-     check(!footer.visible,"confirm")
+     if(MonitorState.pending || footer.visible){phase--;return} // answered, and faded out
+     check(!MonitorState.error,"confirm")
      check(!find(page,"display-refresh"),"unexpected manual refresh")
      MonitorState.refresh()
      break

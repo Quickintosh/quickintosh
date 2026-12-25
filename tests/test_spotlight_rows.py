@@ -155,7 +155,10 @@ exec {real} "$@"
         self.call("query", text)
         # Files are searched after a pause, in another process.
         time.sleep(.3)
-        rows = json.loads(self.call("rows"))
+        answer = None
+        while answer != (answer := (self.call("rows"), self.call("state"))):
+            time.sleep(.15)
+        rows = json.loads(answer[0])
         for row in rows:
             if "thumb" in row:
                 row["thumb"] = bool(row["thumb"])
@@ -397,7 +400,11 @@ exec {real} "$@"
             self.assertEqual(self.calls().count(["find", "all"]), 1)
             self.open()
             self.assertEqual([row["title"] for row in self.ask("brand new")], ["Brand new.txt", "Search 'brand new'"])
-        self.assertEqual([p for p in search if Path("/proc", p).exists()], [])
+        # It ends when the shell no longer holds the other end of its input.
+        end = time.monotonic() + 3
+        while (left := [p for p in search if Path("/proc", p).exists()]) and time.monotonic() < end:
+            time.sleep(.05)
+        self.assertEqual(left, [])
 
     def test_first_scan(self):
         with self.spotlight(prepare=lambda: self.index.unlink()):

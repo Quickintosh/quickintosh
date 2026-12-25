@@ -70,7 +70,9 @@ ShellRoot{
   assert int(call('click',target='outsideQA'))==1
   state=json.loads(call('state'))
   call('save',str(out/'about.png'));time.sleep(.25)
-  call('close');time.sleep(.2);assert native() is None
+  call('close');end=time.monotonic()+3
+  while native() is not None and time.monotonic()<end:time.sleep(.05)
+  assert native() is None
   call('reopen',target='outsideQA');time.sleep(.25);assert native() is not None
   (out/'result.json').write_text(json.dumps(dict(state=state,nativeShell=n['shell'],original=original,moved=moved,fixedSizeHints=True,moveGestureSignal=True,moreClicked=True,outsideClickable=True,closeReopen=True),indent=2));print('PASS native xdg window, movement, fixed size hints, aligned rows, drag signal, controls, outside clicks, close/reopen')
  finally:
