@@ -36,7 +36,8 @@ class BackgroundOrder(unittest.TestCase):
      time.sleep(.4);ctl('hyprglass','stats','reset');colors=[]
      for _ in range(12):
       picture=root/'frame.png';subprocess.run(['grim',str(picture)],env=env,capture_output=True,check=True,timeout=5)
-      with Image.open(picture) as image:colors.append(image.convert('RGB').getpixel((image.width//2,image.height//2)))
+      # Below the pointer, which starts in the middle of the screen.
+      with Image.open(picture) as image:colors.append(image.convert('RGB').getpixel((image.width//2,image.height//2+80)))
       time.sleep(.12)
      bottom=stats();self.assertGreater(bottom['windowCacheMisses'],0)
      self.assertGreater(max(c[0]-c[2] for c in colors)-min(c[0]-c[2] for c in colors),50)

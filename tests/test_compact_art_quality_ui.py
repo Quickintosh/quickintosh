@@ -55,21 +55,26 @@ ShellRoot {
      time.sleep(.1)
     else:raise AssertionError(state)
     time.sleep(.5);states=[];pictures=[]
+    def picture(path):
+     # Written after the next frame, however long that takes.
+     end=time.monotonic()+5
+     while not path.exists() and time.monotonic()<end:time.sleep(.02)
+     time.sleep(.1);return Image.open(path)
     for angle in [0,30,45,90,135]:
-     path=output/('angle-'+str(angle)+'.png');ipc('pose',str(angle),str(path));time.sleep(.18);states.append(dict(angle=angle,**json.loads(ipc('state'))));pictures.append(Image.open(path).convert('RGBA'))
+     path=output/('angle-'+str(angle)+'.png');ipc('pose',str(angle),str(path));image=picture(path);states.append(dict(angle=angle,**json.loads(ipc('state'))));pictures.append(image.convert('RGBA'))
     # Alpha should stay circular while the actual photo pixels rotate.
     alpha=pictures[0].getchannel('A');variation=[sum(ImageChops.difference(alpha,im.getchannel('A')).get_flattened_data())/(alpha.width*alpha.height*255) for im in pictures[1:]]
     ipc('animate');time.sleep(.2)
     motion=[]
     for index in range(12):ipc('frame',str(output/('moving-'+str(index).zfill(2)+'.png')));motion.append(json.loads(ipc('state')));time.sleep(1/60)
-    first=Image.open(output/'moving-00.png').convert('RGB');last=Image.open(output/'moving-11.png').convert('RGB');motionDifference=sum(ImageChops.difference(first,last).convert('L').get_flattened_data())
+    first=picture(output/'moving-00.png').convert('RGB');last=picture(output/'moving-11.png').convert('RGB');motionDifference=sum(ImageChops.difference(first,last).convert('L').get_flattened_data())
     if a.after:
      assert motionDifference>1000,motionDifference
      for mode in ['pause','reduce']:
       ipc('toggle') if mode=='pause' else ipc('reduced','true');time.sleep(.2)
       frames=[]
       for index in range(2):
-       path=output/(mode+'-'+str(index)+'.png');ipc('frame',str(path));time.sleep(.2);frames.append(Image.open(path).convert('RGBA'))
+       path=output/(mode+'-'+str(index)+'.png');ipc('frame',str(path));time.sleep(.2);frames.append(picture(path).convert('RGBA'))
       assert not ImageChops.difference(*frames).getbbox(),mode
       if mode=='pause':ipc('toggle');time.sleep(.15)
     data=dict(motionDifference=motionDifference,scale=scale,states=states,maskAlphaVariation=variation,frameSize=pictures[0].size,motion=motion);(output/'geometry.json').write_text(json.dumps(data,indent=2)+'\n')

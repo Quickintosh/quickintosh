@@ -69,7 +69,7 @@ def start_desktop(test):
     # The desktop's own rules for its windows; the rest of its configuration would start services.
     rules = re.findall(r"^\s*(hl\.window_rule\(\{name=.*\}\))$", Path("modules/hyprland-lua/hyprland.lua").read_text(), re.M)
     CONFIG.write_text("\n".join((HYPRLAND.replace("@SIZE@", size).replace("@XWAYLAND@", str("Xwayland" in text).lower())
-                                 .replace("@ANIMATED@", str("hyprimate" in text.lower()).lower()), *rules, "")))
+                                 .replace("@ANIMATED@", str("hyprimate" in text.lower() or "hl.animation(" in text).lower()), *rules, "")))
     sway = Path("/tmp/qi/sway.conf")
     sway.write_text(f"output * mode {size}\ndefault_border none\nxwayland disable\nseat seat0 fallback true\n")
     private = {"XDG_RUNTIME_DIR": str(runtime)}

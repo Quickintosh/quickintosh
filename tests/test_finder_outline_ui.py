@@ -46,7 +46,9 @@ def main():
      if m and float(m[3])>0:return [float(x) for x in m.groups()]
     raise AssertionError(kind)
    def capture(label,require_outline=True):
-    command('frame');im=Image.open(out/'tree.txt.png').convert('RGBA');im.save(out/(label+'.png'));x,y,width,height=map(round,bounds('NautilusGridView'))
+    picture=out/'tree.txt.png';picture.unlink(missing_ok=True);command('frame');end=time.monotonic()+6
+    while not picture.exists() and time.monotonic()<end:time.sleep(.05)
+    time.sleep(.1);im=Image.open(picture).convert('RGBA');im.save(out/(label+'.png'));x,y,width,height=map(round,bounds('NautilusGridView'))
     def blue(px,py):
      r,g,b,alpha=im.getpixel((px,py));return b-r>55 and g-r>15 and b>100 and alpha>200
     rows=range(y+20,y+height-20);columns=range(x+20,x+width-20)
