@@ -13,7 +13,7 @@ index 637f758..99dd241 100644
  
  	emit this->applicationsChanged();
 diff --git a/src/core/desktopentrymonitor.cpp b/src/core/desktopentrymonitor.cpp
-index bed6ef1..3ee51c4 100644
+index bed6ef1..ed28232 100644
 --- a/src/core/desktopentrymonitor.cpp
 +++ b/src/core/desktopentrymonitor.cpp
 @@ -5,6 +5,7 @@
@@ -38,7 +38,7 @@ index bed6ef1..3ee51c4 100644
  } // namespace
  
  DesktopEntryMonitor::DesktopEntryMonitor(QObject* parent): QObject(parent) {
-@@ -44,6 +52,13 @@ DesktopEntryMonitor::DesktopEntryMonitor(QObject* parent): QObject(parent) {
+@@ -44,8 +52,14 @@ DesktopEntryMonitor::DesktopEntryMonitor(QObject* parent): QObject(parent) {
  }
  
  void DesktopEntryMonitor::startMonitoring() {
@@ -50,9 +50,11 @@ index bed6ef1..3ee51c4 100644
 +	if (!watched.isEmpty()) this->watcher.removePaths(watched);
 +
  	for (const auto& path: DesktopEntryManager::desktopPaths()) {
- 		if (!QDir(path).exists()) continue;
+-		if (!QDir(path).exists()) continue;
  		addPathAndParents(this->watcher, path);
-@@ -56,13 +71,26 @@ void DesktopEntryMonitor::scanAndWatch(const QString& dirPath) {
+ 		this->scanAndWatch(path);
+ 	}
+@@ -56,13 +70,32 @@ void DesktopEntryMonitor::scanAndWatch(const QString& dirPath) {
  	if (!dir.exists()) return;
  
  	this->watcher.addPath(dirPath);
@@ -77,7 +79,13 @@ index bed6ef1..3ee51c4 100644
 +void DesktopEntryMonitor::processChanges() {
 +	// Parents such as the home directory are only watched to notice a desktop path that appears,
 +	// disappears or leads elsewhere. Anything else that happens in them is not about entries.
-+	if (!this->entriesChanged && resolveDesktopPaths() == this->resolvedPaths) return;
++	if (!this->entriesChanged) {
++		// The folders leading to a desktop path can appear one at a time.
++		for (const auto& path: DesktopEntryManager::desktopPaths())
++			if (!QFileInfo::exists(path)) addPathAndParents(this->watcher, path);
++
++		if (resolveDesktopPaths() == this->resolvedPaths) return;
++	}
 +
 +	this->entriesChanged = false;
 +	this->startMonitoring();

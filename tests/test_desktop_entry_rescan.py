@@ -43,8 +43,7 @@ class DesktopEntryRescan(unittest.TestCase):
             self.install(profile / "share/applications", "app050")
         self.profile = self.home.parent / "profile"
         self.profile.symlink_to(self.first)
-        self.later = self.home.parent / "later/share"
-        self.later.mkdir(parents=True)
+        self.later = self.home.parent / "later/share"  # Does not exist yet.
 
         app = Path(directory.name) / "app"
         app.mkdir()
@@ -125,6 +124,12 @@ class DesktopEntryRescan(unittest.TestCase):
         self.after(self.applications.mkdir)
         log = self.after(lambda: self.install(self.applications, "back"))
         self.assertEqual(self.spotlight(log), [["app050", "back", "old"]])
+
+    def test_a_folder_that_appears_level_by_level_is_noticed(self):
+        for folder in (self.later.parent, self.later, self.later / "applications"):
+            self.after(folder.mkdir)
+        log = self.after(lambda: self.install(self.later / "applications", "late"))
+        self.assertEqual(self.spotlight(log), [sorted([*self.names, "late", "old"])])
 
 
 if __name__ == "__main__":
