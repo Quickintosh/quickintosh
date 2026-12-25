@@ -8,6 +8,8 @@ import shutil
 import subprocess
 import tempfile
 import unittest
+import urllib.error
+import urllib.request
 from unittest.mock import patch, MagicMock
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -538,7 +540,7 @@ class Cache(unittest.TestCase):
         return stream
 
     def test_pinned_outputs_are_validated(self):
-        with patch.object(u.urllib.request,'urlopen',return_value=self.response(self.outputs)) as urlopen:
+        with patch.object(urllib.request,'urlopen',return_value=self.response(self.outputs)) as urlopen:
             self.assertEqual(u.pinned_outputs(self.target), self.outputs)
         request = urlopen.call_args.args[0]
         self.assertIn('/releases/download/arch-'+self.target+'/outputs.json', request.full_url)
@@ -547,11 +549,10 @@ class Cache(unittest.TestCase):
         injected = dict(self.outputs, **{'arch-mesa':self.outputs['arch-mesa']+"'; rm -rf ~"})
         for body in (b'not json', b'[]', json.dumps(wrong).encode(), json.dumps(injected).encode(),
                      json.dumps({'bundle':self.outputs['bundle']}).encode(), b' '*(1<<17)):
-            with self.subTest(body=body[:40]), patch.object(u.urllib.request,'urlopen',return_value=self.response(body)):
+            with self.subTest(body=body[:40]), patch.object(urllib.request,'urlopen',return_value=self.response(body)):
                 self.assertIsNone(u.pinned_outputs(self.target))
-        import urllib.error
         for error in (urllib.error.URLError('offline'), urllib.error.HTTPError('x',404,'missing',{},None), TimeoutError()):
-            with self.subTest(error=error), patch.object(u.urllib.request,'urlopen',side_effect=error):
+            with self.subTest(error=error), patch.object(urllib.request,'urlopen',side_effect=error):
                 self.assertIsNone(u.pinned_outputs(self.target))
 
     def test_prepare_substitutes_pinned_paths_without_evaluation(self):
@@ -647,7 +648,7 @@ class Cache(unittest.TestCase):
 
     def test_optional_paths_are_whitelisted(self):
         outputs=dict(self.outputs,ardia='/nix/store/'+'a'*32+'-quickintosh-ardia-0.2.51',discord='/tmp/discord')
-        with patch.object(u.urllib.request,'urlopen',return_value=self.response(outputs)):
+        with patch.object(urllib.request,'urlopen',return_value=self.response(outputs)):
             self.assertEqual(u.pinned_outputs(self.target),dict(self.outputs,ardia=outputs['ardia']))
 
     def test_selected_apps_evaluate_the_flake(self):

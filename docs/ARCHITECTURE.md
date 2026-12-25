@@ -25,6 +25,8 @@
 | Hyprland e atalhos | `modules/hyprland-lua/`, `modules/infinite-desktop/`, `modules/quickintosh/compositor/` |
 | Seleção de shell | `modules/rice/rice-shell.py` |
 
+Os processos auxiliares da shell esperam quase o tempo todo. Um que só responde a pedidos usa `services/OnDemandWorker.qml`: nasce com o primeiro pedido e termina quando descansa. Bibliotecas grandes carregam no primeiro uso (`tools/first_use.py`). O que precisa seguir o D-Bus continuamente fica em `services/appmenu-broker.py`, que já existe para os menus. O compositor avisa das mudanças por eventos; os temporizadores de 5 s só corrigem o que não tem evento.
+
 Os caminhos abreviados na tabela são relativos a `shell/src/`. `modules/quickintosh/` guarda o que não faz parte da shell: componentes nativos, patches, pacotes e integração com o sistema.
 
 O overlay Nix fornece o Hyprland modificado e o portal compatível. O módulo exportado configura o usuário indicado em `quickintosh.user`, sem fixar o monitor, resolução ou nome de usuário do desenvolvedor. Não importa módulos pessoais de rede, WireGuard, discos ou serviços privados.
