@@ -146,7 +146,7 @@ Scope {
   active:root.options.hoverToReveal
   sourceComponent:DockOcclusion {
    // Repair missed/in-flight workspace events even while the surface is hidden.
-   property Timer visibilityInventory:Timer{interval:2000;repeat:true;running:true;onTriggered:GlassTracker.refreshMonitorSnapshot()}
+   property Timer visibilityInventory:Timer{interval:5000;repeat:true;running:true;onTriggered:GlassTracker.refreshMonitorSnapshot()}
    property bool subscribed:false
    Component.onCompleted:{subscribed=true;GlassTracker.inventoryUsers++;GlassTracker.refreshMonitorSnapshot();GlassTracker.refreshWindows()}
    Component.onDestruction:if(subscribed)GlassTracker.inventoryUsers--

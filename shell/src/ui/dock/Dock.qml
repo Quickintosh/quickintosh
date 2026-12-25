@@ -13,11 +13,29 @@ Scope {
     Timer {
         id: refreshMinimized
         interval: 40
-        onTriggered: {
-            if (_hyprClients.running) restart()
-            else _hyprClients.running = true
+        onTriggered: dockRoot.readWindows()
+    }
+
+    // The compositor announces nearly everything the Dock shows.
+    readonly property var windowEvents: ["openwindow", "movewindowv2", "changefloatingmode", "pin", "minimized",
+                                         "activewindowv2", "fullscreen", "workspacev2", "activespecialv2", "focusedmonv2"]
+    Connections {
+        target: Hyprland
+        function onRawEvent(event) {
+            // Not restarted: windows and titles that never rest are still followed.
+            if (event.name === "closewindow") closedWindow.restart()
+            else if (event.name === "windowtitlev2") { if (!changedTitle.running) changedTitle.start() }
+            else if (dockRoot.windowEvents.includes(event.name) && !changedWindows.running) changedWindows.start()
         }
     }
+    Timer { id: changedWindows; interval: 50; onTriggered: { dockRoot.readWindows(); dockRoot.readActive() } }
+    Timer { id: changedTitle; interval: 1000; onTriggered: { dockRoot.readWindows(); dockRoot.readActive() } }
+    // After a close the list comes from a program that also knows the minimized windows. It starts
+    // when the closing animation is over, and once more for a window that was minimized slowly.
+    Timer { id: closedWindow; interval: 400; onTriggered: { dockRoot.readWindows(); dockRoot.readActive(); closedLater.restart() } }
+    Timer { id: closedLater; interval: 1600; onTriggered: dockRoot.readWindows() }
+    function readWindows() { if (_hyprClients.running) _hyprClients.again = true; else _hyprClients.running = true }
+    function readActive() { if (_hyprActive.running) _hyprActive.again = true; else _hyprActive.running = true }
 
     property string focusedAddress:""
     property int activeClientPid:0
@@ -203,14 +221,18 @@ Scope {
         queries: ["clients"]
         hiddenWindows: true
         command: (Quickshell.env("QUICKINTOSH_ISOLATED")==="1" ? ["@@query@@/bin/quickintosh-query","--dock"] : []).concat(["@@capturePython@@/bin/python3",Quickshell.shellDir+"/tahoedock/window_state.py","clients"])
+        property bool again: false
         onFinished: text => dockRoot._parseClients(text)
+        onExited: if (again) { again = false; Qt.callLater(dockRoot.readWindows) }
     }
 
     CompositorQuery {
         id: _hyprActive
         queries: ["activewindow"]
         command: (Quickshell.env("QUICKINTOSH_ISOLATED")==="1" ? ["@@query@@/bin/quickintosh-query","activewindow","-j"] : ["sh", "-c", "hyprctl activewindow -j 2>/dev/null"])
+        property bool again: false
         onFinished: text => dockRoot._parseActiveWindow(text)
+        onExited: if (again) { again = false; Qt.callLater(dockRoot.readActive) }
     }
 
     Process {
@@ -273,9 +295,10 @@ Scope {
         }
     }
 
+    // For what has no event: a new size, and the class that some applications set late.
     Timer {
         id: _pollTimer
-        interval: 1500
+        interval: 5000
         running:  true
         repeat:   true
         onTriggered: {

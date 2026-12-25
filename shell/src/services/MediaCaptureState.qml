@@ -5,15 +5,8 @@ import Quickshell.Io
 import "capture-classifier.js" as Capture
 Singleton {
  id:root
- property bool locationInUse:false
+ readonly property bool locationInUse:NativeAppMenus.locationInUse
  readonly property bool locationShown:locationInUse && PrivacyPreferences.enabled && PrivacyPreferences.controlCenter
- Process {
-  id:locationCheck
-  command:["busctl","--system","--auto-start=no","--timeout=1s","get-property","org.freedesktop.GeoClue2","/org/freedesktop/GeoClue2/Manager","org.freedesktop.GeoClue2.Manager","InUse"]
-  stdout:StdioCollector{onStreamFinished:root.locationInUse=text.trim()==="b true"}
-  onExited:code=>{if(code!==0)root.locationInUse=false}
- }
- Timer{running:PrivacyPreferences.enabled && PrivacyPreferences.controlCenter;repeat:true;triggeredOnStart:true;interval:2500;onTriggered:if(!locationCheck.running)locationCheck.running=true}
  property var cameraApps:[]
  property var micApps:[]
  property var screenApps:[]
