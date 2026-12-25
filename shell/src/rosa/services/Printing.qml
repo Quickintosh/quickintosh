@@ -79,11 +79,13 @@ Singleton {
                     p = JSON.parse(this.text);
                 } catch (e) {
                     root.cups = false;
+                    root.unused++;
                     return;
                 }
 
                 root.cups = p.cups === true;
                 root.printers = p.printers || [];
+                root.unused = root.printers.length > 0 ? 0 : root.unused + 1;
                 root.jobs = p.jobs || [];
                 root.capt = p.capt || ({ needed: false });
 
@@ -162,10 +164,13 @@ Singleton {
     onUsersChanged: if (root.users > 0) root.refresh()
     onLurkersChanged: if (root.lurkers > 0) root.refresh()
 
+    // Nothing prints without a printer. One that is added later is noticed within five minutes, or at once
+    // when something shows the printers.
+    property int unused: 0
     Timer {
         running: root.awake
         interval: root.jobs.length > 0 ? 1500
-                                       : (root.users > 0 ? 5000 : 20000)
+                                       : (root.users > 0 ? 5000 : Math.min(300000, 20000 * Math.pow(2, Math.min(root.unused, 5))))
         repeat: true
         triggeredOnStart: true
         onTriggered: root.refresh()
