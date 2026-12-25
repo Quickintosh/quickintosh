@@ -91,6 +91,8 @@ class Shell:
             if not before:continue
             place=read(f'/proc/{pid}/task/{pid}/wchan');kind='';used-=before[1];queued-=before[2]
             if used+queued>=.75*(at-before[0]):kind='busy' if used>=queued else 'queued'
+            # Time in the queue is only counted once it gets its turn.
+            elif fields[0]=='R' and used<.1*(at-before[0]):kind='queued'
             elif fields[0]=='D' or fields[0]=='S' and place not in ('','0') and 'poll' not in place:kind='waiting'
             self.rows.setdefault(pid,[]).append((before[0],at,kind))
     def stalls(self):
