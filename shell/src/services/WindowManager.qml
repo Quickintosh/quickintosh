@@ -5,6 +5,7 @@ import Quickshell.Io
 import Quickshell.Hyprland
 import Quickshell.Wayland
 import qs.services
+import "AppClasses.js" as AppClasses
 Singleton {
     id: root
     readonly property var chrome: ShellConfig.options.terminalChrome
@@ -13,7 +14,45 @@ Singleton {
     readonly property string chromeArgs: [Number(chrome.enabled),chrome.height,chrome.titleMode,
         opaqueChrome ? 100 : chrome.opacity,chrome.radius,Number(chrome.blur && !opaqueChrome && RenderingState.blurEnabled),
         Number(chrome.glass && !opaqueChrome && RenderingState.glassEnabled),Number(chrome.doubleClick),Number(Theme.isLight)].join(" ")
-    onChromeArgsChanged: chromeDelay.restart()
+    readonly property bool canvas: mode === 'canvas'
+    // On the endless canvas a window may be anywhere, also above the screen.
+    readonly property bool belowMenuBar: SettingsPreferences.windows.belowMenuBar && !canvas
+    // What may show through the title bars of other applications.
+    readonly property string barMaterial: [RenderingState.glassEnabled, RenderingState.blurEnabled].map(on => Number(on && !opaqueChrome)).join(' ')
+    readonly property var chosen: SettingsPreferences.windows
+    // Everything the compositor's title bar plugin has to know, in one request.
+    // Until the saved settings are read their defaults are not sent: after a restart of
+    // the shell they would take the title bars off the open windows for a moment.
+    readonly property string decorations: ['quickintosh:terminal ' + chromeArgs].concat(!SettingsPreferences.ready ? [] :
+        ['quickintosh:titlebars material ' + barMaterial, AppClasses.command('quickintosh:titlebars', chosen.titleBars),
+         AppClasses.command('quickintosh:without-glass', chosen.withoutGlass),
+         'quickintosh:below-menubar ' + Number(belowMenuBar)]).join(' ; ')
+    onDecorationsChanged: chromeDelay.restart()
+
+    // Kitty has a title bar of its own with a switch in Settings; the Dock shows the same one.
+    function titleBarShown(app) {
+        const key = WorkspaceOverviewState.assignmentKey(app)
+        return key === 'kitty' ? chrome.enabled : AppClasses.has(chosen.titleBars, key)
+    }
+    function showTitleBar(app, shown, classes) {
+        const key = WorkspaceOverviewState.assignmentKey(app)
+        if (key === 'kitty') chrome.enabled = shown
+        else chosen.titleBars = AppClasses.choose(chosen.titleBars, key, shown, classes)
+    }
+    // Liquid Glass of the application's windows. Without it they keep the compositor's blur.
+    function glassShown(app) { return !AppClasses.has(chosen.withoutGlass, WorkspaceOverviewState.assignmentKey(app)) }
+    function showGlass(app, shown, classes) {
+        chosen.withoutGlass = AppClasses.choose(chosen.withoutGlass, WorkspaceOverviewState.assignmentKey(app), !shown, classes)
+    }
+    function learnClass(name) {
+        const lists = ['titleBars', 'withoutGlass'].filter(list => Object.keys(chosen[list]).length)
+        if (!lists.length) return
+        const app = WorkspaceOverviewState.assignmentKey(name)
+        for (const list of lists) {
+            const next = AppClasses.learn(chosen[list], app, name)
+            if (next) chosen[list] = next
+        }
+    }
     Timer {
         id: chromeDelay
         interval: 100
@@ -21,7 +60,7 @@ Singleton {
         onTriggered: {
             if (!Quickshell.env('HYPRLAND_INSTANCE_SIGNATURE')) return
             if (chromeRequest.running) { restart(); return }
-            chromeRequest.command = ['hyprctl','quickintosh:terminal'].concat(root.chromeArgs.split(" "))
+            chromeRequest.command = ['hyprctl', '--batch', root.decorations]
             chromeRequest.running = true
         }
     }
@@ -181,7 +220,7 @@ Singleton {
     }
     property bool playing:false
     // Only the desktop's Dock registers targets; Settings and other programs share this file.
-    Timer{id:sceneDelay;interval:3000;onTriggered:scene.wanted=true}
+    Timer{id:sceneDelay;interval:3000;onTriggered:if(RenderingState.prewarm)scene.wanted=true}
     LazyLoader {
         id:scene
         property bool wanted:false
@@ -202,6 +241,7 @@ Singleton {
     Connections{target:SettingsPreferences;function onLockedChanged(){if(SettingsPreferences.locked){root.playing=false;root.cache=({});root.pending=[];root.current=null;root.client=null}}}
     Connections{target:ToplevelManager;function onActiveToplevelChanged(){root.focusMoved()}}
     Connections{target:Hyprland;function onRawEvent(event){if(event.name==='configreloaded')bootstrap.running=true
+        if(event.name==='openwindow')root.learnClass(event.data.split(',')[2])
         if(event.name==='closewindow'){const key=event.data.startsWith('0x')?event.data:'0x'+event.data;const c=Object.assign({},root.cache);delete c[key];root.cache=c}}}
     FileView {
         id:modeFile;path:Quickshell.env('XDG_RUNTIME_DIR')+'/quickintosh-window-mode';watchChanges:true

@@ -26,6 +26,7 @@ Scope {
     visible: !Startup.Gate.pending
 
         id: win
+        updatesEnabled: !RenderingState.covered
         Shortcut{sequence:"Escape";context:Qt.ApplicationShortcut;enabled:WidgetState.resizingId!=="";onActivated:WidgetState.resizingId=""}
         mask: DesktopInputMask {output:win.screen}
 
@@ -52,6 +53,7 @@ Scope {
             captureWindows: false
             gateEnabled: false
             showDesktopWidgets: false
+            wholeScreen: true // Glass clocks and texts read it directly.
         }
 
         DesktopIconGrid {

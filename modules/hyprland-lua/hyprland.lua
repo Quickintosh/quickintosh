@@ -47,6 +47,9 @@ hl.config({
         sensitivity = 0,
         accel_profile = "flat",
     },
+    -- A maximized window that is dragged keeps the pointer where it took hold. Centering it
+    -- instead put its title bar and buttons outside the screen.
+    binds = { drag_center_window = false },
     cursor = {
         inactive_timeout = 3,
         no_warps = true, -- Going to a window never moves the pointer.
@@ -839,9 +842,16 @@ local function applyWindowMode(w, ws)
     if ws.special and ws.name and ws.name:match("^special:hidden_") then return end
     local mode = readWorkspaceMode(ws)
     if mode == "macos" then
-        if w.fullscreen ~= 0 then return end
+        if w.fullscreen == 2 then return end
         if not w.floating then
+            -- A window can be maximized while its workspace changes to this mode. Left tiled, it
+            -- would fill the screen after restoring too, until it was minimized once.
+            local maximized = w.fullscreen == 1
+            local function maximize(on)
+                hl.dispatch(hl.dsp.window.fullscreen({mode="maximized",action=on and "set" or "unset",window="address:"..addr}))
+            end
             hl.dispatch(hl.dsp.window.tag({tag="+quickintosh-macos-managed",window="address:"..addr}))
+            if maximized then maximize(false) end
             hl.dispatch(hl.dsp.window.float({action="enable",window="address:"..addr}))
             local mon=w.monitor
             if mon then
@@ -849,6 +859,7 @@ local function applyWindowMode(w, ws)
                 hl.dispatch(hl.dsp.window.resize({x=math.min(1000,math.floor(width*.72)),y=math.min(760,math.floor(height*.72)),window="address:"..addr}))
                 hl.dispatch(hl.dsp.window.move({x=mon.x+math.floor(width*.14),y=mon.y+math.floor(height*.12),window="address:"..addr}))
             end
+            if maximized then maximize(true) end
         end
         hl.dispatch(hl.dsp.window.set_prop({prop="border_size",value=0,window="address:"..addr}))
         return

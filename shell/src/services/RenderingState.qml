@@ -4,6 +4,7 @@ import Quickshell
 import Quickshell.Io
 import qs.components.glass
 import Quickintosh.Render as Native
+import "playback-policy.js" as Playback
 Singleton {
  id:root
  readonly property var options:ShellConfig.options.performance
@@ -11,7 +12,18 @@ Singleton {
  readonly property bool blurEnabled:options.blurEnabled
  readonly property bool shadows:options.shadows
  readonly property bool ambientAnimations:options.ambientAnimations && !SettingsPreferences.accessibility.reduceMotion && !GameMode.enabled
- readonly property bool prewarm:options.prewarm
+ readonly property bool prewarm:options.prewarm && HardwareTier.prepares && !HardwareTier.scarce
+ // The lock screen hides everything else, which then has no reason to draw. The desktop is current
+ // again before the lock screen has faded.
+ property bool covered:false
+ readonly property bool desktopAnimations:ambientAnimations && !covered
+ // Behind a fullscreen application, what never stops moving by itself waits on the desktop as a video wallpaper
+ // does, by the same setting. What the widgets tell stays right.
+ readonly property bool desktopHidden:Playback.pauseReason(GlassTracker.clientsSnapshot,GlassTracker.monitorSnapshots,Quickshell.screens[0]?.name,{videoEnabled:true,pauseFullscreen:ShellConfig.options.wallpaper.pauseFullscreen},false,false)==='fullscreen'
+ // Under a translucent window each frame of the shell can cost a new blur of the whole screen. In the low tier
+ // what never stops moving by itself stays still: the marks of a clock change at once, and the heart of a busy
+ // system does not beat, which would keep it busy.
+ readonly property bool smallMotion:desktopAnimations && HardwareTier.tier!=="low"
  readonly property int maximumFps:Math.max(0,Math.min(1000,options.maximumFps))
  readonly property int glassFps:Math.max(0,Math.min(1000,options.glassFps))
  readonly property int geometryFps:Math.max(0,Math.min(1000,options.geometryFps))

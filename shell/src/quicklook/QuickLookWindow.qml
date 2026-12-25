@@ -7,6 +7,7 @@ import QtMultimedia
 import Quickshell
 import qs.services
 import qs.components
+import Quickintosh.Render
 import Quickshell.Io
 FloatingWindow {
     Binding on visible { when: Startup.Gate.pending; value: false }
@@ -16,20 +17,37 @@ FloatingWindow {
  title:I18n.tr('Quickintosh Quick Look — ')+(window.info.name || '')
  onClosed:QuickLookState.close()
  color:'transparent';implicitWidth:Math.min(880,(window.screen?.width || 940)-60);implicitHeight:Math.min(650,(window.screen?.height || 710)-60);minimumSize:Qt.size(460,320)
- // Decode inside the existing preview before mapping its native window.
- // There is no fixed delay: a cached image can present immediately.
+ // The window opens at once with the name and icon of the file; what is inside follows when it is ready.
  readonly property bool readyToPresent:QuickLookState.error!=='' || (kind!=='' && (raster ? !!previewLoader.item?.contentReady:kind==='video' ? videoReadyUrl===String(info.url || ''):true))
  property string videoReadyUrl:''
  property bool contentPresented:false
- function presentContent(){if(QuickLookState.opened && readyToPresent && !window.presented){window.contentPresented=true;window.presented=true;window.motionProgress=1}}
- onReadyToPresentChanged:if(readyToPresent && QuickLookState.opened)Qt.callLater(window.presentContent)
+ function presentContent(){if(QuickLookState.opened && !window.presented){window.contentPresented=true;window.presented=true;window.motionProgress=1}}
+ // A file that is ready within a few frames never shows the icon, and one that takes longer never leaves the
+ // previous file standing under its name. Turning a page or zooming keeps what is there until the new one is.
+ property string drawnPath:''
+ property bool placeholder:false
+ readonly property bool waiting:QuickLookState.opened && !readyToPresent && drawnPath!==filePath
+ function settle(){if(readyToPresent && filePath)drawnPath=filePath}
+ onReadyToPresentChanged:settle()
+ onWaitingChanged:if(waiting)placeholderSoon.restart();else{placeholderSoon.stop();placeholder=false}
+ Timer{id:placeholderSoon;interval:90;onTriggered:window.placeholder=true}
  onVisibleChanged:{QuickLookState.windowPresented=visible;if(visible && QuickLookState.opened){QuickLookState.focusPending=true;QuickLookState.focusSent=false;QuickLookState.focusDeadline=Date.now()+1800;QuickLookState.requestFocus()}}
  property bool glassReady: true
  readonly property rect glassRegion: Qt.rect(QuickLookState.geometry.x || 0, QuickLookState.geometry.y || 0, window.width, window.height)
  readonly property bool videoFrames:window.kind==='video' && video.contentRect.width>0 && video.contentRect.height>0
  property real zoom:1
- onFilePathChanged:{zoom=1;angle=0;indexSheet=false}
- onPreviewUrlChanged:if(previewLoader?.item?.objectName==='quicklook-image-scroll'){previewLoader.item.contentX=0;previewLoader.item.contentY=0}
+ onFilePathChanged:{zoom=1;angle=0;indexSheet=false;decodeBox=wantedBox;settle()}
+ // The pixels the preview covers. Decoding again at every step of a resize or of the wheel would only add up.
+ readonly property size wantedBox:{const ratio=window.screen?.devicePixelRatio || 1;return Qt.size(Math.round((window.width-32)*zoom*ratio),Math.round((window.height-110)*zoom*ratio))}
+ property size decodeBox:wantedBox
+ onWantedBoxChanged:decodeSoon.restart()
+ Timer{id:decodeSoon;interval:140;onTriggered:window.decodeBox=window.wantedBox}
+ onDecodeBoxChanged:{
+  QuickLookState.viewWidth=decodeBox.width;QuickLookState.viewHeight=decodeBox.height
+  if(info.reduced && window.presented && Math.max(decodeBox.width,decodeBox.height)>info.previewWidth*1.2)QuickLookState.sharpen()
+ }
+ readonly property string pageKey:filePath+'\n'+(info.page || 1)
+ onPageKeyChanged:if(previewLoader?.item?.objectName==='quicklook-image-scroll'){previewLoader.item.contentX=0;previewLoader.item.contentY=0}
  property real angle:0
  property bool indexSheet:false
  onIndexSheetChanged:if(indexSheet)player.pause()
@@ -42,6 +60,11 @@ FloatingWindow {
   try{return decodeURIComponent(name)}catch(_){return name}
  }
  property bool imageDragging:false
+ // Nothing moves behind another window. Until the preview had the focus once, it is taken to be on its way.
+ property bool wasActive:false
+ readonly property bool active:keys.Window.active
+ onActiveChanged:if(active)wasActive=true
+ readonly property bool animating:QuickLookState.opened && (active || !wasActive)
  readonly property color foreground:Theme.isLight ? '#202127':'#f6f7fb'
  readonly property color secondary:Theme.isLight ? '#535761':'#b9bbc5'
  property var retainedInfo: ({})
@@ -59,15 +82,16 @@ FloatingWindow {
   window.motionProgress=0
   window.contentPresented=false
   player.stop();trimPopup.close();shareMenu.close();window.fullscreen=false
-  window.retainedInfo=({})
+  window.retainedInfo=({});window.drawnPath=''
  }
  Connections {
   target: QuickLookState
   function onDataChanged() { if (QuickLookState.opened) window.retainedInfo=QuickLookState.data }
   function onOpenedChanged() {
    if (QuickLookState.opened) {
+    window.wasActive=false
     window.retainedInfo=QuickLookState.data
-    Qt.callLater(window.presentContent)
+    window.presentContent()
    } else {
     window.presented=false
     window.finishPresentation()
@@ -79,8 +103,8 @@ FloatingWindow {
  Shortcut{sequences:['Escape','Space'];enabled:QuickLookState.opened && !trimPopup.opened && !shareMenu.visible;context:Qt.ApplicationShortcut;onActivated:window.closePreview()}
  function actionIcon(label){return ({'✂':'scissors','×':'x','⛶':'maximize','‹':'chevron-left','›':'chevron-right','✎':'edit-3','↶':'rotate-ccw','▦':'grid','↗':'external-link','⋯':'more-horizontal','−':'minus','+':'plus','Ⅱ':'pause','▶':'play','󰖁':'volume-x','󰕾':'volume-2'})[label] || ''}
  readonly property bool fileReady:!!filePath && !QuickLookState.error && !QuickLookState.loading && !QuickLookState.opening
- readonly property bool canEdit:fileReady && raster && !!previewUrl && !indexSheet && !QuickLookState.error
- readonly property bool canMarkup:canEdit && CaptureState.enabled && CaptureState.workerReady && !CaptureState.busy
+ readonly property bool canEdit:fileReady && !window.info.provisional && raster && !!previewUrl && !indexSheet && !QuickLookState.error
+ readonly property bool canMarkup:canEdit && CaptureState.enabled && !CaptureState.busy
  readonly property bool canTrim:fileReady && !indexSheet && player.duration>0 && !QuickLookState.saving && !QuickLookState.error
  readonly property bool browseFiles:QuickLookState.paths.length>1 || QuickLookState.finderPreview
  function markup(){
@@ -88,6 +112,15 @@ FloatingWindow {
   const file=previewUrl
   CaptureState.editFile(file)
   QuickLookState.close()
+ }
+ // The picture is decoded for the pixels it covers. Zoomed in, that can be a gigabyte at every step of the wheel, or
+ // more than Qt decodes at all, so past 40 million pixels the GPU enlarges it instead. A photo keeps its own resolution.
+ function decodeSize(width,height){
+  const across=info.pixelWidth || width,down=info.pixelHeight || height,own=across*down
+  const fitted=(w,h)=>w*h*Math.pow(Math.min(width/w,height/h),2)
+  const area=Math.max(fitted(across,down),fitted(down,across)),limit=own<=6.4e7 ? Math.max(4e7,own):4e7
+  const scale=area>limit ? Math.sqrt(limit/area):1
+  return Qt.size(Math.ceil(width*scale),Math.ceil(height*scale))
  }
  function reveal(){if(fileReady)Quickshell.execDetached(['quickintosh-finder','--select',filePath])}
  function closePreview(){QuickLookState.close()}
@@ -174,11 +207,13 @@ onDoubleClicked:window.fullscreen=!window.fullscreen}
    Item{
     id:content;anchors{top:header.bottom;left:parent.left;right:parent.right;bottom:footer.top}
 anchors.margins:18;anchors.topMargin:6;anchors.bottomMargin:8;clip:true
-    VideoOutput{id:video;anchors.fill:parent;anchors.bottomMargin:50;visible:window.kind==='video' && !window.indexSheet;fillMode:VideoOutput.PreserveAspectFit;endOfStreamPolicy:VideoOutput.KeepLastFrame}
-    Loader{id:previewLoader;anchors.fill:parent;active:!QuickLookState.error && window.kind!=='' && !window.indexSheet
+    VideoOutput{id:video;anchors.fill:parent;anchors.bottomMargin:50;visible:window.kind==='video' && !window.indexSheet && !window.placeholder;fillMode:VideoOutput.PreserveAspectFit;endOfStreamPolicy:VideoOutput.KeepLastFrame}
+    // Transparent, not invisible: what is inside has to load to become ready, and "visible" would be false for all of it.
+    Loader{id:previewLoader;anchors.fill:parent;active:!QuickLookState.error && window.kind!=='' && !window.indexSheet;opacity:window.placeholder ? 0:1;enabled:!window.placeholder
      sourceComponent:window.raster ? imagePreview:window.kind==='video' || window.kind==='audio' ? mediaPreview:window.kind==='text' || window.kind==='binary' ? textPreview:window.kind==='archive' ? directoryPreview:window.kind==='font' ? fontPreview:genericPreview
     }
-    BusyIndicator{anchors.centerIn:parent;running:QuickLookState.loading && !['image','video','audio'].includes(window.kind);visible:running}
+    Image{objectName:'quicklook-placeholder';visible:window.placeholder && !window.indexSheet && !QuickLookState.error;anchors.centerIn:parent;width:120;height:120;source:visible ? IconResolver.forFile(window.fileName):'';sourceSize:Qt.size(240,240);asynchronous:true;fillMode:Image.PreserveAspectFit}
+    BusyIndicator{anchors.horizontalCenter:parent.horizontalCenter;y:window.placeholder ? parent.height/2+72:(parent.height-height)/2;running:QuickLookState.loading && !window.info.provisional && (window.placeholder || !window.raster && !['video','audio'].includes(window.kind));visible:running}
     Text{textFormat:Text.PlainText;anchors.centerIn:parent;width:parent.width-60;text:I18n.tr(QuickLookState.error);color:Theme.isLight ? '#ae2820':'#ffb4ad';font.pixelSize:14;wrapMode:Text.Wrap;horizontalAlignment:Text.AlignHCenter;visible:QuickLookState.error!==''}
     GridView{anchors.fill:parent;id:sheet;visible:window.indexSheet;model:visible ? QuickLookState.paths:null
      cellWidth:width/Math.max(1,Math.floor(width/146));cellHeight:136;clip:true
@@ -190,7 +225,7 @@ anchors.margins:18;anchors.topMargin:6;anchors.bottomMargin:8;clip:true
       border.width:GridView.isCurrentItem ? 2:0;border.color:'#508df8'
       Image{anchors.top:parent.top;anchors.topMargin:8;anchors.horizontalCenter:parent.horizontalCenter;width:110;height:75;fillMode:Image.PreserveAspectFit;source:/\.(png|jpe?g|webp|gif|svg|avif)$/i.test(modelData) ? QuickLookState.urlFor(modelData):IconResolver.forFile(modelData);asynchronous:true;sourceSize:Qt.size(220,150)}
       Text{textFormat:Text.PlainText;anchors.bottom:parent.bottom;anchors.bottomMargin:8;width:parent.width-12;anchors.horizontalCenter:parent.horizontalCenter;text:window.displayName(modelData);color:window.foreground;elide:Text.ElideMiddle;horizontalAlignment:Text.AlignHCenter;font.pixelSize:11}
-      MouseArea{id:tile;anchors.fill:parent;hoverEnabled:true;cursorShape:Qt.PointingHandCursor;onClicked:{QuickLookState.index=index;QuickLookState.inspect(1);window.indexSheet=false}}
+      MouseArea{id:tile;anchors.fill:parent;hoverEnabled:true;cursorShape:Qt.PointingHandCursor;onClicked:{QuickLookState.select(index);window.indexSheet=false}}
      }
     }
    }
@@ -248,7 +283,7 @@ anchors.margins:17;anchors.bottomMargin:10;spacing:10
   }
  }
  Component{id:imagePreview
-  Flickable{id:imageScroll;objectName:'quicklook-image-scroll';readonly property bool contentReady:window.info.mime==='image/gif' ? animation.status===AnimatedImage.Ready:rasterImage.status===Image.Ready;contentWidth:width*window.zoom;contentHeight:height*window.zoom;clip:true;boundsBehavior:Flickable.StopAtBounds
+  Flickable{id:imageScroll;objectName:'quicklook-image-scroll';readonly property string motion:window.info.motion || (window.info.mime==='image/gif' && !window.info.reduced ? 'item':'');readonly property bool contentReady:motion==='player' ? !!film.item?.drawn:motion==='item' ? animation.status===AnimatedImage.Ready:rasterImage.status===Image.Ready;contentWidth:width*window.zoom;contentHeight:height*window.zoom;clip:true;boundsBehavior:Flickable.StopAtBounds
    WheelHandler{
     acceptedModifiers:Qt.ControlModifier
     acceptedDevices:PointerDevice.Mouse | PointerDevice.TouchPad
@@ -273,8 +308,22 @@ anchors.margins:17;anchors.bottomMargin:10;spacing:10
     x:(Math.max(imageScroll.width,imageScroll.contentWidth)-width)/2
     y:(Math.max(imageScroll.height,imageScroll.contentHeight)-height)/2
     rotation:window.angle
-    Image{id:rasterImage;anchors.fill:parent;visible:window.info.mime!=='image/gif';source:window.info.mime!=='image/gif' ? window.info.preview || '':'';fillMode:Image.PreserveAspectFit;asynchronous:true;cache:true;retainWhileLoading:true;autoTransform:true;sourceSize:Qt.size(Math.ceil((window.width-32)*window.zoom*(window.screen?.devicePixelRatio || 1)),Math.ceil((window.height-110)*window.zoom*(window.screen?.devicePixelRatio || 1)));onStatusChanged:if(status===Image.Error)QuickLookState.error='Preview is unavailable for this image format.'}
-    AnimatedImage{id:animation;anchors.fill:parent;visible:window.info.mime==='image/gif';source:window.info.mime==='image/gif' ? window.info.preview || '':'';fillMode:Image.PreserveAspectFit;asynchronous:true;playing:QuickLookState.opened;cache:false;onStatusChanged:if(status===AnimatedImage.Error)QuickLookState.error='Preview is unavailable for this image format.'}
+    Image{id:rasterImage;anchors.fill:parent;visible:imageScroll.motion==='';source:imageScroll.motion==='' ? window.info.preview || '':'';fillMode:Image.PreserveAspectFit;asynchronous:true;cache:true;retainWhileLoading:true;autoTransform:true;sourceSize:window.info.reduced || window.info.provisional ? undefined:window.decodeSize(window.decodeBox.width,window.decodeBox.height);onStatusChanged:if(status===Image.Error)QuickLookState.error='Preview is unavailable for this image format.'}
+    // Qt unpacks every frame of these on the interface thread, so large ones are played like a film instead.
+    AnimatedImage{id:animation;anchors.fill:parent;visible:imageScroll.motion==='item';source:imageScroll.motion==='item' ? window.info.preview || '':'';fillMode:Image.PreserveAspectFit;asynchronous:true;playing:window.animating;cache:false;onStatusChanged:if(status===AnimatedImage.Error)QuickLookState.error='Preview is unavailable for this image format.'}
+    Loader{id:film;anchors.fill:parent;active:imageScroll.motion==='player'
+     sourceComponent:VideoOutput{
+      id:filmOutput;fillMode:VideoOutput.PreserveAspectFit
+      property bool drawn:false
+      Connections{target:filmOutput.videoSink;function onVideoFrameChanged(){filmOutput.drawn=true}}
+      MediaPlayer{id:filmPlayer;source:window.info.preview || '';videoOutput:filmOutput;loops:MediaPlayer.Infinite
+       readonly property bool wanted:window.animating
+       onWantedChanged:wanted ? play():pause()
+       Component.onCompleted:if(wanted)play()
+       onErrorOccurred:(code,message)=>QuickLookState.error=message
+      }
+     }
+    }
     SafeFileDrag {width:1;height:1
      active:imageDrag.active;mimeData:window.dragMimeData;supportedActions:Qt.CopyAction | Qt.MoveAction;proposedAction:Qt.CopyAction;imageSource:window.info.preview || '';imageSourceSize:Qt.size(96,96)
      onStarted:window.imageDragging=true
@@ -307,16 +356,29 @@ height:42;spacing:10
    }
   }
  }
- Component{id:textPreview;ScrollView{clip:true;TextArea{Keys.forwardTo:[keys];text:window.info.text || '';readOnly:true;selectByMouse:true;textFormat:TextEdit.PlainText;wrapMode:TextEdit.Wrap;font.family:'SF Mono';font.pixelSize:13;color:window.foreground;selectionColor:'#3878c8';selectedTextColor:'white';padding:14;background:null}}}
+ Component{id:textPreview
+  ScrollView{id:textScroll;clip:true
+   // Only the beginning is laid out at first. The rest is added below before its end comes into view.
+   function follow(){const view=contentItem;if(view.contentY+view.height*3>=view.contentHeight)QuickLookState.more()}
+   Connections{target:textScroll.contentItem;function onContentYChanged(){textScroll.follow()}function onContentHeightChanged(){Qt.callLater(textScroll.follow)}}
+   Connections{target:QuickLookState;function onTextArrived(text){area.insert(area.length,text);Qt.callLater(textScroll.follow)}function onLoadingChanged(){Qt.callLater(textScroll.follow)}}
+   CodeColors{editor:area;content:({name:window.info.kind==='text' ? window.info.name || '':'',text:window.info.text || ''});dark:!Theme.isLight}
+   TextArea{id:area;objectName:'quicklook-text';Keys.forwardTo:[keys];readOnly:true;selectByMouse:true;textFormat:TextEdit.PlainText;wrapMode:window.info.unbroken ? TextEdit.WrapAnywhere:TextEdit.Wrap;font.family:'SF Mono';font.pixelSize:13;color:window.foreground;selectionColor:'#3878c8';selectedTextColor:'white';padding:14;background:null}
+  }
+ }
  Component{id:directoryPreview
-  ListView{clip:true;model:window.info.entries || [];spacing:2;ScrollBar.vertical:ScrollBar{}
+  ListView{id:entryList;clip:true;model:window.info.entries || [];spacing:2;reuseItems:true;ScrollBar.vertical:ScrollBar{}
+   readonly property int hidden:(window.info.total || 0)-count
+   footer:Text{textFormat:Text.PlainText;visible:entryList.hidden>0 || window.info.total<0;height:visible ? 36:0;leftPadding:12;verticalAlignment:Text.AlignVCenter;color:window.secondary;font.pixelSize:12
+    text:entryList.hidden>0 ? I18n.tr('%1 more items').arg(I18n.number(entryList.hidden)):I18n.tr('More items may follow')}
    delegate:Rectangle{required property var modelData;required property int index;width:ListView.view.width;height:36;color:index%2 ? window.wash:'transparent';radius:6
     Text{textFormat:Text.PlainText;anchors.left:parent.left;anchors.leftMargin:12;anchors.verticalCenter:parent.verticalCenter;width:parent.width-20;text:(modelData.directory ? '▸  ':'')+modelData.name;color:window.foreground;elide:Text.ElideMiddle;font.pixelSize:12}
    }
   }
  }
  Component{id:fontPreview;ScrollView{clip:true;FontLoader{id:font;source:window.info.url || ''}TextArea{readOnly:true;text:I18n.tr('Aa Bb Cc\n\nThe quick brown fox jumps over the lazy dog.\n0123456789\n\nÁÀÂÃÉÊÍÓÔÕÚÇ');font.family:font.name;font.pixelSize:36;color:window.foreground;background:null;wrapMode:TextEdit.Wrap}}}
- Component{id:genericPreview;Item{Image{anchors.centerIn:parent;width:120;height:120;source:window.kind==='directory' ? IconResolver.forFolder():IconResolver.forFile(window.info.name || '');fillMode:Image.PreserveAspectFit}}}
+ Component{id:genericPreview;Item{Text{textFormat:Text.PlainText;visible:!!window.info.message;anchors.horizontalCenter:parent.horizontalCenter;y:parent.height/2+76;width:parent.width-60;text:I18n.tr(window.info.message || '');color:window.secondary;font.pixelSize:14;wrapMode:Text.Wrap;horizontalAlignment:Text.AlignHCenter}
+ Image{anchors.centerIn:parent;width:120;height:120;source:window.kind==='directory' ? IconResolver.forFolder():IconResolver.forFile(window.info.name || '');fillMode:Image.PreserveAspectFit}}}
  component Command:MenuItem{
   id:entry;hoverEnabled:true
   implicitHeight:visible ? 32:0

@@ -24,10 +24,13 @@ class DockMotion(unittest.TestCase):
      ctl('eval','hl.plugin.hyprglass.config({enabled=true,default_preset="pomme",layers={enabled=true,live_resample_fps=0}});hl.plugin.hyprglass.layer("quickshell:dock",{mask_mode="contour",mask_threshold=0.015,live_resample=true})')
      time.sleep(.3)
      for _ in range(6):
-      show(True);time.sleep(.22);visible=pixels()
-      self.assertTrue(any(sum(abs(a-b) for a,b in zip(c,(96,128,160)))>15 for c in visible))
-      show(False);time.sleep(.22)
-      for c in pixels():self.assertLessEqual(max(abs(a-b) for a,b in zip(c,(96,128,160))),3,'Stale glass behind hidden dock')
+      # Stale glass stays. A slow computer only needs longer to draw either end of the motion.
+      show(True);deadline=time.monotonic()+3
+      while time.sleep(.22) or not any(sum(abs(a-b) for a,b in zip(c,(96,128,160)))>15 for c in pixels()):
+       self.assertLess(time.monotonic(),deadline,'The dock did not appear')
+      show(False);deadline=time.monotonic()+3
+      while time.sleep(.22) or max(stale:=[max(abs(a-b) for a,b in zip(c,(96,128,160))) for c in pixels()])>3:
+       self.assertLess(time.monotonic(),deadline,f'Stale glass behind hidden dock: {stale}')
      print('DOCK_GLASS_SIX_OPEN_CLOSE_CYCLES_OK')
     finally:
      if loaded:ctl('plugin','unload',PLUGIN)

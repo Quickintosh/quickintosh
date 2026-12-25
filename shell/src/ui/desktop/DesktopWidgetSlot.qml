@@ -3,6 +3,7 @@ import Quickshell
 import qs.services
 import qs.components
 import qs.ui.widgets
+import Quickintosh.Render as Native
 
 // One widget on the desktop: where it stands, how it arrives, and how it is moved and sized.
 Item {
@@ -98,6 +99,12 @@ Item {
         desktopWidget:true
         width:slot.width;height:slot.height
         widgetData: slot.spec
+    }
+    // The desktop is as large as the screen. When only widgets changed, the compositor draws only them again,
+    // and what lies over them. The disc of the music sticker is turned by an animator.
+    Native.DamageArea {
+        item:liveWidget
+        enabled:!WidgetState.desktop.some(widget=>widget.type==="musicsticker")
     }
     GalleryAddBadge {
         objectName:"desktop-remove-"+slot.spec.id

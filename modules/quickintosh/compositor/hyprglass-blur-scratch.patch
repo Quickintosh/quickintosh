@@ -1,0 +1,31 @@
+--- a/src/Globals.hpp
++++ b/src/Globals.hpp
+@@ -1,5 +1,6 @@
+ #pragma once
+ 
++#include "BlurScratch.hpp"
+ #include "Contour.hpp"
+ #include "GlassLayerSurface.hpp"
+ #include "PluginConfig.hpp"
+@@ -37,8 +38,8 @@
+     // User-defined presets (populated by hyprglass.preset() calls, swapped in on config.reloaded)
+     std::unordered_map<std::string, SCustomPreset> customPresets;
+ 
+-    // Shared blur temp framebuffer (reused across all decorations since they render sequentially)
+-    SP<Render::IFramebuffer> blurTempFramebuffer;
++    // Blur temp framebuffers (shared across all glass since surfaces render sequentially)
++    CBlurScratch<SP<Render::IFramebuffer>, DRMFormat> blurScratch;
+ 
+     // Per-monitor temp FBO for subsurface item glass, shared serially by every
+     // glassed item on that monitor in a frame — a per-item copy would be one
+--- a/src/GlassRenderer.cpp
++++ b/src/GlassRenderer.cpp
+@@ -362,7 +362,7 @@
+     int width  = static_cast<int>(sampleFramebuffer->m_size.x);
+     int height = static_cast<int>(sampleFramebuffer->m_size.y);
+ 
+-    auto& blurTempFramebuffer = temporaryFramebuffer ? *temporaryFramebuffer : g_pGlobalState->blurTempFramebuffer;
++    auto& blurTempFramebuffer = temporaryFramebuffer ? *temporaryFramebuffer : g_pGlobalState->blurScratch.pick(width, height, sampleFramebuffer->m_drmFormat);
+     if (!blurTempFramebuffer)
+         blurTempFramebuffer = g_pHyprRenderer->createFB("hyprglass-blur-temp");
+ 

@@ -146,6 +146,7 @@ ScrollView{
   SettingsCard{title:I18n.tr('Window Management')
    SettingsRow{label:I18n.tr('Window Mode');kind:'choice';choices:['macOS','Dwindle','Canvas','Scrolling'];selection:Math.max(0,['macos','tiled','canvas','scrolling'].indexOf(root.data.windowMode || 'macos'));onPicked:index=>SettingsState.change('window-mode',{mode:['macos','tiled','canvas','scrolling'][index]})}
    Text{Layout.fillWidth:true;text:I18n.tr('macOS uses independent floating windows. Minimize restores to the Dock icon, and maximize preserves the work area.');color:Theme.textSecondary;wrapMode:Text.WordWrap}
+   SettingsRow{objectName:'below-menu-bar';label:I18n.tr('Keep windows below the menu bar');description:I18n.tr('A dragged window stops at the menu bar instead of slipping behind it. This does not apply to the Canvas mode.');kind:'switch';checked:SettingsPreferences.windows.belowMenuBar;onToggled:v=>SettingsPreferences.windows.belowMenuBar=v}
   }
 
 

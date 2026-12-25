@@ -1,0 +1,296 @@
+diff --git a/src/core/imageprovider.cpp b/src/core/imageprovider.cpp
+index 47f284c..03fc6f6 100644
+--- a/src/core/imageprovider.cpp
++++ b/src/core/imageprovider.cpp
+@@ -5,6 +5,7 @@
+ #include <qimage.h>
+ #include <qlogging.h>
+ #include <qmap.h>
++#include <qmutex.h>
+ #include <qobject.h>
+ #include <qpixmap.h>
+ #include <qqmlengine.h>
+@@ -32,10 +33,21 @@ void parseReq(const QString& req, QString& target, QString& param) {
+ QsImageHandle::QsImageHandle(QQmlImageProviderBase::ImageType type)
+     : type(type)
+     , id(QString::number(++handleIndex)) {
++	auto locker = QMutexLocker(&QsImageHandle::registryLock());
+ 	liveImages.insert(this->id, this);
+ }
+ 
+-QsImageHandle::~QsImageHandle() { liveImages.remove(this->id); }
++QsImageHandle::~QsImageHandle() { this->retire(); }
++
++QMutex& QsImageHandle::registryLock() {
++	static QMutex lock;
++	return lock;
++}
++
++void QsImageHandle::retire() {
++	auto locker = QMutexLocker(&QsImageHandle::registryLock());
++	liveImages.remove(this->id);
++}
+ 
+ QString QsImageHandle::url() const {
+ 	QString url = "image://";
+@@ -62,6 +74,9 @@ QImage QsImageProvider::requestImage(const QString& id, QSize* size, const QSize
+ 	QString param;
+ 	parseReq(id, target, param);
+ 
++	// Asynchronous images are requested from the reader thread while the main thread creates and
++	// destroys handles. Holding the lock keeps the handle alive until its image is returned.
++	auto locker = QMutexLocker(&QsImageHandle::registryLock());
+ 	auto* handle = liveImages.value(target);
+ 	if (handle != nullptr) {
+ 		return handle->requestImage(param, size, requestedSize);
+@@ -77,7 +92,10 @@ QsPixmapProvider::requestPixmap(const QString& id, QSize* size, const QSize& req
+ 	QString param;
+ 	parseReq(id, target, param);
+ 
++	auto locker = QMutexLocker(&QsImageHandle::registryLock());
+ 	auto* handle = liveImages.value(target);
++	locker.unlock();
++
+ 	if (handle != nullptr) {
+ 		return handle->requestPixmap(param, size, requestedSize);
+ 	} else {
+diff --git a/src/core/imageprovider.hpp b/src/core/imageprovider.hpp
+index 8568d4f..63b0846 100644
+--- a/src/core/imageprovider.hpp
++++ b/src/core/imageprovider.hpp
+@@ -2,6 +2,7 @@
+ 
+ #include <qimage.h>
+ #include <qmap.h>
++#include <qmutex.h>
+ #include <qobject.h>
+ #include <qqmlengine.h>
+ #include <qquickimageprovider.h>
+@@ -21,6 +22,9 @@ public:
+ };
+ 
+ class QsImageHandle {
++	friend class QsImageProvider;
++	friend class QsPixmapProvider;
++
+ public:
+ 	explicit QsImageHandle(QQmlImageProviderBase::ImageType type);
+ 	virtual ~QsImageHandle();
+@@ -28,9 +32,18 @@ public:
+ 
+ 	[[nodiscard]] virtual QString url() const;
+ 
++	// Called with registryLock() held, possibly on Qt's image reader thread.
+ 	virtual QImage requestImage(const QString& id, QSize* size, const QSize& requestedSize);
+ 	virtual QPixmap requestPixmap(const QString& id, QSize* size, const QSize& requestedSize);
+ 
++protected:
++	// Guards the handle registry and whatever a handle's requestImage() reads.
++	[[nodiscard]] static QMutex& registryLock();
++
++	// Must be called first by the destructor of a handle whose requestImage() uses its own members:
++	// they are gone by the time ~QsImageHandle runs.
++	void retire();
++
+ private:
+ 	QQmlImageProviderBase::ImageType type;
+ 	QString id;
+diff --git a/src/services/notifications/dbusimage.cpp b/src/services/notifications/dbusimage.cpp
+index 469d08c..655406c 100644
+--- a/src/services/notifications/dbusimage.cpp
++++ b/src/services/notifications/dbusimage.cpp
+@@ -1,8 +1,10 @@
+ #include "dbusimage.hpp"
++#include <utility>
+ 
+ #include <qdbusargument.h>
+ #include <qimage.h>
+ #include <qloggingcategory.h>
++#include <qmutex.h>
+ #include <qsize.h>
+ #include <qsysinfo.h>
+ #include <qtypes.h>
+@@ -17,36 +19,83 @@ QS_DECLARE_LOGGING_CATEGORY(logNotifications); // server.cpp
+ QImage DBusNotificationImage::createImage() const {
+ 	auto format = this->hasAlpha ? QImage::Format_RGBA8888 : QImage::Format_RGB888;
+ 
+-	return QImage(
+-	    reinterpret_cast<const uchar*>(this->data.data()),
++	if (this->data.isEmpty()) return QImage();
++
++	// The reader and render threads keep using the image after the notification closes or is
++	// replaced, so it holds its own reference to the (implicitly shared) bytes.
++	auto* owner = new QByteArray(this->data);
++	auto image = QImage(
++	    reinterpret_cast<const uchar*>(owner->constData()),
+ 	    this->width,
+ 	    this->height,
+-	    format
++	    this->rowstride,
++	    format,
++	    [](void* owner) { delete static_cast<QByteArray*>(owner); },
++	    owner
+ 	);
++
++	// Qt does not run the cleanup function of an image it refused to create.
++	if (image.isNull()) delete owner;
++	return image;
+ }
+ 
+ const QDBusArgument& operator>>(const QDBusArgument& argument, DBusNotificationImage& pixmap) {
++	pixmap = {};
++
++	// The hint is a variant, so a client can put anything in it. Reading a different type
++	// makes libdbus abort the process.
++	if (argument.currentSignature() != "(iiibiiay)") {
++		qCWarning(logNotifications) << "Ignoring notification image with signature"
++		                            << argument.currentSignature() << "expected (iiibiiay)";
++		return argument;
++	}
++
++	DBusNotificationImage image;
+ 	argument.beginStructure();
+-	argument >> pixmap.width;
+-	argument >> pixmap.height;
+-	auto rowstride = qdbus_cast<qint32>(argument);
+-	argument >> pixmap.hasAlpha;
++	argument >> image.width;
++	argument >> image.height;
++	argument >> image.rowstride;
++	argument >> image.hasAlpha;
+ 	auto sampleBits = qdbus_cast<qint32>(argument);
+ 	auto channels = qdbus_cast<qint32>(argument);
+-	argument >> pixmap.data;
++	argument >> image.data;
+ 	argument.endStructure();
+ 
++	const auto rowBytes = static_cast<qint64>(image.width) * channels;
++
+ 	if (sampleBits != 8) {
+-		qCWarning(logNotifications) << "Unable to parse pixmap as sample count is incorrect. Got"
+-		                            << sampleBits << "expected" << 8;
+-	} else if (channels != (pixmap.hasAlpha ? 4 : 3)) {
+-		qCWarning(logNotifications) << "Unable to parse pixmap as channel count is incorrect."
+-		                            << "Got " << channels << "expected" << (pixmap.hasAlpha ? 4 : 3);
+-	} else if (rowstride != pixmap.width * channels) {
+-		qCWarning(logNotifications) << "Unable to parse pixmap as rowstride is incorrect. Got"
+-		                            << rowstride << "expected" << (pixmap.width * channels);
++		qCWarning(logNotifications) << "Ignoring notification image with sample count" << sampleBits
++		                            << "expected" << 8;
++		return argument;
++	} else if (channels != (image.hasAlpha ? 4 : 3)) {
++		qCWarning(logNotifications) << "Ignoring notification image with channel count" << channels
++		                            << "expected" << (image.hasAlpha ? 4 : 3);
++		return argument;
++	} else if (image.width <= 0 || image.height <= 0) {
++		qCWarning(logNotifications) << "Ignoring notification image with size" << image.width << "x"
++		                            << image.height;
++		return argument;
++	} else if (image.rowstride < rowBytes || (image.hasAlpha && image.rowstride % 4 != 0)) {
++		qCWarning(logNotifications) << "Ignoring notification image with rowstride" << image.rowstride
++		                            << "for a row of" << rowBytes << "bytes";
++		return argument;
+ 	}
+ 
++	// Senders may leave out the padding after the last row (gdk-pixbuf does).
++	const auto needed = static_cast<qint64>(image.rowstride) * (image.height - 1) + rowBytes;
++
++	if (image.data.size() < needed) {
++		qCWarning(logNotifications) << "Ignoring notification image with" << image.data.size()
++		                            << "bytes of data, expected at least" << needed;
++		return argument;
++	}
++
++	// QImage expects every row to be complete.
++	if (image.height == 1) image.rowstride = static_cast<qint32>(rowBytes);
++	const auto complete = static_cast<qint64>(image.rowstride) * image.height;
++	if (image.data.size() < complete) image.data.append(complete - image.data.size(), '\0');
++
++	pixmap = std::move(image);
+ 	return argument;
+ }
+ 
+@@ -54,7 +103,7 @@ const QDBusArgument& operator<<(QDBusArgument& argument, const DBusNotificationI
+ 	argument.beginStructure();
+ 	argument << pixmap.width;
+ 	argument << pixmap.height;
+-	argument << pixmap.width * (pixmap.hasAlpha ? 4 : 3);
++	argument << pixmap.rowstride;
+ 	argument << pixmap.hasAlpha;
+ 	argument << 8;
+ 	argument << (pixmap.hasAlpha ? 4 : 3);
+@@ -63,6 +112,15 @@ const QDBusArgument& operator<<(QDBusArgument& argument, const DBusNotificationI
+ 	return argument;
+ }
+ 
++void NotificationImage::setImage(DBusNotificationImage image) {
++	this->imageChanged();
++
++	auto locker = QMutexLocker(&QsImageHandle::registryLock());
++	std::swap(this->image, image);
++	// the previous image is released after the lock
++	locker.unlock();
++}
++
+ QImage
+ NotificationImage::requestImage(const QString& /*unused*/, QSize* size, const QSize& /*unused*/) {
+ 	auto image = this->image.createImage();
+diff --git a/src/services/notifications/dbusimage.hpp b/src/services/notifications/dbusimage.hpp
+index c310d95..42ee280 100644
+--- a/src/services/notifications/dbusimage.hpp
++++ b/src/services/notifications/dbusimage.hpp
+@@ -11,10 +11,11 @@ namespace qs::service::notifications {
+ struct DBusNotificationImage {
+ 	qint32 width = 0;
+ 	qint32 height = 0;
++	qint32 rowstride = 0;
+ 	bool hasAlpha = false;
+ 	QByteArray data;
+ 
+-	// valid only for the lifetime of the pixmap
++	// The returned image shares ownership of the pixel data.
+ 	[[nodiscard]] QImage createImage() const;
+ };
+ 
+@@ -24,14 +25,12 @@ const QDBusArgument& operator<<(QDBusArgument& argument, const DBusNotificationI
+ class NotificationImage: public QsIndexedImageHandle {
+ public:
+ 	explicit NotificationImage(): QsIndexedImageHandle(QQuickAsyncImageProvider::Image) {}
++	~NotificationImage() override { this->retire(); }
++	Q_DISABLE_COPY_MOVE(NotificationImage);
+ 
+ 	[[nodiscard]] bool hasData() const { return !this->image.data.isEmpty(); }
+-	void clear() { this->image.data.clear(); }
+-
+-	[[nodiscard]] DBusNotificationImage& writeImage() {
+-		this->imageChanged();
+-		return this->image;
+-	}
++	void clear() { this->setImage({}); }
++	void setImage(DBusNotificationImage image);
+ 
+ 	QImage requestImage(const QString& id, QSize* size, const QSize& requestedSize) override;
+ 
+diff --git a/src/services/notifications/notification.cpp b/src/services/notifications/notification.cpp
+index b58087f..f441af2 100644
+--- a/src/services/notifications/notification.cpp
++++ b/src/services/notifications/notification.cpp
+@@ -1,4 +1,5 @@
+ #include "notification.hpp"
++#include <utility>
+ 
+ #include <qcontainerfwd.h>
+ #include <qdbusargument.h>
+@@ -144,8 +145,10 @@ void Notification::updateProperties(
+ 		this->mImagePixmap.clear();
+ 	} else {
+ 		auto value = hints.value(imageDataName).value<QDBusArgument>();
+-		value >> this->mImagePixmap.writeImage();
+-		imagePath = this->mImagePixmap.url();
++		DBusNotificationImage image;
++		value >> image;
++		this->mImagePixmap.setImage(std::move(image));
++		if (this->mImagePixmap.hasData()) imagePath = this->mImagePixmap.url();
+ 	}
+ 
+ 	// don't store giant byte arrays longer than necessary

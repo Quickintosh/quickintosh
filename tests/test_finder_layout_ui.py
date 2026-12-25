@@ -55,7 +55,7 @@ def main():
     current=next(c for c in json.loads(ctl('clients','-j')) if c['address']==w['address'])
     keyboard=subprocess.Popen([str(a.pointer)],env=e,stdin=subprocess.PIPE,stdout=subprocess.PIPE,text=True)
     keyboard.stdin.write('at '+str(current['at'][0]+1020)+' '+str(current['at'][1]+28)+'\n');keyboard.stdin.flush();assert keyboard.stdout.readline().strip()=='ok';time.sleep(.3)
-   command('menu');initial=size((out/'tree-menu.txt').read_text())
+   command('menu',lambda text:any(row[2]>2 for row in bounds(text,'GtkButton','action=view.zoom-in')));initial=size((out/'tree-menu.txt').read_text())
    # Nautilus lays out its grid again some time after the button is pressed.
    command('plus',lambda text:size(text)>initial);command('minus',lambda text:size(text)==initial);command('closemenu');command('frame')
    before=(out/'tree-menu.txt').read_text();plus=(out/'tree-plus.txt').read_text();minus=(out/'tree-minus.txt').read_text()

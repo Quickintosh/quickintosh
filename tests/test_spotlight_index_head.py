@@ -17,11 +17,14 @@ class IndexHead(unittest.TestCase):
  def shell(self,directory,body,recent='[]',minutes='5',hours='24'):
   root=Path(directory)
   for name in ('Library.js','FileIndex.qml','SpotlightSearch.qml'):(root/name).write_bytes((FOLDER/name).read_bytes())
+  busy='HardwareTier','GameMode','SettingsPreferences' # What makes a scan wait.
   (root/'services').mkdir();(root/'services/ShellConfig.qml').write_text(CONFIG.replace('MINUTES',minutes).replace('HOURS',hours))
+  for name in busy:(root/'services'/(name+'.qml')).write_text('pragma Singleton\nimport Quickshell\nSingleton{property bool scarce:false;property bool enabled:false;property bool locked:false}\n')
   with patch.dict('os.environ',HOME=directory+'/home'):
    return qml.Interface.run_qml(self,directory,'''import QtQuick
 import Quickshell
 import Quickshell.Io
+import qs.services
 import "Library.js" as Library
 ShellRoot{
  id:root
@@ -87,4 +90,31 @@ ShellRoot{
    self.assertIn(('early','new.txt|file-0.txt|file-1.txt|file-2.txt'),seen)
    self.assertEqual(sorted(seen[-1][1].split('|')),['new.txt','old.txt']);self.assertEqual(seen[-1][0],'late')
    self.assertEqual(sorted(path.read_text().splitlines()),[str(home/'Documents'/name) for name in ('new.txt','old.txt')])
+ def test_a_scan_waits_while_the_memory_is_short_and_then_looks_back(self):
+  with tempfile.TemporaryDirectory() as directory:
+   self.index(directory,3);home=Path(directory)/'home'
+   output=self.shell(directory,''' property int step:0
+ Process{id:create;command:["sh","-c","touch ~/late.txt"]}
+ Component.onCompleted:HardwareTier.scarce=true
+ Timer{interval:1500;running:true;repeat:true;onTriggered:{
+  if(step===0){create.running=true;step=1}
+  else if(step===1){console.log("WAITED",root.fileIndex.length,index.due);HardwareTier.scarce=false;step=2}
+  else{console.log("CAUGHT",root.fileIndex[0]);Qt.quit()}
+ }}''',minutes='.01')
+   self.assertNotIn('TIMEOUT',output)
+   self.assertIn('WAITED 3 true',output)
+   self.assertIn('CAUGHT '+str(home/'late.txt'),output)
+
+ def test_a_scan_finds_what_changed_since_the_last_session(self):
+  with tempfile.TemporaryDirectory() as directory:
+   path=self.index(directory,3);home=Path(directory)/'home';now=time.time();os.utime(path,(now-86400,)*2)
+   for name,age in (('yesterday.txt',80000),('known.txt',90000)):(home/name).touch();os.utime(home/name,(now-age,)*2)
+   output=self.shell(directory,''' onChangesChanged:if(fileIndex.length>3){console.log("FOUND",fileIndex.map(p=>p.split("/").pop()).join("|"));Qt.quit()}''',minutes='.01')
+   self.assertIn('FOUND yesterday.txt|file-0.txt|file-1.txt|file-2.txt',output)
+   self.assertGreater(path.stat().st_mtime,now-5)
+
+ def test_a_scan_leaves_the_list_in_place_until_the_new_one_is_complete(self):
+  source=(FOLDER/'FileIndex.qml').read_text()
+  self.assertNotIn('> \\"$idx\\"',source)
+
 if __name__=='__main__':unittest.main()

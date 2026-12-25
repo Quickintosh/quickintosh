@@ -1,6 +1,7 @@
 import QtQuick
 import Quickshell
 import Quickshell.Io
+import Quickintosh.Render as Native
 import qs.services
 import qs.ui.topbar.statusarea.notifcenter as NativeNotifications
 import qs.rosa.overlays as Rosa
@@ -78,15 +79,11 @@ Scope {
         function onProcsOpen() { root.openPanel("processes") }
         function onCalendarAt(ms) { root.openPanel("calendar");Qt.callLater(function(){if(calendarPanel.item)calendarPanel.item.select(new Date(ms))}) }
     }
-    Process {
-        running: root.enabled && !root.locked && !!islandLoader.item && RosaServices.IslandConfig.on("shot")
-        command: ["python3",Quickshell.shellDir+"/rosa/watch-screenshots.py"]
-        stdout: SplitParser {
-            onRead: line => {
-                try { if(islandLoader.item) islandLoader.item.shot(JSON.parse(line)) }
-                catch(error) { console.warn("Rosa screenshot event:",error) }
-            }
-        }
+    Native.FolderWatch {
+        folder: Quickshell.env("HOME")+"/Pictures/Screenshots"
+        create: true
+        enabled: root.enabled && !root.locked && !!islandLoader.item && RosaServices.IslandConfig.on("shot")
+        onFinished: path => { if(/\.(png|jpe?g|webp)$/i.test(path) && islandLoader.item)islandLoader.item.shot(path) }
     }
     IpcHandler {
         target: "rosa"

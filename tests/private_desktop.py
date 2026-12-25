@@ -23,7 +23,7 @@ hl.config({
     animations={enabled=@ANIMATED@},
     decoration={dim_special=0},
     misc={disable_hyprland_logo=true,disable_splash_rendering=true,disable_xdg_env_checks=true},
-    xwayland={enabled=false},
+    xwayland={enabled=@XWAYLAND@},
 })
 if hl.plugin.hyprglass then hl.plugin.hyprglass.config({enabled=true,layers={enabled=true}}) end
 """
@@ -68,7 +68,8 @@ def start_desktop(test):
     size = (re.search(r"private (\d+x\d+) (?:logical display|compositor)", text) or [0, "1920x1080"])[1]
     # The desktop's own rules for its windows; the rest of its configuration would start services.
     rules = re.findall(r"^\s*(hl\.window_rule\(\{name=.*\}\))$", Path("modules/hyprland-lua/hyprland.lua").read_text(), re.M)
-    CONFIG.write_text("\n".join((HYPRLAND.replace("@SIZE@", size).replace("@ANIMATED@", str("hyprimate" in text.lower()).lower()), *rules, "")))
+    CONFIG.write_text("\n".join((HYPRLAND.replace("@SIZE@", size).replace("@XWAYLAND@", str("Xwayland" in text).lower())
+                                 .replace("@ANIMATED@", str("hyprimate" in text.lower() or "hl.animation(" in text).lower()), *rules, "")))
     sway = Path("/tmp/qi/sway.conf")
     sway.write_text(f"output * mode {size}\ndefault_border none\nxwayland disable\nseat seat0 fallback true\n")
     private = {"XDG_RUNTIME_DIR": str(runtime)}

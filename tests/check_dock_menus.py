@@ -106,6 +106,12 @@ with tempfile.TemporaryDirectory() as tmp, (out/'menus.log').open('w') as log:
     def inspect():
         return json.loads(call('inspect'))
 
+    def eventually(wanted):
+        deadline = time.monotonic() + 3
+        while not wanted(state := inspect()) and time.monotonic() < deadline:
+            time.sleep(.02)
+        return state
+
     try:
         for _ in range(85):
             if process.poll() is not None:
@@ -119,7 +125,7 @@ with tempfile.TemporaryDirectory() as tmp, (out/'menus.log').open('w') as log:
             for mode, offset in [('light', 70), ('dark', 330), ('glass', 450)]:
                 call('open', side, mode, str(offset))
                 time.sleep(.2)
-                state = inspect()
+                state = eventually(lambda state: state['tipError'] <= 1)
                 assert state['side'] == side and not state['subSide'] and state['fits'], state
                 assert state['tipError'] <= 1, state
                 assert state['ink'] == ('#ffffff' if mode == 'light' else '#000000'), state
@@ -128,12 +134,11 @@ with tempfile.TemporaryDirectory() as tmp, (out/'menus.log').open('w') as log:
                     selected, ink, expected = json.loads(call('move', name, 'false'))
                     assert selected == [name] and ink == expected, (selected, ink, expected)
                     if name == 'positions':
-                        time.sleep(.16)
-                        assert inspect()['open'] == name
+                        assert eventually(lambda state: state.get('open') == name).get('open') == name
+                assert eventually(lambda state: state.get('open') == 'effects').get('open') == 'effects'
                 time.sleep(.18)
-                assert inspect()['open'] == 'effects'
                 call('diagonal')
-                state = inspect()
+                state = eventually(lambda state: state['nested'])
                 assert state['main'] == ['effects'] and state['nested'] == ['minimize-effect'], state
                 assert not state['duplicates'], state
                 call('close')

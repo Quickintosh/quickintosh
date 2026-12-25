@@ -26,7 +26,8 @@ RowLayout {
     readonly property var overflowItems: root.hasOverflow ? root.allItems.slice(0, root.maxOverflowCount) : []
 
     Repeater {
-        model: root.visibleItems
+        // Keeps the icons that stay. A new list would build all of them again, for every title that changes.
+        model: ScriptModel { values: root.visibleItems }
         delegate: SysTrayItem {
             required property var modelData
             item: modelData
@@ -55,7 +56,7 @@ RowLayout {
             height: parent.height
 
             Repeater {
-                model: root.overflowItems
+                model: ScriptModel { values: root.overflowItems }
                 delegate: SysTrayItem {
                     required property var modelData
                     item: modelData

@@ -1,0 +1,255 @@
+--- a/src/GlassDecoration.cpp
++++ b/src/GlassDecoration.cpp
+@@ -115,6 +115,16 @@ static float frostBlurFor(const SResolveContext& ctx) {
+
+ static constexpr std::chrono::milliseconds FOCUS_LIGHT_FADE{200};
+
++// The strip above an opaque client is a cut-out of the window's pane, not a small pane.
++static std::optional<GlassRenderer::SMaskInfo> cutFrom(const CBox& pane, const CBox& visible) {
++    if (visible.h >= pane.h)
++        return std::nullopt;
++    GlassRenderer::SMaskInfo shape{};
++    shape.glassBoxSizePx = pane.size();
++    shape.window         = true;
++    return shape;
++}
++
+ // Hyprland's animations:enabled; a key that cannot be read counts as on.
+ static bool hyprlandAnimationsEnabled() {
+     const auto& pointer = g_pGlobalState->config.animationsEnabled;
+@@ -196,8 +206,9 @@ CGlassDecoration::EEnabledResolution CGlassDecoration::resolveEnabled() const {
+
+         // Nothing behind an opaque window is visible, unless the window
+         // self-samples: then the glass shows the window's own content, which
+-        // does change, so the opaque-skip must yield to it.
+-        if (skipOpaque && window && window->presentation().opaque()) {
++        // does change, so the opaque-skip must yield to it. A translucent
++        // title above an opaque client shows glass of its own.
++        if (skipOpaque && window && window->presentation().opaque() && WindowGeometry::glassTitleHeight(window) <= 0) {
+             const bool         isDark = resolveThemeIsDark();
+             const std::string  preset = resolvePresetName();
+             const SResolveContext ctx = {preset, isDark, config, g_pGlobalState->customPresets};
+@@ -511,16 +522,21 @@ void CGlassDecoration::renderPass(Render::CRenderContext& ctx, PHLMONITOR monito
+         const auto target = ctx.m_data.currentFB;
+         if (!window || !monitor || !target || !m_hasCachedSample || !m_sampleFramebuffer)
+             return;
+-        const auto box = WindowGeometry::computeWindowBox(window, monitor);
+-        if (!box)
++        const auto pane = WindowGeometry::computeWindowBox(window, monitor);
++        if (!pane)
+             return;
++        // The sample may be that of the title alone, while the window already fades.
++        CBox box = *pane;
++        if (m_sampledTitleOnly)
++            box.h = std::min(box.h, m_sampleBox.h);
++        const auto shape = cutFrom(*pane, box);
+         const SResolveContext resolve{resolvePresetName(), resolveThemeIsDark(),
+             g_pGlobalState->config, g_pGlobalState->customPresets};
+         const float radius = window->presentation().rounding() * monitor->m_scale;
+-        GlassRenderer::applyGlassEffect(ctx, m_sampleFramebuffer, target, *box, 1.0f,
++        GlassRenderer::applyGlassEffect(ctx, m_sampleFramebuffer, target, box, 1.0f,
+             std::array<float, 4>{radius, radius, radius, radius},
+             window->presentation().roundingPower(), m_samplePaddingRatio, resolve,
+-            nullptr, 0.0f, nullptr, workspaceViewport);
++            shape ? &*shape : nullptr, 0.0f, nullptr, workspaceViewport);
+         return;
+     }
+     if (RenderGuards::isForeignRender(ctx))
+@@ -540,11 +556,13 @@ void CGlassDecoration::renderPass(Render::CRenderContext& ctx, PHLMONITOR monito
+     if (!source)
+         return;
+
+-    auto optBox = WindowGeometry::computeWindowBox(window, monitor);
+-    if (!optBox)
++    const auto optPane = WindowGeometry::computeWindowBox(window, monitor);
++    const auto optBox  = WindowGeometry::computeVisibleGlassBox(window, monitor);
++    if (!optPane || !optBox)
+         return;
+
+     const CBox windowBox = *optBox;
++    const auto shape     = cutFrom(*optPane, windowBox);
+     // Only sample when a full source pixel is available. An empty viewport
+     // used to clear the sample and still publish it as a valid cache entry.
+     const double x0 = std::max(0.0, workspaceViewport ? std::ceil(workspaceViewport->x) : 0.0);
+@@ -658,6 +676,7 @@ void CGlassDecoration::renderPass(Render::CRenderContext& ctx, PHLMONITOR monito
+             m_frost.sampleChanged();
+
+             m_sampleBox             = windowBox;
++            m_sampledTitleOnly      = shape.has_value();
+             m_transientSample       = moving;
+             m_hasCachedSample       = true;
+             m_cachedFromSnapshot    = xray;
+@@ -694,7 +713,7 @@ void CGlassDecoration::renderPass(Render::CRenderContext& ctx, PHLMONITOR monito
+     const float                frostSetting = (xray || fsUnrounded) ? 0.0f : frostFor(resolveContext);
+     if (frostSetting > 0.0f || m_frost.active()) {
+         const float target =
+-            frostSetting > 0.0f ? frostSetting * Frost::amountForCoverage(Frost::coveredFraction(window, monitor, windowBox)) : 0.0f;
++            frostSetting > 0.0f ? frostSetting * Frost::amountForCoverage(Frost::coveredFraction(window, monitor, *optPane)) : 0.0f;
+
+         // A window spanning two monitors gets a different target on each: it snaps on a
+         // monitor change, or it would ease between them and never settle.
+@@ -744,7 +763,7 @@ void CGlassDecoration::renderPass(Render::CRenderContext& ctx, PHLMONITOR monito
+         return;
+
+     GlassRenderer::applyGlassEffect(ctx, m_sampleFramebuffer, source, windowBox, glassAlpha,
+-        radii, roundingPower, m_samplePaddingRatio, resolveContext, nullptr, focusLight,
++        radii, roundingPower, m_samplePaddingRatio, resolveContext, shape ? &*shape : nullptr, focusLight,
+         frost, workspaceViewport);
+ }
+
+--- a/src/GlassDecoration.hpp
++++ b/src/GlassDecoration.hpp
+@@ -86,6 +86,7 @@ class CGlassDecoration : public IHyprWindowDecoration {
+     // A clipped slide frame must never be reused as a settled background.
+     bool m_transientSample = false;
+     CBox m_sampleBox{};
++    bool m_sampledTitleOnly = false;
+     bool m_backgroundDirty = false;
+     // The cached sample came from the x-ray snapshot: switching x-ray on or off
+     // must not reuse a sample of the other.
+--- a/src/GlassPassElement.cpp
++++ b/src/GlassPassElement.cpp
+@@ -41,12 +41,12 @@ std::optional<CBox> CGlassPassElement::paddedLogicalBox(Render::CRenderContext&
+         return std::nullopt;
+
+     const auto monitor = ctx.m_data.pMonitor.lock();
+-    auto box = WindowGeometry::computeWindowBox(window, monitor);
++    auto box = WindowGeometry::computeVisibleGlassBox(window, monitor);
+     if (!box)
+         return std::nullopt;
+
+     // IPassElement::boundingBox() is a monitor-local LOGICAL coordinate
+-    // contract; computeWindowBox() returns physical pixels for renderPass()'s
++    // contract; computeVisibleGlassBox() returns physical pixels for renderPass()'s
+     // own use, so convert back and expand by our sampling padding here.
+     const float scale = monitor->m_scale > 0.0f ? monitor->m_scale : 1.0f;
+     box->scale(1.0 / scale).expand(GlassRenderer::SAMPLE_PADDING_PX / scale).noNegativeSize().round();
+@@ -81,7 +81,7 @@ bool CGlassPassElement::needsLiveBlur(Render::CRenderContext& ctx) {
+     if (!monitor || !window)
+         return false;
+
+-    const auto box = WindowGeometry::computeWindowBox(window, monitor);
++    const auto box = WindowGeometry::computeVisibleGlassBox(window, monitor);
+     if (!box)
+         return false;
+
+--- a/src/GlassRenderer.cpp
++++ b/src/GlassRenderer.cpp
+@@ -523,10 +523,11 @@ void applyGlassEffect(Render::CRenderContext& ctx,
+
+     const float edgeHeightValue =
+         std::min(resolvePresetFloat(resolveContext, &SPresetValues::edgeHeight, &SOverridableConfig::edgeHeight), EDGE_HEIGHT_MAX);
+-    // windows only: a masked draw is a layer or an item
+-    const float focusLightValue = !mask && focusLight > 0.0f ? std::min(focusLight, 1.0f) : 0.0f;
++    // windows only: any other masked draw is a layer or an item
++    const bool  ofWindow        = !mask || mask->window;
++    const float focusLightValue = ofWindow && focusLight > 0.0f ? std::min(focusLight, 1.0f) : 0.0f;
+     // windows only, like the light
+-    const bool  frosted         = !mask && frost && frost->copy && frost->copy->getTexture() && frost->amount > Frost::MINIMUM_AMOUNT;
++    const bool  frosted         = ofWindow && frost && frost->copy && frost->copy->getTexture() && frost->amount > Frost::MINIMUM_AMOUNT;
+     // layers only too, and only when the layer has a field to draw
+     const bool  wantsContour    = mask && mask->contourTextureId != 0 && mask->contourReferencePx > 0.0f;
+     const auto  features        = glassFeaturesFor(edgeHeightValue, focusLightValue, frosted, wantsContour);
+--- a/src/GlassRenderer.hpp
++++ b/src/GlassRenderer.hpp
+@@ -95,7 +95,7 @@ static_assert(sizeof(SRegionRect) == 4 * sizeof(float));
+
+ // Layers only: alpha mask from the temp FBO that captured the rendered surface.
+ // Constrains the glass effect to regions where the layer has visible content.
+-// Windows do not use masking, they pass mask=nullptr to applyGlassEffect.
++// Windows do not use masking: they pass mask=nullptr to applyGlassEffect, or only a glass shape.
+ struct SMaskInfo {
+     GLuint   textureId;
+     GLenum   target;
+@@ -126,6 +126,8 @@ struct SMaskInfo {
+     // a shape) leaves this at the default and sees no change at all.
+     Vector2D glassBoxOffsetPx{0.0, 0.0};
+     Vector2D glassBoxSizePx{-1.0, -1.0};
++    // The part of a window's pane that an opaque client leaves visible: a window in every other respect.
++    bool     window = false;
+
+     // mask_mode = contour layers only: the field of the outline the app draws (Contour.hpp).
+     // Zero = none, the layer draws with its rectangle as every other layer. With one, the
+--- a/src/WindowGeometry.hpp
++++ b/src/WindowGeometry.hpp
+@@ -2,23 +2,49 @@
+
+ #include <hyprland/src/desktop/view/window/Window.hpp>
+ #include <hyprland/src/desktop/view/window/WindowPresentation.hpp>
++#include <hyprland/src/desktop/view/window/WindowEffectsController.hpp>
+ #include <hyprland/src/render/OpenGL.hpp>
+ #include <hyprland/src/desktop/view/window/WindowMetadata.hpp>
+ #include <hyprutils/math/Box.hpp>
++#include <algorithm>
++#include <cmath>
+ #include <optional>
+
+ namespace WindowGeometry {
+
+ // A title bar is reserved outside the main surface. Damage, sampling,
+ // live compositing and snapshots must see the same exterior contour.
+-inline double titleHeight(const PHLWINDOW& window) {
++inline IHyprWindowDecoration* titleOf(const PHLWINDOW& window) {
+     if (window) {
+         for (const auto& decoration : window->presentation().decorations()) {
+             if (decoration->getDecorationType() == DECORATION_CUSTOM && decoration->getDisplayName() == "Quickintosh Terminal")
+-                return decoration->getPositioningInfo().desiredExtents.topLeft.y;
++                return decoration.get();
+         }
+     }
+-    return 0;
++    return nullptr;
++}
++
++inline double titleHeight(const PHLWINDOW& window) {
++    auto* const title = titleOf(window);
++    return title ? title->getPositioningInfo().desiredExtents.topLeft.y : 0;
++}
++
++// Set by quickintosh-terminal while its title lets the glass below show through.
++// Hyprland uses the lowest bits only.
++inline constexpr uint64_t TITLE_SHOWS_GLASS = 1ULL << 32;
++
++// An opaque client hides all of its glass but that under the title. Nothing else is
++// sampled and drawn then, however large the window is. A transformed window is drawn
++// into a buffer of its own and keeps the whole pane.
++inline double glassTitleHeight(const PHLWINDOW& window) {
++    auto* const title = titleOf(window);
++    if (!title || !(title->getDecorationFlags() & TITLE_SHOWS_GLASS))
++        return 0;
++    return title->getPositioningInfo().desiredExtents.topLeft.y;
++}
++
++inline bool glassInTitleOnly(const PHLWINDOW& window) {
++    return window && window->presentation().opaque() && !window->effects().hasActiveTransformers() && glassTitleHeight(window) > 0;
+ }
+
+ inline CBox glassBounds(const PHLWINDOW& window) {
+@@ -49,8 +75,17 @@ inline CBox glassBounds(const PHLWINDOW& window) {
+     return box;
+ }
+
++// The part of that box where glass can be seen. The strip reaches one pixel under the
++// client, whose edge may be rounded the other way at a fractional scale.
++[[nodiscard]] inline std::optional<CBox> computeVisibleGlassBox(PHLWINDOW window, PHLMONITOR monitor) {
++    auto box = computeWindowBox(window, monitor);
++    if (box && glassInTitleOnly(window))
++        box->h = std::min(box->h, std::round(titleHeight(window) * monitor->m_scale) + 1);
++    return box;
++}
++
+ // Global-logical box (no monitor translate, no scale) — layout coordinates,
+-// not the monitor-local physical pixels computeWindowBox() returns. Shared by
++// not the monitor-local physical pixels computeVisibleGlassBox() returns. Shared by
+ // CGlassDecoration::damageEntire() (paddingPx = GlassRenderer::SAMPLE_PADDING_PX)
+ // and BackgroundDamageObserver's window overlap test, which must use the same
+ // coordinate family as the observer's damagedBox (also global-logical).
+@@ -60,6 +95,8 @@ inline CBox glassBounds(const PHLWINDOW& window) {
+
+     const auto workspace = window->m_workspace;
+     auto box = glassBounds(window);
++    if (glassInTitleOnly(window))
++        box.h = std::min(box.h, titleHeight(window) + 1);
+
+     // A slide translates content under a still window with no geometry change
+     // of its own; only relevant while the workspace is actually animating.

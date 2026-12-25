@@ -32,11 +32,14 @@ ListView {
         Accessible.onPressAction: strip.nav.filter = modelData.key
         HoverHandler { id: hover }
         TapHandler { onTapped: strip.nav.filter = tag.modelData.key }
-        Impl.IconImage {
-            visible: !!tag.modelData.icon
-            x: 10; width: 15; height: width; anchors.verticalCenter: parent.verticalCenter
-            color: Theme.textPrimary; mipmap: true
-            source: visible ? "icons/"+tag.modelData.icon+".png" : ""
+        Loader {
+            active: !!tag.modelData.icon
+            x: 10; anchors.verticalCenter: parent.verticalCenter
+            sourceComponent: Impl.IconImage {
+                width: 15; height: 15
+                color: Theme.textPrimary; mipmap: true
+                source: Qt.resolvedUrl("icons/"+tag.modelData.icon+".png")
+            }
         }
         Text {
             id: caption

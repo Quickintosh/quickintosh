@@ -10,8 +10,10 @@ Singleton {
     property var wifi: null
     readonly property bool cableError: !!first?.carrier && (first.failed || first.limited)
     readonly property bool wifiError: !!wifi && (wifi.failed || wifi.limited)
-    // Connectivity may change without an association change.
-    Timer { interval: 30000; repeat: true; running: !GameMode.quickGaming; onTriggered: root.refresh() }
+    // nmcli monitor reports the connectivity of the machine. With a single connection that is all there
+    // is to know, but one of several can lose the internet without a word.
+    readonly property int connections: links.filter(link => link.connected).length + (wifi?.connected ? 1 : 0)
+    Timer { interval: 30000; repeat: true; running: root.connections > 1 && !GameMode.quickGaming; onTriggered: root.refresh() }
     property bool pending: false
     onLinksChanged: if (!first) failed = false
     property bool failed: false

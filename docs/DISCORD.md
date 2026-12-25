@@ -4,7 +4,7 @@
 
 A shell observa PipeWire para detectar chamadas básicas. Uma combinação Discord/WebRTC de entrada e saída pode indicar chamada mesmo sem companion; isso **não** informa nome do canal, avatar ou quem está falando.
 
-Para a integração completa, o companion roda dentro do renderer do cliente já modificado e publica somente metadados de voz em `127.0.0.1:6891`. Não lê mensagens, não solicita token e não transmite áudio. O broker fica ativo com a ilha habilitada/desbloqueada. Não exponha a porta à rede.
+Para a integração completa, o companion roda dentro do renderer do cliente já modificado e publica somente metadados de voz em `127.0.0.1:6891`. Não lê mensagens, não solicita token e não transmite áudio. Com a ilha habilitada e desbloqueada, a shell escuta a porta e inicia o broker quando um cliente chama; ele termina 30 segundos depois que o último cliente saiu. Não exponha a porta à rede.
 
 Prioridade padrão: **Canary → PTB → Stable → Equibop**. Ajustável em Settings → Dynamic Island → Voice calls. Chamadas de DM e de servidor são suportadas. Streamer mode pode ocultar nomes/detalhes conforme suas preferências.
 

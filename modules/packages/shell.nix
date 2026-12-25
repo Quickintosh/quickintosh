@@ -22,7 +22,7 @@ rec {
   };
   quickintoshShellPackage = (pkgs.writeShellApplication {
     name = "quickintosh";
-    runtimeInputs = [ gamingTV pkgs.systemd gamingStream pkgs.mpv pkgs.yt-dlp pkgs.aria2 pkgs.libsecret pkgs.rclone pkgs.fuse3 pkgs.nodejs_24 pkgs.asar pkgs.codex pkgs.pipewire quickintoshQs rosaIslandd rosaTools pkgs.whisper-cpp pkgs.localsend pkgs.poppler-utils pkgs.tesseract pkgs.zbar pkgs.wf-recorder pkgs.ffmpeg pkgs.pulseaudio pkgs.libnotify pkgs.cava pkgs.psmisc pkgs.libcanberra-gtk3 pkgs.cups pkgs.python3 pkgs.imagemagick pkgs.brightnessctl pkgs.ddcutil
+    runtimeInputs = [ gamingTV pkgs.systemd gamingStream pkgs.mpv pkgs.yt-dlp pkgs.aria2 pkgs.libsecret pkgs.rclone pkgs.fuse3 pkgs.nodejs_24 pkgs.asar pkgs.codex pkgs.pipewire quickintoshQs rosaIslandd rosaTools pkgs.whisper-cpp pkgs.localsend pkgs.poppler-utils pkgs.librsvg pkgs.libarchive pkgs.tesseract pkgs.zbar pkgs.wf-recorder pkgs.ffmpeg pkgs.pulseaudio pkgs.libnotify pkgs.cava pkgs.psmisc pkgs.libcanberra-gtk3 pkgs.cups pkgs.python3 pkgs.imagemagick pkgs.brightnessctl pkgs.ddcutil
       desktopProfile finder pkgs.glib pkgs.trash-cli pkgs.seahorse pkgs.pika-backup settingsNetworkApplet pkgs.simple-scan pkgs.sane-backends
       pkgs.playerctl pkgs.khal pkgs.vdirsyncer pkgs.translate-shell pkgs.wl-clipboard pkgs.cliphist pkgs.grim pkgs.slurp
       pkgs.hyprpicker pkgs.jq pkgs.curl pkgs.xdg-utils pkgs.xdg-user-dirs
@@ -33,6 +33,8 @@ rec {
       export QUICKINTOSH_CLI="''${QUICKINTOSH_CLI:-quickintosh}"
       ${intelligenceEnvironment}
       export QUICKINTOSH_BOOT_QS=${quickintoshQs}/bin/qs
+      # As in arch/launcher.py. On its own Qt tries NVIDIA first, and wakes it on a laptop with two GPUs.
+      export QT_FFMPEG_DECODING_HW_DEVICE_TYPES="''${QT_FFMPEG_DECODING_HW_DEVICE_TYPES:-vaapi,cuda,vdpau}"
       if [ "''${1:-}" = boot-screen ]; then
         # Only the first splash owns the overlay layer. Claim it atomically.
         session="''${HYPRLAND_INSTANCE_SIGNATURE:-}"
@@ -61,6 +63,10 @@ rec {
         brightness)
           shift
           exec ${pkgs.python3}/bin/python3 ${quickintoshRoot}/tools/brightness.py "$@"
+          ;;
+        freeze-report)
+          shift
+          exec ${pkgs.python3}/bin/python3 -I ${quickintoshRoot}/tools/freeze-report.py "$@"
           ;;
         settings-restore)
           exec ${quickLookPython}/bin/python3 ${quickintoshRoot}/settingsapp/backend.py --restore

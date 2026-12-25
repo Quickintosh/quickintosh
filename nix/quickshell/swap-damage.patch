@@ -1,0 +1,105 @@
+diff --git a/src/CMakeLists.txt b/src/CMakeLists.txt
+index 0c05419..4fbe81c 100644
+--- a/src/CMakeLists.txt
++++ b/src/CMakeLists.txt
+@@ -1,4 +1,13 @@
+-qt_add_executable(quickshell main.cpp)
++qt_add_executable(quickshell main.cpp swapdamage.cpp)
++
++find_package(PkgConfig REQUIRED)
++pkg_check_modules(swap-damage-deps REQUIRED IMPORTED_TARGET egl)
++target_link_libraries(quickshell PRIVATE PkgConfig::swap-damage-deps ${CMAKE_DL_LIBS})
++# Qt's plugins look here before they look in libEGL.
++target_link_options(quickshell PRIVATE
++	"LINKER:--export-dynamic-symbol=eglSwapBuffers"
++	"LINKER:--export-dynamic-symbol=quickshell_report_swap_damage"
++)
+ 
+ install(TARGETS quickshell RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
+ 
+diff --git a/src/swapdamage.cpp b/src/swapdamage.cpp
+new file mode 100644
+index 0000000..6c6b02b
+--- /dev/null
++++ b/src/swapdamage.cpp
+@@ -0,0 +1,80 @@
++// Qt draws all of a window for each frame and shows it with eglSwapBuffers, which tells the compositor that all
++// of it changed. It has no interface for anything else. This program's own eglSwapBuffers is found before the
++// one of libEGL. It says which parts changed, when the thread that calls it was told so, and is the same
++// otherwise.
++#include <algorithm>
++#include <cmath>
++#include <cstring>
++#include <utility>
++#include <vector>
++
++#include <EGL/egl.h>
++#include <dlfcn.h>
++
++namespace {
++
++struct Damage {
++	std::vector<double> rectangles; // x, y, width and height of each, from the upper left corner
++	double width = 0;
++	double height = 0;
++};
++
++thread_local Damage damage; // NOLINT
++
++using SwapWithDamage = EGLBoolean (*)(EGLDisplay, EGLSurface, const EGLint*, EGLint);
++
++SwapWithDamage swapWithDamage(EGLDisplay display) {
++	const auto* extensions = eglQueryString(display, EGL_EXTENSIONS);
++	if (!extensions) return nullptr;
++	const char* name = nullptr;
++	if (strstr(extensions, "EGL_KHR_swap_buffers_with_damage")) name = "eglSwapBuffersWithDamageKHR";
++	else if (strstr(extensions, "EGL_EXT_swap_buffers_with_damage")) name = "eglSwapBuffersWithDamageEXT";
++	return name ? reinterpret_cast<SwapWithDamage>(eglGetProcAddress(name)) : nullptr; // NOLINT
++}
++
++} // namespace
++
++extern "C" {
++
++// Called by Quickintosh.Render on the thread that draws, right before it shows a frame. No rectangles stand for
++// the whole window.
++__attribute__((visibility("default"))) void
++quickshell_report_swap_damage(const double* rectangles, int count, double width, double height) {
++	damage.rectangles.assign(rectangles, rectangles + (count * 4)); // NOLINT
++	damage.width = width;
++	damage.height = height;
++}
++
++__attribute__((visibility("default"))) EGLBoolean eglSwapBuffers(EGLDisplay display, EGLSurface surface) {
++	static const auto swap =
++	    reinterpret_cast<EGLBoolean (*)(EGLDisplay, EGLSurface)>(dlsym(RTLD_NEXT, "eglSwapBuffers")); // NOLINT
++	const auto known = std::exchange(damage, {});
++
++	EGLint width = 0;
++	EGLint height = 0;
++	if (known.rectangles.empty() || known.width <= 0 || known.height <= 0
++	    || !eglQuerySurface(display, surface, EGL_WIDTH, &width)
++	    || !eglQuerySurface(display, surface, EGL_HEIGHT, &height) || width <= 0 || height <= 0)
++		return swap(display, surface);
++
++	// All windows are on one display.
++	static const auto partial = swapWithDamage(display);
++	if (!partial) return swap(display, surface);
++
++	const auto scaleX = width / known.width;
++	const auto scaleY = height / known.height;
++	std::vector<EGLint> parts; // from the lower left corner, in pixels
++	for (size_t i = 0; i + 3 < known.rectangles.size(); i += 4) {
++		const auto* part = &known.rectangles[i];
++		const auto left = std::clamp(static_cast<EGLint>(std::floor(part[0] * scaleX)), 0, width);
++		const auto top = std::clamp(static_cast<EGLint>(std::floor(part[1] * scaleY)), 0, height);
++		const auto right = std::clamp(static_cast<EGLint>(std::ceil((part[0] + part[2]) * scaleX)), 0, width);
++		const auto bottom = std::clamp(static_cast<EGLint>(std::ceil((part[1] + part[3]) * scaleY)), 0, height);
++		if (right <= left || bottom <= top) continue;
++		parts.insert(parts.end(), {left, height - bottom, right - left, bottom - top});
++	}
++
++	if (parts.empty()) return swap(display, surface);
++	return partial(display, surface, parts.data(), static_cast<EGLint>(parts.size() / 4));
++}
++}

@@ -187,7 +187,10 @@ class Browser(unittest.TestCase):
             key('Space')
             state(focus=True)
             call('filter','.txt')
-            state(count=40)
+            height = state(count=40)['height']
+            # A page is as long as the list, which first grows to its new size.
+            while time.sleep(.2) or height != (height := state(count=40)['height']):
+                pass
             key('PageDown')
             self.assertGreater(state()['index'],1)
             key('Y',True)

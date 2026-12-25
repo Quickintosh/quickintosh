@@ -48,6 +48,9 @@ def environment(bundle):
     env['QT_QPA_PLATFORM']='wayland'
     env['QT_QPA_PLATFORMTHEME']='xdgdesktopportal'
     env['NIXOS_OZONE_WL']='1'
+    # Which video decoder Qt tries first: the integrated GPU, which the desktop is drawn on and which needs
+    # the least power, then NVIDIA, then the older interface. Where none works the processor decodes.
+    env.setdefault('QT_FFMPEG_DECODING_HW_DEVICE_TYPES','vaapi,cuda,vdpau')
     env['MOZ_ENABLE_WAYLAND']='1'
     env['XCURSOR_THEME']='MacTahoe-cursors'
     env['XCURSOR_SIZE']='31'
@@ -160,7 +163,7 @@ def main(argv):
     if name=='quickintosh-finder' and args==['--gapplication-service']:
         own_session=own_session or os.environ.get('XDG_SESSION_DESKTOP')=='quickintosh' or session_running()
     gui={'quickintosh','quickintosh-finder','rice-file-manager','kitty','noctalia','noctalia-legacy','caelestia','eqsh'}
-    inspect_only=bool(args and args[0] in ['ipc','list','log','--help','--version','brightness','settings-restore','update'])
+    inspect_only=bool(args and args[0] in ['ipc','list','log','--help','--version','brightness','settings-restore','update','freeze-report'])
     lifecycle=name=='rice-shell' and (not args or args[0] not in ['status','list','capabilities'])
     if not own_session and data.get('platform') and name=='quickintosh' and args[:2]==['spotify-queue','--launch']:
         os.execvp('flatpak',['flatpak','run','com.spotify.Client',*args[2:]])

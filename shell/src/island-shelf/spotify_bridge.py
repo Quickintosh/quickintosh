@@ -4,7 +4,6 @@ Never accesses Spotify credentials. The random local bridge key is unrelated to
 Spotify and is readable only by the current user. Snapshots expire after 15s.
 """
 from collections import Counter
-from http.server import BaseHTTPRequestHandler,ThreadingHTTPServer
 from pathlib import Path
 import hmac,json,threading,time,re,uuid
 PORT=43891
@@ -78,6 +77,7 @@ class SpotifyBridge:
   if not key.is_file() or key.is_symlink() or key.stat().st_mode&0o077:return False
   token=key.read_text().strip()
   if len(token)<32:return False
+  from http.server import BaseHTTPRequestHandler,ThreadingHTTPServer # 6 MB, and only for those who paired Spotify.
   bridge=self
   class Handler(BaseHTTPRequestHandler):
    def log_message(self,*args):pass

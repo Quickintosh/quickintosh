@@ -51,7 +51,7 @@ WidgetBase{
    CFClippingRect{
     id:cover;anchors.centerIn:parent;width:art.diameter;height:width;radius:root.disc ? width/2:Math.min(16,width*.12);color:Qt.tint(Theme.accent,'#99404050')
     RotationAnimator on rotation{
- paused:running && !RenderPolicy.RenderingState.ambientAnimations
+ paused:running && !RenderPolicy.RenderingState.desktopAnimations
 from:0;to:360;duration:16000;loops:Animation.Infinite;running:root.disc && root.allowed && root.actuallyPlaying && !SettingsPreferences.accessibility.reduceMotion}
     Image{anchors.fill:parent;source:root.coverPath.startsWith('file:') ? root.coverPath:root.coverPath ? 'file://'+root.coverPath.split('/').map(encodeURIComponent).join('/'):'';fillMode:Image.PreserveAspectCrop;asynchronous:true;smooth:true;mipmap:true;sourceSize:Qt.size(500,500)}
     Text{anchors.centerIn:parent;visible:!root.coverPath;text:I18n.tr('♫');color:root.ink;font.pixelSize:Math.max(28,parent.width*.36);font.family:'SF Pro Rounded';opacity:.85}

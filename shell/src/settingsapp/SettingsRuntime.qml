@@ -9,14 +9,13 @@ Scope{
  required property bool enabled
  property bool locked:false
  readonly property var focusController:FocusState
- property bool workerReady:false
  property bool scheduleWasActive:false
  property bool savedFocus:false
  property bool clockStarted:false
  property double lastUsage:Date.now()
  signal lockRequested()
- function send(name,args){if(workerReady)worker.write(JSON.stringify({kind:'action',name:name,args:args || {}})+'\n')}
- function applyInput(){if(enabled && SettingsPreferences.ready && workerReady)send('runtime',{values:SettingsPreferences.inputOverrides})}
+ function send(name,args){if(enabled)worker.ask({kind:'action',name:name,args:args || {}})}
+ function applyInput(){if(SettingsPreferences.ready)send('runtime',{values:SettingsPreferences.inputOverrides})}
  function minutes(value){const parts=String(value).split(':');return Number(parts[0])*60+Number(parts[1])}
  Binding{target:NightShift;property:'runtimeOwner';value:root.enabled}
  property string appliedRule:''
@@ -75,7 +74,7 @@ Scope{
  Timer{interval:1000;running:root.enabled;onTriggered:root.tick()}
  Timer{interval:15000;running:root.enabled;repeat:true;onTriggered:root.tick()}
  ActivityRuntime{
-  enabled:root.enabled;locked:root.locked;workerReady:root.workerReady
+  enabled:root.enabled;locked:root.locked
   onSample:value=>root.send('activity-sample',value)
  }
 
@@ -85,9 +84,11 @@ Scope{
   respectInhibitors:true
   onIsIdleChanged:if(enabled && isIdle)root.lockRequested()
  }
- Process{
-  id:worker;running:root.enabled;stdinEnabled:true;command:['@@quickLookPython@@/bin/python3',Quickshell.shellDir+'/settingsapp/backend.py','--worker']
-  stdout:SplitParser{onRead:line=>{try{const event=JSON.parse(line);if(event.type==='ready'){root.workerReady=true;root.applyInput()}else if(event.type==='error')console.warn('Settings runtime:',event.message)}catch(error){console.warn('Settings runtime response:',error)}}}
-  onExited:root.workerReady=false
+ onEnabledChanged:if(enabled)applyDelay.restart();else worker.running=false
+ Component.onCompleted:if(enabled)applyDelay.restart()
+ // Settings change now and then. With activity records it stays, since those are written all the time.
+ OnDemandWorker{
+  id:worker;command:['@@quickLookPython@@/bin/python3',Quickshell.shellDir+'/settingsapp/backend.py','--worker']
+  stdout:SplitParser{onRead:line=>{try{const event=JSON.parse(line);if(event.type==='ready')worker.greeted();else if(event.type==='error')console.warn('Settings runtime:',event.message)}catch(error){console.warn('Settings runtime response:',error)}}}
  }
 }

@@ -25,6 +25,7 @@ Scope {
     property real progress:0
     // Building this window and its shaders holds up the whole desktop. Between two
     // animations it rests as one transparent pixel behind the wallpaper, without input.
+    // Where memory is short it goes away instead, and is built when it is needed.
     property bool active:false
     property bool resting:false
     property var lastScreen:null
@@ -109,7 +110,7 @@ Scope {
 
         id:overlay
         screen:root.active ? root.screen:Quickshell.screens.includes(root.lastScreen) ? root.lastScreen:Quickshell.screens[0]
-        visible:!SettingsPreferences.locked && (root.active || root.resting)
+        visible:!SettingsPreferences.locked && (root.active || root.resting && RenderingState.prewarm)
         // Its monitor went away: the next animation makes a new window.
         onClosed:root.resting=false
         anchors{top:true;left:true;bottom:root.active;right:root.active}

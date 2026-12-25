@@ -45,6 +45,7 @@ Scope{
    def program(name,body):
     path=root/name;path.write_text('#!/bin/sh\n'+body);path.chmod(path.stat().st_mode|stat.S_IXUSR)
    (root/'radio').write_text('enabled\n')
+   (root/'Retry.qml').write_bytes((ROOT/'shell/src/services/Retry.qml').read_bytes())
    program('nmcli',f'echo read >>{root}/reads; cat {root}/radio\n')
    # What the real tool prints: on start, when another program toggles the
    # switch, and when NetworkManager comes back with another state.

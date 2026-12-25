@@ -57,21 +57,27 @@ ShellRoot{
      except (ValueError,subprocess.SubprocessError):pass
      time.sleep(.1)
     raise AssertionError(state)
+   def choose():
+    # The editor takes the pointer once it was drawn.
+    def chosen(state):
+     if not state['chosen']:ipc('select')
+     return state['chosen']
+    wait(chosen)
    def record(label,state):
     layers=json.loads(subprocess.check_output(['hyprctl','layers','-j'],env=env,text=True));names=[entry.get('namespace','') for monitor in layers.values() for rows in monitor.get('levels',{}).values() for entry in rows]
     assert not any(name in ['quickintosh:capture','quickintosh-quickshot-controls'] for name in names),(label,names)
     records.append(dict(label=label,layers=names,**state));(out/'result.json').write_text(json.dumps(records,indent=2))
    wait(lambda s:s['ready']);ipc('openViewer');wait(lambda s:s['viewerReady']);ipc('start','fullscreen');record('fullscreen',wait(lambda s:not s['busy'] and not s['opened']))
-   ipc('start','region');wait(lambda s:s['editor']);ipc('select');wait(lambda s:s['chosen']);subprocess.run([realgrim,str(out/'viewer-capture-selection.png')],env=env,check=True);ipc('finish','false');record('copy',wait(lambda s:not s['busy'] and not s['opened'] and not s['editor']))
+   ipc('start','region');wait(lambda s:s['editor']);choose();subprocess.run([realgrim,str(out/'viewer-capture-selection.png')],env=env,check=True);ipc('finish','false');record('copy',wait(lambda s:not s['busy'] and not s['opened'] and not s['editor']))
    ipc('start','region');wait(lambda s:s['editor']);ipc('cancel');record('cancel',wait(lambda s:not s['opened'] and not s['editor']))
-   ipc('start','region');wait(lambda s:s['editor']);ipc('select');wait(lambda s:s['chosen']);ipc('finish','true');record('save-error',wait(lambda s:bool(s['error']) and not s['busy']))
+   ipc('start','region');wait(lambda s:s['editor']);choose();ipc('finish','true');record('save-error',wait(lambda s:bool(s['error']) and not s['busy']))
    state=json.loads(ipc('state'));assert not state['opened'] and not state['editor'],('error retained an exclusive frozen overlay',state)
-   wait(lambda s:s['ready']);ipc('start','region');wait(lambda s:s['editor']);ipc('select');wait(lambda s:s['chosen']);ipc('annotation','false');ipc('finish','false');record('annotated-copy',wait(lambda s:not s['opened'] and not s['busy'] and not s['editor']))
+   wait(lambda s:s['ready']);ipc('start','region');wait(lambda s:s['editor']);choose();ipc('annotation','false');ipc('finish','false');record('annotated-copy',wait(lambda s:not s['opened'] and not s['busy'] and not s['editor']))
    png=subprocess.check_output(['wl-paste','--type','image/png'],env=env,timeout=5);(out/'annotated-copy.png').write_bytes(png)
    with Image.open(out/'annotated-copy.png') as annotated:
     assert annotated.size==(280,200),annotated.size
     assert annotated.convert('RGB').getpixel((20,30))==(255,59,48),annotated.convert('RGB').getpixel((20,30))
-   ipc('start','region');wait(lambda s:s['editor']);ipc('select');wait(lambda s:s['chosen']);ipc('annotation','true');ipc('finish','false');record('render-timeout',wait(lambda s:bool(s['error']) and not s['opened'] and not s['editor'],12))
+   ipc('start','region');wait(lambda s:s['editor']);choose();ipc('annotation','true');ipc('finish','false');record('render-timeout',wait(lambda s:bool(s['error']) and not s['opened'] and not s['editor'],12))
    wait(lambda s:s['ready']);fault.write_text('hang');ipc('start','region');time.sleep(.2);ipc('cancel');time.sleep(1.8);record('cancel-pending',wait(lambda s:s['ready'] and not s['busy'] and not s['opened'] and not s['editor']))
    fault.write_text('error');ipc('start','region');record('prepare-error',wait(lambda s:bool(s['error']) and not s['busy'] and not s['opened'] and not s['editor']))
    wait(lambda s:s['ready']);fault.write_text('hang');ipc('start','region');record('prepare-timeout',wait(lambda s:bool(s['error']) and not s['busy'] and not s['opened'] and not s['editor'],22))

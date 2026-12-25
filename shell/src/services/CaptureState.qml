@@ -35,8 +35,20 @@ Singleton {
     property bool busy:false
     property bool workerReady:false
     property bool restartReady:true
+    // The worker is kept where memory allows it. Elsewhere it starts with the first picture and ends some time after
+    // the last one is done with: the frame and the pins are files that go with it.
+    property bool wanted:false
+    readonly property bool occupied:opened || busy || scrolling || recording || pins.length>0
+    readonly property bool workerNeeded:RenderingState.prewarm || wanted || occupied
+    // It hears nothing more while it ends: what is asked now is for the next one.
+    property bool leaving:false
+    onWorkerNeededChanged:if(!workerNeeded){workerReady=false;leaving=worker.running}
+    // Until the next one may start: at once after one that was sent away, later after one that failed.
+    function pause(milliseconds){restartReady=false;restart.interval=milliseconds;restart.restart()}
+    Timer {interval:30000;running:root.wanted && !root.occupied;onTriggered:root.wanted=false}
     property string mode:"region"
     property string pendingMode:""
+    property string pendingFile:""
     property var frame:({})
     property var pins:[]
     property string pixelHex:"#000000"
@@ -82,17 +94,23 @@ Singleton {
         if(busy || scrolling)return
         flash=false
         quietClipboardUntil=Date.now()+1500;busy=true;resultText="";resultTitle="";palette=[];mode=kind || "region"
+        wanted=true
         if(!workerReady || !restartReady){pendingMode=mode;return}
         prepare(mode)
     }
-    function editFile(path){if(!enabled || busy || scrolling || !workerReady)return;opened=false;busy=true;mode="annotate";send({action:"editImage",path:path})}
+    function editFile(path){
+        if(!enabled || busy || scrolling)return
+        opened=false;busy=true;mode="annotate";wanted=true
+        if(!workerReady || !restartReady){pendingFile=path;return}
+        send({action:"editImage",path:path})
+    }
     function cancel() {
         scrolling=false
         const interrupted=busy
-        pendingMode="";opened=false;busy=false;frame=({})
+        pendingMode="";pendingFile="";opened=false;busy=false;frame=({})
         // A synchronous worker cannot read cancel until prepare/finish returns.
         // Stop it so a late prepared event cannot remap a cancelled overlay.
-        if(interrupted && !recording){workerReady=false;restartReady=false;restart.restart()}
+        if(interrupted && !recording){workerReady=false;pause(1000)}
         else send({action:"cancel"})
     }
     function abort(message){cancel();error(message)}
@@ -104,12 +122,12 @@ Singleton {
     function finish(kind,path,width,height,target){quietClipboardUntil=Date.now()+1500;opened=false;busy=true;send({action:"finish",kind:kind,path:path,width:width,height:height,target:target || "",config:config()})}
     function unpin(id) {const p=pins.find(p=>p.id===id);if(p)send({action:"unpin",path:p.path});pins=pins.filter(p=>p.id!==id)}
     Process {
-        id:worker;running:root.enabled && root.restartReady;stdinEnabled:true
+        id:worker;running:root.enabled && root.restartReady && root.workerNeeded;stdinEnabled:true
         command:["@@capturePython@@/bin/python3",Quickshell.shellDir+"/capture/backend.py"]
         stdout:SplitParser {onRead:line=>{
             try {
                 const event=JSON.parse(line)
-                if(event.type==="ready"){root.workerReady=true;if(root.pendingMode){root.prepare(root.pendingMode);root.pendingMode=""}}
+                if(event.type==="ready"){root.workerReady=true;if(root.pendingMode){root.prepare(root.pendingMode);root.pendingMode=""}else if(root.pendingFile){root.send({action:"editImage",path:root.pendingFile});root.pendingFile=""}}
                 else if(event.type==="element" && root.opened && event.session===root.frame.session)root.elementSelected(event.box)
                 else if(event.type==="scroll" && root.enabled){
                     root.scrollHint=event.hint || I18n.tr("%1 px · Scroll down, then add").arg(event.height)
@@ -128,10 +146,10 @@ Singleton {
                 else if(event.type==="error"){if(event.recording===false)root.recording=false;root.abort(event.message)}
             } catch(e) {console.warn("Capture worker event:",e)}
         }}
-        onExited:{root.scrolling=false;root.workerReady=false;root.busy=!!root.pendingMode;root.opened=false;root.frame=({});if(root.enabled){root.restartReady=false;restart.restart()}}
+        onExited:{root.scrolling=false;root.workerReady=false;root.busy=!!(root.pendingMode || root.pendingFile);root.opened=false;root.frame=({});if(root.enabled)root.pause(root.leaving ? 1:1000);root.leaving=false}
     }
-    Timer {id:restart;interval:1000;onTriggered:root.restartReady=true}
+    Timer {id:restart;onTriggered:root.restartReady=true}
     Timer {interval:30000;running:root.busy;onTriggered:root.abort("Screenshot operation timed out. Please try again.")}
     Timer {id:flashEnd;interval:100;onTriggered:root.flash=false}
-    onEnabledChanged:if(!enabled){textHistory=[];resultTitle="";resultText="";scrolling=false;restart.stop();restartReady=true;pendingMode="";busy=false;opened=false;frame=({});cameraOpened=false;pins=[]}
+    onEnabledChanged:if(!enabled){textHistory=[];resultTitle="";resultText="";scrolling=false;restart.stop();restartReady=true;wanted=false;pendingMode="";pendingFile="";busy=false;opened=false;frame=({});cameraOpened=false;pins=[]}
 }

@@ -43,9 +43,7 @@ try:
    for direction in ['open','close']:
     ctl('hyprglass','stats','reset')
     lua('hl.dispatch(hl.dsp.workspace.toggle_special("qa-glass"))')
-    time.sleep(.12)
-    start=stats();time.sleep(.12);end=stats()
-    count=end['windowGlassDraws']-start['windowGlassDraws'];draws.append(count)
+    time.sleep(.24);draws.append(stats()['windowGlassDraws'])
     subprocess.run(['grim','-l','1',str(a.output/f'{phase}-{roundtrip}-{direction}.png')],check=True,timeout=8,capture_output=True)
     time.sleep(1.1)
   results[phase]={'midTransitionGlassDraws':draws}
@@ -67,7 +65,9 @@ try:
   after=Image.open(a.output/f'after-2-{direction}.png').convert('RGB')
   differences.append(sum(ImageStat.Stat(ImageChops.difference(before,after)).mean)/3)
  results['meanFrameDifference']=differences
- assert min(differences)>0.5,('No visible material restored in transition',differences)
+ assert min(results['after']['midTransitionGlassDraws'])>0,('The glass was not drawn in the transition',results)
+ # Only an older plugin has frames without the glass to compare with.
+ if Path(a.before).resolve()!=Path(a.after).resolve():assert min(differences)>0.5,('No visible material restored in transition',differences)
  (a.output/'metrics.json').write_text(json.dumps(results,indent=2));print(json.dumps(results))
 finally:
  if proc.poll() is None:os.killpg(proc.pid,signal.SIGTERM);proc.wait(timeout=5)

@@ -15,6 +15,6 @@ Item{
  property var context:({})
  width:size;height:size
  ActivityData{id:eventData;kind:slot.kind;fraction:slot.progress;context:Object.assign({result:slot.result,progress:slot.progress},slot.context);label:slot.result==='ok' ? I18n.tr('Completed'):''}
- ActivitySurface{anchors.fill:parent;visible:slot.kind!=='sys';presentation:'satellite';activity:eventData.value}
+ ActivitySurface{anchors.fill:parent;visible:slot.kind!=='sys';interactive:false;presentation:'satellite';activity:eventData.value}
  Loader{anchors.fill:parent;active:slot.kind==='sys';sourceComponent:Component{SystemSlot{tint:slot.tint;size:slot.size;live:slot.live;load:slot.load}}}
 }
