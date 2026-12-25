@@ -114,13 +114,13 @@ Scope {
         }
     }
     function finishControlCenterClose(){if(!root.opened){ControlCatalog.galleryOpen=false;root._ccLoaderActive=false}}
+    Loader { active: root.opened; sourceComponent: Viewing { of: BrightnessController } }
     property bool _ccLoaderActive: false
     property bool _ccWarmed: false
     Timer { interval: 1400; running: true; onTriggered: root._ccWarmed = true }
     onOpenedChanged: {
         if (!opened) controllerExpanded=false
         if (opened) {
-            BrightnessController.refresh()
             retreat.stop()
             ccActions.pendingCapture = ''
             _ccLoaderActive = true

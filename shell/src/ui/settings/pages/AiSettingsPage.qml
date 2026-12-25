@@ -12,6 +12,7 @@ ContentPage {
  property bool showKey:false
  readonly property var providers:['chatgpt','anthropic','openai','google','ollama']
  Component.onCompleted:IntelligenceState.refresh()
+ Viewing{of:AiConfig}
  SettingsCard{title:I18n.tr('ChatGPT Account')
   SettingsRow{label:I18n.tr('ChatGPT');value:IntelligenceState.session.status==='authenticated' ? I18n.tr('Connected') : I18n.tr('Not signed in');kind:'button';buttonText:IntelligenceState.session.status==='authenticated' ? I18n.tr('Sign Out'):I18n.tr('Sign In…');onActivated:IntelligenceState.session.status==='authenticated' ? IntelligenceState.signOut():IntelligenceState.signIn()}
   SettingsRow{visible:IntelligenceState.session.status==='authenticated';label:I18n.tr('Voice');kind:'choice';choices:IntelligenceState.voiceLabels;selection:Math.max(0,IntelligenceState.voices.indexOf(IntelligenceState.voice));onPicked:index=>IntelligenceState.selectVoice(IntelligenceState.voices[index])}

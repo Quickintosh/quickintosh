@@ -13,8 +13,15 @@ Scope {
     property var entries: []
     property string target: ""
     property bool pending: false
+    property double expires: 0 // when the oldest entry has to go; 0 if that is not known
     property bool failed: false
     signal closeForPaste()
+
+    // Something may have to go sooner than the last answer said, even one that is on its way.
+    function forgetExpiry() {
+        expires = 0
+        prune.overtaken = prune.running
+    }
 
     function refresh() {
         if (!presented || !recording) {
@@ -43,15 +50,18 @@ Scope {
     FileView {
         path: Quickshell.env("HOME") + "/.local/state/quickintosh/island-shelf/clipboard-meta.json"
         watchChanges: true
-        onFileChanged: if (store.presented) debounce.restart()
+        onFileChanged: {
+            store.forgetExpiry()
+            if (store.presented) debounce.restart()
+        }
     }
     onRecordingChanged: refresh()
     Connections {
         target: store.options
-        function onMaxEntriesChanged() { debounce.restart() }
+        function onMaxEntriesChanged() { store.forgetExpiry(); debounce.restart() }
         function onEnableTextChanged() { debounce.restart() }
         function onEnableImageChanged() { debounce.restart() }
-        function onRetentionMinutesChanged() { debounce.restart() }
+        function onRetentionMinutesChanged() { store.forgetExpiry(); debounce.restart() }
     }
     Timer { id: debounce; interval: 100; onTriggered: store.refresh() }
     Timer {
@@ -60,11 +70,22 @@ Scope {
         running: store.recording
         triggeredOnStart: true
         onTriggered: {
+            // Looking at the clock costs nothing, and it is right after a sleep too.
             if (store.presented) store.refresh()
-            else if (!prune.running) prune.running = true
+            else if (Date.now() >= store.expires && !prune.running) prune.running = true
         }
     }
-    Process { id: prune; command: store.helper.concat(["prune"]) }
+    Process {
+        id: prune
+        property bool overtaken: false
+        command: store.helper.concat(["prune"])
+        stdout: StdioCollector { id: pruned }
+        onStarted: overtaken = false
+        onExited: code => {
+            const next = Number(pruned.text)
+            store.expires = overtaken || code || !pruned.text.trim() || !Number.isFinite(next) ? 0 : next || Infinity
+        }
+    }
     Process {
         id: watcher
         running: store.recording

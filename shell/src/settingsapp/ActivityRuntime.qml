@@ -9,10 +9,9 @@ Item {
     id: root
     required property bool enabled
     required property bool locked
-    required property bool workerReady
     signal sample(var value)
     readonly property var prefs: SettingsPreferences.activity
-    readonly property bool collecting: enabled && workerReady && SettingsPreferences.ready && prefs.enabled && !prefs.paused && !locked
+    readonly property bool collecting: enabled && SettingsPreferences.ready && prefs.enabled && !prefs.paused && !locked
     readonly property string foreground: Hyprland.activeToplevel?.wayland?.appId || Hyprland.activeToplevel?.lastIpcObject?.class || ""
     readonly property string windowTitle: prefs.recordTitles ? (Hyprland.activeToplevel?.wayland?.title || Hyprland.activeToplevel?.lastIpcObject?.title || "") : ""
     property string previousApp: ""

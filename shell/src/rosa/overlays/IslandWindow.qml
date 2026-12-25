@@ -754,6 +754,13 @@ PadUI.ControllerScope {
     readonly property bool magnetOn:
         IslandConfig.s("magnet") && win.mine && win.visible && !win.wide
         && !win.blocked && !win.asleep
+    // A pointer that nobody moves stays where it is.
+    IdleMonitor {
+        id: still
+        enabled: win.magnetOn
+        timeout: 1
+        respectInhibitors: false
+    }
     property bool near: false
 
     onMagnetOnChanged: if (!win.magnetOn) win.unpull()
@@ -820,7 +827,7 @@ PadUI.ControllerScope {
     Timer {
         interval: win.near ? 33 : 160
         repeat: true
-        running: win.magnetOn
+        running: win.magnetOn && !still.isIdle
         onTriggered: if (!cursorSock.connected) cursorSock.connected = true
     }
 

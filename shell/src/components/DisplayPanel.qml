@@ -9,6 +9,8 @@ import qs.services
 Item {
     id: panel
     signal closeRequested()
+    // The panel is prepared before it opens.
+    Loader { active: StatusMenuState.brightnessOpened; sourceComponent: Viewing { of: BrightnessController } }
     readonly property int panelWidth: 312
     readonly property var outputs: Quickshell.screens
     implicitHeight: body.implicitHeight + 22

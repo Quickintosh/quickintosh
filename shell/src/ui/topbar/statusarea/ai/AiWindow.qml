@@ -20,6 +20,7 @@ Scope {
     property bool startVoice: false
 
     AiSession { id: savedSession }
+    Loader { active: root.opened; sourceComponent: Viewing { of: AiConfig } }
 
     Presence {
         id: presence

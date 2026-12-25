@@ -27,6 +27,10 @@
 
 Os processos auxiliares da shell esperam quase o tempo todo. Um que só responde a pedidos usa `services/OnDemandWorker.qml`: nasce com o primeiro pedido e termina quando descansa. Bibliotecas grandes carregam no primeiro uso (`tools/first_use.py`). O que precisa seguir o D-Bus continuamente fica em `services/appmenu-broker.py`, que já existe para os menus. O compositor avisa das mudanças por eventos; os temporizadores de 5 s só corrigem o que não tem evento.
 
+O que nenhum evento avisa só é consultado enquanto alguém vê: quem mostra o estado cria um `components/Viewing.qml`, e o serviço conta os seus `viewers` (brilho, modelos do Ollama). O que termina logo ao começar, por falta de um programa, volta por `services/Retry.qml`, cada vez mais devagar. Com a sessão bloqueada, `RenderingState.covered` para o desenho da área de trabalho, da barra e do Dock; ela volta antes de a tela de bloqueio sumir.
+
+As cores de código no Quick Look vêm de `CodeColors`, no módulo `modules/quickintosh/rendering/native`. O texto entra depois do marcador: colorir um texto já montado refaz o seu layout a cada linha.
+
 Os caminhos abreviados na tabela são relativos a `shell/src/`. `modules/quickintosh/` guarda o que não faz parte da shell: componentes nativos, patches, pacotes e integração com o sistema.
 
 O overlay Nix fornece o Hyprland modificado e o portal compatível. O módulo exportado configura o usuário indicado em `quickintosh.user`, sem fixar o monitor, resolução ou nome de usuário do desenvolvedor. Não importa módulos pessoais de rede, WireGuard, discos ou serviços privados.
