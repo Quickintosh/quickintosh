@@ -178,18 +178,24 @@ Item {
                                         }
 
 
-                                        Impl.IconImage {
-                                            anchors.centerIn: parent; width: 38; height: 38
-                                            visible: !ico.visible || ico.status === Image.Error
-                                            readonly property bool appsGlyph: Library.symbol(tile.modelData) === "apps"
-                                            source: !visible ? "" : appsGlyph && LayeredIcons.customApps ? LayeredIcons.appsSymbol : "icons/"+Library.symbol(tile.modelData)+".png"
-                                            color: Library.symbolTint(Theme.textPrimary, appsGlyph, LayeredIcons.customApps); mipmap: true
+                                        // Qt's IconImage without a source searches all of the icon theme for one without a name.
+                                        Loader {
+                                            anchors.centerIn: parent
+                                            active: root.mode === "actions" || ico.status === Image.Error
+                                            sourceComponent: Impl.IconImage {
+                                                width: 38; height: 38
+                                                readonly property bool appsGlyph: Library.symbol(tile.modelData) === "apps"
+                                                source: appsGlyph && LayeredIcons.customApps ? LayeredIcons.appsSymbol : Qt.resolvedUrl("icons/"+Library.symbol(tile.modelData)+".png")
+                                                color: Library.symbolTint(Theme.textPrimary, appsGlyph, LayeredIcons.customApps); mipmap: true
+                                            }
                                         }
-                                        Impl.IconImage {
-                                            visible: root.mode === "apps" && !!root.browser?.favorites.includes(tile.modelData.id)
+                                        Loader {
                                             anchors.right: parent.right; anchors.bottom: parent.bottom
-                                            width: 15; height: 15; source: "icons/star.png"
-                                            color: Theme.textPrimary; mipmap: true
+                                            active: root.mode === "apps" && !!root.browser?.favorites.includes(tile.modelData.id)
+                                            sourceComponent: Impl.IconImage {
+                                                width: 15; height: 15; source: Qt.resolvedUrl("icons/star.png")
+                                                color: Theme.textPrimary; mipmap: true
+                                            }
                                         }
                                     }
 
