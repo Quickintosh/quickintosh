@@ -8,6 +8,7 @@
 #include <hyprland/src/desktop/state/WindowState.hpp>
 #include <hyprland/src/desktop/view/window/Window.hpp>
 #include <hyprland/src/desktop/view/window/WindowBackend.hpp>
+#include <hyprland/src/desktop/rule/windowRule/WindowRuleApplicator.hpp>
 #include <hyprland/src/desktop/view/window/WindowPresentation.hpp>
 #include <hyprland/src/event/EventBus.hpp>
 #include <hyprland/src/ipc/s1/S1.hpp>
@@ -26,6 +27,7 @@
 #include <hyprland/src/state/MonitorState.hpp>
 #include <hyprland/src/workspace/HLWorkspace.hpp>
 #include <pango/pangocairo.h>
+#include <algorithm>
 #include <sstream>
 #include <chrono>
 #include <unordered_set>
@@ -40,6 +42,16 @@ struct Options {
     bool operator==(const Options&) const = default;
 } config;
 constexpr int APP_HEIGHT = 30;
+// The tint of an application's bar over glass or blur: the title has to stay readable on any wallpaper.
+constexpr double APP_TINT_DARK = .4, APP_TINT_LIGHT = .6;
+// What may lie under the title bars of other applications.
+struct Material {
+    bool glass = true, blur = true;
+    bool operator==(const Material&) const = default;
+} material;
+enum class Backdrop { NONE, BLUR, GLASS };
+// Read by HyprGlass (hyprglass-opaque-title.patch): this title lets the glass below show through.
+constexpr uint64_t TITLE_SHOWS_GLASS = 1ULL << 32;
 HANDLE owner;
 SP<IPC::Socket1::SCommand> command, appCommand, dragCommand;
 CHyprSignalListener opened, placed, closed, fullscreen, titleChanged, classChanged, motion, button, dragged;
@@ -59,6 +71,12 @@ bool resizable(PHLWINDOW w) {
 }
 double leastHeight(PHLWINDOW w) {
     return std::max(double(MIN_WINDOW_SIZE),w->layoutTarget()->minSize().value_or(Vector2D{}).y);
+}
+// HyprGlass draws below the window and takes Hyprland's own blur away, which would cover it.
+bool hasGlass(PHLWINDOW w) {
+    const auto& rules=w->m_ruleApplicator;
+    return rules && rules->noBlur().valueOrDefault() && rules->noBlur().getPriority()==Desktop::Types::PRIORITY_SET_PROP &&
+        std::ranges::any_of(w->presentation().decorations(),[](const auto& d){return d->getDisplayName()=="HyprGlass";});
 }
 class Title final : public IHyprWindowDecoration {
     CBox assigned;
@@ -81,7 +99,13 @@ class Title final : public IHyprWindowDecoration {
             if (std::abs(point.x-box.x-18-20*n)<10) return n;
         return -1;
     }
-    void paint(PHLWINDOW w, int width, int height, double scale) {
+    // Without glass or blur below, a tint would leave the title unreadable: the plate is solid then.
+    Backdrop backdrop(PHLWINDOW w, const SWindowRenderPresentation& presentation) const {
+        const bool glass=hasGlass(w);
+        if (material.glass && glass) return Backdrop::GLASS;
+        return material.blur && (glass || w->shouldBlur(presentation)) ? Backdrop::BLUR : Backdrop::NONE;
+    }
+    void paint(PHLWINDOW w, int width, int height, double scale, double opacity) {
         const bool active = Desktop::focusState()->isWindowActive(w);
         const bool zoomed = mode(w)==Fullscreen::FSMODE_MAXIMIZED;
         const auto& title = w->metadata().title();
@@ -89,7 +113,7 @@ class Title final : public IHyprWindowDecoration {
             config.title==2 ? "" : config.title==1 && !title.empty() ? title : "Kitty";
         // An application's own corners follow the window; Kitty's are a setting.
         const double corner = terminal ? config.radius : w->presentation().rounding();
-        auto next=std::format("{}:{}:{}:{}:{}:{}:{}:{}:{}:{}",width,height,scale,active,zoomed,hover,pressed,config.light,corner,text);
+        auto next=std::format("{}:{}:{}:{}:{}:{}:{}:{}:{}:{}:{}",width,height,scale,active,zoomed,hover,pressed,config.light,corner,opacity,text);
         if (key==next && texture) return;
         key=next;
         auto surface=cairo_image_surface_create(CAIRO_FORMAT_ARGB32,width,height);
@@ -110,11 +134,10 @@ class Title final : public IHyprWindowDecoration {
         cairo_clip(cr);
         // Only a tint: the window's Liquid Glass below supplies the blur,
         // refraction and rim, so no highlight of its own is painted here.
-        // Other applications have no such material, so their bar is a solid plate.
         const double base=terminal ? config.light ? 1. : (active ? .135 : .165) : config.light ? (active ? .965 : .93) : (active ? .175 : .145);
-        cairo_set_source_rgba(cr,base,base,config.light ? base : base+.012,terminal ? config.opacity/100. : 1.);
+        cairo_set_source_rgba(cr,base,base,config.light ? base : base+.012,opacity);
         cairo_paint(cr);
-        if (!terminal) {
+        if (!terminal && opacity==1.) {
             const double line=config.light ? 0. : 1.;
             cairo_set_source_rgba(cr,line,line,line,.1);
             cairo_rectangle(cr,0,2*mid-1/scale,width/scale,1/scale);
@@ -172,6 +195,7 @@ class Title final : public IHyprWindowDecoration {
   public:
     explicit Title(PHLWINDOW w):IHyprWindowDecoration(w),terminal(w->metadata().appID()=="kitty") {}
     bool forTerminal() const { return terminal; }
+    bool showsGlass() const { return terminal ? config.glass && config.opacity<100 : material.glass; }
     bool visible() {
         auto w=owningWindow();
         return (!terminal || config.enabled) && validMapped(w) && mode(w)!=Fullscreen::FSMODE_FULLSCREEN;
@@ -187,7 +211,7 @@ class Title final : public IHyprWindowDecoration {
     void onPositioningReply(const SDecorationPositioningReply& r) override { assigned=r.assignedGeometry; }
     eDecorationType getDecorationType() override { return DECORATION_CUSTOM; }
     eDecorationLayer getDecorationLayer() override { return DECORATION_LAYER_OVER; }
-    uint64_t getDecorationFlags() override { return DECORATION_ALLOWS_MOUSE_INPUT|DECORATION_PART_OF_MAIN_WINDOW; }
+    uint64_t getDecorationFlags() override { return DECORATION_ALLOWS_MOUSE_INPUT|DECORATION_PART_OF_MAIN_WINDOW|(showsGlass() ? TITLE_SHOWS_GLASS : 0); }
     std::string getDisplayName() override { return "Quickintosh Terminal"; }
     void updateWindow(PHLWINDOW) override { damageEntire(); }
     void damageEntire() override { if (owningWindow() && !assigned.empty()) g_pHyprRenderer->damageBox(global()); }
@@ -248,7 +272,8 @@ class Title final : public IHyprWindowDecoration {
         auto rect=global();
         rect.translate(presentation.workspaceOffset+presentation.floatingOffset-mon->m_position).scale(mon->m_scale).round();
         if (rect.w<1 || rect.h<1 || rect.w>32768 || rect.h>512) return;
-        paint(w,int(rect.w),int(rect.h),mon->m_scale);
+        const auto under=terminal ? Backdrop::NONE : backdrop(w,presentation);
+        paint(w,int(rect.w),int(rect.h),mon->m_scale,terminal ? config.opacity/100. : under==Backdrop::NONE ? 1. : config.light ? APP_TINT_LIGHT : APP_TINT_DARK);
         if (!texture) return;
         CTexPassElement::SRenderData fg;
         fg.tex=texture;
@@ -260,7 +285,7 @@ class Title final : public IHyprWindowDecoration {
         // would cover it. Composite over the live glass like the client body.
         // Without Liquid Glass, use Hyprland's blur. As for client surfaces,
         // avoid sampling a redirected animation framebuffer as the backdrop.
-        fg.blur=terminal && config.blur && (!config.glass || w->shouldBlur(presentation)) && !w->effects().hasActiveTransformers();
+        fg.blur=(terminal ? config.blur && (!config.glass || w->shouldBlur(presentation)) : under==Backdrop::BLUR) && !w->effects().hasActiveTransformers();
         fg.blurA=alpha;
         fg.blurOwner=w;
         g_pHyprRenderer->addPassElement(ctx,makeUnique<CTexPassElement>(fg));
@@ -357,12 +382,22 @@ std::string decode(const std::string& word) {
     }
     return out;
 }
-// "quickintosh:titlebars set CLASS…" replaces the whole list; without "set" it only reports.
+// "quickintosh:titlebars set CLASS…" replaces the whole list, "quickintosh:titlebars material
+// GLASS BLUR" says what may show through the bars; without these values they only report.
 std::string configureApps(const std::string& request) {
     std::istringstream input(request);
     std::string word;
     input>>word;
     if (input>>word) {
+        if (word=="material") {
+            Material next=material;
+            if (!(input>>std::ws).eof() && !(input>>next.glass>>next.blur)) return "invalid";
+            if (next!=material) {
+                material=next;
+                for (auto& [_,weak]:bars) if (auto b=weak.lock(); b && !b->forTerminal()) b->refresh();
+            }
+            return std::format("ok {} {}",int(material.glass),int(material.blur));
+        }
         if (word!="set") return "invalid";
         std::unordered_set<std::string> next;
         while (input>>word) next.insert(decode(word));
@@ -476,7 +511,7 @@ APICALL EXPORT PLUGIN_DESCRIPTION_INFO PLUGIN_INIT(HANDLE handle) {
             for(auto& [_,weak]:bars) if(auto b=weak.lock()) b->cancelOutside(g_pInputManager->getMouseCoordsInternal());
     });
     for(auto& w:Desktop::windowState()->windows()) { attach(w); tellClient(w); }
-    return {"quickintosh-terminal","Window title bars and maximize state","Quickintosh","1.2"};
+    return {"quickintosh-terminal","Window title bars and maximize state","Quickintosh","1.3"};
 }
 APICALL EXPORT void PLUGIN_EXIT(){
     dragged.reset();classChanged.reset();placed.reset();opened.reset();closed.reset();fullscreen.reset();titleChanged.reset();motion.reset();button.reset();

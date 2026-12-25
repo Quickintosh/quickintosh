@@ -62,6 +62,7 @@ ShellRoot {
             return JSON.stringify({x:p.x, y:p.y, checked:row.modelData.checked === true, caption:row.caption})
         }
         function below(on:bool):void { SettingsPreferences.windows.belowMenuBar = on }
+        function solid(on:bool):void { SettingsPreferences.accessibility.reduceTransparency = on }
         function light(on:bool):void { Theme.setMode(on ? 'light' : 'dark') }
         function stored():string { return JSON.stringify([SettingsPreferences.windows.titleBars, ShellConfig.options.terminalChrome.enabled]) }
     }
@@ -262,8 +263,13 @@ def main():
             assert red[0] > 150 > red[1] and min(yellow[:2]) > 110 > yellow[2] and green[1] > 130 > green[0], (red, yellow, green)
             qa('light', 'true')
             time.sleep(1.2)
-            assert min(capture('light').getpixel((700, 304))) > 215
+            light = capture('light').getpixel((700, 304))
+            assert min(light) > max(new) + 40, (new, light)
             qa('light', 'false')
+            # What shows through follows the accessibility setting (check_title_bar_glass_ui.py looks at it).
+            for on, expected in (('true', 'ok 0 0'), ('false', 'ok 1 1')):
+                qa('solid', on)
+                eventually(lambda: ctl('quickintosh:titlebars', 'material') == expected, 'material')
 
             # Dragged by its title bar, also up to the menu bar: the whole bar stays in reach.
             pointer.drag((600, 312), (700, 3))

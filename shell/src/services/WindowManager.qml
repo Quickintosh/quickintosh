@@ -17,11 +17,14 @@ Singleton {
     readonly property bool canvas: mode === 'canvas'
     // On the endless canvas a window may be anywhere, also above the screen.
     readonly property bool belowMenuBar: SettingsPreferences.windows.belowMenuBar && !canvas
+    // What may show through the title bars of other applications.
+    readonly property string barMaterial: [RenderingState.glassEnabled, RenderingState.blurEnabled].map(on => Number(on && !opaqueChrome)).join(' ')
     // Everything the compositor's title bar plugin has to know, in one request.
     // Until the saved settings are read their defaults are not sent: after a restart of
     // the shell they would take the title bars off the open windows for a moment.
     readonly property string decorations: ['quickintosh:terminal ' + chromeArgs].concat(!SettingsPreferences.ready ? [] :
-        [TitleBars.command(SettingsPreferences.windows.titleBars), 'quickintosh:below-menubar ' + Number(belowMenuBar)]).join(' ; ')
+        ['quickintosh:titlebars material ' + barMaterial, TitleBars.command(SettingsPreferences.windows.titleBars),
+         'quickintosh:below-menubar ' + Number(belowMenuBar)]).join(' ; ')
     onDecorationsChanged: chromeDelay.restart()
 
     // Kitty has a title bar of its own with a switch in Settings; the Dock shows the same one.

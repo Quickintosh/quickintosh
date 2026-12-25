@@ -86,12 +86,19 @@ It is meant for applications that draw no controls of their own; one that does
 then shows both. The entry is missing for Finder, Settings, Calculator, Ardia and
 Launchpad, which have their controls. For Kitty it is the switch described above.
 
-The same plugin draws it: 30 logical pixels, a solid plate in the system's
-appearance, the title in the centre, the window's own corner radius. Dragging
-moves the window, a double-click maximizes it, and it hides in fullscreen. The
-frame of a floating window keeps its size: the bar takes its height from the
-content and returns it when it is switched off. A new window that would open with
-its bar under the menu bar is moved below it.
+The same plugin draws it: 30 logical pixels, the title in the centre, the window's
+own corner radius. The bar is a tint in the system's appearance over the window's
+Liquid Glass, strong enough to keep the title readable on any wallpaper. HyprGlass
+normally leaves out a window that is fully opaque; with a title bar it draws the
+glass for the bar alone, with the optics of the whole window. A window without
+Liquid Glass gets the compositor's blur, and one that has neither a solid bar. All
+bars are solid with reduced transparency or increased contrast, and when Liquid
+Glass and Blur are both off in **Appearance → Rendering and widgets → Effects**.
+
+Dragging the bar moves the window, a double-click maximizes it, and it hides in
+fullscreen. The frame of a floating window keeps its size: the bar takes its height
+from the content and returns it when it is switched off. A new window that would
+open with its bar under the menu bar is moved below it.
 
 The choice is stored for each application in `windows.titleBars` of
 `~/.config/quickintosh/core/settings-preferences.json`, with the window classes it
@@ -99,6 +106,9 @@ covers. A class seen for the first time is added when such a window opens, so th
 choice can be made before the application runs. Programs that share one class, such
 as Electron applications started without a class of their own, share the choice.
 X11 menus, tooltips and splash screens stay without a bar.
+
+`tests/check_title_bar_glass_ui.py` compares the bars of an opaque and a translucent
+client over black, white and coloured ground, and their contrast.
 
 ## Windows stay below the menu bar
 
