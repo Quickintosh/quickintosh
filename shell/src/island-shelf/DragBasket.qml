@@ -36,7 +36,10 @@ PanelWindow {
  Region{id:basketInput;item:basketBody;radius:28}
  Region{id:noInput}
  WlrLayershell.namespace:'quickintosh-drag-basket'
- WlrLayershell.layer:WlrLayer.Overlay
+ // Even an invisible overlay keeps the compositor from drawing a fullscreen application alone, so a hidden
+ // basket rests below. It opens above: the compositor ignores another layer before the first frame.
+ readonly property bool resting:root.surfaceRetained && !root.presented && !root.prewarming
+ WlrLayershell.layer:root.resting ? WlrLayer.Bottom:WlrLayer.Overlay
  WlrLayershell.keyboardFocus:WlrKeyboardFocus.None
  mask:root.presented ? basketInput:noInput
  exclusionMode:ExclusionMode.Ignore

@@ -1,0 +1,86 @@
+--- a/src/GlassLayerSurface.cpp
++++ b/src/GlassLayerSurface.cpp
+@@ -493,8 +493,12 @@
+     // limited/no alpha, which would quantize mask values and break the discard.
+     DRMFormat tempFormat = (monitor->useFP16()) ? source->m_drmFormat : DRM_FORMAT_ARGB8888;
+ 
+-    if (!m_surfaceTempFramebuffer)
+-        m_surfaceTempFramebuffer = g_pHyprRenderer->createFB("hyprglass-layer-temp");
++    // Layers are drawn one at a time, each between its own redirect and composite, and the
++    // layer's box is cleared below: one target serves them all.
++    auto& shared = g_pGlobalState->layerScratch.pick(monitorWidth, monitorHeight, tempFormat);
++    if (!shared)
++        shared = g_pHyprRenderer->createFB("hyprglass-layer-temp");
++    m_surfaceTempFramebuffer = shared;
+ 
+     if (m_surfaceTempFramebuffer->m_size.x != monitorWidth || m_surfaceTempFramebuffer->m_size.y != monitorHeight ||
+         m_surfaceTempFramebuffer->m_drmFormat != tempFormat)
+--- a/src/Globals.hpp
++++ b/src/Globals.hpp
+@@ -40,6 +40,11 @@
+ 
+     // Blur temp framebuffers (shared across all glass since surfaces render sequentially)
+     CBlurScratch<SP<Render::IFramebuffer>, DRMFormat> blurScratch;
++    // What a glass layer's own content is drawn into, sized like the monitor's framebuffer
++    CBlurScratch<SP<Render::IFramebuffer>, DRMFormat> layerScratch;
++
++    // The shaders of the configured layers are compiled with the first frame after a config load.
++    bool shadersNeedWarmup = false;
+ 
+     // Per-monitor temp FBO for subsurface item glass, shared serially by every
+     // glassed item on that monitor in a frame — a per-item copy would be one
+--- a/src/main.cpp
++++ b/src/main.cpp
+@@ -284,6 +284,36 @@
+     dedupe.sink.clear();
+ }
+ 
++// A driver compiles a program when it is first used, which would be the middle of the opening
++// animation of the first popover with a contour. Compile it while nothing is moving instead.
++static void warmShaders() {
++    if (!g_pGlobalState->shadersNeedWarmup)
++        return;
++    g_pGlobalState->shadersNeedWarmup = false;
++
++    const auto& config = g_pGlobalState->config;
++    if (!config.enabled || !**config.enabled)
++        return;
++    auto& shaders = g_pGlobalState->shaderManager;
++    shaders.initializeIfNeeded();
++    if (!shaders.isInitialized() || !config.layersEnabled || !**config.layersEnabled || g_pGlobalState->contourUnavailable || !Contour::gpuSupportsField())
++        return;
++
++    const bool isDark = readStringConfig(config.defaultTheme) != "light";
++    for (const auto& [ns, mode] : g_pGlobalState->layerNamespaceMaskModes) {
++        if (mode != ELayerMaskMode::CONTOUR || !shaders.contourPrograms())
++            continue;
++        const auto            preset = g_pGlobalState->layerNamespacePresets.find(ns);
++        const auto            common = readStringConfig(config.layersPreset);
++        const std::string     name{preset != g_pGlobalState->layerNamespacePresets.end() ? preset->second :
++                                   !common.empty()                                       ? common :
++                                                                                           readStringConfig(config.defaultPreset)};
++        const SResolveContext ctx{name, isDark, config, g_pGlobalState->customPresets};
++        const bool            edge   = resolvePresetFloat(ctx, &SPresetValues::edgeHeight, &SOverridableConfig::edgeHeight) > 0.0f;
++        shaders.glassProgram(GLASS_FEATURE_CONTOUR | (edge ? GLASS_FEATURE_LENS_EDGE : GLASS_FEATURE_NONE));
++    }
++}
++
+ static void onRenderStage(const Event::SRenderStageEvent event) {
+     if (!g_pGlobalState)
+         return;
+@@ -306,6 +336,7 @@
+             break;
+         case RENDER_PRE_WINDOWS:
+             g_pGlobalState->dedupe.resetEpoch();
++            warmShaders();
+             if (event.context)
+                 queueXraySnapshot(event.context->get());
+             break;
+@@ -942,6 +973,7 @@
+         releaseContourFields(false);
+         // config values are only final here: Hyprland reloads the config after PLUGIN_INIT returns
+         refreshSurfaceObserver();
++        g_pGlobalState->shadersNeedWarmup = true;
+         notifySubsurfaceHookFailure();
+         // every reload restores the user's value
+         scheduleShadowsForWindowGlass();

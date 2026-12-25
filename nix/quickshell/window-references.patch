@@ -1,0 +1,134 @@
+diff --git a/src/window/proxywindow.cpp b/src/window/proxywindow.cpp
+--- a/src/window/proxywindow.cpp
++++ b/src/window/proxywindow.cpp
+@@ -1,15 +1,19 @@
+ #include "proxywindow.hpp"
+ #include <functional>
+ 
++#include <private/qquickitem_p.h>
+ #include <private/qquickwindow_p.h>
+ #include <qcontainerfwd.h>
+ #include <qcoreevent.h>
+ #include <qevent.h>
+ #include <qguiapplication.h>
++#include <qlist.h>
+ #include <qlogging.h>
++#include <qloggingcategory.h>
+ #include <qnamespace.h>
+ #include <qobject.h>
+ #include <qpoint.h>
++#include <qpointer.h>
+ #include <qqmlcontext.h>
+ #include <qqmlengine.h>
+ #include <qqmlinfo.h>
+@@ -56,7 +60,10 @@
+ 	// clang-format on
+ }
+ 
+-ProxyWindowBase::~ProxyWindowBase() { this->deleteWindow(true); }
++ProxyWindowBase::~ProxyWindowBase() {
++	if (this->window) QsQuickWindowBase::settleReferences(this->mContentItem, this->window);
++	this->deleteWindow(true);
++}
+ 
+ ProxyWindowBase* ProxyWindowBase::forObject(QObject* obj) {
+ 	if (auto* proxy = qobject_cast<ProxyWindowBase*>(obj)) return proxy;
+@@ -185,6 +192,7 @@
+ 
+ 	if (!keepItemOwnership) {
+ 		this->mContentItem->setParentItem(nullptr);
++		QsQuickWindowBase::releaseItems(this->mContentItem, this->window);
+ 	}
+ 
+ 	auto* window = this->window;
+@@ -617,6 +625,7 @@
+ }
+ 
+ namespace {
++Q_LOGGING_CATEGORY(logWindow, "quickshell.window", QtWarningMsg);
+ QList<std::function<void(QQuickWindow*)>> SCENEGRAPH_INIT_CALLBACKS; // NOLINT
+ }
+ 
+@@ -641,6 +650,41 @@
+ 	SCENEGRAPH_INIT_CALLBACKS.emplaceBack(cb);
+ }
+ 
++void QsQuickWindowBase::releaseItems(QQuickItem* root, QQuickWindow* window) {
++	auto pending = QList<QPointer<QQuickItem>> {root};
++
++	// Items without a parent, held only by an effect.
++	for (auto* item: QQuickWindowPrivate::get(window)->parentlessItems) {
++		if (item != window->contentItem()) pending.append(item);
++	}
++
++	while (!pending.isEmpty()) {
++		auto item = pending.takeLast();
++		if (!item) continue;
++
++		if (item->window() == window) {
++			qCDebug(logWindow) << "Releasing" << item << "which still referenced" << window;
++			auto* d = QQuickItemPrivate::get(item);
++			d->windowRefCount = 1;
++			d->derefWindow();
++			if (!item) continue; // the change of window is visible to qml
++		}
++
++		for (auto* child: item->childItems()) pending.append(child);
++	}
++}
++
++void QsQuickWindowBase::settleReferences(QQuickItem* root, QQuickWindow* window) {
++	auto pending = QList<QQuickItem*> {root};
++
++	while (!pending.isEmpty()) {
++		auto* item = pending.takeLast();
++		auto* d = QQuickItemPrivate::get(item);
++		if (d->window == window) d->windowRefCount = 1;
++		pending.append(d->childItems);
++	}
++}
++
+ bool ProxiedWindow::event(QEvent* event) {
+ 	if (event->type() == QEvent::DevicePixelRatioChange) {
+ 		emit this->devicePixelRatioChanged();
+diff --git a/src/window/proxywindow.hpp b/src/window/proxywindow.hpp
+--- a/src/window/proxywindow.hpp
++++ b/src/window/proxywindow.hpp
+@@ -260,6 +260,15 @@
+ 
+ 	static void callOnScenegraphInit(std::function<void(QQuickWindow*)> cb);
+ 
++	// Qt can lose count of the effects that show an item, most easily for a ShaderEffectSource
++	// written inline as a property value. The item then keeps a pointer to a window it left,
++	// and uses it once that window is gone.
++
++	// Call after `root` left `window`. Items that still belong to `window` are taken out of it.
++	static void releaseItems(QQuickItem* root, QQuickWindow* window);
++	// Call before `root` is destroyed inside `window`, so that leaving it once is enough.
++	static void settleReferences(QQuickItem* root, QQuickWindow* window);
++
+ private slots:
+ 	void onSceneGraphInitialized();
+ };
+diff --git a/src/wayland/session_lock.cpp b/src/wayland/session_lock.cpp
+--- a/src/wayland/session_lock.cpp
++++ b/src/wayland/session_lock.cpp
+@@ -233,6 +233,7 @@
+ 
+ WlSessionLockSurface::~WlSessionLockSurface() {
+ 	if (this->window != nullptr) {
++		QsQuickWindowBase::settleReferences(this->mContentItem, this->window);
+ 		this->window->destroy();
+ 		this->window->deleteLater();
+ 	}
+@@ -286,8 +287,10 @@
+ }
+ 
+ QQuickWindow* WlSessionLockSurface::disownWindow() {
++	if (this->window == nullptr) return nullptr;
+ 	QObject::disconnect(this->window, nullptr, this, nullptr);
+ 	this->mContentItem->setParentItem(nullptr);
++	QsQuickWindowBase::releaseItems(this->mContentItem, this->window);
+ 
+ 	auto* window = this->window;
+ 	this->window = nullptr;

@@ -56,7 +56,7 @@ WidgetBase {
   return root.isSnapshot ? null:root.hostBackdrop
  }
  readonly property bool glassReady:!Theme.plainSurfaces && effect==='glass' && !!backdrop?.captureSettled
- SystemClock{id:clock;precision:widgetData?.clockSeconds ? SystemClock.Seconds:SystemClock.Minutes}
+ SystemClock{id:clock;enabled:root.visible;precision:widgetData?.clockSeconds ? SystemClock.Seconds:SystemClock.Minutes}
  FontMetrics{id:measure;font:Qt.font({family:root.family,pixelSize:100,weight:LockClockStyle.weightFor(root.weight,root.family),italic:root.widgetData?.clockItalic ?? root.style.italic,letterSpacing:0,features:{tnum:1}})}
  Column {
   id:stack;anchors.centerIn:parent;width:parent.width-24;spacing:root.widgetData?.clockDateGap ?? 6

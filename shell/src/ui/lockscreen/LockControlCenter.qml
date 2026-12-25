@@ -47,7 +47,7 @@ Item {
     PwObjectTracker { objects: [Pipewire.defaultAudioSink] }
 
     Timer{id:_brtT;interval:120;onTriggered:BrightnessController.set(root.brtValue)}
-    onOpenChanged:if(root.open)BrightnessController.refresh()
+    Loader { active: root.open; sourceComponent: Viewing { of: BrightnessController } }
 
     component BoxButton: BoxGlass {
         id: boxbutton

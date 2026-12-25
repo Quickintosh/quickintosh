@@ -15,6 +15,7 @@ Item {
     readonly property real rainLevel:Strength.rain(conditionCode,kind)
     readonly property real rainAmount:Math.max(0,Math.min(1,rainLevel*intensity))
     property bool active: true
+    property bool still: false
     property real intensity: 1
     property real speed: 1
     property real rainRefraction: 1
@@ -92,7 +93,7 @@ Item {
         id: clock
         interval: 50
         repeat: true
-        running: effectLoader.active && effectLoader.item?.status !== ShaderEffect.Error && root.speed > 0
+        running: !RenderingState.covered && !root.still && effectLoader.active && effectLoader.item?.status !== ShaderEffect.Error && root.speed > 0
         onTriggered: root.shaderTime+=.5*Math.max(0,Math.min(3,root.speed))*(root.shaderKind==='rain' ? .45+.55*root.rainAmount:1)
     }
     Rectangle {

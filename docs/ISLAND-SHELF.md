@@ -66,6 +66,8 @@ Animated wallpaper palettes use the first decoded video/GIF frame, cached by fil
 path, modification time and size. Wallpaper Options includes playback enable,
 pause on battery and pause in fullscreen, plus Restore playback defaults. Defaults
 retain playback enabled, pause on battery disabled and pause in fullscreen enabled.
+Pause in fullscreen also rests what moves by itself in the desktop widgets: weather,
+the fading marks of the clock and a travelling song title. The clock keeps time.
 No frame-rate limit or resolution reduction is added by default.
 
 Automatic menubar contrast uses the same cached first frame as the animated wallpaper palette. Dock occlusion accepts both numeric and address/name workspace identities, including visible special workspaces.

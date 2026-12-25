@@ -49,5 +49,10 @@ Singleton {
  Connections{target:root.prefs;function onAutoDndSharingChanged(){root.tick()}function onProfilesChanged(){root.tick()}}
  onSharingChanged:tick()
  onActiveAppChanged:tick()
- Timer{interval:1000;running:SettingsPreferences.ready;repeat:true;triggeredOnStart:true;onTriggered:root.tick()}
+ Component.onCompleted:tick()
+ Connections{target:SettingsPreferences;function onReadyChanged(){root.tick()}function onLockedChanged(){root.tick()}}
+ // Only a schedule changes without an event. The clock gives the minute, the timer a wake from sleep.
+ readonly property bool scheduling:SettingsPreferences.ready && profiles.some(p=>p.schedule)
+ SystemClock{enabled:root.scheduling;precision:SystemClock.Minutes;onDateChanged:root.tick()}
+ Timer{interval:10000;running:root.scheduling;repeat:true;onTriggered:root.tick()}
 }

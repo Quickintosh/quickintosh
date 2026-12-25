@@ -3,17 +3,11 @@ import QtQuick
 import Quickshell
 import Quickshell.Io
 import "capture-classifier.js" as Capture
+import "voice-streams.js" as VoiceStreams
 Singleton {
  id:root
- property bool locationInUse:false
+ readonly property bool locationInUse:NativeAppMenus.locationInUse
  readonly property bool locationShown:locationInUse && PrivacyPreferences.enabled && PrivacyPreferences.controlCenter
- Process {
-  id:locationCheck
-  command:["busctl","--system","--auto-start=no","--timeout=1s","get-property","org.freedesktop.GeoClue2","/org/freedesktop/GeoClue2/Manager","org.freedesktop.GeoClue2.Manager","InUse"]
-  stdout:StdioCollector{onStreamFinished:root.locationInUse=text.trim()==="b true"}
-  onExited:code=>{if(code!==0)root.locationInUse=false}
- }
- Timer{running:PrivacyPreferences.enabled && PrivacyPreferences.controlCenter;repeat:true;triggeredOnStart:true;interval:2500;onTriggered:if(!locationCheck.running)locationCheck.running=true}
  property var cameraApps:[]
  property var micApps:[]
  property var screenApps:[]
@@ -37,9 +31,13 @@ Singleton {
  readonly property color indicatorColor:entries.length ? entries[0].color:'#ff9f0a'
  readonly property string summary:entries.map(entry=>entry.label+' · '+entry.apps.join(', ')).join('   •   ')
  property string captureSignature:""
+ // Calls that show in the streams: {external: by Discord client, generic: of other programs or null}.
+ property var calls:({external:{},generic:null})
  function _parse(text){
   let data=[];try{data=Array.isArray(text) ? text:JSON.parse(text)}catch(error){}
   AudioActivity.observe(data)
+  const found=VoiceStreams.detect(data)
+  if(JSON.stringify(found)!==JSON.stringify(calls))calls=found
   const result=Capture.classify(data)
   const signature=JSON.stringify(result)
   if(signature===root.captureSignature)return
@@ -54,7 +52,7 @@ Singleton {
    else if(event.type==='heartbeat')AudioActivity.fresh()
    else if(event.type==='unavailable'){root._parse('[]');AudioActivity.checked=false}
   }catch(error){console.warn('PipeWire metadata:',error)}}}
-  onExited:{root._parse('[]');AudioActivity.checked=false;retry.restart()}
+  onExited:{root._parse('[]');AudioActivity.checked=false;retry.ended()}
  }
- Timer{id:retry;interval:2000;onTriggered:monitor.running=true}
+ Retry{id:retry;onTriggered:monitor.running=true}
 }

@@ -1,4 +1,5 @@
 #include "FramePacer.h"
+#include "FrameDeadline.h"
 #include <QGuiApplication>
 #include <QQuickWindow>
 #include <QScreen>
@@ -15,6 +16,8 @@
 #include <QChronoTimer>
 #include <QSocketNotifier>
 #include <QUuid>
+#include <QAnimationDriver>
+#include <private/qsgrenderloop_p.h>
 #include <sys/socket.h>
 #include <sys/un.h>
 #include <sys/stat.h>
@@ -34,11 +37,33 @@ struct WindowFrames {
  std::mutex mutex;
  std::array<double,240> intervals{};
  size_t size=0,index=0;
- Clock::time_point lastFrame{},deadline{};
+ Clock::time_point lastFrame{};
+ FrameDeadline deadline;
  int lastLimit=0;
 };
+// Whenever an animation starts, the threaded render loop of Qt asks every window for a frame, and Qt shows each
+// frame, changed or not. A clock that starts one each second made the wallpaper, the Dock and the menu bar draw
+// again each second, and the compositor all of the screen with them. Only a window that is shown alone needs
+// that frame, since it drives the animations. For several a timer does, which animationStopped() also starts:
+// it only looks whether the timer has to run. A window that an animation changes asks for its frames itself.
+static void startAnimationsWithoutFrames(){
+ static bool done=false;
+ if(done)return;
+ done=true;
+ auto *loop=QSGRenderLoop::instance();
+ auto *driver=loop ? loop->animationDriver() : nullptr;
+ // The simple driver has no timer: there each frame asks for the next.
+ if(!driver || !loop->inherits("QSGThreadedRenderLoop") || qEnvironmentVariableIsSet("QSG_USE_SIMPLE_ANIMATION_DRIVER"))return;
+ if(!QObject::disconnect(driver,SIGNAL(started()),loop,SLOT(animationStarted())))return;
+ QObject::connect(driver,&QAnimationDriver::started,loop,[loop]{
+  const auto windows=QGuiApplication::topLevelWindows();
+  const auto shown=std::count_if(windows.begin(),windows.end(),[](auto *window){return qobject_cast<QQuickWindow *>(window) && window->isVisible() && window->isExposed();});
+  QMetaObject::invokeMethod(loop,shown>1 ? "animationStopped" : "animationStarted",Qt::DirectConnection);
+ });
+}
 FramePacer::FramePacer(QObject *parent):QObject(parent),policy(std::make_shared<FramePolicy>()) {
  qGuiApp->installEventFilter(this);
+ startAnimationsWithoutFrames();
 #ifdef __GLIBC__
  // Release free pages left by QML construction and initial texture uploads
  // once, off the GUI thread. Live objects and renderer caches stay intact.
@@ -83,9 +108,8 @@ void FramePacer::attach(QQuickWindow *window){
   const int fps=shared->fps.load(std::memory_order_relaxed);
   if(fps<=0){state->lastLimit=0;return;}
   const auto now=Clock::now();const auto period=std::chrono::nanoseconds(1000000000LL/fps);
-  if(state->lastLimit!=fps || state->deadline<now-4*period){state->deadline=now;state->lastLimit=fps;}
-  if(state->deadline>now)std::this_thread::sleep_until(state->deadline);
-  state->deadline=Clock::now()+period;
+  const auto wait=state->deadline.begin(now,period,state->lastLimit!=fps);state->lastLimit=fps;
+  if(wait>now)std::this_thread::sleep_until(wait);
  },Qt::DirectConnection);
  connect(window,&QQuickWindow::frameSwapped,this,[shared,state]{
   if(!shared->measuring.load(std::memory_order_relaxed) || shared->stopping)return;

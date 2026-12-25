@@ -30,6 +30,7 @@ ColumnLayout {
    RenderingState.applyPreset('native')
    RenderingState.set('renderer','auto')
    RenderingState.set('measureFrames',false)
+   RenderingState.set('tier','auto')
   }
  }
  SettingsCard{title:I18n.tr('Rendering & Performance')
@@ -37,7 +38,8 @@ ColumnLayout {
   FpsSetting{label:I18n.tr('Interface FPS');limit:RenderingState.maximumFps;onCommitted:value=>RenderingState.set('maximumFps',value)}
   FpsSetting{label:I18n.tr('Liquid Glass FPS');limit:RenderingState.glassFps;onCommitted:value=>RenderingState.set('glassFps',value)}
   FpsSetting{label:I18n.tr('Window motion FPS');limit:RenderingState.geometryFps;onCommitted:value=>RenderingState.set('geometryFps',value)}
-  SettingsRow{label:I18n.tr('Keep panels prepared');kind:'switch';checked:RenderingState.prewarm;onToggled:value=>RenderingState.set('prewarm',value)}
+  SettingsRow{label:I18n.tr('Memory and preparation');kind:'choice';choices:['Automatic','Low memory','Balanced','High'];selection:['auto','low','balanced','high'].indexOf(HardwareTier.chosen);onPicked:index=>RenderingState.set('tier',['auto','low','balanced','high'][index])}
+  SettingsRow{label:I18n.tr('Keep panels prepared');kind:'switch';available:HardwareTier.prepares;checked:RenderingState.prewarm;onToggled:value=>RenderingState.set('prewarm',value)}
   SettingsRow{label:I18n.tr('Renderer');kind:'choice';choices:['Automatic','Threaded','Basic'];selection:['auto','threaded','basic'].indexOf(RenderingState.options.renderer);onPicked:index=>RenderingState.set('renderer',['auto','threaded','basic'][index])}
   SettingsRow{visible:RenderingState.options.renderer!==(Quickshell.env('QUICKINTOSH_RENDERER') || 'auto');label:I18n.tr('Apply renderer');kind:'button';buttonText:I18n.tr('Restart shell');onActivated:Quickshell.execDetached(['rice-shell','restart'])}
  }

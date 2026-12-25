@@ -72,7 +72,7 @@
       ardia = import ./nix/ardia { pkgs = demo.pkgs; };
       arch-noctalia = demo.pkgs.noctalia-shell.unwrapped;
       arch-qs-legacy = inputs.noctalia-legacy-src.inputs.noctalia-qs.packages.${system}.default;
-      arch-qs = (import ./nix/quickshell { inherit (inputs) caelestia-shell; inherit system; }).unwrapped;
+      arch-qs = (import ./nix/quickshell { inherit (inputs) caelestia-shell; inherit (demo) pkgs; }).unwrapped;
       arch-mesa = import ./nix/gpu { pkgs = nixpkgs.legacyPackages.${system}; mesa = inputs.nixgl.packages.${system}.nixGLIntel; };
       arch = import ./nix/arch.nix { desktop = demo; inherit inputs; inherit (self.packages.${system}) hyprland-config workspace-scripts; };
       installer-setup = import ./installer/setup.nix { desktop = demo; inherit inputs; };

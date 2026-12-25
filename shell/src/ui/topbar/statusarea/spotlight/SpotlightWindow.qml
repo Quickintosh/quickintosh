@@ -206,12 +206,14 @@ Scope {
                 // Quickshell destroys a layer window when it hides, and building the next one with its
                 // textures delays Launchpad. Closed, the window therefore rests as one transparent
                 // pixel behind the wallpaper, without input or keyboard, and keeps what it has drawn.
+                // Not where memory is short: it goes away then, like every other prepared panel.
                 readonly property bool presented: root.opened || hideAnim.running || prewarming
                 property bool prewarming: false
-                property bool resting: false
-                Timer { id: rest; interval: 1000; running: true; onTriggered: win.resting = true }
+                property bool settled: false
+                readonly property bool resting: settled && RenderingState.prewarm
+                Timer { id: rest; interval: 1000; running: true; onTriggered: win.settled = true }
                 // Its monitor went away. Rest again on the next one after it has been opened there.
-                onClosed: { rest.stop(); win.resting = false }
+                onClosed: { rest.stop(); win.settled = false }
                 onPresentedChanged: if (presented) rest.restart()
                 visible: presented || resting
                 implicitWidth: 1

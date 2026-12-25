@@ -22,6 +22,7 @@ import Quickshell.Io
 import qs.services
 import qs.quicklook
 ShellRoot{
+ Component.onCompleted:QuickLookState.active=true // QuickLookIntegration starts the worker in the shell.
  QuickLookWindow{id:preview;property double requestedAt:0;property double firstFrame:0;FrameAnimation{running:preview.visible && preview.presented;onTriggered:if(preview.firstFrame===0)preview.firstFrame=Date.now()}}
  IpcHandler{target:'qa';function openPreview():void{preview.requestedAt=Date.now();preview.firstFrame=0;QuickLookState.enabled=true;QuickLookState.show([Quickshell.env('HOME')+'/preview.png'],0,'desktop')}function closePreview():void{QuickLookState.close()}function state():string{return JSON.stringify({latency:preview.firstFrame ? preview.firstFrame-preview.requestedAt:-1,opened:QuickLookState.opened,enabled:QuickLookState.enabled,visible:preview.visible,presented:preview.presented,kind:preview.kind})}}
 }''')
@@ -36,7 +37,10 @@ ShellRoot{
      try:ipc('state');break
      except (subprocess.CalledProcessError,subprocess.TimeoutExpired):self.assertLess(time.monotonic(),end);time.sleep(.1)
     for _ in range(8):
-     ipc('openPreview');time.sleep(.04);s=json.loads(ipc('state'));self.assertTrue(s['visible'],str(s)+'\n'+(root/'log').read_text());self.assertEqual(s['kind'],'image',str(s))
+     ipc('openPreview');time.sleep(.04);s=json.loads(ipc('state'));self.assertTrue(s['visible'],str(s)+'\n'+(root/'log').read_text())
+     # The window does not wait for the worker, which names the kind of the file; at first it has to start.
+     end=time.monotonic()+10
+     while json.loads(ipc('state'))['kind']!='image':self.assertLess(time.monotonic(),end,(root/'log').read_text());time.sleep(.02)
      ipc('closePreview');time.sleep(.02);ipc('openPreview');time.sleep(.14);self.assertTrue(json.loads(ipc('state'))['presented'])
      s=json.loads(ipc('state'));self.assertGreaterEqual(s['latency'],0);print('FIRST_FRAME_MS',s['latency']);self.assertLess(s['latency'],200) # Software-compositor regression bound; product target remains 100ms.
      ipc('closePreview');time.sleep(.2);self.assertFalse(json.loads(ipc('state'))['visible'])

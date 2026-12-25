@@ -28,26 +28,12 @@ Text {
 
     Process {
         id: hostnameProc
-        command: ["hostname", "-s"]
+        command: ["uname", "-n"] // Arch does not install hostname by default.
         running: true
         stdout: SplitParser {
-            onRead: data => hostname = data.trim()
+            onRead: data => hostname = data.trim().split(".")[0]
         }
     }
-
-    Connections {
-        target: Hyprland
-        function onActiveToplevelChanged() {
-            Hyprland.refreshToplevels()
-        }
-        function onRawEvent(event) {
-            if (event.name === "openwindow" || event.name === "activewindow" || event.name === "activewindowv2") {
-                Hyprland.refreshToplevels()
-            }
-        }
-    }
-
-    Component.onCompleted: Hyprland.refreshToplevels()
 
     function findCommonWord(classStr, titleStr) {
         if (!classStr || !titleStr) return null

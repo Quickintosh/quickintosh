@@ -34,6 +34,7 @@ let
       ../shell/src/tahoedock/controller_files.py
       ../shell/src/tahoedock/plumber.py
       ../shell/src/tools/display-manager.py
+      ../shell/src/tools/first_use.py
       ../shell/src/ui/settings/pages/MonitorsPage.qml
     ];
   };

@@ -55,5 +55,6 @@ Singleton {
   function onActiveToplevelChanged(){root.refresh()}
  }
  Connections{target:SettingsPreferences;function onLockedChanged(){root.refresh()}}
- Timer{interval:1000;running:root.observing;repeat:true;triggeredOnStart:true;onTriggered:root.refresh()}
+ // The events above report every change. This repairs an answer that was lost.
+ Timer{interval:5000;running:root.observing;repeat:true;triggeredOnStart:true;onTriggered:root.refresh()}
 }

@@ -15,7 +15,6 @@ import subprocess
 import sys
 import tempfile
 import time
-import urllib.request
 
 HOME = Path.home()
 ROOT = HOME / '.local/share/quickintosh'
@@ -124,6 +123,7 @@ def status():
 
 def remote_revision():
     # Only the upstream branch can select a revision.
+    import urllib.request  # The settings service also loads this file, and most of the time for nothing else.
     request = urllib.request.Request('https://api.github.com/repos/Quickintosh/quickintosh/commits/main',
                                      headers={'Accept': 'application/vnd.github.sha', 'User-Agent': 'Quickintosh-Updater'})
     try:
@@ -140,6 +140,7 @@ def remote_revision():
 
 def pinned_outputs(target):
     # CI publishes the exact store paths of each revision; any doubt means evaluation.
+    import urllib.request
     request = urllib.request.Request(RELEASES + revision(target) + '/outputs.json',
                                      headers={'Accept': 'application/json', 'User-Agent': 'Quickintosh-Updater'})
     try:

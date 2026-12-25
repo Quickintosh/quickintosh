@@ -1,0 +1,46 @@
+--- a/src/desktop/view/LayerSurface.cpp
++++ b/src/desktop/view/LayerSurface.cpp
+@@ -333,11 +333,28 @@
+     if (!PMONITOR)
+         return;
+ 
+-    if (m_layer == ZWLR_LAYER_SHELL_V1_LAYER_BACKGROUND || m_layer == ZWLR_LAYER_SHELL_V1_LAYER_BOTTOM)
++    // A commit that only brings new content changes what its damage says, as for a window. Everything else can change
++    // how all of the layer looks.
++    auto other                  = m_layerSurface->m_surface->m_current.updated;
++    other.bits.buffer           = false;
++    other.bits.damage           = false;
++    other.bits.input            = false;
++    other.bits.acquire          = false;
++    other.bits.acked            = false;
++    other.bits.frame            = false;
++    other.bits.fifo             = false;
++    other.bits.presentation     = false;
++    if (m_layerSurface->m_surface->m_current.offset == Vector2D{}) // each attached buffer brings one
++        other.bits.offset = false;
++    const bool CONTENTONLY      = m_layerSurface->m_current.committed == 0 && !other.all && !m_realPosition->isBeingAnimated() && !m_realSize->isBeingAnimated();
++    const bool NEWCONTENT       = m_layerSurface->m_surface->m_current.updated.bits.buffer || m_layerSurface->m_surface->m_current.updated.bits.damage;
++
++    if ((m_layer == ZWLR_LAYER_SHELL_V1_LAYER_BACKGROUND || m_layer == ZWLR_LAYER_SHELL_V1_LAYER_BOTTOM) && (!CONTENTONLY || NEWCONTENT))
+         PMONITOR->m_blurFBDirty = true;
+ 
+-    CBox geomFixed = {m_geometry.x, m_geometry.y, m_geometry.width, m_geometry.height};
+-    g_pHyprRenderer->damageBox(geomFixed);
++    const CBox OLDGEOMETRY = m_geometry;
++    if (!CONTENTONLY)
++        g_pHyprRenderer->damageBox(OLDGEOMETRY);
+ 
+     if (m_layerSurface->m_current.committed != 0) {
+         if (m_layerSurface->m_current.committed & CLayerShellResource::eCommittedState::STATE_LAYER && m_layerSurface->m_current.layer != m_layer) {
+@@ -389,6 +406,11 @@
+         }
+     }
+ 
++    if (CONTENTONLY && m_geometry != OLDGEOMETRY) {
++        g_pHyprRenderer->damageBox(OLDGEOMETRY);
++        g_pHyprRenderer->damageBox(m_geometry);
++    }
++
+     if (m_realPosition->goal() != m_geometry.pos()) {
+         if (m_realPosition->isBeingAnimated())
+             *m_realPosition = m_geometry.pos();

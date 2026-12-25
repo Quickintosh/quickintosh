@@ -663,12 +663,15 @@ Singleton {
     }
     Timer {
         id: retry
-        interval: 1500
+        // A service that cannot start is tried less and less often.
+        property int failures: 0
+        interval: Math.min(60000, 1500 * Math.pow(2, Math.max(0, failures - 3)))
         running: root.enabled && !channel.connected
         repeat: true
         triggeredOnStart: true
         onTriggered: {
             if (!root.enabled || channel.connected) return
+            failures++
             if (!root.settingsClient && !manager.running) manager.running=true
             else channel.connected=true
         }
@@ -677,7 +680,7 @@ Singleton {
         id: channel
         path: Quickshell.env("XDG_RUNTIME_DIR")+"/qi-pads-"+(Quickshell.env("WAYLAND_DISPLAY") || "headless").split("/").pop()
         onConnectedChanged: {
-            if(connected) {root.sync();root.sendAccent()}
+            if(connected) {retry.failures=0;root.sync();root.sendAccent()}
             else { root.backendDevices=[]; root.status=({});root.history=[];root.logging=false;root.requested=false; root.remote="";root.clearInput();root.busy=false }
         }
         parser: SplitParser { onRead:data=>root.read(data) }

@@ -69,7 +69,8 @@ Scope {
         return (h >>> 0).toString(16)
     }
 
-    readonly property string wallpaperCacheFileName: root.wallpaperTargetWidth > 0
+    // Without a picture there is nothing to prepare. ImageMagick would wait for one on its input for ever.
+    readonly property string wallpaperCacheFileName: root.wallpaperTargetWidth > 0 && root.wallpaperRawPath
         ? root.simpleHash(root.wallpaperRawPath + "|" + root.wallpaperTargetWidth + "x" + root.wallpaperTargetHeight) + ".png"
         : ""
     readonly property string wallpaperCachePath: root.wallpaperCacheFileName.length > 0

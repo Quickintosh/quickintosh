@@ -321,6 +321,7 @@ function padActivate() { MprisState.seek(ln.modelData.t) }
         fade: 20 * w.k
         startPad: 17 * w.k
         animate: true
+        still: w.desktopWidget && RenderPolicy.RenderingState.desktopHidden
     }
 
     PlayerBtn {

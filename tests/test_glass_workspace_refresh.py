@@ -13,12 +13,14 @@ class WorkspaceRefresh(unittest.TestCase):
     (path/(name+'.qml')).write_text('pragma Singleton\nimport QtQuick\nQtObject{'+body+'}')
     with (path/'qmldir').open('a') as f:f.write('singleton '+name+' '+name+'.qml\n')
    module('nativefake','FramePacer',"property int maximumFps:0;property bool measuring:false;property var geometry:({});property bool geometryAvailable:true;property int requests:0;function requestGeometry(){requests++}function setGeometryMotion(active,fps){}function prepareWindows(keep){}function label(window,role){}function statistics(){return []}")
-   module('components/glass','GlassTracker','property int captureUsers:0;property int precisionUsers:0;property bool fast:false;property int transitionEpoch:0')
-   module('services','ShellConfig',"property var options:({performance:{maximumFps:0,glassFps:0,geometryFps:0,textureScale:.5,blurScale:.5,motionScale:1,prewarm:true,shadows:true,glassEnabled:true,blurEnabled:true,ambientAnimations:true,measureFrames:false}})")
+   module('components/glass','GlassTracker','property int captureUsers:0;property int precisionUsers:0;property bool fast:false;property int transitionEpoch:0;property var clientsSnapshot:[];property var monitorSnapshots:[]')
+   module('services','ShellConfig',"property var options:({performance:{maximumFps:0,glassFps:0,geometryFps:0,textureScale:.5,blurScale:.5,motionScale:1,prewarm:true,shadows:true,glassEnabled:true,blurEnabled:true,ambientAnimations:true,measureFrames:false},wallpaper:{pauseFullscreen:true}})")
    module('services','SettingsPreferences','property var accessibility:({reduceMotion:false,reduceTransparency:false})')
    module('services','GameMode','property bool enabled:false')
+   module('services','HardwareTier','property bool prepares:true')
    source=(ROOT/'shell/src/services/RenderingState.qml').read_text().replace('import Quickintosh.Render as Native','import qs.nativefake as Native')
    (root/'services/RenderingState.qml').write_text(source)
+   (root/'services/playback-policy.js').write_text((ROOT/'shell/src/services/playback-policy.js').read_text())
    with (root/'services/qmldir').open('a') as f:f.write('singleton RenderingState RenderingState.qml\n')
    output=qml.Interface.run_qml(self,directory,'''import QtQuick
 import Quickshell

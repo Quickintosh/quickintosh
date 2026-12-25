@@ -261,6 +261,7 @@ Scope {
                     visible: false
                     sourceComponent: LiquidGlassBackdrop {
                         frozenSource: sampler.scene
+                        wholeScreen: true
                         screenSize: Qt.size(page.width, page.height)
                         blurRadius: Theme.glassValue(element, "blurRadius") * 2.5
                         captureWindows: false
@@ -302,15 +303,18 @@ Scope {
                         height: Math.min(page.height, Math.ceil(40 + strip.tileHeight + 40))
                         active: header.frosted && wallpaperLayer.active
                         sourceComponent: Item {
+                            // A child for the reason given in CFClippingRect.
+                            ShaderEffectSource {
+                                id: headerScene
+                                sourceItem: wallpaperLayer
+                                sourceRect: Qt.rect(0, 0, header.width, diffuse.height)
+                                textureSize: Qt.size(Math.ceil(header.width / 3), Math.ceil(diffuse.height / 3))
+                                live: true
+                            }
                             MultiEffect {
                                 id: diffuse
                                 anchors.fill: parent
-                                source: ShaderEffectSource {
-                                    sourceItem: wallpaperLayer
-                                    sourceRect: Qt.rect(0, 0, header.width, diffuse.height)
-                                    textureSize: Qt.size(Math.ceil(header.width / 3), Math.ceil(diffuse.height / 3))
-                                    live: true
-                                }
+                                source: headerScene
                                 blurEnabled: true
                                 blur: Math.min(1, .27 + Theme.glassValue("*", "blurRadius") * .10)
                                 blurMax: 28

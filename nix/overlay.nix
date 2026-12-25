@@ -29,6 +29,7 @@ let
       ../modules/hyprland-0.57-seethrough.patch
       ../modules/hyprland-0.57-workspace-viewport.patch
       ../modules/hyprland-0.57-quickgaming.patch
+      ../modules/hyprland-0.57-layer-damage.patch
       ../modules/hyprland-0.57-exit-capture.patch
     ] else [ hyprlandPatch ../modules/hyprland-workspace-viewport.patch ]);
     # v0.56.2's lock already supplies Glaze 8, but its CMake range still

@@ -8,7 +8,7 @@ class LockBackground(unittest.TestCase):
   source=Path(SOURCE);lock=(source/'ui/lockscreen/LockSurface.qml').read_text();a=lock.index('id: lockBackdrop');b=lock.index('readonly property bool reduceMotion',a);settings=lock[a:b]
   for binding in ['frozenSource: background','captureWindows: false','showDesktopItems: false','showDesktopWidgets: false']:self.assertIn(binding,settings)
   self.assertIn('sceneParent: background',lock)
-  backdrop=(source/'components/glass/LiquidGlassBackdrop.qml').read_text();start=backdrop.index('    ShaderEffectSource {\n        id: fb');end=backdrop.index('\n    ShaderEffect {',start)
+  backdrop=(source/'components/glass/LiquidGlassBackdrop.qml').read_text();start=backdrop.index('    ShaderEffectSource {\n        id: fb');end=backdrop.index('\n    }\n',start)+6
   block=backdrop[start:end].replace('visible: false','visible: true',1).replace('id: fb','id: fb; x:100;width:80;height:80',1)
   qml='''import QtQuick
 import QtTest

@@ -256,6 +256,7 @@ class Store:
         cutoff = time.time_ns() - (minutes if minutes in (30, 480, 10080) else 480) * 60_000_000_000
         visible = []
         count = 0
+        expires = None
         for stamp, path, size in candidates(self.folder):
             entry = self.items.get(str(path), {})
             saved = entry.get('pinned') or entry.get('favorite')
@@ -273,10 +274,15 @@ class Store:
                 continue
             if not saved:
                 count += 1
+                if entry.get('recorded'):
+                    expires = stamp if expires is None else min(expires, stamp)
             if self.options.get('enableImage' if path.suffix == '.png' else 'enableText', True):
                 visible.append((stamp, path, size))
         if action == 'clear':
             self.index.unlink(missing_ok=True)
+        if action == 'prune':
+            # When the next entry gets too old, in milliseconds.
+            return 0 if expires is None else (expires + time.time_ns() - cutoff) // 1_000_000
         if action == 'list':
             if not self.options.get('enabled', True):
                 return []
@@ -320,6 +326,8 @@ if __name__ == '__main__':
             value = Store(Path.home()).execute(action, sys.argv[2] if len(sys.argv) > 2 else '', payload)
             if action == 'list':
                 print(json.dumps(value, ensure_ascii=False))
+            elif action == 'prune':
+                print(value)
             elif action == 'store' and payload:
                 print('changed', flush=True)
             elif action == 'paste' and not paste(sys.argv[3]):

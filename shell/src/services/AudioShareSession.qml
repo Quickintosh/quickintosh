@@ -15,9 +15,10 @@ Singleton {
 
     function selectTarget(key) {
         const mix = mixes[key]
-        const name = destinations.find(app => app.key === key).name
+        const app = destinations.find(app => app.key === key)
+        if (!app) return // It left the list while it was being chosen.
         update(key, mix ? {enabled: !mix.enabled} : {
-            name, enabled: true, mode: "add", master: 1,
+            name: app.name, enabled: true, mode: "add", master: 1,
             add: {apps: {}, levels: {}}, exclude: {apps: {}, levels: {}}
         })
     }

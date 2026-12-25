@@ -169,6 +169,8 @@ PanelWindow {
         page=index;
     }
     signal dismissed()
+    // The closing dashboard still lies over the Island and gets the clicks meant for it.
+    signal pressedWhileClosing(int button)
     // Some controls retain hover state until Wayland sends a new enter event.
     // Check the actual pointer only while the panel is open.
     Timer {
@@ -244,7 +246,16 @@ PadUI.ControllerScope {
     }
         smoothTopCorners:!panel.attachedNotch
         antialiasing:true
-        MouseArea{anchors.fill:parent;acceptedButtons:Qt.RightButton;onClicked:panel.dismissed()}
+        MouseArea{
+            anchors.fill:parent
+            acceptedButtons:panel.expanded ? Qt.RightButton:Qt.LeftButton|Qt.RightButton
+            property bool reopened:false
+            onPressed:mouse=>{
+                reopened=!panel.expanded && Math.abs(mouse.x-width/2)<=panel.capsuleWidth/2 && mouse.y<=panel.capsuleHeight
+                if(reopened)panel.pressedWhileClosing(mouse.button)
+            }
+            onClicked:if(!reopened)panel.dismissed()
+        }
         anchors.horizontalCenter: parent.horizontalCenter
         width: panel.geometryExpanded ? panel.targetWidth : Math.min(parent.width, panel.capsuleWidth)
         height: panel.geometryExpanded ? panel.bodyHeight : panel.capsuleHeight

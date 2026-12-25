@@ -8,7 +8,6 @@ Singleton {
  property bool opened:false
  property bool centered:false
  property bool pending:false
- property bool workerReady:false
  property int requestSerial:0
  property double requestedAt:0
  property real placementMs:0
@@ -61,7 +60,7 @@ Singleton {
  onQueryChanged:filterDelay.restart()
  onCategoryChanged:refresh()
  Timer{id:filterDelay;interval:25;onTriggered:root.refresh()}
- function toggle(fromIsland){if(opened || pending){close();return}centered=fromIsland===true;pending=true;requestedAt=Date.now();requestSerial++;if(workerReady)placement.write(JSON.stringify({serial:requestSerial})+'\n')}
+ function toggle(fromIsland){if(opened || pending){close();return}centered=fromIsland===true;pending=true;requestedAt=Date.now();requestSerial++;placement.ask({serial:requestSerial})}
  function present(data){if(!pending || data.serial!==requestSerial)return;placementMs=Date.now()-requestedAt;target=data.target;screenName=data.screen;pointer=Qt.point(data.x,data.y);caretAnchor=data.caret;query='';category=-1;refresh();pending=false;opened=true}
  function close(){pending=false;opened=false}
  function choose(item){
@@ -76,12 +75,13 @@ Singleton {
  Timer{id:save;interval:100;onTriggered:history.setText(JSON.stringify({recent:root.recent,tone:root.tone,columns:root.columns,aliases:root.aliases}))}
  onToneChanged:save.restart()
  onColumnsChanged:save.restart()
- Process {
-  id:placement;running:true;stdinEnabled:true
+ OnDemandWorker {
+  // Asking where to open takes longest when the worker is not there yet.
+  id:placement;keep:RenderingState.prewarm;busy:()=>root.pending
   command:['@@quickLookPython@@/bin/python3',Quickshell.shellDir+'/emoji/placement.py']
-  stdout:SplitParser{onRead:line=>{try{const data=JSON.parse(line);if(data.type==='ready'){root.workerReady=true;if(root.pending)placement.write(JSON.stringify({serial:root.requestSerial})+'\n')}else root.present(data)}catch(error){console.warn('Emoji placement:',error)}}}
-  onExited:{root.workerReady=false;if(root.pending)root.present({serial:root.requestSerial,target:'',screen:'',x:200,y:100,caret:false});workerRestart.restart()}
+  stdout:SplitParser{onRead:line=>{try{const data=JSON.parse(line);if(data.type==='ready')placement.greeted();else root.present(data)}catch(error){console.warn('Emoji placement:',error)}}}
+  // It failed: the panel opens where it does without a text field.
+  onExited:code=>{if(!root.pending || code===0 && placement.waiting.length)return;placement.forget();root.present({serial:root.requestSerial,target:'',screen:'',x:200,y:100,caret:false})}
  }
- Timer{id:workerRestart;interval:1000;onTriggered:placement.running=true}
  Connections{target:SettingsPreferences;function onLockedChanged(){if(SettingsPreferences.locked)root.close()}}
 }

@@ -98,12 +98,12 @@ Item {
         stage.previewTarget = key
         stage.preview = stage.computeDrop(name,x,y)
     }
-    property var preview: ({})
+    property var preview: Object.create(null)
     property real groupDX: 0
     property real groupDY: 0
 
     function relayout() {
-        const names = [], paths = {}
+        const names = [], paths = Object.create(null)
         for (let i = 0; i < DesktopFiles.model.count; i++) {
             const name = DesktopFiles.model.get(i, "fileName")
             names.push(name)
@@ -141,7 +141,7 @@ Item {
         var overrides = stage.computeDrop(name, centerX, centerY)
         stage.commitCells(overrides)
         stage.previewTarget = ""
-        stage.preview = ({})
+        stage.preview = Object.create(null)
         stage.groupDragging = false
         stage.groupDX = 0
         stage.groupDY = 0
@@ -193,6 +193,8 @@ Item {
         function onModelReset() { Qt.callLater(stage.relayout) }
         function onRowsInserted() { Qt.callLater(stage.relayout) }
         function onRowsRemoved() { Qt.callLater(stage.relayout) }
+        // All that a renamed file changes.
+        function onDataChanged() { Qt.callLater(stage.relayout) }
     }
 
     Connections {

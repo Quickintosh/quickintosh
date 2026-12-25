@@ -12,6 +12,7 @@ WidgetBase {
         conditionCode:WeatherState.weatherCode
         daylight:WeatherState.isDay
         active:w.widgetData?.weatherAnimated!==false && !w.isSnapshot
+        still:w.desktopWidget && RenderingState.desktopHidden
         intensity:w.widgetData?.weatherIntensity ?? 1
         speed:w.widgetData?.weatherSpeed ?? 1
         lightning:w.widgetData?.weatherLightning!==false

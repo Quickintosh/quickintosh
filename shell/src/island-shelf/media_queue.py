@@ -1,9 +1,9 @@
 """Capability-aware MPRIS TrackList; only the selected media-player bus is used."""
-import re,threading
+import re,sys,threading
 from pathlib import Path
-import gi
-gi.require_version('Gio','2.0')
-from gi.repository import Gio,GLib
+sys.path.append(str(Path(__file__).resolve().parent.parent/'tools'))
+from first_use import bindings
+Gio,GLib=bindings('Gio'),bindings('GLib')
 TRACKS='org.mpris.MediaPlayer2.TrackList';OBJECT='/org/mpris/MediaPlayer2'
 
 def plain(value):

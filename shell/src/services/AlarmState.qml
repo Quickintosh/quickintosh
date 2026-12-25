@@ -15,6 +15,7 @@ Singleton {
 
     property string firingAlarmId: ""
     property int _lastCheckedMinute: -1
+    readonly property bool expecting: root.alarms.some(function(a) { return a.enabled })
 
     FileView {
         id: alarmFileView
@@ -33,6 +34,7 @@ Singleton {
     }
 
     function addAlarm(hour, minute, label, repeatDays) {
+        root._checkAlarms() // One set for the minute that already runs is for tomorrow.
         var list = root.alarms.slice()
         list.push({
             id: "alarm_" + Date.now(),
@@ -50,6 +52,7 @@ Singleton {
     }
 
     function setAlarmEnabled(id, enabled) {
+        if (enabled) root._checkAlarms()
         var list = root.alarms.slice()
         for (var i = 0; i < list.length; i++) {
             if (list[i].id === id) {
@@ -98,10 +101,9 @@ Singleton {
 
     Timer {
         interval: 5000
-        running: true
+        running: root.expecting
         repeat: true
+        triggeredOnStart: true
         onTriggered: root._checkAlarms()
     }
-
-    Component.onCompleted: root._checkAlarms()
 }

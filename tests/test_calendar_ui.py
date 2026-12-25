@@ -71,16 +71,21 @@ ShellRoot {
      except (KeyError,ValueError,subprocess.SubprocessError):pass
      time.sleep(.1)
     raise AssertionError(str(last)+'\n'+(a.output/'qml.log').read_text()[-4000:])
+   def still():
+    # The panel still grows after its content appears.
+    last=None;end=time.monotonic()+10
+    while (now:=ipc('state'))!=last:
+     assert time.monotonic()<end,'The panel never stands still: '+now
+     last=now;time.sleep(.15)
    def form():
-    # The panel still grows after the form appears, and a click on a moving button is lost.
-    wait(lambda s:s['editing']);last=None
-    while (now:=ipc('state'))!=last:last=now;time.sleep(.15)
+    # A click on a moving button is lost.
+    wait(lambda s:s['editing']);still()
    def capture(name):
-    time.sleep(.4);records[name]=json.loads(ipc('state'));
+    time.sleep(.4);still();records[name]=json.loads(ipc('state'));
     if not records[name]['editing'] and not records[name]['listMode']:
      field=records[name]['field'];assert all(c['remaining']>=-.1 and c['x']>=-.1 and c['x']+field['width']<=c['width']+.1 for c in field['clips']),field
     subprocess.run(['grim',str(a.output/(name+'.png'))],env=e,check=True,timeout=10)
-   state=wait(lambda s:s['detail'] and len(s['lists'])==1);assert 200<=state['height']<=310,state;assert state['previousRotation']==180 and state['highlight']['width']==state['highlight']['height'] and state['highlight']['radius']==state['highlight']['width']/2,state;day=26+2+4 # The circle, a gap and the dot of a day with events.
+   wait(lambda s:s['detail'] and len(s['lists'])==1 and s['height']);still();state=json.loads(ipc('state'));assert 200<=state['height']<=310,state;assert state['previousRotation']==180 and state['highlight']['width']==state['highlight']['height'] and state['highlight']['radius']==state['highlight']['width']/2,state;day=26+2+4 # The circle, a gap and the dot of a day with events.
    assert state['dayHeight']==day and state['gridHeight']<=16+6*(day+4),state;capture('initial');ipc('fieldPixels',str(a.output/'initial'));time.sleep(.2);(a.output/'initial-geometry.json').write_text(json.dumps(state,indent=2))
    assert json.loads(ipc('compactDates'))==['Ongoing','Overdue']
    if a.edges_only:

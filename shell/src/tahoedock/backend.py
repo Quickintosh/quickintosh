@@ -2,8 +2,10 @@
 import os,sys,json,time,signal,ctypes,subprocess,urllib.parse,xml.etree.ElementTree as ET
 import threading,hashlib,struct,shutil,concurrent.futures,configparser,stat as statmod
 from datetime import datetime
-from PIL import Image,ImageOps
 from pathlib import Path
+sys.path.append(str(Path(__file__).resolve().parent.parent/'tools'))
+from first_use import pillow
+Image,ImageOps=pillow('Image'),pillow('ImageOps')
 from app_catalog import AppCatalog
 from window_navigation import focus_client, dispatch
 from app_identity import ProcessIdentities

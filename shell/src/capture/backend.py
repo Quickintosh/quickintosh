@@ -3,7 +3,9 @@ import shutil
 import json,os,sys,subprocess,tempfile,time,uuid,signal,ctypes,threading,re,colorsys,urllib.parse,math
 from pathlib import Path
 from datetime import datetime
-from PIL import Image,ImageFilter
+sys.path.append(str(Path(__file__).resolve().parent.parent/'tools'))
+from first_use import pillow
+Image,ImageFilter=pillow('Image'),pillow('ImageFilter')
 
 def interface_scale():
     try:
