@@ -51,7 +51,7 @@ Scope {
     property var parts: []
     function receive(part) {
         if (!deadline.running) return
-        const window = root.queries[root.parts.length] === "activewindow"
+        const window = /^(activewindow$|quickintosh:window-frame )/.test(root.queries[root.parts.length])
         if (!part.startsWith(window ? "{" : "[") || !part.endsWith(window ? "}" : "]")) return root.settle(false)
         root.parts.push(part)
         if (root.parts.length === root.queries.length) root.settle(true)

@@ -98,6 +98,12 @@ class CompositorQuery(unittest.TestCase):
         self.assertEqual(len(self.requests),21)
         self.assertEqual(self.programs(),[])
 
+    def test_window_frame_starts_no_program(self):
+        self.replies = {'[[BATCH]]j/quickintosh:window-frame 0x1;cursorpos':'{"address":"0x1"}'+END}
+        said = self.run_queries('CompositorQuery{queries:["quickintosh:window-frame 0x1"];command:["hyprctl"];running:true;onFinished:text=>root.say(JSON.parse(text));onExited:Qt.quit()}')
+        self.assertEqual(said,[{'address':'0x1'}])
+        self.assertEqual(self.programs(),[])
+
     def test_incomplete_reply_falls_back_to_the_program(self):
         for reply in ('','[{"pid":12}','[{"pid":12}]','unknown request','{}'+END,'[{"pid":12}'+END):
             with self.subTest(reply):
