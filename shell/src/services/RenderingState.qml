@@ -16,6 +16,10 @@ Singleton {
  // again before the lock screen has faded.
  property bool covered:false
  readonly property bool desktopAnimations:ambientAnimations && !covered
+ // Under a translucent window each frame of the shell can cost a new blur of the whole screen. In the low tier
+ // what never stops moving by itself stays still: the marks of a clock change at once, and the heart of a busy
+ // system does not beat, which would keep it busy.
+ readonly property bool smallMotion:desktopAnimations && HardwareTier.tier!=="low"
  readonly property int maximumFps:Math.max(0,Math.min(1000,options.maximumFps))
  readonly property int glassFps:Math.max(0,Math.min(1000,options.glassFps))
  readonly property int geometryFps:Math.max(0,Math.min(1000,options.geometryFps))
