@@ -133,7 +133,8 @@ function M.install(hl, bind, shellBind, rice)
         end
     end
     local function close(w) hl.dispatch(hl.dsp.window.close({window=selector(w)})) end
-    bind('SUPER + Q',function() local w=active();if w and excluded(w) then hl.dispatch(hl.dsp.window.close({window=selector(w)})) else eachApp(close) end end,{description='Quit application (close its windows)'})
+    function state.quit() local w=active();if w and excluded(w) then close(w) else eachApp(close) end end
+    bind('SUPER + Q',function() state.quit() end,{description='Quit application (close its windows)'})
     bind('CTRL + SHIFT + SUPER + W',function() eachApp(close) end,{description='Close all application windows'})
     bind('SUPER + H',function() eachApp(hide) end,{description='Hide application'})
     bind('ALT + SUPER + H',function() eachApp(hide,true) end,{description='Hide other applications'})

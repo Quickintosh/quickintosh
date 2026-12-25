@@ -28,9 +28,17 @@ function M.install(hl, modeFor, applyMode, stateDirectory, managed)
         local file=io.open(path..'.tmp','w')
         if file then file:write(wm.mode()..'\n');file:close();os.rename(path..'.tmp',path) end
     end
+    wm.covered=wm.covered or {}
+    -- on_focus_under_fullscreen 0: a new window is tiled for a moment before it floats.
+    -- Hyprland's default takes that as a reason to shrink the maximized window.
     -- follow_mouse 2: only a click moves the keyboard, but the pointer still belongs to
     -- what is under it. With 0 nothing is told that the pointer left for another
     -- window, so the Dock kept its icon magnified and labelled.
+    local function applyInput(ws)
+        if not ws or ws.special then return end
+        local macos=modeFor(ws)=='macos'
+        hl.config({input={follow_mouse=macos and 2 or 1},misc={on_focus_under_fullscreen=macos and 0 or 2}})
+    end
     function wm.select(mode)
         if mode~='macos' and mode~='tiled' and mode~='canvas' and mode~='scrolling' then error('Unknown window mode') end
         local ws=hl.get_active_special_workspace() or hl.get_active_workspace()
@@ -40,10 +48,52 @@ function M.install(hl, modeFor, applyMode, stateDirectory, managed)
         local file=assert(io.open(path..'.tmp','w'));file:write(mode..'\n');file:close();assert(os.rename(path..'.tmp',path))
         for _,w in ipairs(hl.get_workspace_windows(ws)) do applyMode(w,ws) end
         hl.workspace_rule({workspace=ws.special and ws.name or tostring(ws.id),layout=mode=='scrolling' and 'scrolling' or 'dwindle'})
-        if not ws.special then hl.config({input={follow_mouse=mode=='macos' and 2 or 1}}) end
+        applyInput(ws)
         wm.publish()
     end
-    local function raise(w)hl.dispatch(hl.dsp.window.alter_zorder({mode='top',window=selector(w)}))end
+    local function order(w,mode)hl.dispatch(hl.dsp.window.alter_zorder({mode=mode,window=selector(w)}))end
+    -- Hyprland draws every window that was once chosen above a maximized one, whatever
+    -- the order. Send them under it, the highest first so they keep their own order.
+    local function raise(w)
+        order(w,'top')
+        if w.fullscreen==0 or modeFor(w.workspace)~='macos' then return end
+        local focused=hl.get_active_window()
+        if not focused or focused.address~=w.address then return end -- A modal dialog keeps the focus.
+        local list=hl.get_workspace_windows(w.workspace)
+        for i=#list,1,-1 do
+            local other=list[i]
+            if other.address~=w.address and other.floating and not other.pinned then order(other,'bottom') end
+        end
+    end
+    local function maximizedOn(ws,except)
+        for _,other in ipairs(hl.get_workspace_windows(ws))do
+            if other.address~=except and other.fullscreen~=0 then return other end
+        end
+    end
+    local function animate(w,on)hl.dispatch(hl.dsp.window.set_prop({prop='no_anim',value=on and '0' or '1',window=selector(w)}))end
+    local function maximize(w,on)
+        -- Two maximized windows change places at once: nobody should see one of them shrink.
+        local other=on and w.workspace and maximizedOn(w.workspace,w.address)
+        if other then
+            local both={w.address,other.address} -- Either may be closed before the timer runs.
+            animate(w,false);animate(other,false)
+            hl.timer(function()
+                for _,address in ipairs(both)do local live=window(address);if live then animate(live,true) end end
+            end,{timeout=50,type='oneshot'})
+        end
+        hl.dispatch(hl.dsp.window.fullscreen_state({internal=on and 1 or 0,client=0,action='set',layout_aware=false,window=selector(w)}))
+        -- fullscreen_state turns sync off; later requests of the application (YouTube F) need it.
+        hl.dispatch(hl.dsp.window.set_prop({prop='sync_fullscreen',value='1',window=selector(w)}))
+        hl.dispatch(hl.dsp.window.tag({tag=(on and '+' or '-')..'quickintosh-maximized',window=selector(w)}))
+    end
+    -- Called once a new window has its place. It was tiled when it opened, so over a
+    -- maximized window Hyprland did not give it the focus.
+    function wm.opened(w)
+        local ws=hl.get_active_special_workspace() or hl.get_active_workspace()
+        if not ws or w.fullscreen~=0 or w.workspace.id~=ws.id or modeFor(ws)~='macos' or not maximizedOn(ws,w.address) then return end
+        hl.dispatch(hl.dsp.focus({window=selector(w)}))
+        raise(w)
+    end
     function wm.minimize(address)
         local w=window(address)
         -- The workspace is the truth: a record can outlive a window that another
@@ -110,17 +160,14 @@ function M.install(hl, modeFor, applyMode, stateDirectory, managed)
         if fullscreen then
             hl.dispatch(hl.dsp.window.fullscreen({mode='full',action='toggle',window=selector(w)}))
         else
-            local maximized=w.fullscreen==1
-            hl.dispatch(hl.dsp.window.fullscreen_state({internal=maximized and 0 or 1,client=0,action='set',layout_aware=false,window=selector(w)}))
-            hl.dispatch(hl.dsp.window.set_prop({prop='sync_fullscreen',value='1',window=selector(w)}))
-            hl.dispatch(hl.dsp.window.tag({tag=(maximized and '-' or '+')..'quickintosh-maximized',window=selector(w)}))
+            maximize(w,w.fullscreen~=1)
         end
     end
     hl.on('window.minimize',function(w,on)
         if on and normal(w) then wm.request(w.address,false) end
         if not on and w and wm.minimized[w.address] then wm.request(w.address,true) end
     end)
-    hl.on('window.close',function(w)if w then wm.minimized[w.address]=nil end end)
+    hl.on('window.close',function(w)if w then wm.minimized[w.address]=nil;wm.covered[w.address]=nil end end)
     -- An application can activate itself while minimized or hidden (a notification, a
     -- link opened elsewhere). Hyprland then opens its parking workspace as an overlay
     -- that keeps the focus, so return the window to the desktop. The timer leaves the
@@ -146,12 +193,30 @@ function M.install(hl, modeFor, applyMode, stateDirectory, managed)
     -- Hyprland focuses without raising, which left the chosen window typing from
     -- behind another one. Focus only follows a click or a command in this mode.
     hl.on('window.active',function(w)
-        if w and w.workspace and modeFor(w.workspace)=='macos' then raise(w) end
+        if not w or not w.workspace or modeFor(w.workspace)~='macos' then return end
+        if wm.covered[w.address] and w.fullscreen==0 then maximize(w,true) end
+        raise(w)
     end)
-    hl.on('workspace.active',function(ws)if ws and not ws.special then hl.config({input={follow_mouse=modeFor(ws)=='macos' and 2 or 1}}) end;wm.publish() end)
-    local ws=hl.get_active_workspace()
-    if ws then hl.config({input={follow_mouse=modeFor(ws)=='macos' and 2 or 1}}) end
-    hl.on('monitor.focused',wm.publish)
+    -- Hyprland keeps one maximized window per workspace and shrinks the one before it.
+    -- Remember that one, to maximize it again when the user goes back to it.
+    local shrunk
+    hl.on('window.fullscreen',function(w)
+        if not w or not w.workspace then return end
+        wm.covered[w.address]=nil
+        if w.fullscreen==0 then
+            local tagged=false
+            for _,tag in ipairs(w.tags or {})do if tag:match('^quickintosh%-maximized%*?$') then tagged=true end end
+            shrunk=tagged and {address=w.address,workspace=w.workspace.id} or nil
+            hl.timer(function()shrunk=nil end,{timeout=1,type='oneshot'})
+        elseif shrunk and shrunk.address~=w.address and shrunk.workspace==w.workspace.id and modeFor(w.workspace)=='macos' then
+            wm.covered[shrunk.address]=true;shrunk=nil
+        end
+    end)
+    hl.on('workspace.active',function(ws)applyInput(ws);wm.publish()end)
+    hl.on('monitor.focused',function()applyInput(hl.get_active_workspace());wm.publish()end)
+    applyInput(hl.get_active_workspace())
+    -- At login the configuration is read before there is a workspace.
+    hl.on('hyprland.start',function()applyInput(hl.get_active_workspace())end)
     wm.publish()
     return wm
 end

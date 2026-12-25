@@ -99,7 +99,7 @@ class PointerFocus(unittest.TestCase):
             time.sleep(.02)
         time.sleep(pause)
 
-    def desktop(self, follow_mouse):
+    def desktop(self, follow_mouse, policy='', windows=('under', 'chosen')):
         self.build()
         (self.root / 'sway.conf').write_text('output * mode 1920x1080\ndefault_border none\nxwayland disable\nseat seat0 fallback true\n')
         self.start(['sway', '-c', str(self.root / 'sway.conf')])
@@ -107,7 +107,7 @@ class PointerFocus(unittest.TestCase):
         (self.root / 'hyprland.lua').write_text(
             'hl.monitor({output="",mode="1920x1080",position="0x0",scale=1})\nhl.config({\n' + shipped_settings() +
             '\n    animations={enabled=false},\n    misc={disable_hyprland_logo=true},\n})\n'
-            'hl.config({input={follow_mouse=' + str(follow_mouse) + '}})\n')
+            'hl.config({input={follow_mouse=' + str(follow_mouse) + '}})\n' + policy)
         self.env.update(WAYLAND_DISPLAY=next(iter(outer)), LD_PRELOAD=str(self.root / 'parent.so'), AQ_DRM_DEVICES=NODE,
                         AQ_NO_KMS_REQUIRE='1', HYPRLAND_NO_RT='1', HYPRLAND_NO_SD_NOTIFY='1')
         self.start(['Hyprland', '--config', str(self.root / 'hyprland.lua')])
@@ -119,7 +119,7 @@ class PointerFocus(unittest.TestCase):
         # Without a keyboard, Hyprland gives the focus to whatever is under the pointer.
         self.start(['wtype', '-s', '120000', '-k', 'Shift_L'])
         eventually(lambda: json.loads(self.ctl('devices', '-j') or '{}').get('keyboards'), 'No virtual keyboard')
-        for name in ('under', 'chosen'):
+        for name in windows:
             self.start(['foot', '-a', name]); eventually(lambda: name in self.clients(), name + ' did not open')
         self.pointer = self.start([str(self.root / 'pointer')], stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True)
 

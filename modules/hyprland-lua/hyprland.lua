@@ -221,7 +221,7 @@ local function loadShortcutProfile()
     end
 end
 loadShortcutProfile()
-local bindingRecords, bindingHandles = {}, {}
+local bindingRecords, bindingHandles, pointerBindings = {}, {}, {}
 local bindingReplay=false
 local nativeBind = hl._quickintoshNativeBind or hl.bind
 hl._quickintoshNativeBind = nativeBind
@@ -247,7 +247,9 @@ local function configurableBind(key, dispatcher, options)
     if label=="Action Ring release" and owner=="Action Ring" then owner=label end
     if (owner and owner~=label and editable) or (macShortcuts and claimedShortcuts[identity]) then return end
     claimedShortcuts[identity]=label or true
-    bindingHandles[#bindingHandles+1]=nativeBind(selected, dispatcher, options)
+    local handle=nativeBind(selected, dispatcher, options)
+    bindingHandles[#bindingHandles+1]=handle
+    if options.mouse then pointerBindings[#pointerBindings+1]=handle end
 end
 hl.bind = configurableBind
 local function shellBind(key, action, options)
@@ -276,6 +278,7 @@ hl.workspace_rule({workspace="f[1]",gaps_out=0,float_gaps=0})
 local function toggleDecoratedZoom()
     local w = hl.get_active_window()
     if not w or not w.address then return end
+    if hl._quickintoshWM and hl._quickintoshWM.zoom then hl._quickintoshWM.zoom(w.address, false); return end
     local selector = "address:" .. w.address
     local maximized = w.fullscreen == 1
     hl.dispatch(hl.dsp.window.fullscreen_state({internal=maximized and 0 or 1,client=0,action="set",layout_aware=false,window=selector}))
@@ -404,6 +407,16 @@ if shellActions["switcher-next"] then
         hl.bind(chord, hl.dsp.global("quickshell:switcher-release"), { release = true, non_consuming = true, transparent = true })
     end
 end
+
+-- The switcher is clicked with its modifier held, which would drag a window instead.
+local function switcherOpen(open)
+    return function(layer)
+        if not layer or layer.namespace ~= "quickshell:switcher" then return end
+        for _, handle in ipairs(pointerBindings) do handle:set_enabled(not open) end
+    end
+end
+hl.on("layer.opened", switcherOpen(true))
+hl.on("layer.closed", switcherOpen(false))
 
 -- 5. Desktop & Display
 hl.bind(m .. " + SPACE", hl.dsp.exec_cmd("/home/pg/scripts/infinite-desktop-toggle.sh"), { description = "Toggle infinite desktop" })
@@ -949,7 +962,9 @@ local floatingMemory = rememberFloating.install(hl, {
 hl.on("window.open", function(w)
     local ws = w and w.workspace
     if not ws then return end
+    local tiled = not w.floating
     applyWindowMode(w, ws)
+    if tiled and hl._quickintoshWM and hl._quickintoshWM.opened then hl._quickintoshWM.opened(w) end
     applyPersistedOpaque(w.class)
     floatingMemory.open(w)
     if readWorkspaceMode(ws)~="macos" then restoreMaximizedForNewTile(w) end
@@ -1119,6 +1134,14 @@ local function installMacBindings()
     end
     if macShortcuts then macShortcuts.install(hl,configurableBind,shellBind,rice) end
     bindingReplay=false
+    -- Changes for one computer only. Installing and updating never touch this file.
+    local path=(os.getenv("XDG_CONFIG_HOME") or (os.getenv("HOME").."/.config")).."/quickintosh/local.lua"
+    local file=io.open(path,"r")
+    if file then
+        file:close()
+        local ok,err=pcall(dofile,path)
+        if not ok then print("Quickintosh local.lua: "..tostring(err)) end
+    end
 end
 installMacBindings()
 
@@ -1136,7 +1159,7 @@ local function publishShortcutDefaults()
 end
 hl._quickintoshReloadBindings=function()
     for _,handle in ipairs(bindingHandles) do handle:unbind() end
-    bindingHandles={};shortcutDefaults={}
+    bindingHandles={};pointerBindings={};shortcutDefaults={}
     loadShortcutProfile()
     bindingReplay=true
     for _,record in ipairs(bindingRecords) do configurableBind(record.key,record.dispatcher,record.options) end

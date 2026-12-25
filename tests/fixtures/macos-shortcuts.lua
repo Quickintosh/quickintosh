@@ -42,6 +42,7 @@ io.open=function(path,mode)
   end
   return nil
  end
+ if path:match('/quickintosh/local%.lua$') and arg[3]=='local' then return {close=function()end}end
  if mode=='w' then return {write=function()end,close=function()end}end
  return nil
 end
@@ -49,6 +50,7 @@ io.popen=function()return {read=function()return caps end,close=function()end}en
 local originalDofile=dofile
 dofile=function(path)
  if path:match('macos%-shortcuts.lua$')then return originalDofile(root..'/modules/hyprland-lua/macos-shortcuts.lua')end
+ if path:match('/quickintosh/local%.lua$')then return originalDofile(arg[4])end
  if path:match('macos%-windows.lua$')then return {install=function()end}end
  if path:match('remember%-floating.lua$')then return {install=function()return {}end}end
  return {}
@@ -97,6 +99,13 @@ if profile=='legacy' then
  assert(key('SUPER + Next').description=='Next workspace')
  assert(key('SUPER + Prior').description=='Previous workspace')
  print('PASS classic defaults')
+ return
+end
+if arg[3]=='local' then
+ windows[1].class='kitty';windows[2].class='kitty';windows[3].class='editor';windows[4]={address='0x4',pid=13,class='editor',mapped=true}
+ local closed=invoke('SUPER + Q');assert(#closed==1 and closed[1].args.window=='address:0x1','Only the focused window')
+ focused=windows[3];assert(#invoke('SUPER + Q')==2,'Other applications still quit')
+ print('PASS local.lua also holds after the shortcuts were loaded again')
  return
 end
 if arg[3]=='custom' then
