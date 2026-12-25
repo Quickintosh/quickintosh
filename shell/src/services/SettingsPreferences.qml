@@ -54,8 +54,9 @@ Singleton{
    property JsonObject windows:JsonObject {
     // A dragged window stops at the menu bar instead of slipping under it.
     property bool belowMenuBar:true
-    // {application: [window classes]}, chosen in the Dock; see TitleBars.js.
+    // {application: [window classes]}, chosen in the Dock; see AppClasses.js.
     property var titleBars:({})
+    property var withoutGlass:({})
    }
    property var defaultApps:({})
    property list<var> servers:[]

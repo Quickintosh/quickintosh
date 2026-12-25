@@ -110,6 +110,19 @@ X11 menus, tooltips and splash screens stay without a bar.
 `tests/check_title_bar_glass_ui.py` compares the bars of an opaque and a translucent
 client over black, white and coloured ground, and their contrast.
 
+## Liquid Glass of one application
+
+**Dock → right-click an application → Options → Liquid Glass** is checked for every
+application. Without the check its windows, title bar included, show the
+compositor's blur instead; opacity, shadow and corners stay. Every application with
+windows has the entry, also Finder, Settings and Calculator.
+
+The choice is stored like the title bars, in `windows.withoutGlass`. The plugin puts
+HyprGlass's own tag `hyprglass_disabled` on the windows when they open, so they never
+appear with glass first, and a reload of the configuration does not bring it back.
+A material chosen under **Windows & Effects** for the same application is a separate
+rule: **No glass** there stays in force, any other one yields to the Dock's choice.
+
 ## Windows stay below the menu bar
 
 **Appearance → Advanced Settings → Windows & Effects → Window Management → Keep

@@ -1,0 +1,20 @@
+--- a/src/GlassDecoration.cpp
++++ b/src/GlassDecoration.cpp
+@@ -784,7 +784,16 @@ void CGlassDecoration::updateWindow(PHLWINDOW) {
+
+     damageEntire();
+
+-    if (!g_pGlobalState || resolveEnabled() != EEnabledResolution::Enabled)
++    if (!g_pGlobalState)
++        return;
++
++    // A tag that switches glass on or off arrives here. Handing the window over
++    // to or from Hyprland's blur only in draw(), after the window's frame was
++    // planned, would show one frame with neither.
++    const bool enabled = resolveEnabled() == EEnabledResolution::Enabled;
++    if (enabled != m_glassWasEnabled)
++        updateNoBlurProp(enabled);
++    if (!enabled)
+         return;
+
+     const auto ownWindow = m_window.lock();

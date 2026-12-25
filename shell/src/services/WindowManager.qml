@@ -5,7 +5,7 @@ import Quickshell.Io
 import Quickshell.Hyprland
 import Quickshell.Wayland
 import qs.services
-import "TitleBars.js" as TitleBars
+import "AppClasses.js" as AppClasses
 Singleton {
     id: root
     readonly property var chrome: ShellConfig.options.terminalChrome
@@ -19,28 +19,39 @@ Singleton {
     readonly property bool belowMenuBar: SettingsPreferences.windows.belowMenuBar && !canvas
     // What may show through the title bars of other applications.
     readonly property string barMaterial: [RenderingState.glassEnabled, RenderingState.blurEnabled].map(on => Number(on && !opaqueChrome)).join(' ')
+    readonly property var chosen: SettingsPreferences.windows
     // Everything the compositor's title bar plugin has to know, in one request.
     // Until the saved settings are read their defaults are not sent: after a restart of
     // the shell they would take the title bars off the open windows for a moment.
     readonly property string decorations: ['quickintosh:terminal ' + chromeArgs].concat(!SettingsPreferences.ready ? [] :
-        ['quickintosh:titlebars material ' + barMaterial, TitleBars.command(SettingsPreferences.windows.titleBars),
+        ['quickintosh:titlebars material ' + barMaterial, AppClasses.command('quickintosh:titlebars', chosen.titleBars),
+         AppClasses.command('quickintosh:without-glass', chosen.withoutGlass),
          'quickintosh:below-menubar ' + Number(belowMenuBar)]).join(' ; ')
     onDecorationsChanged: chromeDelay.restart()
 
     // Kitty has a title bar of its own with a switch in Settings; the Dock shows the same one.
     function titleBarShown(app) {
         const key = WorkspaceOverviewState.assignmentKey(app)
-        return key === 'kitty' ? chrome.enabled : TitleBars.has(SettingsPreferences.windows.titleBars, key)
+        return key === 'kitty' ? chrome.enabled : AppClasses.has(chosen.titleBars, key)
     }
     function showTitleBar(app, shown, classes) {
         const key = WorkspaceOverviewState.assignmentKey(app)
         if (key === 'kitty') chrome.enabled = shown
-        else SettingsPreferences.windows.titleBars = TitleBars.choose(SettingsPreferences.windows.titleBars, key, shown, classes)
+        else chosen.titleBars = AppClasses.choose(chosen.titleBars, key, shown, classes)
+    }
+    // Liquid Glass of the application's windows. Without it they keep the compositor's blur.
+    function glassShown(app) { return !AppClasses.has(chosen.withoutGlass, WorkspaceOverviewState.assignmentKey(app)) }
+    function showGlass(app, shown, classes) {
+        chosen.withoutGlass = AppClasses.choose(chosen.withoutGlass, WorkspaceOverviewState.assignmentKey(app), !shown, classes)
     }
     function learnClass(name) {
-        if (!Object.keys(SettingsPreferences.windows.titleBars).length) return
-        const next = TitleBars.learn(SettingsPreferences.windows.titleBars, WorkspaceOverviewState.assignmentKey(name), name)
-        if (next) SettingsPreferences.windows.titleBars = next
+        const lists = ['titleBars', 'withoutGlass'].filter(list => Object.keys(chosen[list]).length)
+        if (!lists.length) return
+        const app = WorkspaceOverviewState.assignmentKey(name)
+        for (const list of lists) {
+            const next = AppClasses.learn(chosen[list], app, name)
+            if (next) chosen[list] = next
+        }
     }
     Timer {
         id: chromeDelay

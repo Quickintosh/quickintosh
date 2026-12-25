@@ -1,8 +1,8 @@
 """Liquid Glass in the title bars that the Dock gives to applications, in a private Hyprland.
 
 A pattern lies behind an opaque and a translucent client. Both bars have to show it the same
-way, the title has to stay readable on it, and without any material the bar is a solid plate.
-Loads the bundle's quickintosh-terminal and hyprglass.
+way, the title has to stay readable on it, and without glass the bar falls back to blur or a
+solid plate. Loads the bundle's quickintosh-terminal and hyprglass.
 """
 import json
 import os
@@ -175,6 +175,19 @@ def main():
             print('Megapixels sampled:', areas)
             assert areas['qi.opaque'] < areas['qi.clear'] * .6, areas
 
+            # A window without glass: blur where its content lets it through, else a solid bar.
+            assert ctl('quickintosh:without-glass', 'set', 'qi.opaque', 'qi.clear') == 'ok 2 2'
+            show.label = 'no-glass'
+            solid = show('qi.opaque', 'stripes')[0]
+            assert colours(solid) == 0
+            blurred = show('qi.clear', 'stripes')[0]
+            # The blur is wider than a stripe: one mixed colour behind the whole bar.
+            plate, mixed = (bar.getpixel((200, BAR // 2)) for bar in (solid, blurred))
+            assert max(abs(a - b) for a, b in zip(plate, mixed)) > 20 and colours(blurred) < 8, (plate, mixed, colours(blurred))
+            assert contrast(blurred, True) >= 4.5, contrast(blurred, True)
+            assert ctl('quickintosh:without-glass', 'set', 'qi.clear') == 'ok 1 1'
+            assert colours(show('qi.opaque', 'stripes')[0]) > 25, 'only for the chosen application'
+            assert ctl('quickintosh:without-glass', 'set') == 'ok 0 0'
             # Switched off, as with reduced transparency: solid above every window, and back.
             show.label = 'solid'
             assert ctl('quickintosh:titlebars', 'material', '0', '0') == 'ok 0 0'

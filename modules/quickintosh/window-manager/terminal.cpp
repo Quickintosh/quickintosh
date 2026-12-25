@@ -1,7 +1,8 @@
 // A reserved decoration follows its window through layout, damage and workspace
 // transforms. Kitty always has one, with its own appearance settings; any other
 // application only after "Show Title Bar" was chosen for it in the Dock. The same
-// plugin keeps a dragged window from slipping under the menu bar.
+// plugin keeps a dragged window from slipping under the menu bar and takes the Liquid
+// Glass off the applications that were chosen for it in the Dock.
 #include <hyprland/src/plugins/PluginAPI.hpp>
 #include <hyprland/src/Compositor.hpp>
 #include <hyprland/src/desktop/state/FocusState.hpp>
@@ -53,10 +54,13 @@ enum class Backdrop { NONE, BLUR, GLASS };
 // Read by HyprGlass (hyprglass-opaque-title.patch): this title lets the glass below show through.
 constexpr uint64_t TITLE_SHOWS_GLASS = 1ULL << 32;
 HANDLE owner;
-SP<IPC::Socket1::SCommand> command, appCommand, dragCommand;
+SP<IPC::Socket1::SCommand> command, appCommand, glassCommand, dragCommand;
 CHyprSignalListener opened, placed, closed, fullscreen, titleChanged, classChanged, motion, button, dragged;
 // Window classes that were given a title bar in the Dock.
 std::unordered_set<std::string> apps;
+// Window classes that were taken their Liquid Glass there, and the windows that were told so.
+std::unordered_set<std::string> plainApps;
+std::unordered_set<Desktop::View::CWindow*> plain;
 bool belowMenuBar = false;
 class Title;
 std::unordered_map<void*, WP<Title>> bars;
@@ -371,6 +375,21 @@ void settle(PHLWINDOW w) {
         exchange(w,-APP_HEIGHT);
     }
 }
+// HyprGlass leaves out a window with this tag. A rule's tag of the same name is another one
+// ("…*"), so a choice in Settings stays as it is; and a tag set here survives a reload.
+void settleGlass(PHLWINDOW w) {
+    constexpr auto TAG="hyprglass_disabled";
+    if (!validMapped(w)) return;
+    auto& tags=w->m_ruleApplicator->m_tagKeeper;
+    if (plainApps.contains(w->metadata().appID())) {
+        if (!tags.applyTag(std::format("+{}",TAG))) return;
+        plain.insert(w.get());
+    } else {
+        if (!plain.erase(w.get())) return;
+        tags.applyTag(std::format("-{}",TAG));
+    }
+    w->m_ruleApplicator->propertiesChanged(Desktop::Rule::RULE_PROP_TAG);
+}
 // Classes arrive percent-encoded: X11 allows spaces in them.
 std::string decode(const std::string& word) {
     std::string out;
@@ -381,6 +400,16 @@ std::string decode(const std::string& word) {
         } else out+=word[i];
     }
     return out;
+}
+// Replaces a list of classes and brings the open windows in line with it.
+void choose(std::istringstream& input, std::unordered_set<std::string>& classes, void (*bringInLine)(PHLWINDOW)) {
+    std::unordered_set<std::string> next;
+    for (std::string word;input>>word;) next.insert(decode(word));
+    if (next==classes) return;
+    classes=std::move(next);
+    // Attaching and detaching bars move windows, which can change the list walked here.
+    const auto windows=Desktop::windowState()->windows();
+    for (const auto& w:windows) bringInLine(w);
 }
 // "quickintosh:titlebars set CLASS…" replaces the whole list, "quickintosh:titlebars material
 // GLASS BLUR" says what may show through the bars; without these values they only report.
@@ -399,17 +428,21 @@ std::string configureApps(const std::string& request) {
             return std::format("ok {} {}",int(material.glass),int(material.blur));
         }
         if (word!="set") return "invalid";
-        std::unordered_set<std::string> next;
-        while (input>>word) next.insert(decode(word));
-        if (next!=apps) {
-            apps=std::move(next);
-            // Attaching and detaching move windows, which can change the list walked here.
-            const auto windows=Desktop::windowState()->windows();
-            for (const auto& w:windows) settle(w);
-        }
+        choose(input,apps,settle);
     }
     const auto shown=std::ranges::count_if(bars,[](const auto& entry){const auto b=entry.second.lock();return b && !b->forTerminal();});
     return std::format("ok {} {}",apps.size(),shown);
+}
+// "quickintosh:without-glass set CLASS…" replaces the list, without "set" it only reports.
+std::string configureGlass(const std::string& request) {
+    std::istringstream input(request);
+    std::string word;
+    input>>word;
+    if (input>>word) {
+        if (word!="set") return "invalid";
+        choose(input,plainApps,settleGlass);
+    }
+    return std::format("ok {} {}",plainApps.size(),plain.size());
 }
 std::string configureDrag(const std::string& request) {
     std::istringstream input(request);
@@ -493,14 +526,16 @@ APICALL EXPORT PLUGIN_DESCRIPTION_INFO PLUGIN_INIT(HANDLE handle) {
         [](const IPC::Socket1::SRequest& r){return IPC::Socket1::SResponse{configure(r.command)};}});
     appCommand=HyprlandAPI::registerHyprCtlCommand(handle,{"quickintosh:titlebars",IPC::Socket1::COMMAND_MATCH_PREFIX,
         [](const IPC::Socket1::SRequest& r){return IPC::Socket1::SResponse{configureApps(r.command)};}});
+    glassCommand=HyprlandAPI::registerHyprCtlCommand(handle,{"quickintosh:without-glass",IPC::Socket1::COMMAND_MATCH_PREFIX,
+        [](const IPC::Socket1::SRequest& r){return IPC::Socket1::SResponse{configureGlass(r.command)};}});
     dragCommand=HyprlandAPI::registerHyprCtlCommand(handle,{"quickintosh:below-menubar",IPC::Socket1::COMMAND_MATCH_PREFIX,
         [](const IPC::Socket1::SRequest& r){return IPC::Socket1::SResponse{configureDrag(r.command)};}});
-    if (!command || !appCommand || !dragCommand) throw std::runtime_error("Terminal IPC registration failed");
-    opened=Event::bus()->m_events.window.open.listen(attach);
+    if (!command || !appCommand || !glassCommand || !dragCommand) throw std::runtime_error("Terminal IPC registration failed");
+    opened=Event::bus()->m_events.window.open.listen([](PHLWINDOW w){attach(w);settleGlass(w);});
     placed=Event::bus()->m_events.window.openLate.listen(reveal);
-    classChanged=Event::bus()->m_events.window.class_.listen(settle);
+    classChanged=Event::bus()->m_events.window.class_.listen([](PHLWINDOW w){settle(w);settleGlass(w);});
     dragged=g_layoutManager->dragController()->m_events.motion.listen(limitDrag);
-    closed=Event::bus()->m_events.window.close.listen([](PHLWINDOW w){bars.erase(w.get());owed.erase(w.get());});
+    closed=Event::bus()->m_events.window.close.listen([](PHLWINDOW w){bars.erase(w.get());owed.erase(w.get());plain.erase(w.get());});
     fullscreen=Event::bus()->m_events.window.fullscreen.listen([](PHLWINDOW w){tellClient(w);settleRestored(w);if(auto it=bars.find(w.get());it!=bars.end()) if(auto b=it->second.lock()) b->refresh();});
     titleChanged=Event::bus()->m_events.window.title.listen([](PHLWINDOW w){if(auto it=bars.find(w.get());it!=bars.end()) if(auto b=it->second.lock()) b->damageEntire();});
     motion=Event::bus()->m_events.input.mouse.move.listen([](Vector2D pos,Event::SCallbackInfo&){
@@ -515,6 +550,8 @@ APICALL EXPORT PLUGIN_DESCRIPTION_INFO PLUGIN_INIT(HANDLE handle) {
 }
 APICALL EXPORT void PLUGIN_EXIT(){
     dragged.reset();classChanged.reset();placed.reset();opened.reset();closed.reset();fullscreen.reset();titleChanged.reset();motion.reset();button.reset();
-    for(auto* c:{&command,&appCommand,&dragCommand}) if(*c) {HyprlandAPI::unregisterHyprCtlCommand(owner,*c);c->reset();}
+    for(auto* c:{&command,&appCommand,&glassCommand,&dragCommand}) if(*c) {HyprlandAPI::unregisterHyprCtlCommand(owner,*c);c->reset();}
     bars.clear();
+    plainApps.clear();
+    for(const auto& w:Desktop::windowState()->windows()) settleGlass(w);
 }

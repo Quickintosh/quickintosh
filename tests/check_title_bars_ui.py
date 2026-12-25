@@ -64,7 +64,7 @@ ShellRoot {
         function below(on:bool):void { SettingsPreferences.windows.belowMenuBar = on }
         function solid(on:bool):void { SettingsPreferences.accessibility.reduceTransparency = on }
         function light(on:bool):void { Theme.setMode(on ? 'light' : 'dark') }
-        function stored():string { return JSON.stringify([SettingsPreferences.windows.titleBars, ShellConfig.options.terminalChrome.enabled]) }
+        function stored():string { return JSON.stringify([SettingsPreferences.windows.titleBars, ShellConfig.options.terminalChrome.enabled, SettingsPreferences.windows.withoutGlass]) }
     }
 }
 """
@@ -174,12 +174,12 @@ def main():
             settled('keep', 'true')
             assert json.loads(qa('row', 'title-bar', 'false')) is None, 'only under Options'
 
-        def choose(key, classes, expected):
-            """Options → Show Title Bar, which has to be checked as expected before."""
+        def choose(key, classes, expected, entry='title-bar'):
+            """Options → Show Title Bar or Liquid Glass, which has to be checked as expected before."""
             options(key, classes)
-            row = settled('title-bar', 'true')
-            assert row['caption'] == 'Show Title Bar' and row['checked'] is expected, row
-            capture(f'menu-{key}-{expected}')
+            row = settled(entry, 'true')
+            assert row['caption'] == {'title-bar': 'Show Title Bar', 'glass': 'Liquid Glass'}[entry] and row['checked'] is expected, row
+            capture(f'menu-{key}-{entry}-{expected}')
             stored = qa('stored')
             pointer.click(row['x'], row['y'])
             eventually(lambda: qa('stored') != stored, f'{key}: {row}')
@@ -310,11 +310,26 @@ def main():
             window('qi.Late App', 'Late')
             eventually(lambda: ctl('quickintosh:titlebars') == 'ok 2 2', 'learnt, with a space in its name')
 
+            # Liquid Glass is taken off one application, again also before its first window.
+            def plain():
+                return sorted(name for name, c in clients().items() if 'hyprglass_disabled' in c['tags'])
+            assert plain() == []
+            choose('qi.one', 'qi.one', True, 'glass')
+            eventually(lambda: plain() == ['qi.one'], 'without glass')
+            assert ctl('quickintosh:titlebars') == 'ok 2 2', 'its title bar stays'
+            choose('qi.Later', '', True, 'glass')
+            window('qi.Later', 'Later')
+            eventually(lambda: plain() == ['qi.Later', 'qi.one'], 'learnt')
+            choose('qi.one', 'qi.one', False, 'glass')
+            eventually(lambda: plain() == ['qi.Later'], 'glass again')
+            plains = json.loads(qa('stored'))[2]
+            assert plains == {'qi.later': ['qi.Later']}, plains
+
             # Taken away again for one application only.
             choose('qi.one', 'qi.one', True)
             eventually(lambda: ctl('quickintosh:titlebars') == 'ok 1 1', 'removed')
             eventually(lambda: box('qi.one') == [x, y - BAR, w, h + BAR], 'the content takes its place back')
-            saved, terminal = json.loads(qa('stored'))
+            saved, terminal, _ = json.loads(qa('stored'))
             assert saved == {'qi.late app': ['qi.Late App']} and terminal is True, saved
             # Kitty's own title bar is the one that Settings switches.
             choose('kitty', '', True)
@@ -352,12 +367,17 @@ def main():
             for chosen, expected in ((['tile.one'], [x, y + BAR, w, h - BAR]), ([], [x, y, w, h])):
                 ctl('quickintosh:titlebars', 'set', *chosen)
                 eventually(lambda: box('tile.one') == expected, 'tiled')
+            # Neither the restart above nor a reload gives an application its glass back.
+            assert plain() == ['qi.Later'], plain()
+            ctl('reload')
+            time.sleep(.5)
+            assert plain() == ['qi.Later'], plain()
         finally:
             for process in reversed(processes):
                 process.terminate()
             pointer.process.stdin.close()
     errors = [line for line in (OUT / 'shell.log').read_text().splitlines()
-              if any(part in line for part in ('DockMenu', 'WindowManager', 'TitleBars')) and ('Error' in line or 'WARN' in line)
+              if any(part in line for part in ('DockMenu', 'WindowManager', 'AppClasses')) and ('Error' in line or 'WARN' in line)
               and not line.endswith('File does not exist.')]
     assert not errors, errors
     print('PASS title bars and menu bar limit')
