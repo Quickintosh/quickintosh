@@ -55,7 +55,7 @@ only the profiles described in [RENDERING.md](RENDERING.md), which the user pick
 
 ## Video
 
-`arch/launcher.py` sets the order in which Qt tries the hardware decoders: VA-API (integrated graphics and AMD), then CUDA
+`arch/launcher.py` and, on NixOS, `modules/packages/shell.nix` set the order in which Qt tries the hardware decoders: VA-API (integrated graphics and AMD), then CUDA
 (NVIDIA), then VDPAU; without any of them the processor decodes. A value of `QT_FFMPEG_DECODING_HW_DEVICE_TYPES` in the
 environment wins.
 

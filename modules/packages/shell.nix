@@ -33,6 +33,8 @@ rec {
       export QUICKINTOSH_CLI="''${QUICKINTOSH_CLI:-quickintosh}"
       ${intelligenceEnvironment}
       export QUICKINTOSH_BOOT_QS=${quickintoshQs}/bin/qs
+      # As in arch/launcher.py. On its own Qt tries NVIDIA first, and wakes it on a laptop with two GPUs.
+      export QT_FFMPEG_DECODING_HW_DEVICE_TYPES="''${QT_FFMPEG_DECODING_HW_DEVICE_TYPES:-vaapi,cuda,vdpau}"
       if [ "''${1:-}" = boot-screen ]; then
         # Only the first splash owns the overlay layer. Claim it atomically.
         session="''${HYPRLAND_INSTANCE_SIGNATURE:-}"
