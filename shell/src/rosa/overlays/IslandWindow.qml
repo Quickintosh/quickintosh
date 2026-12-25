@@ -1804,14 +1804,16 @@ PadUI.ControllerScope {
             }
 
             DragHandler {
+                id:swipe
                 target:null
                 enabled:win.hub.kind==='notif' && !win.wide && !win.blocked && !win.dashboardRequested && !win.dashboardCover
                 xAxis.enabled:false;yAxis.enabled:true;dragThreshold:4
                 acceptedButtons:Qt.LeftButton
                 property real releaseOffset:0
                 readonly property real dismissDistance:Math.max(4,Math.min(8,pill.height*.2))
+                readonly property bool dismissing:releaseOffset < -dismissDistance
                 onTranslationChanged:if(active)releaseOffset=activeTranslation.y
-                onActiveChanged:{if(active)releaseOffset=0;else if(releaseOffset < -dismissDistance)win.dismissCompactNotification()}
+                onActiveChanged:{if(active)releaseOffset=0;else if(dismissing)win.dismissCompactNotification()}
             }
             TapHandler {
                 acceptedButtons:Qt.LeftButton
@@ -1819,12 +1821,14 @@ PadUI.ControllerScope {
                 onPressedChanged: {
                     win.pressed=pressed
                     if(!pressed)return
+                    swipe.releaseOffset=0
                     // Leave notification swipes and expanded controls to their own handlers.
                     handledPress=!win.opened && win.hub.kind!=="notif"
                     if(handledPress)win.expandCompactActivity()
                 }
                 onTapped: {
-                    if(handledPress)return
+                    // A swipe that is short enough for a click must not open the notification behind the dismissed one.
+                    if(handledPress || swipe.dismissing)return
                     if(win.hub.kind==="tray"){win.dashboardRequested=true;NativeSettings.ShelfState.reveal(6);return}
                     if (win.wide) {
                         if (VoiceCalls.incoming) VoiceCalls.dismissIncoming();
