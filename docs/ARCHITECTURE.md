@@ -31,6 +31,8 @@ O que nenhum evento avisa só é consultado enquanto alguém vê: quem mostra o 
 
 O Qt redesenha a janela inteira a cada quadro e diz ao compositor que tudo mudou. A área de trabalho tem o tamanho da tela, então um relógio que anda fazia o compositor redesenhar a tela toda. `DamageArea`, no módulo `Quickintosh.Render`, nomeia os itens que mudam sozinhos (os widgets): quando nada mais mudou, o Quickshell informa só essa parte (`modules/quickintosh/quickshell/swap-damage.patch`) e o Hyprland desenha só ela (`modules/hyprland-0.57-layer-damage.patch`). Os dois são necessários. Um quadro com qualquer outra mudança é informado inteiro. Um `Animator` do Qt muda um item sem marcá-lo: a janela que usa um precisa desligar as suas áreas, como faz a área de trabalho com o disco de `MusicSticker`. `tests/test_damage_area_ui.py` compara cada quadro parcial com o inteiro.
 
+Uma animação que começa também fazia o Qt redesenhar todas as janelas da shell, mesmo as que não mudaram. `FramePacer` liga só o temporizador das animações quando há mais de uma janela na tela (`tests/test_animation_frames_ui.py`). No nível `low`, `RenderingState.smallMotion` para o que se move sem fim: sob uma janela translúcida, cada quadro da shell pode custar um novo desfoque da tela inteira.
+
 As cores de código no Quick Look vêm de `CodeColors`, no módulo `modules/quickintosh/rendering/native`. O texto entra depois do marcador: colorir um texto já montado refaz o seu layout a cada linha.
 
 Os caminhos abreviados na tabela são relativos a `shell/src/`. `modules/quickintosh/` guarda o que não faz parte da shell: componentes nativos, patches, pacotes e integração com o sistema.
