@@ -345,7 +345,8 @@ property bool padRequested:false
     // What opens the card by itself, until it is folded.
     readonly property bool opensItself: win.hub.kind === "shot" || VoiceCalls.showIncoming || win.ringing
         || (win.hub.flashKind !== "" && win.bigEvent && IslandConfig.s("autoWide") && !win.hub.controllerEvent)
-    readonly property bool wide: win.hasCard && !win.dashboardCover
+    readonly property bool wide:
+        win.hasCard && !win.dashboardCover
         && ((win.opensItself && !win.hushed) || win.hub.pinned || win.forced || win.hub.demos.demoWide || win.hub.voicePeek
             || win.replying || win.big)
 
