@@ -111,6 +111,10 @@ Item {
     }
 
     readonly property int columns: Math.max(1, Math.floor((root.width + 10) / 88))
+    // The first and the last column touch the edges, so that both margins are equal.
+    function columnX(column) {
+        return root.columns > 1 ? Math.round(column * (root.width - 78) / (root.columns - 1)) : Math.round((root.width - 78) / 2)
+    }
     readonly property var rowModel: {
         var groups = root.sectioned
             ? [{title: I18n.tr("Suggestions"), items: root.filteredItems.slice(0, root.suggestionsCount)},
@@ -301,12 +305,9 @@ Item {
                     font.weight: Font.DemiBold
                     renderType: TextRendering.at(Window.window?.devicePixelRatio ?? Screen.devicePixelRatio)
                 }
-                Row {
-                    spacing: 10
-                    Repeater {
-                        model: parent.parent.modelData.items
-                        delegate: Tile {}
-                    }
+                Repeater {
+                    model: parent.modelData.items
+                    delegate: Tile { required property int index; x: root.columnX(index) }
                 }
             }
         }
