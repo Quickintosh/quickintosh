@@ -166,6 +166,12 @@ for line in sys.stdin:
                 self.assertEqual(self.answers[-1], (number, 'failed', message))
                 self.assertIsNone(lane.process)
 
+    def test_no_process_to_be_had_is_reported(self):
+        self.lane.command = [str(self.root / 'missing')]
+        self.lane.submit(dict(id=0))
+        self.assertEqual(self.answers, [(0, 'failed', 'This file cannot be previewed: No such file or directory.')])
+        self.assertIsNone(self.lane.process)
+
     def test_nothing_is_left_behind(self):
         with patch.object(preview_lane, 'IDLE', 200):
             self.lane.submit(dict(id=1, action='inspect', path=self.text('a.txt', 'hello')))

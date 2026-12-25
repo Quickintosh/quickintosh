@@ -456,7 +456,7 @@ def zip_names(path, job, result):
             raise Unavailable('This archive is damaged.')
         total, length, start = struct.unpack('<HII', tail[at + 10:at + 20])
         locator = tail[at - 20:at]
-        if 0xffff in (total,) or 0xffffffff in (length, start):
+        if total == 0xffff or 0xffffffff in (length, start):
             if locator[:4] == b'PK\6\7':
                 file.seek(struct.unpack('<Q', locator[8:16])[0])
                 record = file.read(56)

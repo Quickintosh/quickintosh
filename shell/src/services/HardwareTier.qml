@@ -3,8 +3,8 @@ import QtQuick
 import Quickshell
 import Quickshell.Io
 
-// How much this computer can spare. The look of the desktop is not decided here: that stays with the
-// profiles in RenderingState, which only the user changes. This sets how much is prepared, kept and decoded.
+// How much this computer can spare: what is prepared, kept and decoded. The look of the desktop stays with the
+// profiles in RenderingState, which only the user changes; there too, only smallMotion asks for the tier.
 Singleton {
     id: root
     readonly property var names: ["low", "balanced", "high"]

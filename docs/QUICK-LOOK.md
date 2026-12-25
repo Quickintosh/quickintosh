@@ -32,7 +32,8 @@ Opening a preview must never hold up the desktop, whatever the file is. Three pr
 | Folders | 500 names and the number of all | |
 | Anything else | the first 4 KB as numbers, if it is a regular file | |
 
-There is no syntax highlighting and no web view: HTML is shown as text.
+Code is coloured by `CodeColors` in `Quickintosh.Render`, as its lines are added; a line over 4096 characters stays plain.
+There is no web view: HTML is shown as text.
 
 A file that is fine but over a limit shows its icon and the reason, so that *Open With* keeps working.
 
@@ -41,17 +42,18 @@ and target resolution. The longest unused go first when the folder outgrows its 
 
 ## Computers of different size
 
-`services/HardwareTier.qml` reads memory and processor count once and picks a tier, which *Settings → Rendering &
-Performance → Memory and preparation* overrides:
+`services/HardwareTier.qml` picks a tier from the memory and the number of processor threads. *Settings → Rendering &
+Performance → Memory and preparation* overrides it:
 
 | Tier | Automatic when | Differences |
 | --- | --- | --- |
-| Low memory | under 4.5 GB or at most 2 threads | smaller pieces, no neighbouring PDF pages, 64 MB cache, panels are not prepared in advance |
+| Low memory | under 4.5 GB or at most 2 threads | smaller pieces, no neighbouring PDF pages, 64 MB cache; panels, Launchpad and the minimize effect are not kept ready; what never stops moving by itself stays still |
 | Balanced | under 9 GB or at most 4 threads | the limits above |
 | High | everything else | larger pictures kept, 512 MB cache |
 
-A tier changes how much is prepared, decoded and kept. It never changes the look: blur, glass, shadows and animations follow
-only the profiles described in [RENDERING.md](RENDERING.md), which the user picks. `qs ipc call tier status` shows the choice.
+When applications need nearly all of the memory, every tier but High gives back what is only kept ready, until enough is
+free again. Blur, glass, shadows and transitions are the same in every tier: they follow only the profiles described in
+[RENDERING.md](RENDERING.md), which the user picks. `qs ipc call tier status` shows the choice.
 
 ## Video
 

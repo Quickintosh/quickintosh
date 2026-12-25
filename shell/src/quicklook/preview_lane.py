@@ -82,7 +82,13 @@ class Lane:
         self.timer = None if milliseconds is None else self.later(milliseconds, self._stuck)
 
     def _start(self):
-        self.process = subprocess.Popen(self.command, stdin=subprocess.PIPE, stdout=subprocess.PIPE, start_new_session=True)
+        try:
+            self.process = subprocess.Popen(self.command, stdin=subprocess.PIPE, stdout=subprocess.PIPE, start_new_session=True)
+        except OSError as error:  # Too little memory for one more process, for example.
+            request, self.request = self.request, None
+            if request:
+                self.answer(request, 'failed', f'This file cannot be previewed: {error.strerror}.')
+            return
         os.set_blocking(self.process.stdin.fileno(), False)
         self._watch(START, 'start')
         threading.Thread(target=self._read, args=(self.process,), daemon=True).start()
