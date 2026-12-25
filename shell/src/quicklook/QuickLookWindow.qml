@@ -7,6 +7,7 @@ import QtMultimedia
 import Quickshell
 import qs.services
 import qs.components
+import Quickintosh.Render
 import Quickshell.Io
 FloatingWindow {
     Binding on visible { when: Startup.Gate.pending; value: false }
@@ -361,7 +362,8 @@ height:42;spacing:10
    function follow(){const view=contentItem;if(view.contentY+view.height*3>=view.contentHeight)QuickLookState.more()}
    Connections{target:textScroll.contentItem;function onContentYChanged(){textScroll.follow()}function onContentHeightChanged(){Qt.callLater(textScroll.follow)}}
    Connections{target:QuickLookState;function onTextArrived(text){area.insert(area.length,text);Qt.callLater(textScroll.follow)}function onLoadingChanged(){Qt.callLater(textScroll.follow)}}
-   TextArea{id:area;objectName:'quicklook-text';Keys.forwardTo:[keys];text:window.info.text || '';readOnly:true;selectByMouse:true;textFormat:TextEdit.PlainText;wrapMode:window.info.unbroken ? TextEdit.WrapAnywhere:TextEdit.Wrap;font.family:'SF Mono';font.pixelSize:13;color:window.foreground;selectionColor:'#3878c8';selectedTextColor:'white';padding:14;background:null}
+   CodeColors{editor:area;content:({name:window.info.kind==='text' ? window.info.name || '':'',text:window.info.text || ''});dark:!Theme.isLight}
+   TextArea{id:area;objectName:'quicklook-text';Keys.forwardTo:[keys];readOnly:true;selectByMouse:true;textFormat:TextEdit.PlainText;wrapMode:window.info.unbroken ? TextEdit.WrapAnywhere:TextEdit.Wrap;font.family:'SF Mono';font.pixelSize:13;color:window.foreground;selectionColor:'#3878c8';selectedTextColor:'white';padding:14;background:null}
   }
  }
  Component{id:directoryPreview
