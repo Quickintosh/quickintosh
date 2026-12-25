@@ -84,10 +84,13 @@ class Shell:
         for pid in pids:
             text=read(f'/proc/{pid}/task/{pid}/stat')
             if not text:continue
-            fields=text[text.rindex(')')+2:].split();used=(int(fields[11])+int(fields[12]))/os.sysconf('SC_CLK_TCK');before=self.last.get(pid);self.last[pid]=(at,used)
+            fields=text[text.rindex(')')+2:].split();turns=read(f'/proc/{pid}/task/{pid}/schedstat').split()
+            # Time on a processor, and time ready for one while others had it.
+            used,queued=(int(x)/1e9 for x in turns[:2]) if len(turns)==3 else ((int(fields[11])+int(fields[12]))/os.sysconf('SC_CLK_TCK'),0)
+            before=self.last.get(pid);self.last[pid]=(at,used,queued)
             if not before:continue
-            place=read(f'/proc/{pid}/task/{pid}/wchan');kind=''
-            if used-before[1]>=.75*(at-before[0]):kind='busy'
+            place=read(f'/proc/{pid}/task/{pid}/wchan');kind='';used-=before[1];queued-=before[2]
+            if used+queued>=.75*(at-before[0]):kind='busy' if used>=queued else 'queued'
             elif fields[0]=='D' or fields[0]=='S' and place not in ('','0') and 'poll' not in place:kind='waiting'
             self.rows.setdefault(pid,[]).append((before[0],at,kind))
     def stalls(self):
@@ -167,7 +170,7 @@ def report(rows,answers,switches,video,compositor,stalls=()):
         lines.append(f'  after {begin-start:.1f} s, for {end-begin:.2f} s');lines.extend('    '+text for text in cause(between(rows,begin,end),video.share(begin,end)))
     lines.append('');lines.append(f'Dock, menu bar and notifications stuck: {len(stalls)}')
     for begin,end,busy in stalls[:12]:
-        lines.append(f'  after {begin-start:.1f} s, for {end-begin:.1f} s: '+('the shell computed all the time, a fault of the shell' if busy>.5 else 'the shell waited for the graphics driver, the disk or another program'))
+        lines.append(f'  after {begin-start:.1f} s, for {end-begin:.1f} s: '+('the shell computed all the time, a fault of the shell' if busy>.5 else 'the shell waited for the processor, the graphics driver, the disk or another program'))
         if busy<=.5:lines.extend('    '+text for text in cause(between(rows,begin,end),video.share(begin,end)))
     if len(stalls)>12:lines.append(f'  and {len(stalls)-12} shorter ones')
     lines.append('');lines.append(f'Switches to another program: {len(switches)}')
