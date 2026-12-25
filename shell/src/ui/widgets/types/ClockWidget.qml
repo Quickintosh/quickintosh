@@ -92,7 +92,7 @@ WidgetBase {
                 opacity: (root.dark ? 0.9 : 1.0) * (passed > 0 ? past : ahead)
 
                 // Drawn every second, for as long as the desktop is seen.
-                Behavior on opacity { enabled: RenderPolicy.RenderingState.ambientAnimations; NumberAnimation { duration:RenderPolicy.ShellMotion.duration(220) } }
+                Behavior on opacity { enabled: RenderPolicy.RenderingState.desktopAnimations; NumberAnimation { duration:RenderPolicy.ShellMotion.duration(220) } }
             }
         }
 

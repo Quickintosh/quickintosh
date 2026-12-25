@@ -92,7 +92,7 @@ Item {
         id: clock
         interval: 50
         repeat: true
-        running: effectLoader.active && effectLoader.item?.status !== ShaderEffect.Error && root.speed > 0
+        running: !RenderingState.covered && effectLoader.active && effectLoader.item?.status !== ShaderEffect.Error && root.speed > 0
         onTriggered: root.shaderTime+=.5*Math.max(0,Math.min(3,root.speed))*(root.shaderKind==='rain' ? .45+.55*root.rainAmount:1)
     }
     Rectangle {

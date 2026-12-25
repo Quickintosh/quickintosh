@@ -407,6 +407,7 @@ Scope {
     Binding on visible { when: Startup.Gate.pending; value: false }
 
   id:dock
+  updatesEnabled:!RenderingState.covered
 
 PadUI.ControllerScope {
         area: "dock"

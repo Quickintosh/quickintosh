@@ -253,7 +253,7 @@ Singleton {
     }
     Timer{
         interval:root.captureIdleInterval
-        running:(root.captureUsers>0 || root.inventoryUsers>0) && !(root.captureUsers>0 && (root.precisionUsers>0 || root.fast))
+        running:!root.sessionLocked && (root.captureUsers>0 || root.inventoryUsers>0) && !(root.captureUsers>0 && (root.precisionUsers>0 || root.fast))
         repeat:true
         onTriggered:{const signature=root.signature();if(signature!==root.lastSignature){root.lastSignature=signature;root.markActive()}if(root.captureUsers>0){RenderingState.updateGeometry();root.refreshWindows()}else root.captureSnapshot()}
     }
