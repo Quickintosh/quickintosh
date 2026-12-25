@@ -80,7 +80,7 @@ As demonstrações oficiais atuais são gravações silenciosas de uma sessão g
 
 ## <img id="contribuidores" src="../../shell/src/assets/icons/settings-png/users.png" width="36" align="absmiddle" alt=""> Contribuidores
 
-**4 participantes** · Agradecemos a quem ajuda a construir o Quickintosh. Participe testando uma correção, traduzindo um menu ou compartilhando uma ideia.
+**5 participantes** · Agradecemos a quem ajuda a construir o Quickintosh. Participe testando uma correção, traduzindo um menu ou compartilhando uma ideia.
 
 <p>
   <a href="../../docs/contributing/pt.md"><kbd>&ensp;<strong>Guia&nbsp;de&nbsp;contribuição</strong>&ensp;</kbd></a>
@@ -98,6 +98,7 @@ As demonstrações oficiais atuais são gravações silenciosas de uma sessão g
 ### Ideias e relatos
 
 <p>
+  <a href="https://github.com/ohtrava"><kbd><img src="avatars/49361875.png" width="48" height="48" align="absmiddle" alt="Avatar">&nbsp;<strong>@ohtrava</strong>&ensp;</kbd></a>
   <a href="https://github.com/qpanx"><kbd><img src="avatars/98268557.png" width="48" height="48" align="absmiddle" alt="Avatar">&nbsp;<strong>@qpanx</strong>&ensp;</kbd></a>
   <a href="https://github.com/shreyasspoojary531-ux"><kbd><img src="avatars/225688314.png" width="48" height="48" align="absmiddle" alt="Avatar">&nbsp;<strong>@shreyasspoojary531-ux</strong>&ensp;</kbd></a>
 </p>
