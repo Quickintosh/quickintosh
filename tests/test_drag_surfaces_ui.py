@@ -22,7 +22,7 @@ ShellRoot{
  DragBasket{id:basket}
  TransformWindow{id:transformWindow}
  Dock{id:dockRoot}
- IpcHandler{target:'dragQA';function state():string{return JSON.stringify({basket:basket.visible,transform:ShelfState.transformOpen,drag:transformWindow.qaDragGeometry})}function transform():void{ShelfState.transformOpen=true}}
+ IpcHandler{target:'dragQA';function basket(open:bool):void{ShelfState.basketOpen=open}function state():string{return JSON.stringify({basket:basket.visible,transform:ShelfState.transformOpen,drag:transformWindow.qaDragGeometry})}function transform():void{ShelfState.transformOpen=true}}
  Component.onCompleted:{ShellConfig.options.edges.roundedCorners=true;ShelfState.basketPosition=Qt.point(600,400);ShelfState.basketOpen=true}
 }'''.replace('import qs.island_shelf',"import 'island-shelf'\nimport qs.ui.dock"))
    shelf=root/'island-shelf';original=shelf.resolve();shelf.unlink();shelf.mkdir()
@@ -51,6 +51,15 @@ ShellRoot{
       if json.loads(ipc('dragQA','state'))['basket']:break
      except (subprocess.CalledProcessError,subprocess.TimeoutExpired):pass
      self.assertLess(time.monotonic(),deadline);time.sleep(.15)
+    def basket_layer():
+     # A hidden basket keeps its window, but below: as an overlay it stops the compositor from drawing a
+     # fullscreen application alone.
+     return next(((level,layer['address']) for m in json.loads(ctl('-j','layers')).values() for level,layers in m['levels'].items() for layer in layers if layer['namespace']=='quickintosh-drag-basket'),(None,None))
+    def reaches(level):
+     deadline=time.monotonic()+5
+     while basket_layer()[0]!=level:self.assertLess(time.monotonic(),deadline,basket_layer());time.sleep(.05)
+     return basket_layer()[1]
+    shown=reaches('3');ipc('dragQA','basket','false');self.assertEqual(reaches('1'),shown);ipc('dragQA','basket','true');self.assertEqual(reaches('3'),shown)
     time.sleep(.5);ipc('dock','dragReview');time.sleep(.3);lens=json.loads(ipc('dock','lens'));self.assertTrue(lens['drag']);self.assertGreater(lens['strength'],.9);self.assertGreater(max(lens['zooms']),1)
     subprocess.run(['grim','-l','1',str(out/'drag-basket-dock.png')],env=env,check=True,timeout=15)
     self.assertFalse(json.loads(ipc('dragQA','state'))['transform'])

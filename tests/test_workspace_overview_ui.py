@@ -62,8 +62,7 @@ ShellRoot {
  }
  PanelWindow {
   anchors { bottom: true; left: true; right: true }
-  visible: !WorkspaceOverviewState.opened || WorkspaceOverviewState.raiseDock
-  WlrLayershell.layer: WorkspaceOverviewState.opened ? WlrLayer.Overlay : WlrLayer.Top
+  WlrLayershell.layer: WorkspaceOverviewState.opened && WorkspaceOverviewState.raiseDock ? WlrLayer.Overlay : WlrLayer.Top
   color: "transparent"; implicitHeight: 80; exclusionMode: ExclusionMode.Ignore
   Rectangle {
    anchors.centerIn: parent; width: 160; height: 40; radius: 12
@@ -501,8 +500,12 @@ exec {shlex.quote(str(native))} "$@"
             def expand():
                 at(16, HEIGHT//2)
                 time.sleep(.25)
-                at(16, 12)
-                wait(lambda: state()['items']['overview-header']['height'] > 115, 'expanded strip')
+                # The strip answers to a movement, which a slow machine may not have drawn yet: go on like a hand.
+                def hovered():
+                    at(16, 12)
+                    at(18, 12)
+                    return state()['items']['overview-header']['height'] > 115
+                wait(hovered, 'expanded strip')
                 time.sleep(.25)
 
             def opened():
@@ -551,8 +554,20 @@ exec {shlex.quote(str(native))} "$@"
                 lua('local quickSpaces,macShortcuts=true,true; ' + gesture_source[start_gesture:gesture_source.index('\nend',start_gesture)+4])
                 assert not ctl('configerrors').strip(), ctl('configerrors')
                 ipc('qa', 'appearance', 'true')
+                def dock_layer():
+                    # (surface, level, surfaces drawn after it in that level)
+                    for monitor in json.loads(ctl('-j', 'layers')).values():
+                        for level, surfaces in monitor['levels'].items():
+                            for index, layer in enumerate(surfaces):
+                                if layer['namespace'] == 'quickshell:dock':
+                                    return layer['address'], level, [above['namespace'] for above in surfaces[index+1:]]
+                resting = wait(dock_layer, 'Dock')
+                assert resting[1] == '2', resting
                 ipc('qa', 'app', address['Beta'])
                 current = opened()
+                raised = wait(lambda: (found := dock_layer()) and found[1] == '3' and found, 'Dock above the overview')
+                assert raised[0] == resting[0], 'the overview opened the Dock window again'
+                assert 'quickintosh:workspace-overview' not in raised[2], raised
                 assert [k for k in current['items'] if k.startswith('overview-window-')] == ['overview-window-'+address['Beta']]
                 shot('application-light')
                 def island_visible():
@@ -563,6 +578,7 @@ exec {shlex.quote(str(native))} "$@"
                 key('Escape')
                 closed()
                 wait(island_visible, 'Island restored')
+                wait(lambda: dock_layer()[:2] == resting[:2], 'the same Dock window back below')
                 ipc('workspaces', 'open')
                 opened()
                 def reorder(source, destination):
@@ -588,9 +604,15 @@ exec {shlex.quote(str(native))} "$@"
                 ipc('qa', 'appearance', 'false')
                 lua('hl.dispatch(hl.dsp.window.fullscreen_state({internal=2,client=2,action="set",layout_aware=false,window="address:' + address['Beta'] + '"}))')
                 wait(lambda: clients()['Beta']['fullscreen'] & 2, 'fullscreen client')
-                time.sleep(.4)
+                # The hidden Dock changes, and gets no frame in which it could ask to come above the overview.
+                pins = config/'dock/dock-state.json'
+                pins.parent.mkdir(exist_ok=True)
+                pins.write_text(json.dumps(dict(pinnedApps=['org.gnome.Nautilus'])))
+                time.sleep(1)
+                assert clients()['Beta']['fullscreen'] & 2
                 ipc('workspaces','open')
                 opened()
+                wait(lambda: dock_layer()[1] == '3', 'Dock above the overview of a fullscreen application')
                 full = 'overview-workspace-full:' + address['Beta']
                 wait(lambda: full in state()['items'], 'fullscreen space')
                 time.sleep(.5)
