@@ -60,4 +60,37 @@ class LifeTests(unittest.TestCase):
   lines=[json.loads(line)['clients'] for line in output.getvalue().splitlines()]
   self.assertEqual([line.get('canary',{}).get('channel') for line in lines],[None,'Room',None,'Room',None])
 
+class RepairWatcherTests(unittest.TestCase):
+ """The watcher that repairs the Discord companion after an update. It never gets as far as a repair here."""
+ def outlives(self,**environment):
+  import os,signal,subprocess,tempfile,time
+  with tempfile.TemporaryDirectory() as home:
+   env={k:v for k,v in os.environ.items() if k!='QI_DISCORD_WATCH_OWNER'}|{'HOME':home}|environment
+   # This stands in for the shell, and dies without a chance to end what it started.
+   shell=subprocess.Popen([sys.executable,'-c','import subprocess,sys,time;print(subprocess.Popen(sys.argv[1:]).pid,flush=True);time.sleep(60)',
+                           sys.executable,str(ROSA/'guard.py')],env=env,stdout=subprocess.PIPE,text=True)
+   watcher=int(shell.stdout.readline())
+   def alive():
+    try:return Path(f'/proc/{watcher}/stat').read_text().rsplit(')',1)[1].split()[0] not in 'ZX'
+    except OSError:return False
+   def watches():
+    # It opens and closes files while it starts.
+    for file in Path(f'/proc/{watcher}/fd').iterdir():
+     try:
+      if 'inotify' in os.readlink(file):return True
+     except FileNotFoundError:pass
+    return False
+   try:
+    end=time.monotonic()+10
+    while time.monotonic()<end and not watches():time.sleep(.02)
+    self.assertTrue(watches());shell.kill();shell.wait()
+    end=time.monotonic()+1
+    while time.monotonic()<end and alive():time.sleep(.02)
+    return alive()
+   finally:
+    shell.kill();shell.wait();shell.stdout.close()
+    if alive():os.kill(watcher,signal.SIGKILL)
+ def test_it_ends_with_the_shell_that_started_it(self):self.assertFalse(self.outlives())
+ def test_the_one_of_the_session_stays(self):self.assertTrue(self.outlives(QI_DISCORD_WATCH_OWNER='1'))
+
 if __name__=='__main__': unittest.main()
