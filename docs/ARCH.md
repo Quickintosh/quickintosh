@@ -167,7 +167,7 @@ A configuração de portal desta sessão fica em `~/.config/xdg-desktop-portal/q
 
 ### A tela congela ao trocar de aplicativo
 
-O relatório mede durante o congelamento e diz o que ele esperava: memória (swap), memória de vídeo, disco ou processador. Rode dentro da sessão e troque para os aplicativos pesados até a tela congelar. Ele não muda nada, não envia nada e cita programas, nunca títulos de janelas.
+O relatório mede durante o congelamento e diz o que ele esperava: memória (swap), memória de vídeo, disco ou processador. Rode dentro da sessão e troque para os aplicativos pesados até a tela congelar. Também mostra quando só o Dock, a barra de menus e as notificações param. Ele não muda nada, não envia nada e cita programas, nunca títulos de janelas.
 
 ```sh
 ~/.local/bin/quickintosh freeze-report 60

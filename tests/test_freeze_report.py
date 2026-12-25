@@ -20,6 +20,21 @@ class CauseTests(unittest.TestCase):
   change=tool.between([row,row|dict(time=12,swapin=4096,memory_some=1_000_000,available=3)],10.5,11)
   self.assertEqual((change['memory_some'],change['swapin'],change['available']),(.5,4096,3))
 
+class ShellTests(unittest.TestCase):
+ def watch(self,code,seconds=2.4):
+  child=subprocess.Popen([sys.executable,'-Ic',code]);shell=tool.Shell()
+  try:
+   end=time.monotonic()+seconds
+   while time.monotonic()<end:shell.sample([child.pid],time.monotonic());time.sleep(.1)
+  finally:child.kill();child.wait()
+  return shell.stalls()
+ def test_a_main_thread_that_only_computes_is_stuck(self):
+  stalls=self.watch("import time,select\nselect.select([],[],[],.6)\nend=time.monotonic()+1\nwhile time.monotonic()<end:pass\nselect.select([],[],[],9)")
+  self.assertEqual(len(stalls),1);begin,end,busy=stalls[0]
+  self.assertTrue(.7<end-begin<1.4,stalls);self.assertGreater(busy,.9)
+ def test_one_that_waits_for_events_or_works_in_turns_is_not(self):
+  self.assertEqual(self.watch("import time,select\nwhile True:\n end=time.monotonic()+.05\n while time.monotonic()<end:pass\n select.select([],[],[],.05)"),[])
+
 class RunTests(unittest.TestCase):
  def test_a_compositor_that_stops_is_seen_and_titles_are_not_told(self):
   with tempfile.TemporaryDirectory() as runtime:

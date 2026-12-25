@@ -10,6 +10,7 @@ import glob,json,os,shutil,socket,subprocess,sys,threading,time
 STEP=.1 # Seconds between two questions to the compositor.
 SLOW=.15 # An answer that takes longer was a freeze that can be seen.
 AFTER=3 # What happens this long after a switch belongs to it.
+STUCK=.5 # The shell draws and answers on one thread. Busy for longer without a pause, it shows as frozen.
 
 def read(path):
     try:
@@ -69,6 +70,38 @@ class Compositor:
                     name,_,data=line.decode(errors='replace').partition('>>')
                     if name=='activewindow' and data.split(',')[0]:seen.append((time.monotonic(),data.split(',')[0]))
 
+class Shell:
+    """Whether the main thread of each part of the shell comes back for new work. The desktop can move on while the
+    Dock, the menu bar and the notifications stand still, which no question to the compositor shows."""
+    def __init__(self):self.last={};self.rows={}
+    @staticmethod
+    def find():
+        for folder in glob.glob('/proc/[0-9]*'):
+            try:
+                if os.stat(folder).st_uid==os.getuid() and 'quickshell' in os.path.basename(os.readlink(folder+'/exe')):yield int(folder[6:])
+            except OSError:continue # It ended, or belongs to someone else.
+    def sample(self,pids,at):
+        for pid in pids:
+            text=read(f'/proc/{pid}/task/{pid}/stat')
+            if not text:continue
+            fields=text[text.rindex(')')+2:].split();used=(int(fields[11])+int(fields[12]))/os.sysconf('SC_CLK_TCK');before=self.last.get(pid);self.last[pid]=(at,used)
+            if not before:continue
+            place=read(f'/proc/{pid}/task/{pid}/wchan');kind=''
+            if used-before[1]>=.75*(at-before[0]):kind='busy'
+            elif fields[0]=='D' or fields[0]=='S' and place not in ('','0') and 'poll' not in place:kind='waiting'
+            self.rows.setdefault(pid,[]).append((before[0],at,kind))
+    def stalls(self):
+        """(start, end, share of the time that it computed), the longest first."""
+        found=[]
+        for rows in self.rows.values():
+            run=[]
+            for row in rows+[(0,0,'')]:
+                if row[2]:run.append(row);continue
+                if run and run[-1][1]-run[0][0]>=STUCK:
+                    found.append((run[0][0],run[-1][1],sum(end-begin for begin,end,kind in run if kind=='busy')/sum(end-begin for begin,end,_ in run)))
+                run=[]
+        return sorted(found,key=lambda stall:stall[0]-stall[1])
+
 class Video:
     """Video memory in use, as (time, used, total) in bytes. A graphics card that sleeps is left asleep."""
     def __init__(self):
@@ -118,7 +151,7 @@ def cause(change,video):
     if change['cpu_some']>.5:found.append(f"processor: programs waited for a turn {change['cpu_some']:.0%} of the time")
     return found or ['none of memory, video memory, disk and processor: the compositor or the graphics driver itself']
 
-def report(rows,answers,switches,video,compositor):
+def report(rows,answers,switches,video,compositor,stalls=()):
     lines=[];start=rows[0]['time'];freezes=[]
     for at,took in answers:
         if took<SLOW:continue
@@ -132,6 +165,11 @@ def report(rows,answers,switches,video,compositor):
     lines.append('');lines.append(f'Freezes of the whole desktop: {len(freezes)}')
     for begin,end in freezes:
         lines.append(f'  after {begin-start:.1f} s, for {end-begin:.2f} s');lines.extend('    '+text for text in cause(between(rows,begin,end),video.share(begin,end)))
+    lines.append('');lines.append(f'Dock, menu bar and notifications stuck: {len(stalls)}')
+    for begin,end,busy in stalls[:12]:
+        lines.append(f'  after {begin-start:.1f} s, for {end-begin:.1f} s: '+('the shell computed all the time, a fault of the shell' if busy>.5 else 'the shell waited for the graphics driver, the disk or another program'))
+        if busy<=.5:lines.extend('    '+text for text in cause(between(rows,begin,end),video.share(begin,end)))
+    if len(stalls)>12:lines.append(f'  and {len(stalls)-12} shorter ones')
     lines.append('');lines.append(f'Switches to another program: {len(switches)}')
     for index,(at,name) in enumerate(switches):
         end=min(at+AFTER,switches[index+1][0] if index+1<len(switches) else at+AFTER);change=between(rows,at,max(end,at+STEP));share=video.share(at,end)
@@ -140,10 +178,14 @@ def report(rows,answers,switches,video,compositor):
     return '\n'.join(lines)
 
 def main(seconds):
-    compositor=Compositor();video=Video();rows=[sample()];answers=[];switches=[];stop=threading.Event();before=process(compositor.pid)
+    compositor=Compositor();video=Video();shell=Shell();rows=[sample()];answers=[];switches=[];stop=threading.Event();before=process(compositor.pid)
     def watch():
         # Apart from the questions: a compositor that does not answer must not stop the samples.
-        while not stop.wait(.1):rows.append(sample());video.sample()
+        pids=list(shell.find());looked=time.monotonic()
+        while not stop.wait(.1):
+            rows.append(sample());video.sample();at=time.monotonic()
+            if at-looked>2:pids=list(shell.find());looked=at
+            shell.sample(pids,at)
     threads=[threading.Thread(target=watch),threading.Thread(target=compositor.events,args=(switches,stop))]
     for thread in threads:thread.start()
     print(f'Watching for {seconds:.0f} seconds. Switch to the heavy applications now, until it freezes.',flush=True)
@@ -159,7 +201,7 @@ def main(seconds):
         stop.set()
         for thread in threads:thread.join()
         video.close()
-    rows.append(sample());print('\n'+report(rows,answers,switches,video,(before,process(compositor.pid))))
+    rows.append(sample());print('\n'+report(rows,answers,switches,video,(before,process(compositor.pid)),shell.stalls()))
 
 if __name__=='__main__':
     try:length=float(sys.argv[1]) if len(sys.argv)>1 else 60
