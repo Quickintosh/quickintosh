@@ -30,7 +30,7 @@ ShellRoot {
                 page:p?.metadata.page, failed:p?.failed, expanded:nav.expanded, calc:nav.calculation?.title,
                 index:w.currentIdx, menu:nav.menuOpen, layout:nav.prefs.layoutMode, rows:nav.visibleRows,
                 columns:w.testGrid.columns, gridColumns:nav.gridColumns,
-                query:w.testField.text, focus:w.testField.activeFocus, visible:w.visible, grid:w.gridMode,
+                query:w.testField.text, focus:w.testField.activeFocus, visible: w.visible && (w.presented || w.width > 1), grid:w.gridMode,
                 favorites:nav.favorites.length, width:w.testPanel.width, height:w.testPanel.height,
                 x:w.testPanel.x, y:w.testPanel.y})
         }

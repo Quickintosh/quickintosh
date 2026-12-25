@@ -1,6 +1,7 @@
 import QtQuick
 import Quickshell
 import Quickshell.Io
+import Quickshell.Hyprland
 import qs.services
 
 Scope {
@@ -35,8 +36,10 @@ Scope {
     }
 
     onLauncherOpenChanged: {
-        target = ""
-        if (launcherOpen && !targetProcess.running) targetProcess.running = true
+        const address = launcherOpen ? Hyprland.activeToplevel?.address : ""
+        target = address ? "0x" + address.replace(/^0x/, "") : ""
+        // Starting a program holds up the first frame of the launcher.
+        if (launcherOpen && !target && !targetProcess.running) targetProcess.running = true
     }
     onPresentedChanged: refresh()
     // Keep both surfaces current after actions in Settings or the Island.

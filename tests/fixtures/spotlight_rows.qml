@@ -21,7 +21,7 @@ ShellRoot {
         function state(): string {
             if (!w) return "{}"
             const wallpaper = ShellConfig.options.wallpaper
-            return JSON.stringify({visible: w.visible, opaque: w.testPanel.opacity === 1, focus: field.activeFocus,
+            return JSON.stringify({visible: w.visible && (w.presented || w.width > 1), opaque: w.testPanel.opacity === 1, focus: field.activeFocus,
                 section: w.selectedAction, text: field.text, index: w.currentIdx, count: w.answers.length,
                 label: w.topHitLabel, placeholder: w.testPlaceholder.text, hint: w.testHint.text, grid: w.gridMode, split: w.splitProgress,
                 shell: w.showingShellOutput, width: w.testPanel.width, height: w.testPanel.height,

@@ -22,7 +22,7 @@ ShellRoot {
         target: "testClipboard"
         function state(): string {
             if (!panel) return "{}"
-            return JSON.stringify({visible: w.visible, focus: panel.activeFocus, count: panel.rows.length,
+            return JSON.stringify({visible: w.visible && (w.presented || w.width > 1), focus: panel.activeFocus, count: panel.rows.length,
                 width: panel.width, height: panel.height, index: panel.selection,
                 title: panel.current?.preview, accent: String(panel.accent), mode: Theme.mode,
                 x: w.testPanel.x, y: w.testPanel.y, itemOpen: keys.findChild(panel, "clipboard-item-menu")?.opened ?? false,

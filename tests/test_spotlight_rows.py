@@ -260,6 +260,7 @@ exec {real} "$@"
                 self.state(placeholder=title)
                 self.call("click", str(x), "232")
                 self.state(section=section, split=0)
+                self.call("point", "5", "5")  # The window stays, and with it what the pointer is over.
                 self.call("close")
                 self.state(visible=False)
 
