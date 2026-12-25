@@ -11,6 +11,7 @@ let
       ./window-references.patch # Items of a closed window let go of it, even when Qt miscounted who shows them.
       ./app-list.patch # A rescan of the applications changes only what differs, and says so once.
       ./http-version.patch # Pictures and requests use HTTP/1.1, away from a crash in Qt's HTTP/2 code.
+      ./swap-damage.patch # The compositor hears which part of a window a frame changed, where the shell knows it.
     ];
   });
 in {

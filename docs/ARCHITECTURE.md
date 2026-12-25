@@ -29,6 +29,8 @@ Os processos auxiliares da shell esperam quase o tempo todo. Um que só responde
 
 O que nenhum evento avisa só é consultado enquanto alguém vê: quem mostra o estado cria um `components/Viewing.qml`, e o serviço conta os seus `viewers` (brilho, modelos do Ollama). O que termina logo ao começar, por falta de um programa, volta por `services/Retry.qml`, cada vez mais devagar. Com a sessão bloqueada, `RenderingState.covered` para o desenho da área de trabalho, da barra e do Dock; ela volta antes de a tela de bloqueio sumir.
 
+O Qt redesenha a janela inteira a cada quadro e diz ao compositor que tudo mudou. A área de trabalho tem o tamanho da tela, então um relógio que anda fazia o compositor redesenhar a tela toda. `DamageArea`, no módulo `Quickintosh.Render`, nomeia os itens que mudam sozinhos (os widgets): quando nada mais mudou, o Quickshell informa só essa parte (`modules/quickintosh/quickshell/swap-damage.patch`) e o Hyprland desenha só ela (`modules/hyprland-0.57-layer-damage.patch`). Os dois são necessários. Um quadro com qualquer outra mudança é informado inteiro. Um `Animator` do Qt muda um item sem marcá-lo: a janela que usa um precisa desligar as suas áreas, como faz a área de trabalho com o disco de `MusicSticker`. `tests/test_damage_area_ui.py` compara cada quadro parcial com o inteiro.
+
 As cores de código no Quick Look vêm de `CodeColors`, no módulo `modules/quickintosh/rendering/native`. O texto entra depois do marcador: colorir um texto já montado refaz o seu layout a cada linha.
 
 Os caminhos abreviados na tabela são relativos a `shell/src/`. `modules/quickintosh/` guarda o que não faz parte da shell: componentes nativos, patches, pacotes e integração com o sistema.
