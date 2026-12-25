@@ -20,25 +20,46 @@ Singleton {
     }
     readonly property string tier: names.includes(chosen) ? chosen : detected
 
+    // The applications need nearly all of the memory. What is only prepared or kept is given back then, before
+    // the system swaps. It takes twice as much free memory, for a minute, to prepare it again.
+    property bool scarce: false
+    property int plentiful: 0
+    function measure(totalKb, availableKb) {
+        if (!totalKb || availableKb === undefined || chosen === "high") { scarce = false; return }
+        const need = Math.max(409600, totalKb * .08)
+        if (availableKb < need) { plentiful = 0; scarce = true }
+        else if (scarce) {
+            plentiful = availableKb > need * 2 ? plentiful + 1 : 0
+            if (plentiful >= 6) scarce = false
+        }
+    }
+    onScarceChanged: if (scarce) gc()
+
     // Limits for quicklook/preview_job.py, where the names are explained.
     readonly property var preview: ({
         low: {chunk: 32768, text: 2097152, direct: 8000000, animation: 300000, page: 1200, pageLimit: 2800, memory: 536870912, disk: 67108864, neighbours: 0},
         balanced: {},
         high: {direct: 40000000, animation: 800000, memory: 3221225472, disk: 536870912}
-    })[tier]
+    })[scarce ? "low" : tier]
     // Prepared panels open faster and stay in memory, which a small machine needs for the applications.
     readonly property bool prepares: tier !== "low"
 
     FileView {
+        id: memory
         path: "/proc/meminfo"
-        onLoaded: root.memoryGb = Number(/^MemTotal:\s*(\d+)/m.exec(text())?.[1] || 0) / 1048576
+        onLoaded: {
+            const total = Number(/^MemTotal:\s*(\d+)/m.exec(text())?.[1] || 0)
+            root.memoryGb = total / 1048576
+            root.measure(total, Number(/^MemAvailable:\s*(\d+)/m.exec(text())?.[1] || 0) || undefined)
+        }
     }
+    Timer { interval: 10000; running: true; repeat: true; onTriggered: memory.reload() }
     FileView {
         path: "/proc/cpuinfo"
         onLoaded: root.cores = (text().match(/^processor\s*:/gm) || []).length
     }
     IpcHandler {
         target: "tier"
-        function status(): string { return JSON.stringify({tier: root.tier, detected: root.detected, chosen: root.chosen, memoryGb: root.memoryGb, cores: root.cores}) }
+        function status(): string { return JSON.stringify({tier: root.tier, detected: root.detected, chosen: root.chosen, scarce: root.scarce, memoryGb: root.memoryGb, cores: root.cores}) }
     }
 }

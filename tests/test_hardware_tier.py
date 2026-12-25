@@ -34,9 +34,20 @@ Scope {
    check(machine(15.5, 2) === 'low', 'two cores')
    check(machine(7.6, 8) === 'balanced' && HardwareTier.prepares, 'middle')
    check(machine(31, 16) === 'high', 'large')
+   HardwareTier.measure(16000000, 900000)
+   check(HardwareTier.scarce && HardwareTier.tier === 'high' && HardwareTier.preview.neighbours === 0, 'scarce')
+   for (let i = 0; i < 9; i++) HardwareTier.measure(16000000, 2000000)
+   check(HardwareTier.scarce, 'not enough free yet')
+   for (let i = 0; i < 5; i++) HardwareTier.measure(16000000, 4000000)
+   check(HardwareTier.scarce, 'not free for long enough')
+   HardwareTier.measure(16000000, 4000000)
+   check(!HardwareTier.scarce, 'free again')
    check(machine(0, 0) === 'balanced', 'unknown')
    ShellConfig.options = {performance: {tier: 'low'}}
    check(machine(31, 16) === 'low', 'chosen')
+   ShellConfig.options = {performance: {tier: 'high'}}
+   HardwareTier.measure(16000000, 100000)
+   check(!HardwareTier.scarce, 'the choice of the user wins')
    ShellConfig.options = {performance: {tier: 'nonsense'}}
    check(machine(31, 16) === 'high', 'invalid choice')
    console.log('TIERS_OK')
@@ -51,7 +62,7 @@ Scope {
         import sys
         sys.path.insert(0, str(ROOT / 'shell/src/quicklook'))
         from preview_job import LIMITS
-        for name in re.findall(r'(\w+): \d', SOURCE.read_text().split('readonly property var preview')[1].split('})[tier]')[0]):
+        for name in re.findall(r'(\w+): \d', SOURCE.read_text().split('readonly property var preview')[1].split('})[')[0]):
             self.assertIn(name, LIMITS)
 
 
