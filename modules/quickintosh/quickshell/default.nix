@@ -13,6 +13,7 @@ let
       ./http-version.patch # Pictures and requests use HTTP/1.1, away from a crash in Qt's HTTP/2 code.
       ./swap-damage.patch # The compositor hears which part of a window a frame changed, where the shell knows it.
       ./icon-names.patch # Which icons the theme has is remembered for all applications, not for the last 100.
+      ./window-drawing.patch # The main thread waits neither for the disk when a window closes nor for the last frame.
     ];
   });
 in {

@@ -1,0 +1,248 @@
+diff --git a/src/wayland/session_lock.cpp b/src/wayland/session_lock.cpp
+index 2ebe3fd..55d1e1d 100644
+--- a/src/wayland/session_lock.cpp
++++ b/src/wayland/session_lock.cpp
+@@ -19,6 +19,7 @@
+ #include "../core/qmlglobal.hpp"
+ #include "../core/qmlscreen.hpp"
+ #include "../core/reload.hpp"
++#include "../window/drawing.hpp"
+ #include "session_lock/session_lock.hpp"
+ 
+ void WlSessionLock::onReload(QObject* oldInstance) {
+@@ -207,6 +208,7 @@ WlSessionLockSurface::WlSessionLockSurface(QObject* parent)
+ WlSessionLockSurface::~WlSessionLockSurface() {
+ 	if (this->window != nullptr) {
+ 		this->window->deleteLater();
++		qs::window::keepPipelineCache();
+ 	}
+ }
+ 
+@@ -226,6 +228,11 @@ void WlSessionLockSurface::onReload(QObject* oldInstance) {
+ 		    "VK_EXT_image_drm_format_modifier",
+ 		});
+ 		this->window->setGraphicsConfiguration(graphicsConfig);
++		qs::window::setPipelineCache(this->window);
++
++		auto format = this->window->requestedFormat();
++		qs::window::setSwapInterval(format);
++		this->window->setFormat(format);
+ 	}
+ 
+ 	this->mContentItem->setParentItem(this->window->contentItem());
+diff --git a/src/window/CMakeLists.txt b/src/window/CMakeLists.txt
+index 1cd6317..9bb9e56 100644
+--- a/src/window/CMakeLists.txt
++++ b/src/window/CMakeLists.txt
+@@ -4,6 +4,7 @@ qt_add_library(quickshell-window STATIC
+ 	panelinterface.cpp
+ 	floatingwindow.cpp
+ 	popupwindow.cpp
++	drawing.cpp
+ )
+ 
+ qt_add_qml_module(quickshell-window
+diff --git a/src/window/drawing.cpp b/src/window/drawing.cpp
+new file mode 100644
+index 0000000..1f54a4d
+--- /dev/null
++++ b/src/window/drawing.cpp
+@@ -0,0 +1,111 @@
++#include "drawing.hpp"
++
++#include <private/qsgrenderloop_p.h>
++#include <qcoreapplication.h>
++#include <qdir.h>
++#include <qfile.h>
++#include <qfileinfo.h>
++#include <qiodevice.h>
++#include <qlogging.h>
++#include <qloggingcategory.h>
++#include <qnamespace.h>
++#include <qquickgraphicsconfiguration.h>
++#include <qquickwindow.h>
++#include <qsavefile.h>
++#include <qstandardpaths.h>
++#include <qstring.h>
++#include <qsurfaceformat.h>
++#include <qthreadpool.h>
++#include <qtimer.h>
++
++#include "../core/logcat.hpp"
++#include "../core/paths.hpp"
++
++namespace qs::window {
++
++namespace {
++
++QS_LOGGING_CATEGORY(logDrawing, "quickshell.window.drawing", QtWarningMsg);
++
++// Empty without a runtime directory. Qt then keeps its own cache.
++const QString& sharedCache() {
++	static const auto path = [] {
++		auto* dir = QsPaths::instance()->instanceRunDir();
++		return dir ? dir->filePath("pipeline-cache") : QString();
++	}();
++
++	return path;
++}
++
++const QString& storedCache() {
++	static const auto path =
++	    QDir(QStandardPaths::writableLocation(QStandardPaths::CacheLocation)).filePath("pipeline-cache");
++
++	return path;
++}
++
++void store(const QString& from, const QString& to) {
++	auto source = QFile(from);
++	if (!source.open(QIODevice::ReadOnly)) return; // no window had a shader that was new
++	const auto data = source.readAll();
++
++	auto stored = QFile(to);
++	if (stored.open(QIODevice::ReadOnly) && stored.readAll() == data) return;
++
++	auto target = QSaveFile(to);
++	if (!QDir().mkpath(QFileInfo(to).path()) || !target.open(QIODevice::WriteOnly)
++	    || target.write(data) != data.size() || !target.commit())
++	{
++		qCWarning(logDrawing) << "Could not store the shader cache at" << to << target.errorString();
++	}
++}
++
++} // namespace
++
++void setSwapInterval(QSurfaceFormat& format) {
++	static const auto onMainThread = QSGRenderLoop::instance()->inherits("QSGGuiThreadRenderLoop");
++	if (onMainThread) format.setSwapInterval(0);
++}
++
++void setPipelineCache(QQuickWindow* window) {
++	const auto& shared = sharedCache();
++	if (shared.isEmpty()) return;
++
++	auto config = window->graphicsConfiguration();
++	const auto flags = window->flags();
++	const auto load = !flags.testFlag(Qt::ToolTip);
++	const auto save = !flags.testFlag(Qt::Dialog) && !flags.testFlag(Qt::Popup);
++
++	auto source = QString();
++	if (load) {
++		if (QFile::exists(shared)) source = shared;
++		else if (QFile::exists(storedCache())) source = storedCache();
++	}
++
++	config.setAutomaticPipelineCache(false);
++	config.setPipelineCacheLoadFile(source);
++	config.setPipelineCacheSaveFile(save ? shared : QString());
++	window->setGraphicsConfiguration(config);
++}
++
++void keepPipelineCache() {
++	if (sharedCache().isEmpty()) return;
++
++	static auto* timer = [] {
++		auto* timer = new QTimer(QCoreApplication::instance());
++		timer->setSingleShot(true);
++		timer->setInterval(20000);
++
++		QObject::connect(timer, &QTimer::timeout, timer, [] {
++			QThreadPool::globalInstance()->start([from = sharedCache(), to = storedCache()] {
++				store(from, to);
++			});
++		});
++
++		return timer;
++	}();
++
++	if (!timer->isActive()) timer->start();
++}
++
++} // namespace qs::window
+diff --git a/src/window/drawing.hpp b/src/window/drawing.hpp
+new file mode 100644
+index 0000000..4582b74
+--- /dev/null
++++ b/src/window/drawing.hpp
+@@ -0,0 +1,21 @@
++#pragma once
++
++class QQuickWindow;
++class QSurfaceFormat;
++
++namespace qs::window {
++
++/// Qt draws every window on the main thread with some drivers, and would hold that thread for up to 100 ms per
++/// window and frame until the compositor showed the last one. Frames are only asked for once it has, so there
++/// is nothing to wait for. With a thread for each window, that thread keeps its pace by waiting.
++void setSwapInterval(QSurfaceFormat& format);
++
++/// Qt writes its cache of compiled shaders whenever a window closes, from the thread that draws, and waits for
++/// the disk. Windows share a copy in the runtime directory instead. Call this again when the flags of a window
++/// that was not shown yet change: small popups have no part in the cache, as in Qt.
++void setPipelineCache(QQuickWindow* window);
++
++/// Copies what closed windows added to the cache to the disk, in the background.
++void keepPipelineCache();
++
++} // namespace qs::window
+diff --git a/src/window/popupwindow.cpp b/src/window/popupwindow.cpp
+index bfe261e..27d2bf1 100644
+--- a/src/window/popupwindow.cpp
++++ b/src/window/popupwindow.cpp
+@@ -9,6 +9,7 @@
+ 
+ #include "../core/popupanchor.hpp"
+ #include "../core/qmlscreen.hpp"
++#include "drawing.hpp"
+ #include "windowinterface.hpp"
+ 
+ ProxyPopupWindow::ProxyPopupWindow(QObject* parent): ProxyWindowBase(parent) {
+@@ -61,6 +62,7 @@ void ProxyPopupWindow::completeWindow() {
+ 
+ 	this->window->setTransientParent(bw);
+ 	this->window->setFlag(this->bWantsGrab ? Qt::Popup : Qt::ToolTip);
++	qs::window::setPipelineCache(this->window);
+ 
+ 	this->mAnchor.markDirty();
+ 	PopupPositioner::instance()->reposition(&this->mAnchor, this->window);
+diff --git a/src/window/proxywindow.cpp b/src/window/proxywindow.cpp
+index 64985dc..940a016 100644
+--- a/src/window/proxywindow.cpp
++++ b/src/window/proxywindow.cpp
+@@ -35,6 +35,7 @@
+ #include "../core/region.hpp"
+ #include "../core/reload.hpp"
+ #include "../debug/lint.hpp"
++#include "drawing.hpp"
+ #include "windowinterface.hpp"
+ 
+ ProxyWindowBase::ProxyWindowBase(QObject* parent)
+@@ -137,6 +138,7 @@ void ProxyWindowBase::ensureQWindow() {
+ 
+ 		if (enableDebug) format.setOption(QSurfaceFormat::DebugContext);
+ 		if (disableVSync) format.setSwapInterval(0);
++		qs::window::setSwapInterval(format);
+ 
+ 		format.setSwapBehavior(QSurfaceFormat::DoubleBuffer);
+ 		format.setRedBufferSize(8);
+@@ -168,6 +170,7 @@ void ProxyWindowBase::ensureQWindow() {
+ 	    "VK_EXT_image_drm_format_modifier",
+ 	});
+ 	this->window->setGraphicsConfiguration(graphicsConfig);
++	qs::window::setPipelineCache(this->window);
+ }
+ 
+ void ProxyWindowBase::createWindow() {
+@@ -179,7 +182,10 @@ void ProxyWindowBase::createWindow() {
+ 
+ void ProxyWindowBase::deleteWindow(bool keepItemOwnership) {
+ 	if (this->window != nullptr) emit this->windowDestroyed();
+-	if (auto* window = this->disownWindow(keepItemOwnership)) window->deleteLater();
++	if (auto* window = this->disownWindow(keepItemOwnership)) {
++		window->deleteLater();
++		qs::window::keepPipelineCache();
++	}
+ }
+ 
+ ProxiedWindow* ProxyWindowBase::disownWindow(bool keepItemOwnership) {
