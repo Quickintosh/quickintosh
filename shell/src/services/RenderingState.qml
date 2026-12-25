@@ -4,6 +4,7 @@ import Quickshell
 import Quickshell.Io
 import qs.components.glass
 import Quickintosh.Render as Native
+import "playback-policy.js" as Playback
 Singleton {
  id:root
  readonly property var options:ShellConfig.options.performance
@@ -16,6 +17,9 @@ Singleton {
  // again before the lock screen has faded.
  property bool covered:false
  readonly property bool desktopAnimations:ambientAnimations && !covered
+ // Behind a fullscreen application, what never stops moving by itself waits on the desktop as a video wallpaper
+ // does, by the same setting. What the widgets tell stays right.
+ readonly property bool desktopHidden:Playback.pauseReason(GlassTracker.clientsSnapshot,GlassTracker.monitorSnapshots,Quickshell.screens[0]?.name,{videoEnabled:true,pauseFullscreen:ShellConfig.options.wallpaper.pauseFullscreen},false,false)==='fullscreen'
  // Under a translucent window each frame of the shell can cost a new blur of the whole screen. In the low tier
  // what never stops moving by itself stays still: the marks of a clock change at once, and the heart of a busy
  // system does not beat, which would keep it busy.
