@@ -533,7 +533,7 @@ PadUI.ControllerScope {
        id:tile;entry:slot.modelData;
 function padActivate() { activated(0) }
        function padContext() { contextRequested() }
-gap:tiles.spacing/2;visible:!slot.separator;iconSize:root.actualSize;vertical:root.vertical;indicators:options.showIndicators;animateLaunch:options.animateOpening
+gap:tiles.spacing/2;visible:!slot.separator;iconSize:root.actualSize;vertical:root.vertical;indicators:options.showIndicators;animateLaunch:options.animateOpening;bounceHeight:options.bounceHeight;bounceSpeed:options.bounceSpeed
        thumbnailMap:root.thumbnails;dropTarget:stackDrop.containsDrag || trashDrop.containsDrag
        zoom:root.lensLayout.zooms[slot.index] || 1
        onHovered:on=>{if(root.dockDragging || root.stackOpen || root.stackPending)return;if(on){root.hoveredIndex=slot.index;root.hoverLabel=entry.name}else if(root.hoveredIndex===slot.index)root.hoverLabel=''}

@@ -2385,6 +2385,8 @@
  "Restore…": "Restaurar…",
  "Advanced settings…": "Configurações avançadas…",
  "Animate opening applications": "Animar abertura de aplicativos",
+ "Bounce height": "Altura do salto",
+ "Bounces per second": "Saltos por segundo",
  "Animation duration": "Duração das animações",
  "Apply renderer": "Aplicar renderizador",
  "Ask before emptying Trash": "Perguntar antes de esvaziar a Lixeira",

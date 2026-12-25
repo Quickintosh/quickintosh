@@ -186,6 +186,8 @@ Singleton {
                 property bool minimizeToAppIcon:true
                 property string minimizeEffect:"genie"
                 property bool animateOpening:true
+                property int bounceHeight:16
+                property real bounceSpeed:3.0
                 property bool showIndicators:true
                 property int hideDelay:500
 

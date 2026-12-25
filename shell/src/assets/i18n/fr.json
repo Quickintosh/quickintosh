@@ -1931,6 +1931,8 @@
   "Restore…": "Restore…",
   "Advanced settings…": "Advanced settings…",
   "Animate opening applications": "Animate opening applications",
+  "Bounce height": "Bounce height",
+  "Bounces per second": "Bounces per second",
   "Animation duration": "Animation duration",
   "Apply renderer": "Apply renderer",
   "Ask before emptying Trash": "Ask before emptying Trash",

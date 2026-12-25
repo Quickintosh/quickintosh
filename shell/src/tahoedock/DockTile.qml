@@ -32,7 +32,14 @@ Item {
  width:vertical ? iconSize+16 : iconSize
  height:vertical ? iconSize : iconSize+16
  property real bounce:0
- SequentialAnimation {id:bouncer;loops:2;NumberAnimation{target:root;property:'bounce';to:16;duration:RenderPolicy.ShellMotion.duration(150);easing.type:Easing.OutQuad}NumberAnimation{target:root;property:'bounce';to:0;duration:RenderPolicy.ShellMotion.duration(200);easing.type:Easing.InQuad}}
+ property real bounceHeight:16
+ property real bounceSpeed:3
+ readonly property real bouncePeriod:1000/Math.max(.5,bounceSpeed)
+ SequentialAnimation {
+  id:bouncer;loops:2
+  NumberAnimation{target:root;property:'bounce';to:root.bounceHeight;duration:RenderPolicy.ShellMotion.duration(root.bouncePeriod*.43);easing.type:Easing.OutQuad}
+  NumberAnimation{target:root;property:'bounce';to:0;duration:RenderPolicy.ShellMotion.duration(root.bouncePeriod*.57);easing.type:Easing.InQuad}
+ }
  function launch(){if(animateLaunch && entry.kind==='app' && !entry.running)bouncer.restart()}
  Item {
   id:artwork
@@ -40,7 +47,12 @@ Item {
   x:(parent.width-width)/2;y:root.vertical ? (parent.height-height)/2:parent.height-8-height
   transformOrigin:root.vertical ? (ShellConfig.options.dockAppearance.position==='right' ? Item.Right:Item.Left):Item.Bottom
   width:root.iconSize;height:width;scale:root.dragging ? 1:root.zoom*root.dropScale
-  transform:Translate{y:(!root.dragging && !root.vertical ? -root.bounce : 0);x:(!root.dragging && root.vertical ? root.bounce : 0);Behavior on x{enabled:!root.dragging;NumberAnimation{duration:RenderPolicy.ShellMotion.duration(160);easing.type:Easing.OutCubic}}Behavior on y{enabled:!root.dragging;NumberAnimation{duration:RenderPolicy.ShellMotion.duration(160);easing.type:Easing.OutCubic}}}
+  // Away from the screen edge. Smoothing this too would flatten the bounce.
+  transform:Translate{
+   readonly property real offset:root.dragging ? 0:root.bounce
+   x:root.vertical ? (ShellConfig.options.dockAppearance.position==='right' ? -offset:offset):0
+   y:root.vertical ? 0:-offset
+  }
   // Qt's platform icon provider shares QPixmap state with the GUI thread.
   // Decode local files in the background, never image:// provider requests.
   DockOptics {id:optics;anchors.fill:parent;image:picture;normalize:root.entry.kind==='app'}
