@@ -1,22 +1,58 @@
 diff --git a/src/core/iconimageprovider.cpp b/src/core/iconimageprovider.cpp
-index 1dbe3e7..8d2d892 100644
+index 1dbe3e7..5bdbde4 100644
 --- a/src/core/iconimageprovider.cpp
 +++ b/src/core/iconimageprovider.cpp
-@@ -4,11 +4,37 @@
+@@ -1,13 +1,83 @@
+ #include "iconimageprovider.hpp"
+ #include <algorithm>
++#include <atomic>
+ 
  #include <qcolor.h>
  #include <qicon.h>
  #include <qlogging.h>
 +#include <qmutex.h>
++#include <qpa/qwindowsysteminterface_p.h>
  #include <qpainter.h>
  #include <qpixmap.h>
  #include <qsize.h>
  #include <qstring.h>
- 
++#include <qtypes.h>
++
 +namespace {
 +// Separate locks, so that looking a name up does not wait for another icon to be drawn.
-+QMutex lookupLock; // NOLINT
-+QMutex renderLock; // NOLINT
++// Recursive, because what reacts to a theme change may ask for icons.
++QRecursiveMutex lookupLock; // NOLINT
++QRecursiveMutex renderLock; // NOLINT
++std::atomic<quint32> themeChanges = 0; // NOLINT
++
++// Qt empties its icon cache and its theme loader when the platform's theme changes, as switching
++// between light and dark does, without regard for a thread that is reading them.
++class ThemeChangeLock: public QWindowSystemEventHandler {
++public:
++	explicit ThemeChangeLock() {
++		QWindowSystemInterfacePrivate::installWindowSystemEventHandler(this);
++	}
++
++	~ThemeChangeLock() override {
++		QWindowSystemInterfacePrivate::removeWindowSystemEventhandler(this);
++	}
++
++	Q_DISABLE_COPY_MOVE(ThemeChangeLock);
++
++	bool sendEvent(QWindowSystemInterfacePrivate::WindowSystemEvent* event) override {
++		if (event->type != QWindowSystemInterfacePrivate::ThemeChange) {
++			return this->QWindowSystemEventHandler::sendEvent(event);
++		}
++
++		auto lookups = QMutexLocker(&lookupLock);
++		auto drawing = QMutexLocker(&renderLock);
++		++themeChanges;
++		return this->QWindowSystemEventHandler::sendEvent(event);
++	}
++};
 +} // namespace
++
++void ThemeIcons::guardThemeChanges() { static auto guard = ThemeChangeLock(); }
 +
 +QIcon ThemeIcons::find(const QString& name) {
 +	auto locker = QMutexLocker(&lookupLock);
@@ -32,15 +68,25 @@ index 1dbe3e7..8d2d892 100644
 +}
 +
 +QPixmap ThemeIcons::render(const QIcon& icon, const QSize& size) {
-+	// Icons of one name share the files they have loaded.
-+	auto locker = QMutexLocker(&renderLock);
-+	return icon.pixmap(size.width(), size.height());
-+}
++	while (true) {
++		quint32 theme = 0;
 +
++		{
++			// After a theme change an icon goes through the loader again.
++			auto locker = QMutexLocker(&lookupLock);
++			if (icon.isNull()) return QPixmap();
++			theme = themeChanges;
++		}
++
++		// Icons of one name share the files they have loaded.
++		auto locker = QMutexLocker(&renderLock);
++		if (theme == themeChanges) return icon.pixmap(size.width(), size.height());
++	}
++}
+ 
  QPixmap
  IconImageProvider::requestPixmap(const QString& id, QSize* size, const QSize& requestedSize) {
- 	QString iconName;
-@@ -30,13 +56,13 @@ IconImageProvider::requestPixmap(const QString& id, QSize* size, const QSize& re
+@@ -30,13 +100,13 @@ IconImageProvider::requestPixmap(const QString& id, QSize* size, const QSize& re
  		}
  	}
  
@@ -58,10 +104,10 @@ index 1dbe3e7..8d2d892 100644
  	if (pixmap.isNull()) {
  		qWarning() << "Could not load icon" << id << "at size" << targetSize << "from request";
 diff --git a/src/core/iconimageprovider.hpp b/src/core/iconimageprovider.hpp
-index 57e2604..32c5a0f 100644
+index 57e2604..f0b7eeb 100644
 --- a/src/core/iconimageprovider.hpp
 +++ b/src/core/iconimageprovider.hpp
-@@ -1,8 +1,18 @@
+@@ -1,11 +1,25 @@
  #pragma once
  
 +#include <qicon.h>
@@ -75,16 +121,24 @@ index 57e2604..32c5a0f 100644
 +	static QIcon find(const QString& name);
 +	static bool contains(const QString& name);
 +	static QPixmap render(const QIcon& icon, const QSize& size);
++	// On the thread of the interface, before the first image is asked for.
++	static void guardThemeChanges();
 +};
 +
  class IconImageProvider: public QQuickImageProvider {
  public:
- 	explicit IconImageProvider(): QQuickImageProvider(QQuickImageProvider::Pixmap) {}
+-	explicit IconImageProvider(): QQuickImageProvider(QQuickImageProvider::Pixmap) {}
++	explicit IconImageProvider(): QQuickImageProvider(QQuickImageProvider::Pixmap) {
++		ThemeIcons::guardThemeChanges();
++	}
+ 
+ 	QPixmap requestPixmap(const QString& id, QSize* size, const QSize& requestedSize) override;
+ 
 diff --git a/src/core/qmlglobal.cpp b/src/core/qmlglobal.cpp
-index 14991be..06a31bb 100644
+index 6cac3aa..0804d73 100644
 --- a/src/core/qmlglobal.cpp
 +++ b/src/core/qmlglobal.cpp
-@@ -335,7 +335,7 @@ QString QuickshellGlobal::iconPath(const QString& icon) {
+@@ -325,7 +325,7 @@ QString QuickshellGlobal::iconPath(const QString& icon) {
  }
  
  QString QuickshellGlobal::iconPath(const QString& icon, bool check) {
@@ -93,7 +147,7 @@ index 14991be..06a31bb 100644
  	return IconImageProvider::requestString(icon);
  }
  
-@@ -343,7 +343,7 @@ QString QuickshellGlobal::iconPath(const QString& icon, const QString& fallback)
+@@ -333,7 +333,7 @@ QString QuickshellGlobal::iconPath(const QString& icon, const QString& fallback)
  	return IconImageProvider::requestString(icon, "", fallback);
  }
  
@@ -103,7 +157,7 @@ index 14991be..06a31bb 100644
  bool QuickshellGlobal::hasVersion(qint32 major, qint32 minor, const QStringList& features) {
  	return qs::scan::env::PreprocEnv::hasVersion(major, minor, features);
 diff --git a/src/dbus/dbusmenu/dbusmenu.cpp b/src/dbus/dbusmenu/dbusmenu.cpp
-index cbc6f63..fafce0d 100644
+index bdd16c4..729c6ce 100644
 --- a/src/dbus/dbusmenu/dbusmenu.cpp
 +++ b/src/dbus/dbusmenu/dbusmenu.cpp
 @@ -1,5 +1,6 @@
@@ -142,7 +196,7 @@ index cbc6f63..fafce0d 100644
  	}
  
  	auto type = properties.value("type");
-@@ -373,14 +366,26 @@ void DBusMenu::updateLayoutRecursive(
+@@ -366,14 +359,26 @@ void DBusMenu::updateLayoutRecursive(
  	item->updateProperties(layout.properties);
  
  	if (depth != 0) {
@@ -174,7 +228,7 @@ index cbc6f63..fafce0d 100644
  				qCDebug(logDbusMenu) << "Removing missing layout item" << this->items.value(*iter) << "from"
  				                     << item;
  				this->removeRecursive(*iter);
-@@ -392,9 +397,18 @@ void DBusMenu::updateLayoutRecursive(
+@@ -385,9 +390,18 @@ void DBusMenu::updateLayoutRecursive(
  		}
  
  		for (const auto& child: layout.children) {
@@ -194,7 +248,7 @@ index cbc6f63..fafce0d 100644
  				this->items.insert(child.id, nullptr);
  				childrenChanged = true;
  			}
-@@ -405,8 +419,9 @@ void DBusMenu::updateLayoutRecursive(
+@@ -398,8 +412,9 @@ void DBusMenu::updateLayoutRecursive(
  		if (childrenChanged) {
  			// reset to preserve order
  			item->mChildren.clear();
@@ -206,7 +260,7 @@ index cbc6f63..fafce0d 100644
  			}
  
  			item->onChildrenUpdated();
-@@ -495,6 +510,15 @@ QDebug operator<<(QDebug debug, DBusMenu* menu) {
+@@ -488,6 +503,15 @@ QDebug operator<<(QDebug debug, DBusMenu* menu) {
  	return debug;
  }
  
@@ -223,7 +277,7 @@ index cbc6f63..fafce0d 100644
  DBusMenuPngImage::requestImage(const QString& /*unused*/, QSize* size, const QSize& /*unused*/) {
  	auto image = QImage();
 diff --git a/src/dbus/dbusmenu/dbusmenu.hpp b/src/dbus/dbusmenu/dbusmenu.hpp
-index 06cbc34..0bb994e 100644
+index 8f9a3ab..aa55343 100644
 --- a/src/dbus/dbusmenu/dbusmenu.hpp
 +++ b/src/dbus/dbusmenu/dbusmenu.hpp
 @@ -35,10 +35,15 @@ class DBusMenuItem;
@@ -337,10 +391,10 @@ index cef38f3..3a2f8e1 100644
  
  	bool operator==(const DBusSniIconPixmap& other) const;
 diff --git a/src/services/status_notifier/item.cpp b/src/services/status_notifier/item.cpp
-index 67bde01..1572ab2 100644
+index 2762aec..b6a29c4 100644
 --- a/src/services/status_notifier/item.cpp
 +++ b/src/services/status_notifier/item.cpp
-@@ -142,6 +142,8 @@ QPixmap StatusNotifierItem::createPixmap(const QSize& size) const {
+@@ -137,6 +137,8 @@ QPixmap StatusNotifierItem::createPixmap(const QSize& size) const {
  		const DBusSniIconPixmap* ret = nullptr;
  
  		for (const auto& pixmap: pixmaps) {
@@ -349,7 +403,7 @@ index 67bde01..1572ab2 100644
  			if (ret == nullptr) {
  				ret = &pixmap;
  				continue;
-@@ -162,8 +164,8 @@ QPixmap StatusNotifierItem::createPixmap(const QSize& size) const {
+@@ -157,8 +159,8 @@ QPixmap StatusNotifierItem::createPixmap(const QSize& size) const {
  	QPixmap pixmap;
  	if (needsAttention) {
  		if (!this->bAttentionIconName.value().isEmpty()) {
@@ -360,7 +414,7 @@ index 67bde01..1572ab2 100644
  		} else {
  			const auto* icon = closestPixmap(size, this->bAttentionIconPixmaps.value());
  
-@@ -180,8 +182,8 @@ QPixmap StatusNotifierItem::createPixmap(const QSize& size) const {
+@@ -175,8 +177,8 @@ QPixmap StatusNotifierItem::createPixmap(const QSize& size) const {
  		}
  	} else {
  		if (!this->bIconName.value().isEmpty()) {
@@ -371,7 +425,7 @@ index 67bde01..1572ab2 100644
  		} else {
  			const auto* icon = closestPixmap(size, this->bIconPixmaps.value());
  
-@@ -195,8 +197,8 @@ QPixmap StatusNotifierItem::createPixmap(const QSize& size) const {
+@@ -190,8 +192,8 @@ QPixmap StatusNotifierItem::createPixmap(const QSize& size) const {
  
  		QPixmap overlay;
  		if (!this->bOverlayIconName.value().isEmpty()) {
@@ -382,7 +436,7 @@ index 67bde01..1572ab2 100644
  		} else {
  			const auto* icon = closestPixmap(pixmap.size(), this->bOverlayIconPixmaps.value());
  
-@@ -208,7 +210,7 @@ QPixmap StatusNotifierItem::createPixmap(const QSize& size) const {
+@@ -203,7 +205,7 @@ QPixmap StatusNotifierItem::createPixmap(const QSize& size) const {
  			}
  		}
  
