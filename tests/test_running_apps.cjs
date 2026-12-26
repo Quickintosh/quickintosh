@@ -58,4 +58,27 @@ assert.strictEqual(ctx.normalizeAddress('not-an-address;rm'), '');
 apps = ctx.build(claudeTray, [], false, 'system');
 assert.strictEqual(apps.length, 0);
 
+// Docker status check must never invoke the docker CLI or fall back to stale socket files.
+const checkCmd = Array.from(ctx.dockerCheckCommand());
+assert.strictEqual(checkCmd[0], 'sh');
+assert.strictEqual(checkCmd[1], '-c');
+assert.ok(checkCmd[2].includes('is-active --quiet docker.service'));
+assert.ok(!checkCmd[2].includes('-S /run/docker.sock'));
+assert.ok(!checkCmd[2].includes('docker.sock'));
+assert.ok(!/\bdocker\s+(info|ps|version|stats)\b/.test(checkCmd[2]));
+
+// Docker stop commands must stop both docker.service and docker.socket and handle polkit non-interactively first.
+const userStop = Array.from(ctx.dockerStopCommand('user'));
+assert.ok(userStop[2].includes('--user stop docker.service docker.socket'));
+const sysStop = Array.from(ctx.dockerStopCommand('system'));
+assert.ok(sysStop[2].includes('--no-ask-password stop docker.service docker.socket'));
+assert.ok(sysStop[2].includes('pkexec'));
+assert.ok(sysStop[2].includes('docker.socket'));
+
+// Docker stop error messages handle success, cancel, stderr, and fallback codes.
+assert.strictEqual(ctx.dockerStopErrorMessage(0, 'ignored'), '');
+assert.strictEqual(ctx.dockerStopErrorMessage(126, 'dismissed'), 'Authentication was cancelled. Docker is still running.');
+assert.strictEqual(ctx.dockerStopErrorMessage(1, 'Access denied\n'), 'Access denied');
+assert.strictEqual(ctx.dockerStopErrorMessage(2, ''), 'Could not stop Docker (exit 2).');
+
 console.log('PASS RunningAppsModel');

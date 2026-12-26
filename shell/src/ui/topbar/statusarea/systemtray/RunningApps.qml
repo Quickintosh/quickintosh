@@ -41,7 +41,7 @@ RowLayout {
     visible: hasApps
 
     Timer {
-        interval: 15000
+        interval: 3000
         repeat: true
         running: ShellConfig.options.topbar.showRunningApps
         triggeredOnStart: true
@@ -50,14 +50,7 @@ RowLayout {
 
     Process {
         id: dockerCheck
-        command: [
-            "sh", "-c",
-            "if systemctl is-active --quiet docker 2>/dev/null; then echo system; " +
-            "elif systemctl --user is-active --quiet docker 2>/dev/null; then echo user; " +
-            "elif [ -S /run/docker.sock ]; then echo system; " +
-            "elif [ -n \"${XDG_RUNTIME_DIR:-}\" ] && [ -S \"$XDG_RUNTIME_DIR/docker.sock\" ]; then echo user; " +
-            "else echo inactive; fi"
-        ]
+        command: Model.dockerCheckCommand()
         stdout: StdioCollector {
             onStreamFinished: {
                 const state = text.trim()
@@ -76,27 +69,27 @@ RowLayout {
 
     Process {
         id: dockerStop
-        onExited: {
+        stderr: StdioCollector {
+            id: dockerStopErr
+        }
+        onExited: code => {
+            if (code !== 0) {
+                const msg = Model.dockerStopErrorMessage(code, dockerStopErr.text)
+                if (msg) Quickshell.execDetached(["notify-send", "--app-name=Quickintosh", "Could not stop Docker", msg])
+            }
             dockerRefresh.restart()
         }
     }
 
     Timer {
         id: dockerRefresh
-        interval: 600
+        interval: 300
         onTriggered: if (!dockerCheck.running) dockerCheck.running = true
     }
 
     function stopDocker(scope) {
         if (dockerStop.running) return
-        if (scope === "user") {
-            dockerStop.command = ["sh", "-c", "systemctl --user stop docker.service docker.socket"]
-        } else {
-            dockerStop.command = [
-                "sh", "-c",
-                "systemctl stop docker.service docker.socket || pkexec systemctl stop docker.service docker.socket"
-            ]
-        }
+        dockerStop.command = Model.dockerStopCommand(scope)
         dockerStop.running = true
     }
 

@@ -34,6 +34,15 @@ MouseArea {
 
     Process {
         id: dockerStop
+        stderr: StdioCollector {
+            id: dockerStopErr
+        }
+        onExited: code => {
+            if (code !== 0) {
+                const msg = RunningAppsModel.dockerStopErrorMessage(code, dockerStopErr.text)
+                if (msg) Quickshell.execDetached(["notify-send", "--app-name=Quickintosh", "Could not stop Docker", msg])
+            }
+        }
     }
 
     property var activeActionInfo: ({ key: "", name: "", isDocker: false, addresses: [] })
@@ -87,10 +96,7 @@ MouseArea {
         const info = root.refreshActionInfo()
         if (info.isDocker) {
             if (!dockerStop.running) {
-                dockerStop.command = [
-                    "sh", "-c",
-                    "systemctl stop docker.service docker.socket || pkexec systemctl stop docker.service docker.socket"
-                ]
+                dockerStop.command = RunningAppsModel.dockerStopCommand("system")
                 dockerStop.running = true
             }
             return

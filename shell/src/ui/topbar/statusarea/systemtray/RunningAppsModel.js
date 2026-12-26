@@ -136,6 +136,52 @@ function normalizeAddress(address) {
     return value.startsWith("0x") ? value : "0x" + value
 }
 
+function dockerCheckCommand() {
+    return [
+        "sh", "-c",
+        "SYS=$([ -x /usr/bin/systemctl ] && echo /usr/bin/systemctl || command -v systemctl || true); " +
+        "[ -n \"$SYS\" ] || { echo inactive; exit 0; }; " +
+        "if \"$SYS\" is-active --quiet docker.service 2>/dev/null; then echo system; " +
+        "elif \"$SYS\" --user is-active --quiet docker.service 2>/dev/null; then echo user; " +
+        "else echo inactive; fi"
+    ]
+}
+
+function dockerStopCommand(scope) {
+    if (scope === "user") {
+        return [
+            "sh", "-c",
+            "SYS=$([ -x /usr/bin/systemctl ] && echo /usr/bin/systemctl || command -v systemctl || true); " +
+            "[ -n \"$SYS\" ] || { printf '%s\\n' 'systemctl is not available.' >&2; exit 127; }; " +
+            "exec \"$SYS\" --user stop docker.service docker.socket"
+        ]
+    }
+    return [
+        "sh", "-c",
+        "SYS=$([ -x /usr/bin/systemctl ] && echo /usr/bin/systemctl || command -v systemctl || true); " +
+        "[ -n \"$SYS\" ] || { printf '%s\\n' 'systemctl is not available.' >&2; exit 127; }; " +
+        "err=$(LC_ALL=C \"$SYS\" --no-ask-password stop docker.service docker.socket 2>&1); rc=$?; " +
+        "if [ \"$rc\" -eq 0 ]; then exit 0; fi; " +
+        "if printf '%s' \"$err\" | grep -qiE 'authentication|access denied|interactive|not authorized|permission'; then " +
+        "if command -v pkexec >/dev/null 2>&1; then " +
+        "exec pkexec \"$SYS\" stop docker.service docker.socket; " +
+        "else " +
+        "printf '%s\\n' 'pkexec is not available to authorize stopping Docker.' >&2; exit 127; " +
+        "fi; " +
+        "fi; " +
+        "if [ -n \"$err\" ]; then printf '%s\\n' \"$err\" >&2; fi; " +
+        "exit \"$rc\""
+    ]
+}
+
+function dockerStopErrorMessage(exitCode, stderrText) {
+    if (exitCode === 0) return ""
+    if (exitCode === 126) return "Authentication was cancelled. Docker is still running."
+    const detail = String(stderrText || "").trim()
+    if (detail) return detail
+    return "Could not stop Docker (exit " + exitCode + ")."
+}
+
 function buildTrayActions(item, toplevels) {
     const title = item ? (item.title || item.tooltipTitle || item.id || "Application") : "Application"
     const keys = trayKeySet(item ? [item] : [])
