@@ -553,6 +553,22 @@ class App(W.QWidget):
                 ("Ação", action),
             ]
         )
+        times = W.QSpinBox()
+        times.setRange(1, 100)
+        interval = W.QComboBox()
+        interval.addItems(["Diariamente", "Semanalmente", "A cada duas semanas"])
+        if not e:
+            fields.extend([("Ocorrências independentes", times), ("Repetir", interval)])
+
+            def local_only():
+                local = not str(lists.currentData()).startswith("caldav-list:")
+                if not local:
+                    times.setValue(1)
+                times.setEnabled(local)
+                interval.setEnabled(local)
+
+            lists.currentIndexChanged.connect(local_only)
+            local_only()
         if not form(self, "Evento" if kind == "event" else "Lembrete", fields):
             return
         key = (
@@ -567,6 +583,8 @@ class App(W.QWidget):
         self.load(
             dict(
                 operation="save",
+                intervalDays=[1, 7, 14][interval.currentIndex()],
+                occurrences=times.value(),
                 kind=kind,
                 title=title.text(),
                 listId=lists.currentData(),
@@ -666,7 +684,7 @@ class App(W.QWidget):
         def work():
             post.secret(addr, "clear")
             with post.db() as db:
-                for table in ["messages", "categories", "accounts"]:
+                for table in ["messages", "categories", "drafts", "accounts"]:
                     db.execute("DELETE FROM " + table + " WHERE address=?", (addr,))
 
         self.run(work, self.accounts)
@@ -750,6 +768,14 @@ class App(W.QWidget):
             ("Anexos", self.savefile),
         ]:
             self.bar.addWidget(button(label, fn))
+        self.tools.addWidget(button("Rascunhos", self.drafts))
+        actions = W.QMenu(self)
+        actions.addAction("Encaminhar", lambda: self.compose(forward=True))
+        actions.addAction("Arquivar", lambda: self.moveMessage(r"\archive"))
+        actions.addAction("Mover para o lixo", lambda: self.moveMessage(r"\trash"))
+        more = W.QPushButton("Mais")
+        more.setMenu(actions)
+        self.bar.addWidget(more)
         self.nav.currentRowChanged.connect(self.listmail)
         self.messages.currentRowChanged.connect(self.read)
         self.search.textChanged.connect(self.listmail)
@@ -796,6 +822,7 @@ class App(W.QWidget):
             self.populate(db)
 
     def populate(self, db):
+        self.threads = {}
         for row in db.execute("SELECT * FROM messages ORDER BY rowid DESC"):
             if (
                 self.nav.currentRow() > 0
@@ -816,6 +843,11 @@ class App(W.QWidget):
                 continue
             if self.search.text().casefold() not in (sender + " " + subject).casefold():
                 continue
+            key = post.thread_key(row["address"], msg, row["uid"])
+            group = self.threads.setdefault(key, [])
+            group.append((row, msg))
+            if len(group) > 1:
+                continue
             self.rows.append((row, msg))
             self.messages.addItem(
                 sender + "\n" + subject + "\n" + str(msg.get("Date", ""))
@@ -833,8 +865,17 @@ class App(W.QWidget):
             )
             return
         row, msg = self.rows[idx]
-        part = msg.get_body(preferencelist=("plain", "html"))
         self.reader.clear()
+        for _, message in self.threads[
+            post.thread_key(row["address"], msg, row["uid"])
+        ]:
+            self.displayMessage(message)
+            self.reader.moveCursor(G.QTextCursor.End)
+            self.reader.insertPlainText("\n\n")
+        self.reader.moveCursor(G.QTextCursor.Start)
+
+    def displayMessage(self, msg):
+        part = msg.get_body(preferencelist=("plain", "html"))
         self.reader.insertPlainText(
             str(msg.get("Subject", "")) + "\n" + str(msg.get("From", "")) + "\n\n"
         )
@@ -880,7 +921,42 @@ class App(W.QWidget):
             if name:
                 Path(name).write_bytes(part.get_payload(decode=True))
 
-    def compose(self, reply=False):
+    def moveMessage(self, target):
+        if self.messages.currentRow() < 0:
+            return
+        row, msg = self.rows[self.messages.currentRow()]
+        if (
+            target == r"\trash"
+            and W.QMessageBox.question(
+                self, "Mail", "Mover a mensagem mais recente para o lixo?"
+            )
+            != W.QMessageBox.Yes
+        ):
+            return
+        self.run(
+            lambda: post.move(self.accountsById[row["address"]], row, target),
+            self.listmail,
+        )
+
+    def drafts(self):
+        with post.db() as db:
+            rows = db.execute("SELECT * FROM drafts ORDER BY rowid DESC").fetchall()
+        if not rows:
+            self.status.setText("Nenhum rascunho")
+            return
+        labels = [
+            f"{i + 1}  {r['subject']}  ·  {r['recipient']}" for i, r in enumerate(rows)
+        ]
+        value, ok = W.QInputDialog.getItem(
+            self, "Rascunhos", "Mensagem", labels, 0, False
+        )
+        if ok:
+            self.compose(saved=rows[labels.index(value)])
+
+    def compose(self, reply=False, forward=False, saved=None):
+        import uuid
+
+        identifier = saved["id"] if saved else str(uuid.uuid4())
         if not self.accountsById:
             self.status.setText("Adicione uma conta primeiro.")
             return
@@ -890,20 +966,48 @@ class App(W.QWidget):
         sub = W.QLineEdit()
         body = W.QTextEdit()
         files = []
-        if reply:
+        if saved:
+            sender.setCurrentText(saved["address"])
+            to.setText(saved["recipient"])
+            sub.setText(saved["subject"])
+            body.setHtml(saved["body"])
+        if reply or forward:
             if self.messages.currentRow() < 0:
                 return
             row, msg = self.rows[self.messages.currentRow()]
             sender.setCurrentText(row["address"])
             to.setText(str(msg.get("Reply-To", msg.get("From", ""))))
             sub.setText("Re: " + str(msg.get("Subject", "")))
+            if forward:
+                to.clear()
+                sub.setText("Fwd: " + str(msg.get("Subject", "")))
+                body.setPlainText(self.reader.toPlainText())
+
+        def save():
+            post.draft(
+                sender.currentText(), to.text(), sub.text(), body.toHtml(), identifier
+            )
+            self.status.setText("Rascunho salvo sem anexos")
+
+        def sent():
+            with post.db() as db:
+                db.execute("DELETE FROM drafts WHERE id=?", (identifier,))
+            self.status.setText("Mensagem enviada")
+
         attach = button(
             "Anexar", lambda: files.extend(W.QFileDialog.getOpenFileNames(self)[0])
         )
         if not form(
             self,
             "Nova mensagem",
-            [("De", sender), ("Para", to), ("Assunto", sub), ("", body), ("", attach)],
+            [
+                ("De", sender),
+                ("Para", to),
+                ("Assunto", sub),
+                ("", body),
+                ("", attach),
+                ("", button("Salvar rascunho sem anexos", save)),
+            ],
         ):
             return
         args = (
@@ -919,9 +1023,10 @@ class App(W.QWidget):
             and W.QMessageBox.question(self, "Enviar", "Enviar para " + to.text() + "?")
             == W.QMessageBox.Yes
         ):
+            save()
             self.run(
                 lambda: post.send(*args),
-                lambda: self.status.setText("Mensagem enviada"),
+                sent,
             )
 
 

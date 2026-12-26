@@ -93,6 +93,56 @@ class Organizer(unittest.TestCase):
             w.reader.loadResource(2, self.module.C.QUrl("file:///etc/passwd"))
         )
 
+    def test_local_series_is_atomic(self):
+        with tempfile.TemporaryDirectory() as root:
+            store = self.module.CalendarStore(root)
+            event = dict(
+                operation="save",
+                kind="task",
+                day="2026-12-25",
+                title="Weekly",
+                occurrences=3,
+                intervalDays=7,
+            )
+            self.assertEqual(
+                [r["day"] for r in store.handle(event)["entries"]],
+                ["2026-12-25", "2027-01-01", "2027-01-08"],
+            )
+            with self.assertRaises(ValueError):
+                store.handle(dict(event, day="9999-12-25"))
+            self.assertEqual(len(store.handle({})["entries"]), 3)
+            store.close()
+
+    def test_thread_and_drafts(self):
+        import post
+
+        root = post.parse(b"Message-ID: <one@example.org>\r\n\r\n")
+        reply = post.parse(b"References: <one@example.org>\r\n\r\n")
+        self.assertEqual(
+            post.thread_key("test", root, "1"), post.thread_key("test", reply, "2")
+        )
+        self.assertNotEqual(
+            post.thread_key("a", root, "1"), post.thread_key("b", reply, "2")
+        )
+        post.draft("test", "dest", "one", "Body", "id")
+        post.draft("test", "dest", "two", "Body", "id")
+        with post.db() as db:
+            self.assertEqual(
+                db.execute("SELECT subject FROM drafts WHERE id='id'").fetchone()[0],
+                "two",
+            )
+
+    def test_dav_keeps_password_out_of_config(self):
+        import dav, calendar_store
+
+        with patch.object(dav.subprocess, "run"):
+            dav.add("Local", "https://example.org/test/", "test", "example-password")
+            base = next(dav.root().glob("qi_*"))
+            self.assertNotIn("example-password", (base / "config").read_text())
+            self.assertIn(base.name, calendar_store.calendar_sync_pairs())
+            dav.remove(base)
+            self.assertNotIn(base.name, calendar_store.calendar_sync_pairs())
+
     def test_delivery(self):
         import post
 

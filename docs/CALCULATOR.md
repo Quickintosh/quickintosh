@@ -6,7 +6,7 @@ Arch runtime. A second launch reuses the running window instead of creating a
 second calculator. Closing the window retains the application for warm reopening.
 The calculator runs separately from the shell.
 
-The compact view follows the supplied macOS references: SF Pro, circular keys,
+The green zoom control is disabled. The upper-left history button toggles the sidebar. The compact view follows the supplied macOS references: SF Pro, circular keys,
 orange arithmetic operators, a separate expression/result display and optional
 history at the left. The compositor provides native live glass; there is no
 wallpaper screenshot or client blur shader. Normal system glass/accessibility
@@ -35,7 +35,7 @@ without racing changing Qt minimum and maximum window constraints.
 - **History:** newest first, grouped by date; click to reuse, right-click to copy
   or delete an entry. Clearing all history requires confirmation.
 
-Use the calculator-mode button at the lower left or the menu bar. Ctrl+1/2/3
+Use the calculator-mode button at the upper right or the menu bar. Ctrl+1/2/3
 select Basic/Scientific/Programmer; Ctrl+R toggles RPN; Ctrl+H toggles history;
 Ctrl+Alt+C toggles conversions; Ctrl+Alt+M opens notes. Ctrl+C/V copies/pastes,
 Ctrl+Z/Shift+Ctrl+Z undoes/redoes input, Enter evaluates, Escape clears and

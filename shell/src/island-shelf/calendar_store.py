@@ -276,7 +276,18 @@ CREATE INDEX IF NOT EXISTS entries_day ON entries(day);''')
     if event.get('id'):
      cursor=self.db.execute('UPDATE entries SET list_id=?,kind=?,title=?,day=?,time=?,end_day=?,end_time=?,all_day=?,priority=?,notes=?,revision=revision+1 WHERE id=? AND revision=?',values+(identifier,event.get('revision')))
      if cursor.rowcount!=1:raise ValueError('This item changed elsewhere; reopen it before saving')
-    else:self.db.execute('INSERT INTO entries(list_id,kind,title,day,time,end_day,end_time,all_day,priority,notes,id) VALUES(?,?,?,?,?,?,?,?,?,?,?)',values+(identifier,))
+    else:
+     count=event.get('occurrences',1)
+     interval=event.get('intervalDays',1)
+     if type(count)!=int or not 1<=count<=100 or interval not in (1,7,14):raise ValueError('Invalid repetition')
+     for occurrence in range(count):
+      offset=timedelta(days=occurrence*interval)
+      try:
+       first=(date.fromisoformat(start)+offset).isoformat()
+       last=(date.fromisoformat(end)+offset).isoformat()
+      except OverflowError:raise ValueError('Date outside calendar')
+      self.db.execute('INSERT INTO entries(list_id,kind,title,day,time,end_day,end_time,all_day,priority,notes,id) VALUES(?,?,?,?,?,?,?,?,?,?,?)',
+       (list_id,kind,title,first,start_time,last,end_time,int(all_day),priority,notes,identifier if not occurrence else str(uuid.uuid4())))
    elif action=='complete' and str(event.get('id','')).startswith('caldav:'):
     update_synced_item(event)
    elif action=='delete' and str(event.get('id','')).startswith('caldav:'):

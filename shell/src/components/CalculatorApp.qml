@@ -1,5 +1,6 @@
 import qs.startup as Startup
 import QtQuick
+import QtQuick.Effects
 import QtQuick.Controls
 import QtQuick.Layouts
 import Quickshell
@@ -92,7 +93,7 @@ Scope {
   // A mode/history change must never resize a maximized or minimized window.
   if(!app.opened || !window.backingWindowVisible || windowControls.maximized || windowControls.minimized)return
   window.initialSizeApplied=true
-  windowControls.resize(window.preferredWidth,window.preferredHeight)
+  if(windowControls.hyprlandSession)windowControls.resize(window.preferredWidth,window.preferredHeight)
  }}
  Timer{id:workerRetry;interval:1000;onTriggered:worker.running=true}
  Process{id:copyProcess}
@@ -119,7 +120,7 @@ Scope {
   }
   contentItem:Item {
    Text {anchors.fill:parent;visible:button.keyValue!=='⌫';text:button.label;font.family:'SF Pro Display';font.pixelSize:Math.min(button.textSize,Math.max(12,button.width*.42));font.weight:Font.Normal;horizontalAlignment:Text.AlignHCenter;verticalAlignment:Text.AlignVCenter;color:button.orange ? 'white':app.ink}
-   Image{anchors.centerIn:parent;visible:button.keyValue==='⌫';width:23;height:23;source:Quickshell.shellDir+'/assets/icons/menu-actions/arrow_back.png';fillMode:Image.PreserveAspectFit}
+   Image{anchors.centerIn:parent;visible:button.keyValue==='⌫';width:23;height:23;source:Quickshell.shellDir+'/assets/icons/menu-actions/arrow_back.png';layer.enabled:!app.light && GraphicsInfo.api!==GraphicsInfo.Software;layer.effect:MultiEffect{brightness:1}fillMode:Image.PreserveAspectFit}
   }
   onClicked:{if(keyValue==='mode')modeMenu.open();else if(keyValue==='2nd')app.second=!app.second;else if(keyValue==='angle')app.send({action:'degrees'});else app.key(keyValue);keyboard.forceActiveFocus()}
  }
@@ -131,10 +132,10 @@ Scope {
   opacity:enabled ? 1:.4
   implicitHeight:28;implicitWidth:Math.max(30,label.length*7+18)
   focusPolicy:Qt.NoFocus
-  background:Rectangle{radius:7;color:b.down ? '#30ffffff':b.hovered ? '#18ffffff':'transparent'}
+  background:Rectangle{radius:height/2;border.width:b.iconSource.toString().length>0 ? 1:0;border.color:app.light ? "#20000000":"#28ffffff";color:b.down ? '#30ffffff':b.hovered ? '#18ffffff':'transparent'}
   contentItem:Item{
    Text{anchors.fill:parent;visible:String(b.iconSource).length===0;text:b.label;font.family:'SF Pro Text';font.pixelSize:12;color:b.labelColor;horizontalAlignment:Text.AlignHCenter;verticalAlignment:Text.AlignVCenter}
-   Image{anchors.centerIn:parent;visible:String(b.iconSource).length>0;source:b.iconSource;width:18;height:18;fillMode:Image.PreserveAspectFit}
+   Image{anchors.centerIn:parent;visible:String(b.iconSource).length>0;source:b.iconSource;layer.enabled:!app.light && GraphicsInfo.api!==GraphicsInfo.Software;layer.effect:MultiEffect{brightness:1}width:18;height:18;fillMode:Image.PreserveAspectFit}
   }
  }
  component CalcMenu:Menu {
@@ -149,7 +150,7 @@ Scope {
   property string hint:''
   font.family:'SF Pro Text';font.pixelSize:13
   background:Rectangle{radius:6;color:entry.highlighted ? '#3478f6':'transparent'}
-  indicator:Text{x:8;anchors.verticalCenter:parent.verticalCenter;text:I18n.tr('✓');visible:entry.checked;font.family:'SF Pro Text';font.pixelSize:13;color:entry.highlighted ? 'white':app.ink}
+  indicator:Image{x:8;anchors.verticalCenter:parent.verticalCenter;source:Quickshell.shellDir+'/assets/control-gallery/check.png';visible:entry.checked;width:14;height:14;fillMode:Image.PreserveAspectFit}
   contentItem:Item{
    Text{anchors{left:parent.left;leftMargin:27;right:shortcutText.left;rightMargin:12;verticalCenter:parent.verticalCenter}text:entry.text;font:entry.font;color:!entry.enabled ? app.secondaryInk:entry.highlighted ? 'white':app.ink;elide:Text.ElideRight}
    Text{id:shortcutText;anchors{right:parent.right;rightMargin:9;verticalCenter:parent.verticalCenter}text:entry.hint;font.family:'SF Pro Text';font.pixelSize:12;color:entry.highlighted ? '#ddffffff':app.secondaryInk}
@@ -174,15 +175,15 @@ Scope {
   title:'Quickintosh Calculator'
   color:'transparent'
   readonly property int sidebarWidth:app.historyShown ? Math.min(280,Math.max(0,width-330)):0
-  readonly property int mainWidth:app.state.mode==='notes' ? 640:app.state.mode==='scientific' ? 730:app.state.mode==='programmer' ? 590:330
+  readonly property int mainWidth:app.state.mode==='notes' ? 640:app.state.mode==='scientific' ? 770:app.state.mode==='programmer' ? 590:330
   readonly property int preferredWidth:mainWidth+(app.historyShown ? 280:0)
   readonly property int preferredHeight:app.state.mode==='notes' ? 570:app.state.mode==='programmer' ? 680:app.converting ? 720:app.state.rpn ? 650:570
   // Keep preferred layout size separate from the compositor-owned geometry.
   // Quickshell width/height setters alias implicit sizes and would break bindings.
-  implicitWidth:330
-  implicitHeight:570
+  implicitWidth:windowControls.hyprlandSession ? 330 : preferredWidth
+  implicitHeight:windowControls.hyprlandSession ? 570 : preferredHeight
   // Short workareas at large UI scales remain usable through vertical scrolling.
-  minimumSize:Qt.size(330,360)
+  minimumSize:windowControls.hyprlandSession ? Qt.size(330,360) : Qt.size(preferredWidth,preferredHeight)
   // Leave the compositor free to fill the entire monitor workarea.
   maximumSize:Qt.size(16777215,16777215)
   onVisibleChanged:if(!visible && !windowControls.minimized)app.opened=false
@@ -328,8 +329,8 @@ Scope {
      readonly property bool programmer:app.state.mode==='programmer'
      readonly property bool stacked:(scientific && main.width<650) || (programmer && main.width<550)
      readonly property real availableWidth:Math.max(0,main.width-36)
-     readonly property real cell:Math.min(96,Math.max(32,(availableWidth-(stacked || (!scientific && !programmer) ? 24:scientific ? 74:50))/(stacked || (!scientific && !programmer) ? 4:scientific ? 9.25:7)))
-     readonly property real extraCell:scientific ? (stacked ? Math.min(84,(availableWidth-40)/6):cell*.875):cell
+     readonly property real cell:Math.min(96,Math.max(32,(availableWidth-(stacked || (!scientific && !programmer) ? 24:scientific ? 74:50))/(stacked || (!scientific && !programmer) ? 4:scientific ? 10:7)))
+     readonly property real extraCell:scientific ? (stacked ? Math.min(84,(availableWidth-40)/6):cell):cell
      readonly property real rowHeight:Math.min(90,Math.max(44,(main.height-display.height-44-(stacked ? 82:32))/(stacked ? 10:5)))
      width:stacked ? Math.max(extraKeys.width,numberKeys.width):extraKeys.width+(extraKeys.visible ? 10:0)+numberKeys.width
      height:stacked ? extraKeys.height+18+numberKeys.height:Math.max(extraKeys.height,numberKeys.height)
@@ -342,7 +343,7 @@ Scope {
       width:pad.scientific ? scienceKeys.width:pad.programmer ? programmerKeys.width:0
       height:pad.scientific ? scienceKeys.height:pad.programmer ? programmerKeys.height:0
      Grid {id:scienceKeys;visible:pad.scientific;columns:6;spacing:8
-      Repeater {model:app.second ? ['(',')','mc','m+','m−','mr','2nd','square','cube','^','pow2','pow10','reciprocal','sqrt','cbrt','root','log','log2','factorial','asin','acos','atan','e','EE','angle','asinh','acosh','atanh','π','Rand']:['(',')','mc','m+','m−','mr','2nd','square','cube','^','exp','pow10','reciprocal','sqrt','cbrt','root','log','log10','factorial','sin','cos','tan','e','EE','angle','sinh','cosh','tanh','π','Rand']
+      Repeater {model:app.second ? ['(',')','mc','m+','m−','mr','2nd','square','cube','^','pow2','pow10','reciprocal','sqrt','cbrt','root','log','log2','factorial','asin','acos','atan','e','EE','Rand','asinh','acosh','atanh','π','angle']:['(',')','mc','m+','m−','mr','2nd','square','cube','^','exp','pow10','reciprocal','sqrt','cbrt','root','log','log10','factorial','sin','cos','tan','e','EE','Rand','sinh','cosh','tanh','π','angle']
        CalcButton{required property string modelData;implicitWidth:pad.extraCell;implicitHeight:pad.rowHeight;keyValue:modelData;label:({'root':'ʸ√x','square':'x²','cube':'x³','^':'xʸ','sqrt':'√x','cbrt':'∛x','exp':'eˣ','pow10':'10ˣ','pow2':'2ˣ','reciprocal':'1/x','factorial':'x!','angle':app.state.degrees ? 'Rad':'Deg'})[modelData] || modelData;textSize:17}
       }
      }

@@ -15,6 +15,7 @@ def db():
     con.row_factory = sqlite3.Row
     con.executescript("""CREATE TABLE IF NOT EXISTS accounts(address TEXT PRIMARY KEY, incoming TEXT, outgoing TEXT, oauth INTEGER);
  CREATE TABLE IF NOT EXISTS messages(address TEXT, folder TEXT, validity TEXT, uid TEXT, raw BLOB, PRIMARY KEY(address,folder,validity,uid));
+ CREATE TABLE IF NOT EXISTS drafts(id TEXT PRIMARY KEY,address TEXT,recipient TEXT,subject TEXT,body TEXT);
  CREATE TABLE IF NOT EXISTS categories(address TEXT,sender TEXT,category INTEGER,PRIMARY KEY(address,sender));""")
     try:
         with con:
@@ -187,3 +188,44 @@ def send(a, to, subject, plain, html, files):
             client.login(a["address"], password)
         if client.send_message(msg, to_addrs=[x[1] for x in getaddresses([to])]):
             raise ValueError("recipient")
+
+
+def move(account, row, destination):
+    """Only use UID MOVE when supported. Never expunge unrelated messages."""
+    import re
+
+    with inbox(account, row["folder"]) as (client, validity):
+        if validity != row["validity"] or "MOVE" not in client.capabilities:
+            raise ValueError("MOVE")
+        status, folders = client.list()
+        if status != "OK":
+            raise ValueError("LIST")
+        for line in folders:
+            if not isinstance(line, bytes):
+                continue
+            match = re.fullmatch(rb'\(([^)]*)\) (?:NIL|"[^"]*") (.+)', line)
+            if match and destination.encode() in match[1].lower().split():
+                if client.uid("MOVE", row["uid"], match[2])[0] != "OK":
+                    raise ValueError("MOVE")
+                with db() as con:
+                    con.execute(
+                        "DELETE FROM messages WHERE address=? AND folder=? AND validity=? AND uid=?",
+                        tuple(row[x] for x in ("address", "folder", "validity", "uid")),
+                    )
+                return
+        raise ValueError("SPECIAL-USE")
+
+
+def draft(address, recipient, subject, html, identifier):
+    with db() as con:
+        con.execute(
+            "INSERT OR REPLACE INTO drafts VALUES(?,?,?,?,?)",
+            (identifier, address, recipient, subject, html),
+        )
+
+
+def thread_key(address, msg, uid):
+    references = str(
+        msg.get("References") or msg.get("In-Reply-To") or msg.get("Message-ID") or uid
+    ).split()
+    return address, references[0] if references else uid

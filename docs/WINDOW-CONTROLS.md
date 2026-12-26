@@ -8,7 +8,7 @@ remain owned by the capture pipeline. The phone button opens KDE Connect and
 reports missing or failed launch attempts in the selected shell language.
 
 Settings, Calculator, the control gallery and the installer share WindowControls.
-Each traffic light uses Finder's own hover/pressed PNG for that button only,
+Inactive windows use the grey MacTahoe PNG. Hover reveals the group symbols,
 including the green restore artwork when maximized. Its green button maximizes the compositor workarea, retaining reserved bars, then
 restores the normal geometry. It never requests exclusive fullscreen. Existing
 MacTahoe PNG assets supply traffic-light artwork; keyboard focus has its own ring.
@@ -40,7 +40,7 @@ Physical phone pairing and behavior on other machines require target-device test
 ## Windowed zoom for Quickintosh apps
 
 On the bundled Hyprland 0.57 desktop, the contour plugin keeps the main
-windows of Settings, Finder, Calculator, Activity Monitor, App Store and the
+windows of Settings, Finder, Activity Monitor, App Store and the
 installer in maximize mode for both zoom and fullscreen. The bundled App Store
 is identified by its Bazaar app ID and initial title. Other Bazaar windows,
 media viewers and unrelated apps retain their usual fullscreen behavior.
@@ -49,7 +49,7 @@ inside the usable monitor area. Existing gaps count toward these distances.
 The apps keep their headers and all four rounded corners. The green button,
 header double-click, Zoom, F11 and the desktop shortcuts share the same
 restore rectangle. Transient dialogs and file choosers retain native behavior.
-In Calculator, double-clicking the title bar now toggles zoom. The history
+Calculator rejects zoom and fullscreen requests to keep its mode-specific size. The history
 button, View menu and Ctrl+H still toggle history independently of zoom.
 
 Run `tests/test_windowed_zoom_ui.py` on a fresh private Hyprland display with
@@ -73,6 +73,6 @@ The Terminal reset restores its own defaults.
 
 The bundled Hyprland decoration reserves space above the client. It uses the
 same PNG controls as the desktop, hides in fullscreen, and routes minimization
-through the shell's window manager. It only attaches to the Kitty app ID.
+through the shell's window manager. It attaches to Kitty, Alacritty, foot, footclient, WezTerm and Konsole main windows. This explicit list avoids adding a second header to arbitrary clients.
 Kitty's own font, color scheme, shell and terminal contents remain independent.
 The plugin checks the compositor ABI before attaching.
