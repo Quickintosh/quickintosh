@@ -4,3 +4,7 @@ DepsStepper DepsStepper.qml
 IButton IButton.qml
 IRow IRow.qml
 LogView LogView.qml
+BackupsRow BackupsRow.qml
+LocationRow LocationRow.qml
+OperationPage OperationPage.qml
+RunButton RunButton.qml

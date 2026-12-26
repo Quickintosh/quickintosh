@@ -29,6 +29,8 @@ MENU_STEPS = (0, 25, 50, 75, 'browser', 'chat', 'design', 'fallback', 'ide', 'im
 
 
 SCENES = {
+    'InstallerReview': ('about', 'empty', 'installed') + tuple(
+        f'{phase}-{t}' for phase in ('doctor', 'update') for t in range(0, 101, 25)),
     'BackdropReview': tuple(f'{phase}-{t}' for phase in ('forward', 'return', 'interrupted') for t in range(0, 101, 25)),
     'GlowReview': tuple(f'{phase}-{t}' for phase in ('enter', 'press', 'exit') for t in range(0, 101, 25)),
     'ClockReview': STEPS,
@@ -54,7 +56,7 @@ def capture(source, output, scale, plugins, scene, steps):
         subprocess.run(['ffmpeg', '-nostdin', '-loglevel', 'error', '-f', 'lavfi', '-i',
                         'color=c=0x2080ee:s=320x180:r=24:d=2', '-an', '-c:v', 'mpeg4',
                         str(output / 'preview clip.mp4')], check=True, timeout=10)
-    for theme in (('light', 'dark') if scene in ('BackdropReview', 'MenuReview', 'EditorReview', 'TitleReview', 'GlowReview') else ('both',)):
+    for theme in (('light', 'dark') if scene in ('InstallerReview', 'BackdropReview', 'MenuReview', 'EditorReview', 'TitleReview', 'GlowReview') else ('both',)):
         render(source, output, scale, plugins, scene, theme)
     check_frames(output, scale, scene, steps)
 
@@ -70,7 +72,14 @@ def render(source, output, scale, plugins, scene, theme):
                     for n, label in enumerate(["Review", "Archive", "Publish"])]
             (cache / "spotlight_todos.json").write_text(json.dumps(rows))
         for item in source.iterdir():
-            if item.name != 'shell.qml':
+            if scene == 'InstallerReview' and item.name == 'services':
+                services = app / item.name
+                services.mkdir()
+                for service in item.iterdir():
+                    if service.name != 'InstallerState.qml':
+                        (services / service.name).symlink_to(service)
+                (services / 'InstallerState.qml').write_bytes(Path(__file__).with_name('InstallerFixture.qml').read_bytes())
+            elif item.name != 'shell.qml':
                 (app / item.name).symlink_to(item)
         fixture = 'MenuReview' if scene == 'EditorReview' else scene
         (app / 'shell.qml').write_bytes(Path(__file__).with_name(fixture + '.qml').read_bytes())
@@ -121,7 +130,8 @@ def check_frames(output, scale, scene, steps):
                     red = image.getpixel((446 * scale // 100, y * scale // 100))[0]
                     if abs((red - background) / (ink - background) - expected) > .02:
                         raise ValueError(f'Incorrect edge opacity in {frame} at {y}: {red}')
-            if image.size != (480 * scale // 100, 560 * scale // 100):
+            w, h = (800, 680) if scene == 'InstallerReview' else (480, 560)
+            if image.size != (w * scale // 100, h * scale // 100):
                 raise ValueError(f'Wrong dimensions: {frame} {image.size}')
     if scene == 'BackdropReview':
         for theme in ('light', 'dark'):
@@ -142,6 +152,12 @@ def check_frames(output, scale, scene, steps):
                     actual = frame.getpixel((240 * scale // 100, 180 * scale // 100))
                     if abs(actual[0] - expected) > 2:
                         raise ValueError(f'Unexpected wallpaper at {step}: {actual}')
+        return
+    if scene == 'InstallerReview':
+        for theme in ('light', 'dark'):
+            states = [(output / f'{theme}-{step}.png').read_bytes() for step in steps]
+            if len(set(states[:3])) != 3 or any(len(set(states[i:i+5])) < 4 for i in (3, 8)):
+                raise ValueError(f'Missing pages or stalled progress in {output}')
         return
     if scene == 'GlowReview':
         for theme in ('light', 'dark'):

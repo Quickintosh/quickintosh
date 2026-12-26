@@ -153,3 +153,11 @@ A cena `BackdropReview` usa imagens de cores sólidas e um vídeo MPEG-4 sintét
 Os 120 quadros do pacote coincidiram nos dois temas e nas quatro escalas. Os 44 shaders permaneceram idênticos. A instalação limpa, a atualização e a restauração passaram em diretórios isolados. A prévia foi verificada com um vídeo local de cor constante. O ambiente recorreu à decodificação por software para esse perfil MPEG-4. A comparação não mede a latência de outros codecs nem garante o mesmo instante de pausa em um vídeo com movimento.
 
 A suíte passou em 67 testes. Em `tests/test_preview_lifecycle.py`, um carregador reutilizado seleciona dois arquivos de durações diferentes, incluindo espaços e os caracteres `#`, `%` e `?`. O teste confirma a duração de cada arquivo, a pausa antes do final e a ausência de saída de áudio. O teste de imagem simula uma resposta tardia, cancela uma troca durante a animação e verifica a liberação da camada anterior.
+
+## Páginas de manutenção do instalador
+
+A referência de `8192bdc4` para `InstallerReview` tem manifesto SHA-256 `150ece77b6b6f26e3fbe9a734a6c4e5c03813e97e8e8a800c8b2feb1a3e47c69`. A cena substitui o serviço de instalação por um objeto local que registra as ações. Ela verifica os destinos de projeto, backups e diário, além do bloqueio das ações durante uma execução. Nenhum botão inicia processos reais.
+
+As 104 capturas do pacote coincidiram pixel a pixel nos temas claro e escuro, a 100%, 125%, 150% e 200%. A amostra inclui Sobre, diagnóstico vazio, atualização com instalação detectada e cinco pontos de cada barra de progresso em ciclos de 1.100 ms. O diário contém 45 linhas com cinco estilos e quebra de texto.
+
+Passaram 179 testes isolados e a verificação de instalação limpa, atualização e restauração do pacote. Os 44 shaders permaneceram idênticos. Essa comparação cobre o fluxo simulado das páginas e não mede o tempo de uma atualização real do sistema.

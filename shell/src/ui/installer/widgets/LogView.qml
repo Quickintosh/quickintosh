@@ -1,55 +1,62 @@
 import QtQuick
-import QtQuick.Layouts
 import QtQuick.Controls
+import QtQuick.Layouts
+import qs.services
 import qs.components
 import qs.components.glass
-import qs.services
 
 BoxGlass {
-    id: root
-
     property int viewHeight: 240
-
+    implicitHeight: viewHeight
     Layout.fillWidth: true
-    implicitHeight: root.viewHeight
-    radius: 14
     color: Theme.card
     light: Theme.cardRim
     rimStrength: 0.8
+    radius: 14
 
-    function kindColor(k) {
-        return k === "ok" ? "#30D158" : k === "warn" ? "#FF9F0A" : k === "step" ? Theme.textPrimary : (k === "dim" ? Theme.textTertiary : Theme.textSecondary)
-    }
-
-    CFText {
-        anchors.centerIn: parent
-        visible: InstallerState.logEmpty
-        text: I18n.tr("La sortie s'affiche ici")
-        font.pixelSize: 12
-        gray: true
+    component Entry: Text {
+        required property var modelData
+        readonly property string severity: modelData.kind || ""
+        text: modelData.text
+        width: ListView.view.width - 8
+        wrapMode: Text.WrapAnywhere
+        font {
+            family: "monospace"
+            pixelSize: 12
+            bold: severity === "step"
+        }
+        color: {
+            switch (severity) {
+            case "step": return Theme.textPrimary
+            case "dim": return Theme.textTertiary
+            case "ok": return "#30D158"
+            case "warn": return "#FF9F0A"
+            default: return Theme.textSecondary
+            }
+        }
     }
 
     ListView {
-        id: _list
-        anchors.fill: parent
-        anchors.margins: 12
-        clip: true
-        spacing: 2
+        id: output
+        anchors { fill: parent; margins: 12 }
         model: InstallerState.logLines
+        delegate: Entry {}
+        reuseItems: true
+        clip: true
         boundsBehavior: Flickable.StopAtBounds
-        ScrollBar.vertical: ScrollBar { policy: ScrollBar.AsNeeded; width: 4 }
+        spacing: 2
+        ScrollBar.vertical: ScrollBar { width: 4; policy: ScrollBar.AsNeeded }
 
-        delegate: Text {
-            required property var modelData
-            width: _list.width - 8
-            text: modelData.text
-            wrapMode: Text.WrapAnywhere
-            font.family: "monospace"
-            font.pixelSize: 12
-            font.weight: modelData.kind === "step" ? Font.Bold : Font.Normal
-            color: root.kindColor(modelData.kind)
-        }
+        // Coalesce bursts until the new delegates have been laid out.
+        function followOutput() { positionViewAtEnd() }
+        onCountChanged: Qt.callLater(output.followOutput)
+    }
 
-        onCountChanged: Qt.callLater(function() { _list.positionViewAtEnd() })
+    CFText {
+        visible: InstallerState.logEmpty
+        anchors.centerIn: parent
+        gray: true
+        font.pixelSize: 12
+        text: I18n.tr("La sortie s'affiche ici")
     }
 }
