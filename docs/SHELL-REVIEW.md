@@ -49,7 +49,7 @@ Para repetir a comparação do widget de tarefas e da lista na ilha, use `--scen
 
 ## Inventário de fontes
 
-Use `python3 tools/reviews/source_inventory.py ARVORE.json --revision HEAD` com a resposta recursiva completa da API Git Trees da revisão de origem. O relatório compara os identificadores de conteúdo do Git em `shell/src` para QML, JavaScript, GLSL, Lua, shell, Python, C e C++. Ele detecta cópias idênticas mesmo quando o caminho mudou. Arquivos adaptados, binários e recursos gráficos precisam de revisão separada.
+Use `python3 tools/reviews/source_inventory.py ARVORE.json --revision HEAD` com a resposta recursiva completa da API Git Trees da revisão de origem. O relatório compara os identificadores de conteúdo do Git em toda a pasta `shell`, incluindo `shell/src` e `shell/shaders`, para QML, JavaScript, GLSL, Lua, shell, Python, C e C++. Ele detecta cópias idênticas mesmo quando o caminho mudou. Arquivos adaptados, binários e recursos gráficos precisam de revisão separada.
 
 | Revisão externa | Em `296e68c7` | Após as mudanças nos serviços e shaders |
 | --- | ---: | ---: |
@@ -200,4 +200,4 @@ Uma versão intermediária mudou um nível em um canal de um pixel em nove quadr
 
 `tools/visual/check_glass_passes.py` confere os formatos compilados, as entradas, as texturas e o layout dos parâmetros das quatro variantes alteradas contra o pacote anterior. Os outros 40 programas QSB ficaram idênticos byte a byte. O teste de imagem usa OpenGL. Os demais formatos foram verificados no pacote, sem execução em outros drivers. Também passaram os 181 testes isolados e a verificação de instalação limpa, atualização e restauração.
 
-O novo `shell/shaders/capture.frag` calcula os pesos do desfoque a partir da linha 16 do triângulo de Pascal. As variantes de `shell/shaders/spotlight.frag` compartilham um único contorno. Foram mantidos os avisos do OverShifted e do MacTahoeLiquidKDE. O inventário de arquivos idênticos em `shell/src` não inclui `shell/shaders`, portanto a comparação das interfaces e dos quadros deve acompanhar a revisão manual desses fontes.
+O novo `shell/shaders/capture.frag` calcula os pesos do desfoque a partir da linha 16 do triângulo de Pascal. As variantes de `shell/shaders/spotlight.frag` compartilham um único contorno. Foram mantidos os avisos do OverShifted e do MacTahoeLiquidKDE. A revisão de `b169663a` com o inventário ampliado para toda a pasta `shell` encontrou seis arquivos idênticos à primeira revisão externa da tabela e nenhum à segunda. A ampliação mantém os shaders compartilhados no escopo da auditoria.

@@ -22,7 +22,7 @@ def inventory(snapshot, revision):
             source[item["sha"]].append(item["path"])
     matches = {}
     listing = subprocess.check_output(
-        ["git", "ls-tree", "-rz", "--full-tree", revision, "--", "shell/src"], cwd=ROOT
+        ["git", "ls-tree", "-rz", "--full-tree", revision, "--", "shell"], cwd=ROOT
     )
     for record in listing.split(b"\0"):
         if not record:
