@@ -81,3 +81,9 @@ A referência da revisão `e33a04e3` tem manifesto SHA-256 `411d75033cdf8d33b560
 O teste `tests/test_panel_lifetime.py` interrompe a troca de página, solicita uma terceira página, reabre o painel durante a saída e alterna para movimento reduzido. O teste `tests/test_dock_glass_exit.py` também verifica se a captura do Dock continua ativa até o fim do movimento. Use `QUICKINTOSH_TEST_SOURCE` com o diretório da shell montada e `QUICKINTOSH_TEST_QS` com seu executável Quickshell.
 
 O pacote manteve os 160 quadros idênticos pixel a pixel, com as mesmas posições e opacidades registradas pelo Qt. Todos os 44 shaders permaneceram idênticos. A instalação limpa e a atualização isolada passaram. O teste de reversão da ilha usava o antigo marcador `waves` e um caminho desatualizado para `demoWide`. Com a leitura limitada ao bloco de rastro e os dados de teste atualizados, ele passou tanto na referência quanto no pacote novo.
+
+## Menus de teclado dos aplicativos
+
+A cena `MenuReview` usa a referência de `45c42c44` com manifesto SHA-256 `fca13969f90c235bb92465945f1a2c85682f8aa397d9aea273650e00ad6ece7c`. Nos dois temas e nas quatro escalas, os 136 quadros do primeiro menu de cada categoria e da abertura do menu do navegador coincidiram pixel a pixel. A captura visual cobre o inglês. O teste `review_application_menus.py` comparou os 13 catálogos em inglês, português brasileiro e espanhol, incluindo o VS Code como controle. Os 39 resultados coincidiram com a referência de SHA-256 `e83ff499f762e423fe6bfce72fa8373e51f18861cbd203ca9c54fa51721bf503`.
+
+O pacote passou em 76 testes, na instalação limpa e na atualização isolada. Os 44 shaders permaneceram idênticos. Em uma rodada de 13 mil consultas por idioma, a referência levou 27, 22 e 35 ms e o pacote novo levou 23, 39 e 44 ms, respectivamente. A variação exige novas medições antes de concluir sobre desempenho. A centralização de 12 perfis conserva os dados de compatibilidade e as atribuições.

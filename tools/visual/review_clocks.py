@@ -23,12 +23,22 @@ PAGE_STEPS = tuple(f'{direction}-{ms}' for direction in ('next', 'back')
                    for ms in (0, 30, 60, 90, 120, 180, 240, 270, 300, 360))
 
 
+MENU_STEPS = (0, 25, 50, 75, 'browser', 'chat', 'design', 'fallback', 'ide', 'imageviewer',
+              'mail', 'media', 'office', 'pdf', 'texteditor', 'zathura', 'vscode')
+
+
 def fingerprint(folder, frames):
     return {name: hashlib.sha256((folder / name).read_bytes()).hexdigest() for name in frames}
 
 
 def capture(source, output, scale, plugins, scene, steps):
     output.mkdir(parents=True)
+    for theme in (('light', 'dark') if scene == 'MenuReview' else ('both',)):
+        render(source, output, scale, plugins, scene, theme)
+    check_frames(output, scale, scene, steps)
+
+
+def render(source, output, scale, plugins, scene, theme):
     with tempfile.TemporaryDirectory(prefix='qi-clock-review-') as home:
         app = Path(home) / 'app'
         app.mkdir()
@@ -42,24 +52,29 @@ def capture(source, output, scale, plugins, scene, steps):
             if item.name != 'shell.qml':
                 (app / item.name).symlink_to(item)
         (app / 'shell.qml').write_bytes(Path(__file__).with_name(scene + '.qml').read_bytes())
-        extra = dict(QT_SCALE_FACTOR=str(scale / 100), REVIEW_PATH=str(output),
+        extra = dict(REVIEW_THEME=theme, QT_SCALE_FACTOR=str(scale / 100), REVIEW_PATH=str(output),
                      QML_IMPORT_PATH=os.pathsep.join([str(plugins), os.getenv('QML_IMPORT_PATH', '')]),
                      QT_HASH_SEED='0', QSG_RENDER_LOOP='basic', QSG_RHI_BACKEND='opengl', QSG_INFO='1')
         if os.getenv('QUICKINTOSH_TEST_DRM'):
             extra.update(WLR_RENDERER='gles2', WLR_RENDER_DRM_DEVICE=os.environ['QUICKINTOSH_TEST_DRM'],
                          LIBGL_ALWAYS_SOFTWARE='0')
-        with PrivateScreen(home, '1200x1200', extra) as screen:
-            with (output / 'render.log').open('w') as log:
+        size = f'{480 * scale // 100}x{560 * scale // 100}' if scene == 'MenuReview' else '1200x1200'
+        with PrivateScreen(home, size, extra) as screen:
+            log_path = output / ('render.log' if theme == 'both' else theme + '.log')
+            with log_path.open('w') as log:
                 proc = screen.start([QS, '-p', str(app)], 'clock.log')
                 try:
                     code = proc.wait(timeout=45)
                 finally:
                     log.write((Path(home) / 'clock.log').read_text())
-            text = (output / 'render.log').read_text()
+            text = log_path.read_text()
             if code or 'OpenGL VENDOR:' not in text or any(
                 error in text for error in ('TypeError', 'ReferenceError', 'Binding loop', 'Failed to create RHI', 'Invalid arguments', 'Unable to assign')
             ):
                 raise RuntimeError(text[-2500:])
+
+
+def check_frames(output, scale, scene, steps):
     for frame in output.glob('*.png'):
         with Image.open(frame) as image:
             image.load()
@@ -73,6 +88,14 @@ def capture(source, output, scale, plugins, scene, steps):
                         raise ValueError(f'Incorrect edge opacity in {frame} at {y}: {red}')
             if image.size != (480 * scale // 100, 560 * scale // 100):
                 raise ValueError(f'Wrong dimensions: {frame} {image.size}')
+    if scene == 'MenuReview':
+        for theme in ('light', 'dark'):
+            with Image.open(output / f'{theme}-0.png') as empty:
+                if any(low != high for low, high in empty.convert('RGB').getextrema()):
+                    raise ValueError('Menu visible before fade-in')
+            if len({(output / f'{theme}-{step}.png').read_bytes() for step in steps}) != len(steps):
+                raise ValueError(f'Duplicate menu captures: {output}')
+        return
     if len(set(f.read_bytes() for f in output.glob('*.png'))) != 2 * len(steps):
         raise ValueError(f'Incomplete or duplicated frames: {output}')
 
@@ -83,9 +106,9 @@ def main():
     parser.add_argument('--output', type=Path, required=True)
     parser.add_argument('--reference', type=Path)
     parser.add_argument('--plugins', type=Path, required=True, help='parent of the ReviewClock plugin directory')
-    parser.add_argument('--scene', choices=('ClockReview', 'TaskReview', 'EdgeReview', 'PageReview'), default='ClockReview')
+    parser.add_argument('--scene', choices=('ClockReview', 'TaskReview', 'EdgeReview', 'PageReview', 'MenuReview'), default='ClockReview')
     args = parser.parse_args()
-    steps = {'ClockReview': STEPS, 'TaskReview': TASK_STEPS, 'EdgeReview': range(0, 101, 25), 'PageReview': PAGE_STEPS}[args.scene]
+    steps = {'ClockReview': STEPS, 'TaskReview': TASK_STEPS, 'EdgeReview': range(0, 101, 25), 'PageReview': PAGE_STEPS, 'MenuReview': MENU_STEPS}[args.scene]
     frames = tuple(f'{scale}/{theme}-{step}.png' for scale in SCALES
                    for theme in ('light', 'dark') for step in steps)
     folder = args.output.resolve()
