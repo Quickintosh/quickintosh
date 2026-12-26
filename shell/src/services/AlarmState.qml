@@ -1,107 +1,78 @@
 pragma Singleton
-pragma ComponentBehavior: Bound
-
 import QtQuick
 import Quickshell
 import Quickshell.Io
 
+// Keep the on-disk list compatible with existing clocks and the Island.
 Singleton {
-    id: root
-
+    id: schedule
     reloadableId: "alarmState"
-
-    readonly property string filePath: Quickshell.env("HOME") + "/.config/quickintosh/core/alarms.json"
-    property alias alarms: alarmAdapter.list
-
+    readonly property string filePath: [Quickshell.env("HOME"), ".config/quickintosh/core/alarms.json"].join("/")
+    property alias alarms: store.list
     property string firingAlarmId: ""
-    property int _lastCheckedMinute: -1
 
     FileView {
-        id: alarmFileView
-        path: root.filePath
-        watchChanges: true
-        onFileChanged: reload()
-        onAdapterUpdated: writeAdapter()
-        onLoadFailed: function(error) {
-            if (error === FileViewError.FileNotFound) writeAdapter()
-        }
-
-        JsonAdapter {
-            id: alarmAdapter
+        path: schedule.filePath
+        adapter: JsonAdapter {
+            id: store
             property list<var> list: []
         }
+        watchChanges: true
+        onAdapterUpdated: Qt.callLater(writeAdapter)
+        onFileChanged: reload()
+        onLoadFailed: error => {
+            if (error === FileViewError.FileNotFound) writeAdapter()
+        }
     }
 
-    function addAlarm(hour, minute, label, repeatDays) {
-        var list = root.alarms.slice()
-        list.push({
-            id: "alarm_" + Date.now(),
-            hour: hour,
-            minute: minute,
-            label: label || "",
-            repeatDays: repeatDays || [],
-            enabled: true
-        })
-        root.alarms = list
-    }
+    ClockChime { id: ringer; alarm: true }
 
-    function removeAlarm(id) {
-        root.alarms = root.alarms.filter(function(a) { return a.id !== id })
-    }
-
-    function setAlarmEnabled(id, enabled) {
-        var list = root.alarms.slice()
-        for (var i = 0; i < list.length; i++) {
-            if (list[i].id === id) {
-                list[i] = Object.assign({}, list[i], { enabled: enabled })
-                root.alarms = list
-                return
+    Timer {
+        property double last: -1
+        running: true
+        repeat: true
+        triggeredOnStart: true
+        interval: 5000
+        onTriggered: {
+            const stamp = Date.now()
+            const slot = Math.trunc(stamp / 60000)
+            if (last !== slot) {
+                last = slot
+                schedule.checkDue(new Date(stamp))
             }
         }
     }
 
-    function dismissFiringAlarm() {
-        root.firingAlarmId = ""
+    function checkDue(time) {
+        const due = alarms.filter(entry =>
+            entry.enabled && entry.minute === time.getMinutes() && entry.hour === time.getHours()
+            && (!entry.repeatDays.length || entry.repeatDays.includes(time.getDay())))
+        if (!due.length) return
+        const once = new Set(due.filter(entry => !entry.repeatDays.length).map(entry => entry.id))
+        if (once.size)
+            alarms = alarms.map(entry => once.has(entry.id) ? Object.assign({}, entry, {enabled: false}) : entry)
+        firingAlarmId = due[due.length - 1].id
+        ringer.running = true
     }
+
+    function addAlarm(hour, minute, label, repeatDays) {
+        let serial = Date.now()
+        while (alarms.some(entry => entry.id === "alarm_" + serial)) ++serial
+        const entry = {hour, minute, enabled: true, repeatDays: repeatDays || [],
+                       label: label || "", id: "alarm_" + serial}
+        alarms = [...alarms, entry]
+    }
+
+    function setAlarmEnabled(key, value) {
+        alarms = alarms.map(entry => entry.id === key ? Object.assign({}, entry, {enabled: value}) : entry)
+    }
+
+    function removeAlarm(key) { alarms = alarms.filter(entry => entry.id !== key) }
+    function dismissFiringAlarm() { firingAlarmId = "" }
 
     function snoozeFiringAlarm(minutes) {
-        root.firingAlarmId = ""
-        var now = new Date()
-        now.setMinutes(now.getMinutes() + (minutes || 9))
-        root.addAlarm(now.getHours(), now.getMinutes(), "Rappel", [])
+        const later = new Date(Date.now() + 60000 * (minutes || 9))
+        dismissFiringAlarm()
+        addAlarm(later.getHours(), later.getMinutes(), "Rappel", [])
     }
-
-    function _checkAlarms() {
-        var now = new Date()
-        var curMinute = now.getHours() * 60 + now.getMinutes()
-        if (curMinute === root._lastCheckedMinute) return
-        root._lastCheckedMinute = curMinute
-
-        var curDay = now.getDay()
-        for (var i = 0; i < root.alarms.length; i++) {
-            var a = root.alarms[i]
-            if (!a.enabled) continue
-            if (a.hour !== now.getHours() || a.minute !== now.getMinutes()) continue
-            if (a.repeatDays.length > 0 && a.repeatDays.indexOf(curDay) === -1) continue
-            root.firingAlarmId = a.id
-            _alarmSoundProc.running = true
-            if (a.repeatDays.length === 0) root.setAlarmEnabled(a.id, false)
-        }
-    }
-
-    Process {
-        id: _alarmSoundProc
-        command: ["sh", "-c",
-            "command -v canberra-gtk-play >/dev/null 2>&1 && canberra-gtk-play -i alarm-clock-elapsed 2>/dev/null || " +
-            "command -v paplay >/dev/null 2>&1 && paplay /usr/share/sounds/freedesktop/stereo/alarm-clock-elapsed.oga 2>/dev/null || true"]
-    }
-
-    Timer {
-        interval: 5000
-        running: true
-        repeat: true
-        onTriggered: root._checkAlarms()
-    }
-
-    Component.onCompleted: root._checkAlarms()
 }

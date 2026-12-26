@@ -1,0 +1,97 @@
+"""Capture real Quickintosh clock widgets in a private compositor and compare with a sealed reference."""
+import argparse
+import hashlib
+import json
+import os
+from pathlib import Path
+import sys
+import tempfile
+from PIL import Image
+
+from compare_pixels import compare
+
+ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT / 'tests'))
+from private_screen import PrivateScreen, QS
+
+SCALES = (100, 125, 150, 200)
+STEPS = (*range(0, 101, 25), *(f'motion-{ms}' for ms in (0, 125, 250, 375, 500, 750, 1000)))
+FRAMES = tuple(f'{scale}/{theme}-{step}.png' for scale in SCALES
+               for theme in ('light', 'dark') for step in STEPS)
+
+
+def fingerprint(folder):
+    return {name: hashlib.sha256((folder / name).read_bytes()).hexdigest() for name in FRAMES}
+
+
+def capture(source, output, scale, plugins):
+    output.mkdir(parents=True)
+    with tempfile.TemporaryDirectory(prefix='qi-clock-review-') as home:
+        app = Path(home) / 'app'
+        app.mkdir()
+        for item in source.iterdir():
+            if item.name != 'shell.qml':
+                (app / item.name).symlink_to(item)
+        (app / 'shell.qml').write_bytes(Path(__file__).with_name('ClockReview.qml').read_bytes())
+        extra = dict(QT_SCALE_FACTOR=str(scale / 100), REVIEW_PATH=str(output),
+                     QML_IMPORT_PATH=os.pathsep.join([str(plugins), os.getenv('QML_IMPORT_PATH', '')]),
+                     QSG_RENDER_LOOP='basic', QSG_RHI_BACKEND='opengl', QSG_INFO='1')
+        if os.getenv('QUICKINTOSH_TEST_DRM'):
+            extra.update(WLR_RENDERER='gles2', WLR_RENDER_DRM_DEVICE=os.environ['QUICKINTOSH_TEST_DRM'],
+                         LIBGL_ALWAYS_SOFTWARE='0')
+        with PrivateScreen(home, '1200x1200', extra) as screen:
+            with (output / 'render.log').open('w') as log:
+                proc = screen.start([QS, '-p', str(app)], 'clock.log')
+                try:
+                    code = proc.wait(timeout=45)
+                finally:
+                    log.write((Path(home) / 'clock.log').read_text())
+            text = (output / 'render.log').read_text()
+            if code or 'OpenGL VENDOR:' not in text or any(
+                error in text for error in ('TypeError', 'ReferenceError', 'Binding loop', 'Failed to create RHI', 'Invalid arguments', 'Unable to assign')
+            ):
+                raise RuntimeError(text[-2500:])
+    for frame in output.glob('*.png'):
+        with Image.open(frame) as image:
+            image.load()
+            if image.size != (480 * scale // 100, 560 * scale // 100):
+                raise ValueError(f'Wrong dimensions: {frame} {image.size}')
+    if len(set(f.read_bytes() for f in output.glob('*.png'))) != 2 * len(STEPS):
+        raise ValueError(f'Incomplete or duplicated frames: {output}')
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--source', type=Path, required=True)
+    parser.add_argument('--output', type=Path, required=True)
+    parser.add_argument('--reference', type=Path)
+    parser.add_argument('--plugins', type=Path, required=True, help='parent of the ReviewClock plugin directory')
+    args = parser.parse_args()
+    folder = args.output.resolve()
+    if args.reference:
+        expected = json.loads((args.reference / 'manifest.json').read_text())
+        if expected != fingerprint(args.reference):
+            sys.exit('Reference files changed')
+    folder.mkdir(parents=True, exist_ok=False)
+    for scale in SCALES:
+        capture(args.source.resolve(), folder / str(scale), scale, args.plugins.resolve())
+    manifest = fingerprint(folder)
+    (folder / 'manifest.json').write_text(json.dumps(manifest, indent=2) + '\n')
+    if not args.reference:
+        return
+    results = {}
+    for name in FRAMES:
+        with Image.open(args.reference / name) as before, Image.open(folder / name) as after:
+            row, diff = compare(before, after)
+        results[name] = row
+        if not row['pixelIdentical']:
+            diff.save((folder / name).with_suffix('.diff.png'))
+    (folder / 'results.json').write_text(json.dumps(results, indent=2) + '\n')
+    bad = [name for name, row in results.items() if not row['pixelIdentical']]
+    if bad:
+        sys.exit(f'Pixel differences in {bad}')
+    print(f'{len(results)} pixel-identical captures')
+
+
+if __name__ == '__main__':
+    main()

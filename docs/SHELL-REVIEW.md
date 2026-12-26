@@ -1,0 +1,34 @@
+# Verificação de compatibilidade da shell
+
+## Relógios
+
+A referência desta etapa é o pacote Arch da revisão `296e68c79baa38f8f1554c9c0274836069c2da39`. O pacote original ficou preservado na Nix store antes das mudanças. A nova implementação compartilha o cálculo de prazos entre Foco e Temporizador e o acionamento dos sons com Alarmes. O Cronômetro acumula intervalos de execução. Os arquivos de interface e o Liquid Glass nativo permaneceram intactos.
+
+O teste visual usa os widgets reais de tamanho médio em um compositor privado. São 40 capturas em estados estáveis e 56 durante as animações, nos temas claro e escuro e nas escalas 100%, 125%, 150% e 200%. O anel de Foco dura 500 ms e o de Temporizador dura 1.000 ms. A união dos instantes 0%, 25%, 50%, 75% e 100% das duas animações dá sete quadros por combinação de tema e escala. O teste confere os valores interpolados antes de gravar os pixels, inclusive a curva cúbica de Foco.
+
+Capturas iniciais baseadas no tempo de espera do sistema apresentaram diferenças em 7 de 40 imagens aos 900 ms e em 2 de 40 aos 1.450 ms. Esses ensaios foram guardados em separado. Para reproduzir os mesmos instantes, o teste final avança o relógio do Qt em um processo privado com OpenGL e o laço de renderização básico. O plugin é exclusivo dos testes. Nenhum arquivo da shell é modificado para a captura.
+
+### Reprodução
+
+Use a mesma versão de Qt do Quickshell, com os módulos de importação do pacote, Pillow, Sway e um diretório novo de trabalho. Defina `BASE` e `NEW` com os caminhos dos dois pacotes Arch, `QUICKINTOSH_TEST_QS` e `QUICKINTOSH_TEST_SWAY` com os respectivos executáveis. Para o teste em GPU, defina `QUICKINTOSH_TEST_DRM` com o nó de renderização privado. O teste também admite OpenGL por software. Compare os dois pacotes no mesmo ambiente.
+
+```sh
+set -eu
+work=$(mktemp -d)
+sh tools/visual/build_review_time.sh "$work/ReviewClock"
+python3 tools/visual/review_clocks.py --plugins "$work" --source "$BASE/shell" --output "$work/base"
+chmod -R a-w "$work/base"
+python3 tools/visual/review_clocks.py --plugins "$work" --source "$NEW/shell" --output "$work/new" --reference "$work/base"
+QUICKINTOSH_TEST_SOURCE="$NEW/shell" python3 tests/test_clock_services.py
+QI_REFERENCE_BUNDLE="$BASE" QI_CANDIDATE_BUNDLE="$NEW" python3 tests/test_bundle_upgrade.py
+```
+
+A ferramenta verifica o manifesto SHA-256 da referência, recusa diretórios de saída existentes e registra as diferenças em `results.json` sem máscaras ou redimensionamento. A comparação local usou uma Radeon RX 580, Mesa 26.2.1 e Qt 6.11.2. O hash SHA-256 do manifesto de referência foi `fe76e9a58642f2a10378c578d2bcb5c851336f9d43e5e030de70d82e78c4c2d5`. Outros drivers, fontes ou versões do Qt podem gerar imagens diferentes.
+
+As 96 comparações do pacote com os novos serviços foram idênticas pixel a pixel. Em três execuções de quatro segundos por versão com os três relógios ativos, as duas versões registraram 16 atualizações do Temporizador, 15 do Foco e 121 do Cronômetro por execução. Durante uma janela de três segundos, as medianas do tempo de CPU do processo foram 20 ms e 10 ms, respectivamente, com resolução de 10 ms. As medianas de memória residente foram 69.236 e 69.312 KiB. A amostra é curta demais para concluir que houve ganho de desempenho ou para avaliar o custo da sessão completa.
+
+Os testes de serviço usam saída de som simulada e preferências temporárias. A ativação limpa, a atualização e a desinstalação são feitas em diretórios pessoais descartáveis. A comparação cobre os três widgets e as duas animações descritas. A ilha, a tela de bloqueio, a reprodução de áudio real, o login e uma sessão completa em outra máquina exigem validação própria.
+
+## Procedência
+
+Ainda há componentes herdados na shell, por exemplo os glifos e os efeitos da tela de bloqueio, os menus e partes do painel da ilha. Os [avisos de distribuição](../THIRD_PARTY.md) continuam aplicáveis. A igualdade de pixels mede a compatibilidade visual. A análise da origem do código é feita separadamente.
