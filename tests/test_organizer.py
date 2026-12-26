@@ -40,6 +40,22 @@ class Organizer(unittest.TestCase):
         self.addCleanup(w.close)
         return w
 
+    def test_notifications_identify_the_app(self):
+        import session
+
+        with patch.object(session.subprocess, "run") as send:
+            for label, app_id in [
+                ("Calendário", "Calendar"),
+                ("Lembretes", "Reminders"),
+                ("Mail", "Mail"),
+            ]:
+                session.notify(label, "A & B")
+                args = send.call_args.args[0]
+                self.assertIn(
+                    "--hint=string:desktop-entry:org.quickintosh." + app_id, args
+                )
+                self.assertEqual(args[-1], "A &amp; B")
+
     def test_calendar_views_and_completion(self):
         cal = self.window("Calendar")
         today = dt.date.today().isoformat()
@@ -94,7 +110,14 @@ class Organizer(unittest.TestCase):
         self.assertEqual(post.category(post.parse(raw)), 1)
         with post.db() as db:
             db.execute("INSERT INTO messages VALUES('test','INBOX','1','1',?)", (raw,))
+        self.assertTrue(w.split.isHidden())
+        self.assertFalse(w.split.handle(1).isEnabled())
+        w.accountsById = {"test": {"address": "test"}}
         w.listmail()
+        self.assertEqual(w.messages.currentRow(), -1)
+        self.assertTrue(w.reader.toPlainText() == "")
+        self.assertTrue(w.split.handle(1).isEnabled())
+        w.messages.setCurrentRow(0)
         self.assertIn("Details", w.reader.toPlainText())
         self.assertFalse(
             w.reader.loadResource(2, self.module.C.QUrl("file:///etc/passwd"))
@@ -328,6 +351,151 @@ class Organizer(unittest.TestCase):
         self.assertTrue(tasks.sidePanel.isHidden())
         tasks.toggleSidebar()
         self.assertFalse(tasks.sidePanel.isHidden())
+
+    def test_calendar_mini_and_sidebar(self):
+        w = self.window("Calendar")
+        for date in (
+            self.module.C.QDate(2026, 11, 4),
+            self.module.C.QDate(2028, 2, 29),
+        ):
+            w.go(date)
+            self.application.processEvents()
+            self.assertEqual(len(w.mini.days), 42)
+            self.assertEqual(w.grid.item(0, 0).data(256)[0], w.mini.first)
+            for b in w.mini.days:
+                self.assertTrue(w.mini.rect().contains(b.geometry()), b.geometry())
+            self.assertIn(date.toString("d"), [b.text() for b in w.mini.days])
+        self.assertTrue(w.collapse.icon().availableSizes())
+        self.assertFalse(w.collapse.text())
+        w.toggleSidebar()
+        self.assertTrue(w.sidePanel.isHidden())
+        w.toggleSidebar()
+        self.assertFalse(w.sidePanel.isHidden())
+
+    def test_expanded_forms_fit_short_windows(self):
+        qt = self.module
+        for mode in ("Calendar", "Reminders"):
+            with self.subTest(mode=mode):
+                w = self.window(mode)
+                w.resize(854, 480)
+                self.application.processEvents()
+                measurements = []
+
+                def inspect_dialog():
+                    form = self.application.activeModalWidget()
+                    try:
+                        more = next(
+                            b
+                            for b in form.findChildren(qt.W.QPushButton)
+                            if b.text() == "Mais detalhes"
+                        )
+                        more.click()
+                        self.application.processEvents()
+                        scroll = form.findChild(qt.W.QScrollArea)
+                        measurements.append(
+                            (
+                                form.height(),
+                                scroll.horizontalScrollBar().maximum(),
+                                scroll.verticalScrollBar().maximum(),
+                            )
+                        )
+                    finally:
+                        form.reject()
+
+                qt.C.QTimer.singleShot(40, inspect_dialog)
+                w.edit()
+                height, horizontal, vertical = measurements[0]
+                self.assertLessEqual(height, 480)
+                self.assertEqual(horizontal, 0)
+                self.assertGreater(vertical, 0)
+
+    def test_account_sheet_and_mail_empty_states(self):
+        import post
+
+        with (
+            tempfile.TemporaryDirectory() as home,
+            patch.dict(os.environ, HOME=home),
+            patch.object(post, "secret") as secret,
+            patch.object(post, "refresh"),
+        ):
+            w = self.window("Mail")
+            self.assertTrue(w.welcome.isVisible())
+            self.assertFalse(w.split.isVisible())
+            w.account()
+            self.application.processEvents()
+            sheet = w.sheet
+            self.assertEqual(sheet.window(), w)
+            self.assertEqual(sheet.panel.width(), 420)
+            self.assertFalse(sheet.fields.isVisible())
+            sheet.select(False)
+            self.assertTrue(sheet.servers.isHidden())
+            sheet.submit()
+            self.assertTrue(sheet.error.text())
+            sheet.address.setText("test@example.org")
+            sheet.password.setText("mock")
+            sheet.advanced.setChecked(True)
+            sheet.incoming.setText("imap.example.org:19")
+            sheet.submit()
+            self.assertIn("IMAP", sheet.error.text())
+            secret.assert_not_called()
+            sheet.incoming.clear()
+            sheet.submit()
+            w.job.wait(1500)
+            for _ in range(5):
+                self.application.processEvents()
+            self.assertIsNone(w.sheet)
+            self.assertTrue(w.split.isVisible())
+            self.assertFalse(w.split.handle(1).isEnabled())
+            self.assertEqual(w.pages.currentWidget(), w.blank)
+            self.assertIn("test@example.org", w.accountsById)
+            w.job.wait(1500)
+            self.application.processEvents()
+            w.close()
+
+    def test_alert_and_protected_list(self):
+        import session
+
+        with tempfile.TemporaryDirectory() as home:
+            store = self.module.CalendarStore(home)
+            self.addCleanup(store.close)
+            store.handle(dict(operation="saveList", name="Extra", id="extra"))
+            event = dict(
+                operation="save",
+                title="Ensaio",
+                time="10:00",
+                day="2026-12-08",
+                endTime="11:00",
+                listId="extra",
+                details={"alertMinutes": 15},
+            )
+            store.handle(event)
+            for name in ("extra", "personal"):
+                with self.assertRaises(ValueError):
+                    store.handle(dict(operation="deleteList", id=name))
+            with patch.object(session, "notify") as notify:
+                session.alarms(store, dt.datetime(2026, 12, 8, 9, 44))
+                notify.assert_not_called()
+                session.alarms(store, dt.datetime(2026, 12, 8, 9, 45))
+                session.alarms(store, dt.datetime(2026, 12, 8, 10, 0))
+                notify.assert_called_once()
+            store.handle(dict(operation="saveList", name="Vazia", id="empty"))
+            result = store.handle(dict(operation="deleteList", id="empty"))
+            self.assertNotIn("empty", [l["id"] for l in result["lists"]])
+
+    def test_smart_list_single_selection(self):
+        w = self.window("Reminders")
+        for key in w.cards:
+            w.cards[key].click()
+            self.assertEqual(
+                [k for k, card in w.cards.items() if card.isChecked()], [key]
+            )
+            self.assertTrue(w.cards[key].badge.pixmap())
+        w.search.setText("No results for this phrase")
+        self.application.processEvents()
+        self.assertTrue(w.empty.isVisible())
+        w.toggleSidebar()
+        w.find()
+        self.assertTrue(w.sidePanel.isVisible())
 
     def test_delivery(self):
         import post

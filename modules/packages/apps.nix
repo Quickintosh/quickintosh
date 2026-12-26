@@ -1,6 +1,6 @@
 # Applications and commands that run beside the shell.
 {
-  pkgs, launcher, shellFiles, tahoeGtk, iconMaterialPython, activityMonitorPython, quickintoshQs,
+  pkgs, launcher, shellFiles, tahoeIconBank, tahoeGtk, iconMaterialPython, activityMonitorPython, quickintoshQs,
   quickintoshAnima, quickintoshRoot, quickintoshShellPackage, ...
 }:
 rec {
@@ -38,16 +38,16 @@ rec {
         desktopName = mode;
         extraConfig."Name[pt_BR]" = name;
         exec = "${run}/bin/${command}";
-        icon = "${quickintoshRoot}/${icon}.png";
+        icon = icon;
         categories = [ "Office" ];
       };
     in [ run desktop ];
   in pkgs.symlinkJoin {
     name = "quickintosh-organizer";
-    paths = make "Calendar" "Calendário" "assets/icons/settings-png/calendar"
-      ++ make "Reminders" "Lembretes" "island-shelf/icons/review/list"
-      ++ make "Mail" "Mail" "island-shelf/icons/review/mail"
-      ++ make "Accounts" "Contas de Internet" "assets/icons/settings-png/accounts";
+    paths = make "Calendar" "Calendário" "${quickintoshRoot}/assets/organizer/quickintosh-calendar.png"
+      ++ make "Reminders" "Lembretes" "${tahoeIconBank}/layered-icons/design/light/Reminders.png"
+      ++ make "Mail" "Mail" "${tahoeIconBank}/layered-icons/design/light/Mail.png"
+      ++ make "Accounts" "Contas de Internet" "${tahoeIconBank}/layered-icons/native/light/online-account.png";
   };
   calculatorLauncher = pkgs.writeShellApplication {
     name = "quickintosh-calculator";

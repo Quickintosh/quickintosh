@@ -12,14 +12,17 @@ class DockInk : public QObject {
     QML_ELEMENT
     QML_SINGLETON
 public:
-    Q_INVOKABLE QRectF bounds(const QImage &source) const {
+    Q_INVOKABLE QRectF bounds(const QImage &source, bool clearTile = false) const {
+        // Clear materials keep the plate at 30% alpha. Include it when measuring
+        // the tile, or the brighter central glyph alone determines magnification.
+        const int alphaThreshold = clearTile ? 64 : 96;
         const auto image = source.convertToFormat(QImage::Format_ARGB32_Premultiplied);
         QVector<int> columns(image.width()), rows(image.height());
         int left=image.width(), top=image.height(), right=-1, bottom=-1;
         for (int y=0; y<image.height(); ++y) {
             const auto *line = reinterpret_cast<const QRgb *>(image.constScanLine(y));
             for (int x=0; x<image.width(); ++x) {
-                if (qAlpha(line[x]) < 96) continue;
+                if (qAlpha(line[x]) < alphaThreshold) continue;
                 ++columns[x];
                 ++rows[y];
                 left=qMin(left,x);

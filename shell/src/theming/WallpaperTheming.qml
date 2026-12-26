@@ -23,5 +23,5 @@ Scope {
  onEnabledChanged:if(enabled)delay.restart()
  Component.onCompleted:if(enabled)delay.restart()
  Timer {id:delay;interval:350;onTriggered:{if(!root.enabled || !root.wallpaper)return;if(worker.running){root.pending=true;return}worker.command=['@@capturePython@@/bin/python3',Quickshell.shellDir+'/theming/apply.py','@@noctalia@@/share/noctalia-shell',root.wallpaper,root.mode];worker.running=true}}
- Process {id:worker;onExited:(code,status)=>{if(code)console.warn('Wallpaper application themes failed: see ~/.local/state/quickintosh/theming/apply.log');if(root.pending){root.pending=false;delay.restart()}}}
+ Process {id:worker;onExited:(code,status)=>{if(code)console.warn('Wallpaper application themes failed: see ~/.local/state/quickintosh/theming/apply.log');else AppearanceState.reloadPalette();if(root.pending){root.pending=false;delay.restart()}}}
 }

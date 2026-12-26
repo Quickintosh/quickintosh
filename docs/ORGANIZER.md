@@ -1,6 +1,8 @@
 # Calendar, Reminders and Mail
 
-Run `quickintosh-calendar`, `quickintosh-reminders`, `quickintosh-mail` or `quickintosh-accounts`. The Qt interfaces currently use Brazilian Portuguese. Settings → Internet Accounts opens account management. Existing Dock pins remain unchanged. Ctrl+Shift+S toggles the sidebar. Ctrl+F opens search.
+Run `quickintosh-calendar`, `quickintosh-reminders`, `quickintosh-mail` or `quickintosh-accounts`. The Qt interfaces currently use Brazilian Portuguese. Settings → Internet Accounts opens account management. Existing Dock pins remain unchanged. Ctrl+Shift+S toggles the sidebar. Ctrl+F opens search. The sidebar button and toolbar actions use PNG assets. The window controls follow the inactive and hover preferences from Settings → Appearance. The compositor only adds a title bar to compatible windows. The main switch includes the terminal and leaves built-in controls intact.
+
+The Dock resolves older Quickintosh launcher commands and desktop IDs to the same application. Personal icon overrides take precedence. Calendar uses an undated image. Test both paths with `node tests/test_dock_app_identity.cjs` and `node tests/test_icon_aliases.cjs`.
 
 ## Calendar and Reminders
 
@@ -14,12 +16,14 @@ CalDAV expects an HTTPS collection URL. Each pair has a private vdirsyncer confi
 
 ## Mail
 
+Add an account directly from the welcome screen or the sidebar. Choose Google or another email provider. Expand the server options to override the suggested hosts. The message list starts without a selection and only allows resizing when it contains messages.
+
 Mail uses IMAP over TLS (993) and SMTP over TLS (465 or STARTTLS on 587). Enter a host or host:port. For Google login, configure `QUICKINTOSH_GOOGLE_OAUTH_FILE` with the local path of a registered desktop OAuth client. Never add client configuration or tokens to Git. Public distribution depends on Google verification. Secret Service must be available and unlocked.
 
 Internet Accounts → Adjust Mail lets you pause synchronization or set a signature for insertion in the composer. The latest 100 messages per fetched folder, including attachments, and local drafts without attachments are cached in a private SQLite database under `~/.local/state/quickintosh/organizer`. This database relies on filesystem protection. Account removal clears its local rows. The reader and composer block external resources. Sent, archive, junk and trash folders require advertised IMAP special-use flags. Moving also requires IMAP MOVE. Thread actions apply to the latest displayed message. Reading and flagging are explicit actions. The Dock count covers unread messages in the cached inboxes of active accounts.
 
 ## Session and verification
 
-The shell checks calendar alerts every 15 seconds and inboxes every five minutes. The initial mail download establishes a baseline. Timed items notify at their start, all-day items at 09:00, with a 30-minute catch-up window. When Rosa is visible and reminders are enabled, she handles local task alerts. The session uses desktop notifications otherwise.
+The shell checks calendar alerts every 15 seconds and inboxes every five minutes. The initial mail download establishes a baseline. By default, timed items notify at their start and all-day items at 09:00, with a 30-minute catch-up window. Local events also support earlier alerts or no alert. When Rosa is visible and reminders are enabled, she handles local task alerts. The session uses desktop notifications otherwise.
 
 Run `python tests/test_organizer.py` with PySide6 and icalendar for isolated tests using temporary storage. Authentication, synchronization against a live server and actual delivery require separate provider validation.

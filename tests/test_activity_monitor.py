@@ -31,6 +31,32 @@ class UI(unittest.TestCase):
   finally:window.close();app.processEvents()
 
 class ThemeSync(unittest.TestCase):
+ def test_first_launch_and_accessibility_updates(self):
+  import tempfile,json
+  from PySide6 import QtWidgets as W
+  from theme import Theme
+  app=W.QApplication.instance() or W.QApplication([])
+  with tempfile.TemporaryDirectory() as home:
+   path=Path(home)/'.config/quickintosh/shell-config.json'
+   theme=Theme(app,path)
+   changes=[]
+   theme.changed.connect(lambda:changes.append(theme.preferences))
+   def wait_for_change():
+    deadline=time.monotonic()+2
+    while not changes and time.monotonic()<deadline:app.processEvents();time.sleep(.01)
+    self.assertTrue(changes)
+   path.parent.mkdir(parents=True)
+   path.write_text(json.dumps({'appearance':{'mode':'light','accentOverride':'#9980cd'}}))
+   wait_for_change()
+   self.assertEqual(theme.state,(False,'#9980cd','#9980cd'))
+   changes.clear()
+   prefs=path.parent/'core/settings-preferences.json'
+   prefs.parent.mkdir()
+   prefs.write_text(json.dumps({'accessibility':{'reduceTransparency':True,'reduceMotion':True}}))
+   wait_for_change()
+   self.assertEqual(changes[-1],(True,True,False))
+   theme.deleteLater();app.processEvents()
+
  def test_live_theme_atomic_replace_invalid_config_and_custom_highlight(self):
   import tempfile,json
   from PySide6 import QtWidgets as W,QtGui as G

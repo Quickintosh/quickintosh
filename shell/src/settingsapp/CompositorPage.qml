@@ -21,6 +21,7 @@ ScrollView{
  }
  function resetTerminal() {
   chrome.enabled=true; chrome.height=30; chrome.titleMode=1; chrome.opacity=20
+  chrome.showIcon=true; chrome.dimInactive=true; chrome.hoverSymbols=true
   chrome.radius=13; chrome.blur=true; chrome.glass=true; chrome.doubleClick=true
  }
  property var rules:[]
@@ -151,17 +152,17 @@ ScrollView{
 
   SettingsCard {
    objectName: "terminal-chrome"
-   title: I18n.tr("Terminal")
+   title: I18n.tr("Window title bars")
    footer: root.chromeAvailable ? "" : I18n.tr("Terminal decoration is unavailable in this session.")
-   SettingsRow { label:I18n.tr("Show Kitty title bar"); kind:"switch"; checked:root.chrome.enabled; onToggled:v=>root.chrome.enabled=v }
+   SettingsRow { label:I18n.tr("Show Quickintosh title bars"); kind:"switch"; checked:root.chrome.enabled; onToggled:v=>root.chrome.enabled=v }
    SettingsRow { label:I18n.tr("Title bar height"); kind:"slider"; minimum:30; maximum:48; step:1; number:root.chrome.height; value:number+" px"; onCommitted:v=>root.chrome.height=Math.round(v) }
-   SettingsRow { label:I18n.tr("Window title"); kind:"choice"; choices:["Kitty",I18n.tr("Current title"),I18n.tr("None")]; selection:root.chrome.titleMode; onPicked:i=>root.chrome.titleMode=i }
+   SettingsRow { label:I18n.tr("Window title"); kind:"choice"; choices:[I18n.tr("Application name"),I18n.tr("Current title"),I18n.tr("None")]; selection:root.chrome.titleMode; onPicked:i=>root.chrome.titleMode=i }
    SettingsRow { label:I18n.tr("Title bar opacity"); kind:"slider"; minimum:20; maximum:100; step:1; number:root.chrome.opacity; value:number+"%"; onCommitted:v=>root.chrome.opacity=Math.round(v) }
    SettingsRow { label:I18n.tr("Background blur"); kind:"switch"; checked:root.chrome.blur; onToggled:v=>root.chrome.blur=v }
    SettingsRow { label:I18n.tr("Liquid Glass"); kind:"switch"; checked:root.chrome.glass; onToggled:v=>root.chrome.glass=v }
    SettingsRow { label:I18n.tr("Corner radius"); kind:"slider"; minimum:0; maximum:24; step:1; number:root.chrome.radius; value:number+" px"; onCommitted:v=>root.chrome.radius=Math.round(v) }
    SettingsRow { label:I18n.tr("Double-click to maximize"); kind:"switch"; checked:root.chrome.doubleClick; onToggled:v=>root.chrome.doubleClick=v }
-   SettingsRow { label:I18n.tr("Terminal appearance"); kind:"button"; buttonText:I18n.tr("Reset"); onActivated:root.resetTerminal() }
+   SettingsRow { label:I18n.tr("Window title bars"); kind:"button"; buttonText:I18n.tr("Reset"); onActivated:root.resetTerminal() }
   }
   SettingsCard{title:I18n.tr('Special workspaces')
    SettingsRow{label:I18n.tr('Show special workspace background');kind:'switch';checked:Number(root.value('decoration:dim_special',0))>0 || !!root.value('decoration:blur:special',false);onToggled:enabled=>root.specialBackdrop(enabled);resetVisible:true;resetEnabled:SettingsPreferences.inputOverrides['decoration:dim_special']!==undefined || SettingsPreferences.inputOverrides['decoration:blur:special']!==undefined;onResetRequested:{const next=Object.assign({},SettingsPreferences.inputOverrides);delete next['decoration:dim_special'];delete next['decoration:blur:special'];SettingsPreferences.inputOverrides=next;refreshTimer.restart()}}

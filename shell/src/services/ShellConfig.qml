@@ -159,6 +159,9 @@ Singleton {
                 property bool enabled:true
                 property int height:30
                 property int titleMode:1
+                property bool showIcon:true
+                property bool dimInactive:true
+                property bool hoverSymbols:true
                 property int opacity:20
                 property int radius:13
                 property bool blur:true

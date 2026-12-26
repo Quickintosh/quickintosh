@@ -27,6 +27,7 @@ def move_request(row, date, hour=None, resize=False):
         revision=row["revision"],
         listId=row["list_id"],
         notes=row["notes"],
+        details=row.get("details", {}),
         priority=row["priority"],
         day=first.date().isoformat(),
         time=first.strftime("%H:%M"),
@@ -82,33 +83,77 @@ class Grid(W.QTableWidget):
         self.changed.emit(move_request(row, date.toPython(), hour, resize))
 
     def month(self, day, rows, outside):
-        panel = W.QWidget()
-        panel.setAttribute(C.Qt.WA_TransparentForMouseEvents)
-        layout = W.QVBoxLayout(panel)
-        layout.setContentsMargins(3, 3, 3, 2)
-        layout.setSpacing(2)
-        number = W.QLabel(str(day.day()))
-        number.setAlignment(C.Qt.AlignCenter)
-        number.setFixedSize(22, 22)
+        return MonthCell(day, rows, outside)
+
+
+class MonthCell(W.QWidget):
+    """Reflow short weeks when the window moves between scaled displays."""
+
+    def __init__(self, day, rows, outside):
+        super().__init__()
+        self.setAttribute(C.Qt.WA_TransparentForMouseEvents)
+        self.day = day
+        self.rows = sorted(rows, key=lambda r: (not r["all_day"], r["day"], r["time"]))
+        self.number = W.QLabel(str(day.day()), self)
+        self.number.setAlignment(C.Qt.AlignCenter)
+        self.number.setFixedSize(21, 21)
         if day == C.QDate.currentDate():
-            number.setStyleSheet(
-                "background:#ed3744;color:white;border-radius:11px;font-weight:bold"
+            self.number.setStyleSheet(
+                "background:#ed3744;color:white;border-radius:10px;font-weight:bold"
             )
         elif outside:
-            number.setStyleSheet("color:#96969b")
-        layout.addWidget(number, 0, C.Qt.AlignRight)
-        limit = max(1, (self.rowHeight(0) - 30) // 20)
-        for row in rows[:limit]:
-            accent = G.QColor(row["color"])
-            label = W.QLabel(
-                ("" if row["all_day"] else row["time"] + " ") + row["title"]
+            self.number.setStyleSheet("color:#98989f")
+        self.labels = []
+        self.markers = []
+        self.overflow = W.QLabel(self)
+        self.overflow.setObjectName("subtitle")
+
+    def resizeEvent(self, event):
+        self.number.move(max(0, self.width() - 24), 2)
+        limit = max(0, (self.height() - 24) // 19)
+        extra = len(self.rows) > limit
+        limit = min(len(self.rows), max(0, limit - int(extra)))
+        for label in self.labels + self.markers:
+            label.hide()
+        for index, row in enumerate(self.rows[:limit]):
+            if index == len(self.labels):
+                label = W.QLabel(self)
+                label.setTextFormat(C.Qt.PlainText)
+                self.labels.append(label)
+                self.markers.append(W.QFrame(self))
+            label = self.labels[index]
+            c = G.QColor(row["color"])
+            multi = row["day"] != row["end_day"]
+            first = (
+                self.day.toString(C.Qt.ISODate) == row["day"]
+                or self.day.dayOfWeek() == 7
             )
-            label.setTextFormat(C.Qt.PlainText)
-            label.setFixedHeight(18)
-            label.setSizePolicy(W.QSizePolicy.Ignored, W.QSizePolicy.Fixed)
-            label.setStyleSheet(
-                f"background:rgba({accent.red()},{accent.green()},{accent.blue()},44);border-left:3px solid {accent.name()};border-radius:3px;padding-left:3px;font-size:11px"
+            last = (
+                self.day.toString(C.Qt.ISODate) == row["end_day"]
+                or self.day.dayOfWeek() == 6
             )
-            layout.addWidget(label)
-        layout.addStretch()
-        return panel
+            if row["all_day"] or multi:
+                label.setStyleSheet(
+                    f"background:rgba({c.red()},{c.green()},{c.blue()},55);border-radius:{0 if multi else 4}px;padding-left:4px;font-size:11px"
+                )
+                text = row["title"] if first else ""
+            else:
+                marker = self.markers[index]
+                marker.setStyleSheet(f"background-color:{c.name()};border-radius:3px")
+                marker.setGeometry(4, 30 + index * 19, 6, 6)
+                marker.show()
+                label.setStyleSheet("font-size:11px")
+                text = row["time"] + " " + row["title"]
+            x = (3 if first else 0) if row["all_day"] or multi else 13
+            w = max(0, self.width() - x - (3 if last else 0))
+            label.setGeometry(x, 24 + index * 19, w, 18)
+            label.setText(
+                label.fontMetrics().elidedText(text, C.Qt.ElideRight, max(0, w - 9))
+            )
+            label.show()
+        self.overflow.setVisible(extra)
+        if extra:
+            y = 24 + limit * 19 if self.height() >= 43 else 2
+            w = self.width() - (30 if y == 2 else 6)
+            self.overflow.setGeometry(4, y, max(0, w), 18)
+            self.overflow.setText("+" + str(len(self.rows) - limit))

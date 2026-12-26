@@ -4,6 +4,12 @@ function normalize(value) {
     try{text=decodeURIComponent(text)}catch(e){}
     return text.split('/').pop().toLowerCase().replace(/\.(desktop|svg|png|ico|icns)$/,'').replace(/[ _]/g,'-');
 }
+// Match desktop IDs and saved launcher commands, never a generic file called list.png.
+function organizer(value) {
+    const id=normalize(value);
+    const match=/^(?:org\.quickintosh\.|quickintosh-)(mail|calendar|reminders|accounts|calculator)$/.exec(id);
+    return match ? match[1] : '';
+}
 function candidates(value) {
     var key=normalize(value),result=[key];
     var aliases={'chromium-browser':'chromium','google-chrome-stable':'google-chrome','com.google.chrome':'google-chrome','com.github.eloston.ungoogled-chromium':'ungoogled-chromium','com.nvidia.geforcenow':'nvidia','geforcenow':'nvidia','geforce-now':'nvidia','nvidia-geforce-now':'nvidia'};

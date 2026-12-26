@@ -48,3 +48,20 @@ for(const selected of [false,true,false]){
     }
     assert.equal(icons.lookup('light','','folder'),'');
 }
+
+// Stale absolute paths in saved pins must not outrank the current application ID.
+for(const key of ['mail','reminders','calendar','accounts','calculator']){
+    const table={mail:'Mail.png',reminders:'Reminders.png',calendar:'Tue-1.png',
+        'online-account':'Account.png',calculator:'Calculator.png'};
+    icons.bank={light:table,dark:table,clear:table};
+    for(const id of ['org.quickintosh.'+key+'.desktop','quickintosh-'+key]){
+        assert.equal(scope.organizer(id),key);
+        for(const mode of ['light','dark','clear']){
+            const expected=key==='calendar'?'/shell/assets/organizer/quickintosh-calendar.png':
+                table[key==='accounts'?'online-account':key];
+            assert.equal(icons.lookup(mode,'file:///old/icons/review/list.png',id),expected);
+        }
+    }
+}
+assert.equal(scope.organizer('list.png'),'');
+assert.equal(scope.organizer('com.other.Mail'),'');

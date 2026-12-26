@@ -28,7 +28,7 @@ class Rows(W.QStyledItemDelegate):
   align=index.data(C.Qt.TextAlignmentRole) or int(C.Qt.AlignLeft|C.Qt.AlignVCenter);painter.drawText(r,align,option.fontMetrics.elidedText(str(text),C.Qt.ElideRight,r.width()));painter.restore()
 
 class TrafficButton(W.QAbstractButton):
- """Render the existing MacTahoe title-button artwork, with local hover only."""
+ """Render the existing MacTahoe title-button artwork, with shared group hover and focus preferences."""
  entered=C.Signal()
  def __init__(self,kind,parent=None):
   super().__init__(parent);self.kind=kind;self.hovered=False;self.setObjectName('traffic-'+kind);self.setAccessibleName({'close':'Close','minimize':'Minimize','maximize':'Maximize'}[kind]);self.setFixedSize(16,16);self.setFocusPolicy(C.Qt.NoFocus);self.setCursor(C.Qt.ArrowCursor);self.images={}
@@ -41,11 +41,21 @@ class TrafficButton(W.QAbstractButton):
  def setMaximized(self,value):
   if self.kind!='maximize':return
   self.images=self.artwork['restore' if value else 'maximize'];self.setAccessibleName('Restore' if value else 'Maximize');self.update()
- def enterEvent(self,event):self.hovered=True;self.entered.emit();self.update();super().enterEvent(event)
- def leaveEvent(self,event):self.hovered=False;self.update();super().leaveEvent(event)
+ def group(self):
+  return self.parentWidget().findChildren(TrafficButton,options=C.Qt.FindDirectChildrenOnly) if self.parentWidget() else [self]
+ def enterEvent(self,event):
+  self.hovered=True;self.entered.emit()
+  for button in self.group():button.update()
+  super().enterEvent(event)
+ def leaveEvent(self,event):
+  self.hovered=False
+  for button in self.group():button.update()
+  super().leaveEvent(event)
  def paintEvent(self,event):
-  state='-active' if self.isDown() else '-hover' if self.hovered else '';pix=self.images[state]
-  if not self.window().isActiveWindow() and not self.hovered:pix=self.inactive
+  dim,symbols=getattr(getattr(W.QApplication.instance(),'theme',None),'windowFlags',(True,True))
+  hover=symbols and any(b.hovered for b in self.group())
+  state='-active' if self.isDown() and symbols else '-hover' if hover else '';pix=self.images[state]
+  if dim and not self.window().isActiveWindow() and not hover:pix=self.inactive
   if pix.isNull():pix=self.images['-hover' if self.hovered else '']
   painter=G.QPainter(self);painter.setRenderHint(G.QPainter.SmoothPixmapTransform)
   if not pix.isNull():painter.drawPixmap(self.rect(),pix)

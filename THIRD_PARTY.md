@@ -49,3 +49,8 @@ Os painéis e a busca usam TahoeGlass e SplitLiquidGlass da revisão 40a39c03, c
 A distribuição da shell inclui `LICENSE`, `THIRD_PARTY.md`, o registro da base em `SOURCES.json` e os avisos em `THIRD_PARTY_LICENSES/`. Os links relativos deste documento apontam para a árvore do [repositório](https://github.com/Quickintosh/quickintosh). Para reproduzir uma distribuição, use a revisão publicada com ela e seu `flake.lock`. Os avisos não substituem a disponibilização do código correspondente.
 
 A inclusão de recursos de terceiros no repositório não comprova autorização para redistribuí-los. Antes de publicar novos pacotes, confira os termos das fontes San Francisco, da arte da App Store, dos temas de ícones, dos cursores, dos sons e dos papéis de parede. Na ausência de autorização aplicável, exclua ou substitua esses recursos na distribuição.
+
+The monochrome toolbar PNGs in `shell/src/assets/organizer` are unmodified
+[Google Material Icons, outlined](https://github.com/google/material-design-icons/tree/master/png),
+distributed under the Apache License 2.0 included there. The calendar application
+tile is a reference to Quickintosh's existing undated calendar artwork.

@@ -13,7 +13,7 @@
 +// The Kitty title is reserved outside the main surface. Damage, sampling,
 +// live compositing and snapshots must see the same exterior contour.
 +inline double titleHeight(const PHLWINDOW& window) {
-+    if (window && window->metadata().appID() == "kitty") {
++    if (window) {
 +        for (const auto& decoration : window->presentation().decorations()) {
 +            if (decoration->getDisplayName() == "Quickintosh Terminal")
 +                return decoration->getPositioningInfo().desiredExtents.topLeft.y;

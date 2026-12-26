@@ -24,7 +24,7 @@ let
     gamingPython = pkgs.python3.withPackages (p: [ p.pyyaml p.jeepney p.pillow p.pygobject3 p.mutagen p.qrcode ]);
     quickintoshQs = (import ../../nix/quickshell { inherit caelestia-shell system; }).withModules [ pkgs.qt6.qtimageformats caelestia-shell.inputs.m3shapes.packages.${system}.default ];
     quickintoshWindowGlass = pkgs.callPackage ../quickintosh/compositor/hyprglass.nix {};
-    quickintoshWindowFrames = pkgs.callPackage ../quickintosh/window-manager/frame.nix { inherit (packages) tahoeGtk; };
+    quickintoshWindowFrames = pkgs.callPackage ../quickintosh/window-manager/frame.nix { inherit (packages) tahoeGtk tahoeIconBank; };
     quickintoshGeometry = pkgs.callPackage ../quickintosh/rendering/geometry {};
     quickintoshRendering = pkgs.callPackage ../quickintosh/rendering/native {};
     quickintoshAnima = pkgs.callPackage ../quickintosh/live-backdrop/anima {};

@@ -26,7 +26,8 @@ Item {
         if (!image.grabToImage(result => {
             if (pending === url) pending = ""
             if (url !== key || !result.image) return
-            const box = DockInk.bounds(result.image)
+            const clearTile = LayeredIcons.appearance === "clear" && url.includes("/icon-materials-v2/")
+            const box = DockInk.bounds(result.image, clearTile)
             const cache = DockIcons.inkCache
             if (cache.size >= 256) cache.delete(cache.keys().next().value)
             cache.set(url, box)

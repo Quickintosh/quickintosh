@@ -11,7 +11,7 @@ Item {
     property bool allowZoom: true
     readonly property bool foreground: nativeClient ? nativeClient.focusHistoryID === 0 : Window.active
     property bool showMaximize: true
-    property real buttonSize: 13
+    property real buttonSize: 12
     property real spacing: 8
     property string nativeAddress: ''
     property bool _minimized: false
@@ -238,8 +238,8 @@ Item {
         background: Rectangle { anchors.fill: parent; anchors.margins: -3; radius: width / 2; color: 'transparent'; border.width: 1; border.color: Theme.accent; visible: parent.visualFocus; antialiasing: true }
         contentItem: Image {
             source: Quickshell.shellDir + '/assets/window-controls/titlebutton-' +
-                    (!trafficButton.enabled || (!root.foreground && !root.hovered) ? 'close-backdrop' :
-                     kind + (trafficButton.down ? '-active' : root.hovered ? '-hover' : '')) + '-dark@2.png'
+                    (!trafficButton.enabled || (!root.foreground && ShellConfig.options.terminalChrome.dimInactive && !(root.hovered && ShellConfig.options.terminalChrome.hoverSymbols)) ? 'close-backdrop' :
+                     kind + (!ShellConfig.options.terminalChrome.hoverSymbols ? '' : trafficButton.down ? '-active' : root.hovered ? '-hover' : '')) + '-dark@2.png'
             fillMode: Image.PreserveAspectFit; smooth: true; mipmap: true
         }
         Accessible.name: I18n.tr(kind === 'close' ? 'Close Window' : kind === 'minimize' ? 'Minimize' : root.maximized ? 'Restore Window' : 'Maximize Window')

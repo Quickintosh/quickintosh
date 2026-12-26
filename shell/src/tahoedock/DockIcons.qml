@@ -10,7 +10,7 @@ Singleton {
  FileView {path:Quickshell.shellDir+'/tahoedock/icons.json';onLoaded:{try{root.icons=JSON.parse(text())}catch(e){console.warn('Dock icons:',e)}}}
  function hiddenApp(value){return /kde.?connect|org\.quickintosh\.Finder\.FileChooser|(?:quickintosh|quickintosh)[ ._-]*quick[ ._-]*look/i.test(String(value || ''))}
  function appArtwork(key,name,icon){
-  return overrideFor(key) || (LayeredIcons.appearance==='tinted'
+  return overrideFor(key) || LayeredIcons.organizerIcon(key) || (LayeredIcons.appearance==='tinted'
       ? LayeredIcons.resolve(icon || '',key || name,true) : icon || '')
  }
  function pinnedPng(app){
@@ -36,13 +36,15 @@ Singleton {
   const app=AppRegistry.lookup(id)
   return LayeredIcons.customIcon(app?.desktopId || app?.id || id) || LayeredIcons.customIcon(id)
  }
- function forApp(app){return LayeredIcons.customIcon(app?.desktopId || app?.id) || (app && app.icon ? byName(app.icon) : '')}
- function forAppId(id){return forApp(AppRegistry.lookup(id))}
+ function forApp(app){return LayeredIcons.organizerIcon(app?.desktopId || app?.id) || LayeredIcons.customIcon(app?.desktopId || app?.id) || (app && app.icon ? byName(app.icon) : '')}
+ function forAppId(id){return LayeredIcons.organizerIcon(id) || forApp(AppRegistry.lookup(id))}
  // Wine exposes the executable instead of Vinegar's desktop ID.
  function isStudio(id){
   return /^(robloxstudiobeta(\.exe)?|org\.vinegarhq\.vinegar\.studio)$/i.test(id || '')
  }
  function forWindow(id,entry){
+  const own=LayeredIcons.organizerIcon(entry?.desktopId || id)
+  if(own)return own
   const studio=isStudio(id)
   const app=studio ? AppRegistry.lookup('org.vinegarhq.Vinegar') : entry || AppRegistry.lookup(id)
   const name=studio ? 'roblox' : app?.icon || id

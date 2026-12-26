@@ -7,7 +7,7 @@ def appearance(path):
  try:
   data=json.loads(path.read_text());a=data.get('appearance',{})
   if not isinstance(a,dict):return None
- except (OSError,ValueError):return None
+ except (OSError,ValueError,AttributeError):return None
  mode=a.get('mode','dark');dark=mode!='light'
  accent=a.get('accentOverride') or a.get('accentColor') or '#0a84ff'
  if not isinstance(accent,str) or not G.QColor(accent).isValid():accent='#0a84ff'
@@ -23,13 +23,36 @@ class Theme(C.QObject):
   self.debounce=C.QTimer(self);self.debounce.setSingleShot(True);self.debounce.timeout.connect(self.reload);self.reload()
  def schedule(self,*args):self.debounce.start(80)
  def reload(self):
-  for p in [self.path,self.path.parent,self.path.parent.parent]:
-   if p.exists() and str(p) not in self.watch.files()+self.watch.directories():self.watch.addPath(str(p))
-  state=appearance(self.path)
-  if state is None:
-   if self.state is not None:return
-   state=(True,'#0a84ff','#0a84ff')
-  if state==self.state:return
+  # On first launch even the XDG config directory may not exist yet.
+  # Follow the nearest existing ancestor until the shell creates its files.
+  prefs=self.path.parent/'core/settings-preferences.json'
+  paths=set()
+  for file in (self.path,prefs):
+   if file.is_file():paths.add(str(file))
+   paths.add(str(next(p for p in file.absolute().parents if p.is_dir())))
+  watched=set(self.watch.files()+self.watch.directories())
+  if paths-watched:self.watch.addPaths(list(paths-watched))
+  if watched-paths:self.watch.removePaths(list(watched-paths))
+  try:
+   accessibility=json.loads(prefs.read_text()).get('accessibility',{})
+  except (OSError,ValueError,AttributeError):accessibility={}
+  if not isinstance(accessibility,dict):accessibility={}
+  preferences=tuple(bool(accessibility.get(key)) for key in ('reduceMotion','reduceTransparency','increaseContrast'))
+  accessibility_changed=getattr(self,'preferences',None)!=preferences
+  self.preferences=preferences
+  try:
+   chrome=json.loads(self.path.read_text()).get('terminalChrome',{})
+   if not isinstance(chrome,dict):chrome={}
+  except (OSError,ValueError,AttributeError):chrome={}
+  flags=(chrome.get('dimInactive',True),chrome.get('hoverSymbols',True))
+  if getattr(self,'windowFlags',None)!=flags:
+   self.windowFlags=flags
+   for widget in self.app.allWidgets():
+    if widget.objectName().startswith('traffic-'):widget.update()
+  state=appearance(self.path) or self.state or (True,'#0a84ff','#0a84ff')
+  if state==self.state:
+   if accessibility_changed:self.changed.emit()
+   return
   self.state=state;dark,accent,selection=state
   self.colors={'window':'#282828' if dark else '#ffffff','toolbar':'#303033' if dark else '#f7f8fc','text':'#eeeeef' if dark else '#262629','muted':'#a2a2a7' if dark else '#77777c','row':'#323234' if dark else '#f4f4f5','line':'#505053' if dark else '#d4d4d8','control':'#3b3b3e' if dark else '#ffffff','selected':'#5c5c60' if dark else '#e2e3e6','hover':'#49494c' if dark else '#e9e9ed','accent':accent,'selection':selection}
   c=self.colors;palette=G.QPalette()

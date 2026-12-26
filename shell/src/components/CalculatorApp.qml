@@ -8,6 +8,10 @@ import Quickshell.Io
 import qs.services
 Scope {
  id:app
+ readonly property color accent:Theme.accent
+ readonly property color accentInk:accent.r*.299+accent.g*.587+accent.b*.114>.59 ? '#16161a':'#ffffff'
+ readonly property bool motion:!SettingsPreferences.accessibility.reduceMotion
+ readonly property string symbols:Quickshell.shellDir+'/assets/organizer/'
  property bool opened:false
  property bool ready:false
  property var pending:[]
@@ -116,11 +120,11 @@ Scope {
    radius:Math.min(width,height)/2
    color:button.orange ? (button.down ? '#ffd28a':'#ff9f0a'):button.down ? (app.light ? '#b9b9bf':'#99999f'):button.utility ? (app.light ? '#b0bec5':'#707070'):(app.light ? '#c0c5cb':'#454545')
    border.width:1;border.color:app.light ? '#22000000':'#30ffffff'
-   Behavior on color{ColorAnimation{duration:75}}
+   Behavior on color{ColorAnimation{duration:app.motion ? 100:0}}
   }
   contentItem:Item {
-   Text {anchors.fill:parent;visible:button.keyValue!=='⌫';text:button.label;font.family:'SF Pro Display';font.pixelSize:Math.min(button.textSize,Math.max(12,button.width*.42));font.weight:Font.Normal;horizontalAlignment:Text.AlignHCenter;verticalAlignment:Text.AlignVCenter;color:button.orange ? 'white':app.ink}
-   Image{anchors.centerIn:parent;visible:button.keyValue==='⌫';width:23;height:23;source:Quickshell.shellDir+'/assets/icons/menu-actions/arrow_back.png';layer.enabled:!app.light && GraphicsInfo.api!==GraphicsInfo.Software;layer.effect:MultiEffect{brightness:1}fillMode:Image.PreserveAspectFit}
+   Text {anchors.fill:parent;visible:button.keyValue!=='⌫' && !(button.keyValue==='=' && app.state.rpn);text:button.label;font.family:'SF Pro Display';font.pixelSize:Math.min(button.textSize,Math.max(12,button.width*.42));font.weight:Font.Normal;horizontalAlignment:Text.AlignHCenter;verticalAlignment:Text.AlignVCenter;color:button.orange ? 'white':app.ink}
+   Image{anchors.centerIn:parent;visible:button.keyValue==='⌫' || (button.keyValue==='=' && app.state.rpn);width:25;height:25;source:app.symbols+(button.keyValue==='⌫' ? 'backspace.png':'keyboard_return.png');layer.enabled:(!app.light || button.orange) && GraphicsInfo.api!==GraphicsInfo.Software;layer.effect:MultiEffect{brightness:1}fillMode:Image.PreserveAspectFit}
   }
   onClicked:{if(keyValue==='mode')modeMenu.open();else if(keyValue==='2nd')app.second=!app.second;else if(keyValue==='angle')app.send({action:'degrees'});else app.key(keyValue);keyboard.forceActiveFocus()}
  }
@@ -130,30 +134,58 @@ Scope {
   property url iconSource:''
   property color labelColor:app.ink
   opacity:enabled ? 1:.4
-  implicitHeight:28;implicitWidth:Math.max(30,label.length*7+18)
+  implicitHeight:34;implicitWidth:Math.max(34,label.length*7+18)
   focusPolicy:Qt.NoFocus
   background:Rectangle{radius:height/2;border.width:b.iconSource.toString().length>0 ? 1:0;border.color:app.light ? "#20000000":"#28ffffff";color:b.down ? '#30ffffff':b.hovered ? '#18ffffff':'transparent'}
   contentItem:Item{
    Text{anchors.fill:parent;visible:String(b.iconSource).length===0;text:b.label;font.family:'SF Pro Text';font.pixelSize:12;color:b.labelColor;horizontalAlignment:Text.AlignHCenter;verticalAlignment:Text.AlignVCenter}
-   Image{anchors.centerIn:parent;visible:String(b.iconSource).length>0;source:b.iconSource;layer.enabled:!app.light && GraphicsInfo.api!==GraphicsInfo.Software;layer.effect:MultiEffect{brightness:1}width:18;height:18;fillMode:Image.PreserveAspectFit}
+   Image{anchors.centerIn:parent;visible:String(b.iconSource).length>0;source:b.iconSource;layer.enabled:!app.light && GraphicsInfo.api!==GraphicsInfo.Software;layer.effect:MultiEffect{brightness:1}width:20;height:20;fillMode:Image.PreserveAspectFit}
+  }
+ }
+ component ToolbarButton:AbstractButton {
+  id:control
+  required property string artwork
+  required property string fallback
+  implicitWidth:40;implicitHeight:40
+  anchors.verticalCenter:parent.verticalCenter
+  focusPolicy:Qt.TabFocus
+  background:Rectangle {
+   radius:width/2;antialiasing:true
+   border.width:control.visualFocus ? 2:1
+   border.color:control.visualFocus ? app.accent:app.light ? '#36000000':'#38ffffff'
+   color:control.down ? (app.light ? '#22000000':'#35ffffff')
+       :control.hovered ? (app.light ? '#aaffffff':'#1effffff')
+       :app.light ? '#55ffffff':'#26000000'
+   Behavior on color {ColorAnimation{duration:app.motion ? 100:0}}
+  }
+  contentItem:Item {
+   Image {
+    readonly property bool useFallback:app.light && GraphicsInfo.api===GraphicsInfo.Software
+    anchors.centerIn:parent;width:24;height:24
+    source:useFallback ? app.symbols+control.fallback+'.png':Quickshell.shellDir+'/island-shelf/icons/review/'+control.artwork+'.png'
+    mirror:useFallback && control.artwork==='layout'
+    fillMode:Image.PreserveAspectFit;mipmap:true
+    layer.enabled:app.light && !useFallback
+    layer.effect:MultiEffect{brightness:-1}
+   }
   }
  }
  component CalcMenu:Menu {
   padding:6;implicitWidth:236;modal:false
   font.family:'SF Pro Text';font.pixelSize:13
   background:Rectangle{radius:12;color:MenuBarMetrics.submenuFill;border.width:1;border.color:MenuBarMetrics.submenuBorder}
-  enter:Transition{NumberAnimation{property:'opacity';from:0;to:1;duration:100}}
-  exit:Transition{NumberAnimation{property:'opacity';from:1;to:0;duration:100}}
+  enter:Transition{NumberAnimation{property:'opacity';from:0;to:1;duration:app.motion ? 140:0}}
+  exit:Transition{NumberAnimation{property:'opacity';from:1;to:0;duration:app.motion ? 140:0}}
  }
  component CalcMenuItem:MenuItem {
   id:entry;implicitHeight:32;implicitWidth:224;padding:0
   property string hint:''
   font.family:'SF Pro Text';font.pixelSize:13
-  background:Rectangle{radius:6;color:entry.highlighted ? '#3478f6':'transparent'}
-  indicator:Image{x:8;anchors.verticalCenter:parent.verticalCenter;source:Quickshell.shellDir+'/assets/control-gallery/check.png';visible:entry.checked;width:14;height:14;fillMode:Image.PreserveAspectFit}
+  background:Rectangle{radius:6;color:entry.highlighted ? app.accent:'transparent'}
+  indicator:Image{x:8;anchors.verticalCenter:parent.verticalCenter;source:app.symbols+'check.png';layer.enabled:entry.highlighted ? app.accentInk.r>.5:!app.light;layer.effect:MultiEffect{brightness:1}visible:entry.checked;width:14;height:14;fillMode:Image.PreserveAspectFit}
   contentItem:Item{
-   Text{anchors{left:parent.left;leftMargin:27;right:shortcutText.left;rightMargin:12;verticalCenter:parent.verticalCenter}text:entry.text;font:entry.font;color:!entry.enabled ? app.secondaryInk:entry.highlighted ? 'white':app.ink;elide:Text.ElideRight}
-   Text{id:shortcutText;anchors{right:parent.right;rightMargin:9;verticalCenter:parent.verticalCenter}text:entry.hint;font.family:'SF Pro Text';font.pixelSize:12;color:entry.highlighted ? '#ddffffff':app.secondaryInk}
+   Text{anchors{left:parent.left;leftMargin:27;right:shortcutText.left;rightMargin:12;verticalCenter:parent.verticalCenter}text:entry.text;font:entry.font;color:!entry.enabled ? app.secondaryInk:entry.highlighted ? app.accentInk:app.ink;elide:Text.ElideRight}
+   Text{id:shortcutText;anchors{right:parent.right;rightMargin:9;verticalCenter:parent.verticalCenter}text:entry.hint;font.family:'SF Pro Text';font.pixelSize:12;color:entry.highlighted ? app.accentInk:app.secondaryInk}
   }
  }
  component CalcSeparator:MenuSeparator{padding:5;contentItem:Rectangle{implicitHeight:1;color:app.light ? '#18000000':'#22ffffff'}}
@@ -163,8 +195,8 @@ Scope {
   font.family:'SF Pro Text';font.pixelSize:13
   background:Rectangle{radius:8;color:app.light ? '#16000000':'#15ffffff'}
   contentItem:Text {leftPadding:10;rightPadding:20;text:choice.displayText;color:app.ink;font:choice.font;verticalAlignment:Text.AlignVCenter;elide:Text.ElideRight}
-  indicator:Text{x:parent.width-18;y:8;text:I18n.tr('⌄');color:app.secondaryInk}
-  delegate:ItemDelegate{id:option;required property var modelData;required property int index;width:ListView.view.width;implicitHeight:32;padding:0;highlighted:choice.highlightedIndex===index;contentItem:Text{leftPadding:10;rightPadding:10;text:option.modelData;font:choice.font;color:option.highlighted ? 'white':app.ink;verticalAlignment:Text.AlignVCenter;elide:Text.ElideRight}background:Rectangle{radius:6;color:option.highlighted ? '#3478f6':'transparent'}}
+  indicator:Image{x:parent.width-20;y:8;width:16;height:16;source:app.symbols+'expand_more.png';layer.enabled:!app.light;layer.effect:MultiEffect{brightness:1}}
+  delegate:ItemDelegate{id:option;required property var modelData;required property int index;width:ListView.view.width;implicitHeight:32;padding:0;highlighted:choice.highlightedIndex===index;contentItem:Text{leftPadding:10;rightPadding:10;text:option.modelData;font:choice.font;color:option.highlighted ? app.accentInk:app.ink;verticalAlignment:Text.AlignVCenter;elide:Text.ElideRight}background:Rectangle{radius:6;color:option.highlighted ? app.accent:'transparent'}}
   popup:Popup{y:choice.height+5;width:Math.max(150,choice.width);padding:5;background:Rectangle{radius:10;color:MenuBarMetrics.submenuFill;border.color:MenuBarMetrics.submenuBorder}contentItem:ListView{implicitHeight:Math.min(contentHeight,280);model:choice.delegateModel;clip:true;currentIndex:choice.highlightedIndex;ScrollIndicator.vertical:ScrollIndicator{}}}
  }
  FloatingWindow {
@@ -243,11 +275,11 @@ Scope {
      showMaximize:true;allowZoom:false
      onCloseRequested:app.opened=false
     }
-    SmallButton{anchors{left:parent.left;leftMargin:Math.max(90,window.sidebarWidth-47);verticalCenter:parent.verticalCenter}label:'';iconSource:Quickshell.shellDir+'/assets/icons/menu-actions/view_column.png';Accessible.name:app.tr('Show History');onClicked:app.historyShown=!app.historyShown}
-    SmallButton{anchors{right:parent.right;rightMargin:13;verticalCenter:parent.verticalCenter}label:'';iconSource:Quickshell.shellDir+'/assets/icons/settings-png/calculator.png';Accessible.name:app.tr('Calculator');onClicked:modeMenu.open()}
+    ToolbarButton{anchors.left:parent.left;anchors.leftMargin:Math.max(94,window.sidebarWidth-52);artwork:'layout';fallback:'view_sidebar';Accessible.name:app.tr('Show History');onClicked:app.historyShown=!app.historyShown}
+    ToolbarButton{anchors.right:parent.right;anchors.rightMargin:12;artwork:'calculator';fallback:'calculate';Accessible.name:app.tr('Calculator');onClicked:modeMenu.open()}
    }
    Item {
-    id:sidebar;visible:width>0;width:window.sidebarWidth;Behavior on width{NumberAnimation{duration:150;easing.type:Easing.OutCubic}}
+    id:sidebar;visible:width>0;width:window.sidebarWidth;Behavior on width{NumberAnimation{duration:app.motion ? 200:0;easing.type:Easing.OutCubic}}
     anchors{left:parent.left;top:titlebar.bottom;bottom:parent.bottom}
     Rectangle{anchors{right:parent.right;top:parent.top;bottom:parent.bottom}width:1;color:app.light ? '#22000000':'#40000000'}
     Text{visible:app.state.history.length===0;anchors.centerIn:parent;text:app.tr('No calculations yet');color:app.secondaryInk;font.family:'SF Pro Text';font.pixelSize:13}
@@ -270,18 +302,18 @@ Scope {
      ScrollIndicator.vertical:ScrollIndicator{}
     }
     SmallButton{x:12;y:0;label:app.tr('History');enabled:false}
-    SmallButton{anchors.right:parent.right;anchors.rightMargin:10;y:0;label:'';iconSource:Quickshell.shellDir+'/assets/icons/notch/trash.svg';enabled:app.state.history.length>0;Accessible.name:app.tr('Clear history');onClicked:clearHistoryDialog.open()}
+    SmallButton{anchors.right:parent.right;anchors.rightMargin:10;y:0;label:'';iconSource:Quickshell.shellDir+'/assets/organizer/delete_outline.png';enabled:app.state.history.length>0;Accessible.name:app.tr('Clear history');onClicked:clearHistoryDialog.open()}
    }
    Flickable {
     id:main;anchors{left:sidebar.right;right:parent.right;top:titlebar.bottom;bottom:parent.bottom}
     clip:true
     contentWidth:width
-    contentHeight:Math.max(height,display.height+pad.height+44)
+    contentHeight:Math.max(height,display.height+pad.height+pad.insets)
     boundsBehavior:Flickable.StopAtBounds
     ScrollIndicator.vertical:ScrollIndicator{}
     visible:app.state.mode!=='notes'
     Item {
-     id:display;anchors{left:parent.left;right:parent.right;top:parent.top}height:app.state.mode==='programmer' ? 254:app.converting ? (app.state.rpn ? 330:280):app.state.rpn ? 210:142
+     id:display;anchors{left:parent.left;right:parent.right;top:parent.top}height:app.state.mode==='programmer' ? 254:app.converting ? (app.state.rpn ? 330:280):app.state.rpn ? 210:124
      Text {
       anchors{left:parent.left;right:parent.right;rightMargin:22;leftMargin:20;top:parent.top;topMargin:20}
       horizontalAlignment:Text.AlignRight;text:app.state.expression.replace(/\*/g,'×').replace(/\//g,'÷');color:app.secondaryInk
@@ -295,7 +327,7 @@ Scope {
      }
      Text{x:18;y:111;visible:app.state.error!=='' && app.state.error!==undefined;width:parent.width-36;text:app.state.error || '';elide:Text.ElideRight;font.family:'SF Pro Text';font.pixelSize:11;color:'#ffc36b'}
      Row{visible:app.state.rpn;x:18;y:142;spacing:6
-      Repeater{model:[['⇄','swap'],['↑','up'],['↓','down'],['Drop','drop']];SmallButton{required property var modelData;label:modelData[0];onClicked:app.send({action:'stack',key:modelData[1]})}}
+      Repeater{model:[['','swap'],['','up'],['','down'],['Drop','drop']];SmallButton{required property var modelData;label:modelData[1]==='drop' ? modelData[0]:'';iconSource:modelData[1]==='drop' ? '':app.symbols+({swap:'swap_horiz',up:'arrow_upward',down:'arrow_downward'})[modelData[1]]+'.png';Accessible.name:modelData[1];onClicked:app.send({action:'stack',key:modelData[1]})}}
       Text{text:app.state.stack.slice(-4).join('   ›   ');font.family:'SF Mono';font.pixelSize:12;color:app.secondaryInk;elide:Text.ElideLeft;width:Math.max(30,display.width-200);anchors.verticalCenter:parent.verticalCenter}
      }
      Column {visible:app.state.mode==='programmer';x:18;y:140;spacing:5
@@ -316,7 +348,7 @@ Scope {
       UnitChoice{width:parent.width;model:app.categories;currentIndex:app.categories.indexOf(app.category);onActivated:app.category=currentText}
       Row{width:parent.width;spacing:6
        UnitChoice{width:(parent.width-44)/2;model:app.units;currentIndex:app.units.indexOf(app.sourceUnit);onActivated:app.sourceUnit=currentText}
-       SmallButton{implicitWidth:32;implicitHeight:32;label:'⇄';onClicked:{const old=app.sourceUnit;app.sourceUnit=app.targetUnit;app.targetUnit=old}}
+       SmallButton{implicitWidth:32;implicitHeight:32;label:'';iconSource:app.symbols+'swap_horiz.png';Accessible.name:app.tr('Swap units');onClicked:{const old=app.sourceUnit;app.sourceUnit=app.targetUnit;app.targetUnit=old}}
        UnitChoice{width:(parent.width-44)/2;model:app.units;currentIndex:app.units.indexOf(app.targetUnit);onActivated:app.targetUnit=currentText}
       }
       Text{width:parent.width;text:app.formatted(app.conversion)+' '+app.targetUnit;horizontalAlignment:Text.AlignRight;color:app.ink;font.family:'SF Pro Display';font.pixelSize:21;elide:Text.ElideLeft}
@@ -331,11 +363,12 @@ Scope {
      readonly property real availableWidth:Math.max(0,main.width-36)
      readonly property real cell:Math.min(96,Math.max(32,(availableWidth-(stacked || (!scientific && !programmer) ? 24:scientific ? 74:50))/(stacked || (!scientific && !programmer) ? 4:scientific ? 10:7)))
      readonly property real extraCell:scientific ? (stacked ? Math.min(84,(availableWidth-40)/6):cell):cell
-     readonly property real rowHeight:Math.min(90,Math.max(44,(main.height-display.height-44-(stacked ? 82:32))/(stacked ? 10:5)))
+     readonly property int insets:programmer || app.converting || app.state.rpn ? 44:22
+     readonly property real rowHeight:Math.min(90,Math.max(44,(main.height-display.height-insets-(stacked ? 82:32))/(stacked ? 10:5)))
      width:stacked ? Math.max(extraKeys.width,numberKeys.width):extraKeys.width+(extraKeys.visible ? 10:0)+numberKeys.width
      height:stacked ? extraKeys.height+18+numberKeys.height:Math.max(extraKeys.height,numberKeys.height)
      x:(main.width-width)/2
-     y:Math.max(display.height+24,main.height-height-18)
+     y:Math.max(display.height+insets-14,main.height-height-14)
      Item {
       id:extraKeys
       x:pad.stacked ? (pad.width-width)/2:0
@@ -355,7 +388,7 @@ Scope {
      }
      Grid {id:numberKeys;columns:4;spacing:8;x:pad.stacked ? (pad.width-width)/2:extraKeys.visible ? extraKeys.width+10:0;y:pad.stacked ? extraKeys.height+18:0
       Repeater {model:['⌫','AC','%','÷','7','8','9','×','4','5','6','−','1','2','3','+','±','0','.','=']
-       CalcButton{required property string modelData;keyValue:modelData;label:modelData==='±' ? '+/−':modelData==='=' && app.state.rpn ? '↵':modelData;implicitWidth:pad.cell;implicitHeight:pad.rowHeight;textSize:modelData==='±' ? 23:modelData==='mode' ? 25:modelData==='=' && app.state.rpn ? 26:29;orange:['÷','×','−','+','='].includes(modelData);utility:['⌫','AC','%'].includes(modelData);enabled:app.state.mode!=='programmer' || !/^[0-9]$/.test(modelData) || Number(modelData)<app.state.base}
+       CalcButton{required property string modelData;keyValue:modelData;label:modelData==='±' ? '+/−':modelData==='.' && I18n.lang.startsWith('pt') ? ',':modelData;implicitWidth:pad.cell;implicitHeight:pad.rowHeight;textSize:modelData==='±' ? 23:modelData==='mode' ? 25:modelData==='=' && app.state.rpn ? 26:29;orange:['÷','×','−','+','='].includes(modelData);utility:['⌫','AC','%'].includes(modelData);enabled:app.state.mode!=='programmer' || !/^[0-9]$/.test(modelData) || Number(modelData)<app.state.base}
       }
      }
     }
@@ -399,14 +432,14 @@ Scope {
     closePolicy:Popup.CloseOnEscape
     background:Rectangle{radius:18;color:MenuBarMetrics.submenuFill;border.width:1;border.color:MenuBarMetrics.submenuBorder}
     Overlay.modal:Rectangle{color:'#28000000'}
-    enter:Transition{NumberAnimation{property:'opacity';from:0;to:1;duration:120}}
-    exit:Transition{NumberAnimation{property:'opacity';from:1;to:0;duration:100}}
+    enter:Transition{NumberAnimation{property:'opacity';from:0;to:1;duration:app.motion ? 180:0}}
+    exit:Transition{NumberAnimation{property:'opacity';from:1;to:0;duration:app.motion ? 140:0}}
     contentItem:Column{
      spacing:20
      Text{width:parent.width;text:app.tr('Clear history?');wrapMode:Text.WordWrap;font.family:'SF Pro Display';font.pixelSize:17;font.weight:Font.DemiBold;color:app.ink;horizontalAlignment:Text.AlignHCenter}
      Row{spacing:10
       SmallButton{implicitWidth:119;implicitHeight:32;label:app.tr('Cancel');background:Rectangle{radius:8;color:app.light ? '#ffffff':'#555558'}onClicked:clearHistoryDialog.close()}
-      SmallButton{implicitWidth:119;implicitHeight:32;label:app.tr('Clear history');labelColor:'white';background:Rectangle{radius:8;color:'#3478f6'}onClicked:{app.send({action:'clearHistory'});clearHistoryDialog.close()}}
+      SmallButton{implicitWidth:119;implicitHeight:32;label:app.tr('Clear history');labelColor:app.accentInk;background:Rectangle{radius:8;color:app.accent}onClicked:{app.send({action:'clearHistory'});clearHistoryDialog.close()}}
      }
     }
    }

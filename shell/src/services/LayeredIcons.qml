@@ -18,7 +18,7 @@ Singleton {
  readonly property string customStore:storeImage.status===Image.Ready ? ShellConfig.options.appearance.appStoreIconSource : ""
  // Validate each imported PNG before replacing the default, including after a restart.
  function applicationKey(id){return 'app:'+String(id || '').toLowerCase().replace(/\.desktop$/,'')}
- readonly property var overrides:ShellConfig.options.appearance.applicationIcons
+ readonly property var overrides:ShellConfig.options.appearance.applicationIcons || ({})
  property Instantiator validation:Instantiator {
   model:Object.keys(root.overrides)
   delegate:Image {
@@ -51,7 +51,7 @@ Singleton {
    const resolved=customIcon(app?.desktopId || app?.id)
    if(resolved)return resolved
   }
-  return notice.appIcon || ''
+  return organizerIcon(id) || notice.appIcon || ''
  }
  property var bank:({})
  property var files:({})
@@ -91,11 +91,22 @@ Singleton {
  onSignatureChanged:{root.selectionDirty=true;pump.restart()}
  FileView{path:Quickshell.shellDir+'/layered-icons/bank.json';onLoaded:{try{root.bank=JSON.parse(text())}catch(e){root.lastError=String(e)}}}
  function normalize(name){return String(name || '').toLowerCase().replace(/\.(desktop|svg|png|ico|icns)$/,'').replace(/[ _]/g,'-')}
+ function organizerIcon(id){
+  const key=IconAliases.organizer(id)
+  if(!key)return ''
+  const canonical='org.quickintosh.'+key
+  return customIcon(canonical) || customIcon('quickintosh-'+key) || resolve('',canonical,true)
+ }
  function lookup(mode,source,name,style){
   const table=bank[mode] || ({})
   // qt6ct requests a theme alias that Qt may resolve to image-missing.
   if(mode!=='clear' && ['qt6ct','preferences-desktop-theme'].includes(IconAliases.normalize(name)))
    return Quickshell.shellDir+'/assets/icons/settings-png/appearance.png'
+  const own=IconAliases.organizer(name) || IconAliases.organizer(source)
+  // The design bank's illustrative Tuesday 1 is not a live calendar.
+  if(own==='calendar')return Quickshell.shellDir+'/assets/organizer/quickintosh-calendar.png'
+  if(own==='accounts')return table['online-account'] || ''
+  if(own)return table[own] || ''
   const match=IconAliases.lookup(table,source,name)
   const finderNames=['finder','finder-dark','finder-material','finder-clear','finder-tinted','quickintosh-finder','system-file-manager','file-manager','org.gnome.nautilus','nautilus','nemo']
   if((match && match===table.finder) || finderNames.includes(IconAliases.normalize(name)) ||

@@ -9508,5 +9508,13 @@
  "Allow…": "Permitir…",
  "Revoke…": "Revogar…",
  "Firewall unchanged": "Firewall inalterado",
- "Private IPv4 networks until reboot. Requires administrator approval.": "Redes IPv4 privadas até reiniciar. Requer autorização do administrador."
+ "Private IPv4 networks until reboot. Requires administrator approval.": "Redes IPv4 privadas até reiniciar. Requer autorização do administrador.",
+ "Show Quickintosh title bars": "Mostrar barras de título do Quickintosh",
+ "Title bars and window controls": "Barras de título e controles de janela",
+ "Show application icon": "Mostrar ícone do aplicativo",
+ "Show window title": "Mostrar título da janela",
+ "Dim inactive controls": "Escurecer controles de janelas inativas",
+ "Show symbols on hover": "Mostrar símbolos ao passar o mouse",
+ "Window title bars": "Barras de título",
+ "Application name": "Nome do aplicativo"
 }

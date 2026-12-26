@@ -441,6 +441,17 @@ ScrollView{
     choice('Tint Color',['Wallpaper','Custom'],ShellConfig.options.appearance.iconTintMode==='auto' ? 0:1,'icon-source'),nav('glass')
    ]))
   }
+  if(pageId==='appearance'){
+   const chrome=ShellConfig.options.terminalChrome
+   result.push(card('Title bars and window controls',[
+    toggle('Show Quickintosh title bars',chrome.enabled,'chrome-enabled'),
+    toggle('Show application icon',chrome.showIcon,'chrome-showIcon',{available:chrome.enabled}),
+    toggle('Show window title',chrome.titleMode!==2,'chrome-title',{available:chrome.enabled}),
+    toggle('Dim inactive controls',chrome.dimInactive,'chrome-dimInactive'),
+    toggle('Show symbols on hover',chrome.hoverSymbols,'chrome-hoverSymbols'),
+    row('Title bar height','slider',{number:chrome.height,minimum:30,maximum:48,step:1,value:chrome.height+' px',action:'chrome-height',available:chrome.enabled})
+   ]))
+  }
   if(pageId==='appearance')result.push(card('Interface Scale',[
    choice('Shell Scale',['75%','90%','100%','110%','125%','150%','175%','200%'],[.75,.9,1,1.1,1.25,1.5,1.75,2].indexOf(ShellConfig.options.general.shellScale),'shell-scale'),
    button('Apply Shell Scale','Apply & Reload','apply-shell-scale')
@@ -449,6 +460,14 @@ ScrollView{
  }
  function apply(row,value){
   const name=row.action
+  if(name && name.startsWith('chrome-')){
+   const chrome=ShellConfig.options.terminalChrome
+   const key=name.slice(7)
+   if(key==='title')chrome.titleMode=value ? 1:2
+   else if(key==='height')chrome.height=Math.round(value)
+   else chrome[key]=!!value
+   return
+  }
   if(name==='shell-scale'){ShellConfig.options.general.shellScale=[.75,.9,1,1.1,1.25,1.5,1.75,2][value];return}
   if(name==='apply-shell-scale'){
    if(SettingsPreferences.locked){return}
@@ -756,6 +775,37 @@ ScrollView{
    model:ScriptModel{values:root.sections;objectProp:'id'}
    delegate:SettingsCard{
     id:section;required property var modelData;visible:modelData.rows.length>0;title:modelData.title;footer:modelData.footer
+    Loader{
+     active:section.modelData.id==='Title bars and window controls'
+     visible:active
+     Layout.fillWidth:true
+     sourceComponent:Rectangle{
+      id:sample
+      readonly property var prefs:ShellConfig.options.terminalChrome
+      implicitHeight:prefs.enabled ? prefs.height+16 : 0
+      visible:prefs.enabled
+      color:'transparent'
+      Rectangle{
+       anchors.centerIn:parent;width:Math.min(360,parent.width);height:sample.prefs.height
+       color:Theme.isLight ? '#ffffff':'#37373a';radius:9
+       HoverHandler{id:previewHover}
+       Row{
+        anchors.left:parent.left;anchors.leftMargin:12;anchors.verticalCenter:parent.verticalCenter;spacing:8
+        Repeater{
+         model:['close','minimize','maximize']
+         Image{
+          required property string modelData
+          width:12;height:12;anchors.verticalCenter:parent.verticalCenter
+          source:Quickshell.shellDir+'/assets/window-controls/titlebutton-'+
+           (!previewHover.hovered && sample.prefs.dimInactive?'close-backdrop':modelData+(previewHover.hovered && sample.prefs.hoverSymbols?'-hover':''))+'-dark@2.png'
+         }
+        }
+        Image{width:17;height:17;visible:sample.prefs.showIcon;source:LayeredIcons.resolve('','terminal',true)}
+        Text{visible:sample.prefs.titleMode!==2;text:'Terminal';color:Theme.textPrimary;font.pixelSize:13}
+       }
+      }
+     }
+    }
     Repeater{
      model:ScriptModel{values:section.modelData.rows;objectProp:'id'}
      delegate:SettingsRow{

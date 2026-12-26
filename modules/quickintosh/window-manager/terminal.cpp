@@ -1,4 +1,4 @@
-// A reserved decoration follows Kitty through layout, damage and workspace transforms.
+// A reserved decoration follows server-decorated windows through layout, damage and workspace transforms.
 #include <hyprland/src/plugins/PluginAPI.hpp>
 #include <hyprland/src/Compositor.hpp>
 #include <hyprland/src/desktop/state/FocusState.hpp>
@@ -20,6 +20,10 @@
 #include <pango/pangocairo.h>
 #include <sstream>
 #include <chrono>
+#include <fstream>
+#include <map>
+#include <wayland-server-core.h>
+#include <hyprland/src/protocols/XDGShell.hpp>
 
 namespace {
 using namespace Render;
@@ -28,14 +32,57 @@ struct Options {
     bool enabled = true;
     int height = 30, title = 1, opacity = 20, radius = 13;
     bool blur = true, glass = true, doubleClick = true, light = false;
+    bool icon = true, dim = true, symbols = true;
     bool operator==(const Options&) const = default;
 } config;
 HANDLE owner;
 SP<IPC::Socket1::SCommand> command;
-CHyprSignalListener opened, closed, fullscreen, titleChanged, motion, button;
+CHyprSignalListener opened, closed, classChanged, focusChanged, fullscreen, titleChanged, motion, button;
 class Title;
 std::unordered_map<void*, WP<Title>> bars;
 
+// Only the decoration handshake is relevant. Track weak toplevels, never
+// titles or client messages. Unknown clients keep their own decoration.
+struct Negotiation {
+    WP<CXDGToplevelResource> top;
+    bool server = false;
+};
+std::map<std::pair<wl_client*,uint32_t>,Negotiation> negotiations;
+wl_protocol_logger* decorationListener = nullptr;
+std::unordered_map<std::string,std::pair<std::string,std::string>> icons;
+std::string appKey(PHLWINDOW w) {
+    std::string app(w->metadata().appID());
+    std::ranges::transform(app,app.begin(),[](unsigned char c){return std::tolower(c);});
+    return app;
+}
+bool compatible(PHLWINDOW w) {
+    if (!validMapped(w) || w->backend().parent()) return false;
+    const auto t=w->backend().traits();
+    if (t.overrideRedirect || t.modal || t.transient || t.preventsFocus || !t.wantsFocus) return false;
+    const auto app=appKey(w);
+    if (app.empty() || app.starts_with("org.quickintosh") || app.starts_with("quickintosh") ||
+        app.starts_with("org.quickshell") || app=="quickshell" || app=="org.gnome.nautilus" ||
+        app=="io.github.kolunmi.bazaar" || app=="ardia" || app=="bazaar") return false;
+    for(const auto& [id,d]:negotiations)
+        if(auto top=d.top.lock();top && top->m_window.lock()==w) return d.server;
+    // For clients already mapped at plugin load there may be no handshake.
+    if(app=="kitty" || app=="alacritty" || app=="foot" || app=="footclient" ||
+       app=="org.wezfurlong.wezterm" || app=="org.kde.konsole") return true;
+    if(t.suggestsNoBorder || t.suggestsFloat) return false;
+    return app=="org.kde.kate" || app=="org.kde.dolphin" || app=="org.kde.okular" ||
+           app=="org.kde.gwenview" || app=="org.kde.kwrite" || app=="vlc" ||
+           (w->backend().isX11() && (app=="xterm" || app=="xmessage" || app=="xclock" || app=="gimp"));
+}
+std::string iconPath(PHLWINDOW w) {
+    const auto app=appKey(w);
+    if(app=="kitty")return QI_FOLDER;
+    auto it=icons.find(app);
+    if(it==icons.end())it=icons.find(app.substr(app.rfind('.')+1));
+    if(it==icons.end() && (app=="footclient" || app=="foot" || app=="alacritty" || app=="org.wezfurlong.wezterm" || app=="org.kde.konsole"))
+        it=icons.find("terminal");
+    if(it==icons.end())return QI_GENERIC;
+    return config.light ? it->second.first : it->second.second;
+}
 auto mode(PHLWINDOW w) { return Fullscreen::controller()->getFullscreenModes(w).internal; }
 class Title final : public IHyprWindowDecoration {
     CBox assigned;
@@ -61,8 +108,9 @@ class Title final : public IHyprWindowDecoration {
         const bool active = Desktop::focusState()->isWindowActive(w);
         const bool zoomed = mode(w)==Fullscreen::FSMODE_MAXIMIZED;
         const auto& title = w->metadata().title();
-        const std::string text = w->metadata().appID()!="kitty" ?
-            (title.empty() ? std::string(w->metadata().appID()) : std::string(title)) : config.title==2 ? "" : config.title==1 && !title.empty() ? title : "Kitty";
+        const std::string app(w->metadata().appID());
+        const auto name=app=="kitty" ? "Kitty" : app.substr(app.rfind('.')+1);
+        const std::string text=config.title==2 ? "" : config.title==1 && !title.empty() ? std::string(title) : name;
         auto next=std::format("{}:{}:{}:{}:{}:{}:{}:{}:{}",width,height,scale,active,zoomed,hover,pressed,config.light,text);
         if (key==next && texture) return;
         key=next;
@@ -89,8 +137,8 @@ class Title final : public IHyprWindowDecoration {
         cairo_paint(cr);
         cairo_restore(cr);
         for (int i=0;i<3;i++) {
-            const auto kind=!active && hover<0?"close-backdrop":i==0?"close":i==1?"minimize":zoomed?"restore":"maximize";
-            const auto state=pressed==i && hover==i?"-active":hover>=0?"-hover":"";
+            const auto kind=config.dim && !active && (hover<0 || !config.symbols)?"close-backdrop":i==0?"close":i==1?"minimize":zoomed?"restore":"maximize";
+            const auto state=!config.symbols?"":pressed==i && hover==i?"-active":hover>=0?"-hover":"";
             auto path=std::format(QI_LIGHTS "/titlebutton-{}{}-dark@2.png",kind,state);
             auto icon=cairo_image_surface_create_from_png(path.c_str());
             if (cairo_surface_status(icon)==CAIRO_STATUS_SUCCESS) {
@@ -98,29 +146,36 @@ class Title final : public IHyprWindowDecoration {
                 cairo_translate(cr,18+20*i-6,mid-6);
                 cairo_scale(cr,12./cairo_image_surface_get_width(icon),12./cairo_image_surface_get_height(icon));
                 cairo_set_source_surface(cr,icon,0,0);
-                cairo_paint_with_alpha(cr,active || hover>=0 ? 1:.72);
+                cairo_paint_with_alpha(cr,!config.dim || active || hover>=0 ? 1:.72);
+                cairo_restore(cr);
+            }
+            cairo_surface_destroy(icon);
+        }
+        if (config.icon && width/scale>104) {
+            auto icon=cairo_image_surface_create_from_png(iconPath(w).c_str());
+            if (cairo_surface_status(icon)==CAIRO_STATUS_SUCCESS) {
+                cairo_save(cr);
+                cairo_translate(cr,76,mid-8);
+                cairo_scale(cr,16./cairo_image_surface_get_width(icon),16./cairo_image_surface_get_height(icon));
+                cairo_set_source_surface(cr,icon,0,0);
+                cairo_paint_with_alpha(cr,active ? 1:.78);
                 cairo_restore(cr);
             }
             cairo_surface_destroy(icon);
         }
         if (!text.empty() && width/scale>132) {
-            auto folder=cairo_image_surface_create_from_png(QI_FOLDER);
-            if (cairo_surface_status(folder)==CAIRO_STATUS_SUCCESS) {
-                cairo_set_source_surface(cr,folder,76,mid-8);
-                cairo_paint_with_alpha(cr,active ? 1:.78);
-            }
-            cairo_surface_destroy(folder);
+            const int left=config.icon?96:76;
             auto layout=pango_cairo_create_layout(cr);
             auto font=pango_font_description_from_string("SF Pro Text Medium 13px");
             pango_layout_set_font_description(layout,font);
             pango_layout_set_single_paragraph_mode(layout,true);
             pango_layout_set_text(layout,text.c_str(),-1);
-            pango_layout_set_width(layout,int(width/scale-108)*PANGO_SCALE);
+            pango_layout_set_width(layout,int(width/scale-left-12)*PANGO_SCALE);
             pango_layout_set_ellipsize(layout,PANGO_ELLIPSIZE_END);
             pango_layout_set_alignment(layout,PANGO_ALIGN_LEFT);
             int h;
             pango_layout_get_pixel_size(layout,nullptr,&h);
-            cairo_move_to(cr,96,std::round((mid-h/2.)*scale)/scale);
+            cairo_move_to(cr,left,std::round((mid-h/2.)*scale)/scale);
             const double ink=config.light?.09:.97;
             cairo_set_source_rgba(cr,ink,ink,ink,active?.93:.75);
             pango_cairo_show_layout(cr,layout);
@@ -133,10 +188,11 @@ class Title final : public IHyprWindowDecoration {
         cairo_surface_destroy(surface);
     }
   public:
+    bool eligible=true;
     explicit Title(PHLWINDOW w):IHyprWindowDecoration(w) {}
     bool visible() {
         auto w=owningWindow();
-        return config.enabled && validMapped(w) && mode(w)!=Fullscreen::FSMODE_FULLSCREEN;
+        return eligible && config.enabled && validMapped(w) && mode(w)!=Fullscreen::FSMODE_FULLSCREEN;
     }
     SDecorationPositioningInfo getPositioningInfo() override {
         SDecorationPositioningInfo info;
@@ -229,14 +285,41 @@ class Title final : public IHyprWindowDecoration {
     }
 };
 void attach(PHLWINDOW w) {
-    if (!validMapped(w) || bars.contains(w.get()) || w->backend().parent()) return;
-    // Server-decorated clients. A missing title is not evidence of missing CSD.
-    const auto& app = w->metadata().appID();
-    if (app!="kitty" && app!="Alacritty" && app!="foot" && app!="footclient" &&
-        app!="org.wezfurlong.wezterm" && app!="org.kde.konsole") return;
+    if(!w)return;
+    const bool eligible=compatible(w);
+    if(auto it=bars.find(w.get());it!=bars.end()){
+        if(auto b=it->second.lock()) { b->eligible=eligible; b->refresh(); return; }
+        bars.erase(it);
+    }
+    if(!eligible)return;
     auto bar=makeShared<Title>(w);
     bars[w.get()]=bar;
     if (!HyprlandAPI::addWindowDecoration(owner,w,std::move(bar))) bars.erase(w.get());
+}
+void decorationMode(void*,wl_protocol_logger_type direction,const wl_protocol_logger_message* m) {
+    const std::string_view type=wl_resource_get_class(m->resource);
+    if (type!="zxdg_decoration_manager_v1" && type!="zxdg_toplevel_decoration_v1")return;
+    auto client=wl_resource_get_client(m->resource);
+    if(type=="zxdg_decoration_manager_v1" && direction==WL_PROTOCOL_LOGGER_REQUEST &&
+       m->arguments_count==2 && std::string_view(m->message->name)=="get_toplevel_decoration"){
+        auto resource=reinterpret_cast<wl_resource*>(m->arguments[1].o);
+        if(!resource || std::string_view(wl_resource_get_class(resource))!="xdg_toplevel")return;
+        auto top=CXDGToplevelResource::fromResource(resource);
+        std::erase_if(negotiations,[](const auto& item){return !item.second.top.lock();});
+        if(top)negotiations[{client,m->arguments[0].n}]={top,false};
+        return;
+    }
+    if(type!="zxdg_toplevel_decoration_v1")return;
+    auto it=negotiations.find({client,wl_resource_get_id(m->resource)});
+    if(it==negotiations.end())return;
+    auto top=it->second.top.lock();
+    if(!top){negotiations.erase(it);return;}
+    if(direction==WL_PROTOCOL_LOGGER_EVENT && m->arguments_count==1)
+        it->second.server=m->arguments[0].u==2; // ZXDG_TOPLEVEL_DECORATION_V1_MODE_SERVER_SIDE
+    else if(direction==WL_PROTOCOL_LOGGER_REQUEST && std::string_view(m->message->name)=="destroy")
+        it->second.server=false;
+    else return;
+    if(auto w=top->m_window.lock();validMapped(w))attach(w);
 }
 std::string configure(const std::string& request) {
     std::istringstream input(request);
@@ -244,6 +327,8 @@ std::string configure(const std::string& request) {
     Options next;
     input>>name;
     if (input>>next.enabled>>next.height>>next.title>>next.opacity>>next.radius>>next.blur>>next.glass>>next.doubleClick>>next.light) {
+        input>>std::ws;
+        if(!input.eof() && !(input>>next.icon>>next.dim>>next.symbols))return "invalid";
         if (next.height<30 || next.height>48 || next.title<0 || next.title>2 || next.opacity<20 || next.opacity>100 || next.radius<0 || next.radius>24) return "invalid";
         if (next!=config) {
             config=next;
@@ -260,6 +345,15 @@ APICALL EXPORT PLUGIN_DESCRIPTION_INFO PLUGIN_INIT(HANDLE handle) {
     command=HyprlandAPI::registerHyprCtlCommand(handle,{"quickintosh:terminal",IPC::Socket1::COMMAND_MATCH_PREFIX,
         [](const IPC::Socket1::SRequest& r){return IPC::Socket1::SResponse{configure(r.command)};}});
     if (!command) throw std::runtime_error("Terminal IPC registration failed");
+    std::ifstream bank(QI_ICON_MAP);
+    std::string key,light,dark;
+    while(std::getline(bank,key,'\t') && std::getline(bank,light,'\t') && std::getline(bank,dark))
+        icons.emplace(key,std::make_pair(light,dark));
+    decorationListener=wl_display_add_protocol_logger(g_pCompositor->m_wlDisplay,decorationMode,nullptr);
+    classChanged=Event::bus()->m_events.window.class_.listen(attach);
+    focusChanged=Event::bus()->m_events.window.active.listen([](PHLWINDOW,Desktop::eFocusReason){
+        for(auto& [_,weak]:bars)if(auto b=weak.lock())b->damageEntire();
+    });
     opened=Event::bus()->m_events.window.open.listen(attach);
     closed=Event::bus()->m_events.window.close.listen([](PHLWINDOW w){bars.erase(w.get());});
     fullscreen=Event::bus()->m_events.window.fullscreen.listen([](PHLWINDOW w){if(auto it=bars.find(w.get());it!=bars.end()) if(auto b=it->second.lock()) b->refresh();});
@@ -272,9 +366,11 @@ APICALL EXPORT PLUGIN_DESCRIPTION_INFO PLUGIN_INIT(HANDLE handle) {
             for(auto& [_,weak]:bars) if(auto b=weak.lock()) b->cancelOutside(g_pInputManager->getMouseCoordsInternal());
     });
     for(auto& w:Desktop::windowState()->windows()) attach(w);
-    return {"quickintosh-terminal","Kitty title bar","Quickintosh","1.0"};
+    return {"quickintosh-terminal","Quickintosh window title bars","Quickintosh","1.0"};
 }
 APICALL EXPORT void PLUGIN_EXIT(){
+    if(decorationListener)wl_protocol_logger_destroy(decorationListener);
+    negotiations.clear();icons.clear();classChanged.reset();focusChanged.reset();
     opened.reset();closed.reset();fullscreen.reset();titleChanged.reset();motion.reset();button.reset();
     if(command) HyprlandAPI::unregisterHyprCtlCommand(owner,command);
     bars.clear();

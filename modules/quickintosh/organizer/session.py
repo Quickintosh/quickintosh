@@ -14,8 +14,16 @@ import queue
 
 
 def notify(title, body):
+    app_id = {"Lembretes": "Reminders", "Calendário": "Calendar", "Mail": "Mail"}[title]
     subprocess.run(
-        ["notify-send", "--app-name=Quickintosh", "--", title, html.escape(body)],
+        [
+            "notify-send",
+            "--app-name=Quickintosh",
+            "--hint=string:desktop-entry:org.quickintosh." + app_id,
+            "--",
+            title,
+            html.escape(body),
+        ],
         timeout=8,
         check=True,
     )
@@ -35,6 +43,10 @@ def alarms(store, now, ring=None):
                 + "T"
                 + ("09:00" if e.get("all_day") else e.get("time") or "09:00")
             )
+            minutes = e.get("details", {}).get("alertMinutes", 0)
+            if minutes < 0:
+                continue
+            at -= dt.timedelta(minutes=minutes)
             if not dt.timedelta() <= now - at < dt.timedelta(minutes=30):
                 continue
             key = e["id"], at.isoformat()

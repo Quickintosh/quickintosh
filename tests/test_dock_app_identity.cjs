@@ -28,6 +28,14 @@ for (const pinned of ['settings-app', '__settings-app__']) {
     assert.deepEqual(recent.filter(id => !same(id, pinned)), ['org.gnome.Settings', 'nwg-look']);
 }
 
+for (const app of ['Mail', 'Calendar', 'Reminders', 'Accounts', 'Calculator']) {
+    const command = 'quickintosh-' + app.toLowerCase();
+    const id = 'org.quickintosh.' + app;
+    assert.equal(same(pinnedKey({cmd: command}), id), true);
+    assert.equal(same(id + '.desktop', '/usr/bin/' + command), true);
+    assert.equal(same(id, app.toLowerCase()), false);
+    assert.equal(same(id, command + '-helper'), false);
+}
 const channels = ['discord', 'discord-canary', 'discord-ptb', 'equibop'];
 for (const a of channels) {
     for (const b of channels) assert.equal(same(a, b), a === b);

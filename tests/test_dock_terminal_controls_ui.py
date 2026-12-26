@@ -34,7 +34,7 @@ base.QML=base.QML.replace("  function focusRetention()", """  function showPrefs
       SettingsPreferences.profile.autoAppearance=true
       AppearanceState.updateSchedule(mode==="day" ? 720 : 1260,420,1140,true)
     }else AppearanceState.chooseAppearance(mode)
-    return JSON.stringify([Theme.mode,WindowManager.chromeArgs.split(" ").pop(),SettingsPreferences.profile.autoAppearance])
+    return JSON.stringify([Theme.mode,WindowManager.chromeArgs.split(" ")[8],SettingsPreferences.profile.autoAppearance])
   }
   function testTerminal():string {
     const rows=qa.find(qa.settingsObject.contentItem,"terminal-chrome").separators()

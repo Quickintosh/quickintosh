@@ -25,12 +25,19 @@ class CalculatorUI(unittest.TestCase):
  readonly property var testWindow:window
  TestCase{id:qaControls;when:false}
  function testControl(index,click){const names=['window-close','window-minimize','window-maximize'];let queue=[windowControls];while(queue.length){const item=queue.shift();if(item.objectName===names[index]){if(click)qaControls.mouseClick(item,item.width/2,item.height/2);else qaControls.mouseMove(item,item.width/2,item.height/2,10);return}for(const child of (item.children || []))queue.push(child)}throw new Error('Traffic control missing: '+names[index])}
+ function testAccentMenu(open){
+  if(!open){modeMenu.close();return}
+  ShellConfig.options.appearance.accentMode='manual'
+  Theme.setAccent('#a575cc')
+  modeMenu.open()
+  modeMenu.currentIndex=0
+ }
  function testScroll(){qaControls.mouseWheel(main,main.width/2,main.height/2,0,-1440)}
  function testSize(w,h){windowControls.resize(w,h)}
- function testLayout(){return {rawMax:window.maximized,rawMin:window.minimized,nativeVisibility:window.contentItem.Window.window ? window.contentItem.Window.window.visibility:-1,maximized:windowControls.maximized,minimized:windowControls.minimized,fullscreen:window.fullscreen,opened:opened,stacked:pad.stacked,mainWidth:main.width,padX:pad.x,padWidth:pad.width,padY:pad.y,padHeight:pad.height,contentHeight:main.contentHeight,displayHeight:display.height,viewportHeight:main.height,contentY:main.contentY,cellWidth:pad.cell,rowHeight:pad.rowHeight}}
+ function testLayout(){return {menuOpen:modeMenu.visible,menuColor:String(modeMenu.itemAt(0)?.background?.color || ""),rawMax:window.maximized,rawMin:window.minimized,nativeVisibility:window.contentItem.Window.window ? window.contentItem.Window.window.visibility:-1,maximized:windowControls.maximized,minimized:windowControls.minimized,fullscreen:window.fullscreen,opened:opened,stacked:pad.stacked,mainWidth:main.width,padX:pad.x,padWidth:pad.width,padY:pad.y,padHeight:pad.height,contentHeight:main.contentHeight,displayHeight:display.height,viewportHeight:main.height,contentY:main.contentY,cellWidth:pad.cell,rowHeight:pad.rowHeight}}
 ''',1)
    p.write_text(text)
-   (app/'shell.qml').write_text((ROOT/'tests/fixtures/calculator-ui.qml').read_text().replace('history:calc.history.length','history:calc.history.length,layout:calc.testLayout()').replace('function begin():void','function scroll():void{calc.testScroll()}\n  function size(w:int,h:int):void{calc.testSize(w,h)}\n  function control(index:int):void{calc.testControl(index,true)}\n  function hover(index:int):void{calc.testControl(index,false)}\n  function action(value:string):void{calc.execute(value)}\n  function begin():void'))
+   (app/'shell.qml').write_text((ROOT/'tests/fixtures/calculator-ui.qml').read_text().replace('history:calc.history.length','history:calc.history.length,layout:calc.testLayout()').replace('function begin():void','function accentMenu(open:bool):void{calc.testAccentMenu(open)}\n  function scroll():void{calc.testScroll()}\n  function size(w:int,h:int):void{calc.testSize(w,h)}\n  function control(index:int):void{calc.testControl(index,true)}\n  function hover(index:int):void{calc.testControl(index,false)}\n  function action(value:string):void{calc.execute(value)}\n  function begin():void'))
    env=dict(os.environ,HOME=directory,XDG_CONFIG_HOME=directory+'/.config',XDG_STATE_HOME=directory+'/.state',XDG_CACHE_HOME=directory+'/.cache',XDG_RUNTIME_DIR=RUNTIME,WAYLAND_DISPLAY=WAYLAND,HYPRLAND_INSTANCE_SIGNATURE=SIGNATURE)
    env.pop('DISPLAY',None);env['DBUS_SESSION_BUS_ADDRESS']='unix:path=/nonexistent'
    log=root/'app.log'
@@ -64,6 +71,12 @@ class CalculatorUI(unittest.TestCase):
     def hidden_client():
      c=client_state()
      return c is None or c.get('hidden') or not c.get('visible',True) or c.get('workspace',{}).get('name','').startswith('special:hidden_')
+    ipc('accentMenu','true')
+    wait_for(lambda s:s['layout']['menuOpen'] and s['layout']['menuColor']=='#a575cc')
+    time.sleep(.25)
+    if output:subprocess.run(['grim',str(output/'accent-menu.png')],env=env,check=True,timeout=10)
+    ipc('accentMenu','false')
+    wait_for(lambda s:not s['layout']['menuOpen'])
     ipc('size','740','620');wait_for(lambda s:s['width']==740 and s['height']==620)
     time.sleep(.25);before=client_state()
     ipc('control','2');time.sleep(.3)

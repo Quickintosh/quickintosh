@@ -235,6 +235,10 @@ CREATE INDEX IF NOT EXISTS entries_day ON entries(day);''')
   if not isinstance(details,dict):raise ValueError('Invalid details')
   data={key:text(details.get(key,''),size) for key,size in [('location',500),('url',2000),('tags',500),('section',100)]}
   data['flagged']=details.get('flagged') is True
+  if 'alertMinutes' in details:
+   minutes=details['alertMinutes']
+   if type(minutes)!=int or minutes not in (-1,0,5,15,30,60,1440):raise ValueError('Invalid alert')
+   data['alertMinutes']=minutes
   children=details.get('subtasks',[])
   if not isinstance(children,list) or len(children)>100 or not all(isinstance(child,dict) for child in children):raise ValueError('Invalid subtasks')
   data['subtasks']=[dict(title=text(child.get('title'),500,True),done=child.get('done') is True) for child in children]
@@ -267,6 +271,11 @@ CREATE INDEX IF NOT EXISTS entries_day ON entries(day);''')
     identifier=event.get('id') or str(uuid.uuid4());existing=self.db.execute('SELECT id FROM lists WHERE id=?',(identifier,)).fetchone()
     if existing:self.db.execute('UPDATE lists SET name=?,color=? WHERE id=?',(name,color,identifier))
     else:self.db.execute('INSERT INTO lists(id,name,color) VALUES(?,?,?)',(identifier,name,color))
+   elif action=='deleteList':
+    identifier=text(event.get('id',''),80,True)
+    if identifier=='personal' or identifier.startswith('caldav-list:'):raise ValueError('Esta lista é protegida.')
+    cursor=self.db.execute('DELETE FROM lists WHERE id=? AND NOT EXISTS (SELECT 1 FROM entries WHERE list_id=?)',(identifier,identifier))
+    if cursor.rowcount!=1:raise ValueError('Só é possível excluir listas vazias.')
    elif action=='visibility':
     cursor=self.db.execute('UPDATE lists SET visible=? WHERE id=?',(1 if event.get('visible') is True else 0,text(event.get('id',''),80,True)))
     if cursor.rowcount!=1:raise ValueError('List no longer exists')

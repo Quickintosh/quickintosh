@@ -79,6 +79,8 @@ Scope {
     }
 
     function pinnedIconFor(entry) {
+        const ownIcon = LayeredIcons.organizerIcon(dockRoot.pinnedKey(entry))
+        if (ownIcon) return ownIcon
         if (dockRoot.pinnedKey(entry) === "launchpad")
             return LayeredIcons.resolve("file://" + Quickshell.shellDir + "/assets/pngs/launchpad.png","launchpad")
         if (dockRoot.pinnedKey(entry) === "settings-app")
@@ -140,6 +142,8 @@ Scope {
 
     function resolveIconForClient(c) {
         const process=tahoeSurface.processIdentities[String(c.pid)]
+        const artwork=LayeredIcons.organizerIcon(process?.key || c.cls)
+        if(artwork)return artwork
         if(process?.icon){const resolved=DockIcons.byName(process.icon);if(resolved)return resolved}
         var clsLow  = (c.cls          || "").toLowerCase()
         var iclsLow = (c.initialClass || "").toLowerCase()
