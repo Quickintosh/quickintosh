@@ -8,6 +8,7 @@ ShellRoot {
     id: review
     readonly property string theme: Quickshell.env("REVIEW_THEME")
     readonly property var times: [0, 163, 275, 325, 488, 550, 650, 825, 1100]
+    readonly property bool placement: Quickshell.env("REVIEW_SCENE") === "PlacementReview"
     readonly property bool playback: Quickshell.env("REVIEW_SCENE") === "PlaybackReview"
     TestCase { id: pointer; when: false; name: "PlaybackPointer" }
     property int phase: 0
@@ -100,12 +101,54 @@ ShellRoot {
             Qt.quit()
         })) Qt.exit(3)
     }
+    function artwork(visible, backdrop) {
+        // Older sealed packages expose the panel modes through a state object.
+        if ("showArtwork" in panel) {
+            panel.useBackdrop = backdrop
+            panel.showArtwork = visible
+        } else {
+            panel.st.artBg = backdrop
+            panel.st.npMode = visible ? "art" : ""
+        }
+    }
+    function placeStep() {
+        const card = panel.timeline.parent
+        const times = [0, 163, 325, 488, 650]
+        if (sample < 0) {
+            if (panel.coverNew.status !== Image.Ready) { driver.step(100); return }
+            sample = 0
+            if (phase < 2) {
+                const start = Math.round(card.y) + 10
+                const goal = phase ? 455 : 28
+                pointer.mousePress(scene, 240, start)
+                pointer.mouseMove(scene, 240, start + (phase ? 35 : -35))
+                pointer.mouseMove(scene, 240, goal)
+                if (!card.dragging) { Qt.exit(11); return }
+                pointer.mouseRelease(scene, 240, goal)
+            } else {
+                artwork(phase === 2, false)
+            }
+            driver.step(0)
+            return
+        }
+        const mode = ["top", "bottom", "expand", "collapse"][phase]
+        console.log("PLACEMENT", mode, sample, card.y, card.scale, panel.squash)
+        if (sample === 4 && ((phase === 0 && card.y > 70) || (phase === 1 && card.y < 390) ||
+            (phase === 2 && panel.squash !== 1) || (phase === 3 && panel.squash !== 0))) { Qt.exit(12); return }
+        const file = theme + "-" + mode + "-" + sample * 25 + ".png"
+        if (!scene.grabToImage(result => {
+            if (!result.saveToFile(Quickshell.env("REVIEW_PATH") + "/" + file)) { Qt.exit(2); return }
+            if (++sample < 5) driver.step(times[sample] - times[sample - 1])
+            else if (++phase === 4) Qt.quit()
+            else { sample = -1; driver.step(500) }
+        })) Qt.exit(3)
+    }
     function advance() {
+        if (placement) { placeStep(); return }
         if (playback) { playStep(); return }
         if (sample === -2) {
             if (panel.coverNew.status !== Image.Ready) { driver.step(100); return }
-            panel.st.artBg = theme === "dark"
-            panel.st.npMode = "art"
+            artwork(true, theme === "dark")
             sample = -3
             driver.step(1600)
             return
@@ -133,5 +176,5 @@ ShellRoot {
         })) Qt.exit(3)
     }
     ReviewTime { id: driver; onReady: review.advance() }
-    Component.onCompleted: driver.step(playback ? 1600 : 500)
+    Component.onCompleted: driver.step(playback || placement ? 1600 : 500)
 }

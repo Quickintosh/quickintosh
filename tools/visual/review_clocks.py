@@ -29,6 +29,7 @@ MENU_STEPS = (0, 25, 50, 75, 'browser', 'chat', 'design', 'fallback', 'ide', 'im
 
 
 SCENES = {
+    'PlacementReview': tuple(f'{mode}-{t}' for mode in ('top', 'bottom', 'expand', 'collapse') for t in range(0, 101, 25)),
     'WeatherReview': ('empty', 'compact', 'night', 'equal', 'pt', 'rain-0', 'rain-25', 'rain-50', 'rain-75', 'rain-100'),
     'WidgetSymbolsReview': tuple(range(0, 101, 25)),
     'PlaybackReview': tuple(f'{mode}-{t}' for mode in ('seek', 'pause', 'resume') for t in range(0, 101, 25)),
@@ -66,7 +67,7 @@ def capture(source, output, scale, plugins, scene, steps):
         subprocess.run(['ffmpeg', '-nostdin', '-loglevel', 'error', '-f', 'lavfi', '-i',
                         'color=c=0x2080ee:s=320x180:r=24:d=2', '-an', '-c:v', 'mpeg4',
                         str(output / 'preview clip.mp4')], check=True, timeout=10)
-    for theme in (('light', 'dark') if scene in ('WeatherReview', 'MediaButtonsReview', 'WidgetSymbolsReview', 'PlaybackReview', 'AlbumReview', 'TransportReview', 'GlassReview', 'DashboardReview', 'ChatReview', 'InstallerReview', 'BackdropReview', 'MenuReview', 'EditorReview', 'TitleReview', 'GlowReview') else ('both',)):
+    for theme in (('light', 'dark') if scene in ('PlacementReview', 'WeatherReview', 'MediaButtonsReview', 'WidgetSymbolsReview', 'PlaybackReview', 'AlbumReview', 'TransportReview', 'GlassReview', 'DashboardReview', 'ChatReview', 'InstallerReview', 'BackdropReview', 'MenuReview', 'EditorReview', 'TitleReview', 'GlowReview') else ('both',)):
         render(source, output, scale, plugins, scene, theme)
     check_frames(output, scale, scene, steps)
 
@@ -133,7 +134,7 @@ def render(source, output, scale, plugins, scene, theme):
                 # Keep the real condition mapping, omit all timers and network requests.
                 state = (origin / 'WeatherState.qml').read_text()
                 (target / 'WeatherState.qml').write_text(state[:state.index('    function _get(')] + '}\n')
-            elif scene in ('PlaybackReview', 'AlbumReview') and item.name == 'ui':
+            elif scene in ('PlacementReview', 'PlaybackReview', 'AlbumReview') and item.name == 'ui':
                 album_fixture(source, app)
             elif scene == 'ChatReview' and item.name == 'ui':
                 chat_fixture(source, app)
@@ -147,7 +148,7 @@ def render(source, output, scale, plugins, scene, theme):
             elif item.name != 'shell.qml':
                 (app / item.name).symlink_to(item)
         fixture = 'MenuReview' if scene == 'EditorReview' else scene
-        if scene == 'PlaybackReview':
+        if scene in ('PlacementReview', 'PlaybackReview'):
             fixture = 'AlbumReview'
         (app / 'shell.qml').write_bytes(Path(__file__).with_name(fixture + '.qml').read_bytes())
         extra = dict(REVIEW_SCENE=scene, REVIEW_THEME=theme, QT_SCALE_FACTOR=str(scale / 100), REVIEW_PATH=str(output),
@@ -221,6 +222,13 @@ def check_frames(output, scale, scene, steps):
                     actual = frame.getpixel((240 * scale // 100, 180 * scale // 100))
                     if abs(actual[0] - expected) > 2:
                         raise ValueError(f'Unexpected wallpaper at {step}: {actual}')
+        return
+    if scene == 'PlacementReview':
+        for theme in ('light', 'dark'):
+            for mode in ('top', 'bottom', 'expand', 'collapse'):
+                images = [(output / f'{theme}-{mode}-{t}.png').read_bytes() for t in (0, 25, 50, 75, 100)]
+                if len(set(images)) < 4:
+                    raise ValueError(f'Stalled placement: {theme} {mode}')
         return
     if scene == 'PlaybackReview':
         for theme in ('light', 'dark'):

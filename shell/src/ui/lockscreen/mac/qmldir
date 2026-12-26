@@ -8,3 +8,4 @@ ReplacementMotion ReplacementMotion.qml
 AlbumTransition AlbumTransition.qml
 PlaybackControls PlaybackControls.qml
 PlaybackTimeline PlaybackTimeline.qml
+MediaPlacement MediaPlacement.qml

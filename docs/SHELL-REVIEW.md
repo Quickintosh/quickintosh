@@ -259,3 +259,13 @@ A cena `WeatherReview` usa a classificação de condições do pacote e dados lo
 Os tamanhos médio e grande compartilham a mesma linha de horas. O tamanho pequeno não cria colunas de horas e somente o grande cria as linhas diárias. `Forecast.js` calcula as proporções a partir dos cinco dias visíveis. O teste `node tests/test_forecast.cjs` cobre o ciclo de 24 horas nos três idiomas, a virada da semana, temperaturas negativas, extremos fora dos cinco dias, dados vazios e intervalo nulo. As imagens PNG de outros painéis têm proporções diferentes. O componente de ícones existente e sua atribuição foram preservados.
 
 Os 80 quadros do pacote coincidiram pixel a pixel nos dois temas a 100%, 125%, 150% e 200%. O teste `test_weather_atmosphere_ui.py` passou nos 78 casos de clima e apresentação e em dois estados sem dados. Verificou nove condições animadas, suspensão dos efeitos e recuperação após falha do shader. Passaram os 185 testes de regressão, a instalação limpa, a atualização e a restauração isoladas. Os 44 shaders compilados permaneceram idênticos.
+
+## Encaixe do painel de mídia
+
+A cena `PlacementReview` em `2a3f31fc` gerou o manifesto SHA-256 `d89880abbecac07068d5de5f4fbe47f6ebaeebd2b05eb612b6f01a145605c130`. O teste simula arrastos além dos limites superior e inferior do painel, solta o ponteiro e verifica o retorno ao ponto de encaixe. Também expande e recolhe a capa. Os quatro movimentos de 650 ms são capturados a 0, 163, 325, 488 e 650 ms. A cena utiliza uma fotografia local e um reprodutor simulado, sem bloquear a sessão.
+
+O componente `MediaPlacement` separa a posição determinada pelo relógio e pela área de login do deslocamento durante o gesto. A capa e o texto usam estados independentes, e o relógio continua recebendo o maior dos dois fatores de expansão. O teste `test_media_placement.py` cobre a resistência nas bordas, o empate entre os dois encaixes, a interrupção do retorno, a alteração do limite inferior durante o movimento e a ocultação em monitor secundário.
+
+Os 160 quadros coincidiram pixel a pixel nos dois temas e nas quatro escalas. Os registros de posição vertical, escala e redução do relógio também coincidiram nas 160 amostras. Passaram os 186 testes, a instalação limpa, a atualização e a restauração isoladas. Os 44 shaders compilados permaneceram idênticos.
+
+O ensaio de integração MPRIS mediu o tempo entre clicar na Central de Controle e observar o novo estado do botão. Em 48 eventos por pacote, a mediana passou de 138,62 para 133,79 ms e o máximo passou de 187,18 para 235,49 ms. Todos ficaram abaixo do limite de 600 ms do teste. Essa medição inclui a comunicação com o processo de teste e não mede o custo de desenho do painel.
