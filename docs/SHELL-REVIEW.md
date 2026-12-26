@@ -65,3 +65,11 @@ A partir de `b3a6dcac`, a variante vertical usa a máscara de texto da Rosa. O f
 O teste `--scene EdgeReview` usa texto de teste e uma faixa de cor sólida para conferir a opacidade, sem ativar a tela de bloqueio. As 40 imagens da rolagem coincidiram com a referência, cujo manifesto tem SHA-256 `509f6c0fc69af670ff0ab792de3c0a467ccf1db9bd56a867802dacc5bb11a90d`. O inventário passou a 50 e 2 correspondências, respectivamente.
 
 Em um barramento privado, os 16 comandos de reprodução e pausa com o serviço MPRIS simulado funcionaram em cada versão. A latência mediana foi de 128 ms antes e 139 ms depois. O máximo passou de 174 ms a 152 ms, abaixo do limite de 600 ms do teste. Essas medições incluem a comunicação do teste com o processo e não isolam o custo da GPU.
+
+## Estágio de vértices do vidro
+
+Na revisão `bd641b45`, cinco fontes de vértices eram idênticos e outro invertia o eixo vertical da textura. O [estágio de vértices compartilhado](../shell/shaders/grxframe.vert) do Quickintosh agora compila as variantes necessárias. A opção `GLASS_UV=1` preserva as coordenadas e `GLASS_UV=2` inverte o eixo vertical. O [manifesto](../shell/shaders.json) conserva os nomes dos binários usados pelos componentes QML. Os avisos originais continuam a documentar a origem dos materiais.
+
+Use `python3 tools/visual/compare_shaders.py "$BASE/shell" "$NEW/shell"` para conferir todos os arquivos QSB de duas compilações. O comando falha se faltar um arquivo, se aparecer um arquivo extra ou se qualquer conteúdo mudar. Para verificar o próprio comparador, a comparação entre a revisão anterior ao novo degradê de texto e `bd641b45` detectou exatamente a troca de `fade.frag.qsb`.
+
+A comparação com `bd641b45` confirmou que todos os 44 arquivos QSB permaneceram idênticos. O pacote passou em 71 testes de serviços, interface e distribuição e em 49 verificações no ambiente gráfico privado, com cobertura parcialmente comum. As comparações exatas passaram em 96 imagens de relógios, 104 de tarefas, 40 de degradê e três do vidro nativo. A ativação em diretório pessoal vazio e a atualização desde `296e68c7` preservaram as preferências de teste. O inventário de fontes passou a 44 e 2 correspondências. A consolidação de estágios de vértices elimina arquivos duplicados e mantém os créditos dos materiais que ainda são distribuídos.
