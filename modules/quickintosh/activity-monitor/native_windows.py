@@ -79,7 +79,7 @@ class NativeWindow(C.QObject):
         candidates = [c for c in own if c.get('title') == self.window.windowTitle()]
         client = cached or (candidates[0] if len(candidates) == 1 else None)
         if not client or not re.fullmatch(r'0x[0-9a-fA-F]+', str(client.get('address', ''))):
-            raise RuntimeError('Cannot identify the exact Activity Monitor window')
+            raise RuntimeError('Cannot identify the application window')
         self.address = client['address']
         if client.get('fullscreen') == 0:
             self.normal_client = dict(client)

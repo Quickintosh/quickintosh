@@ -8,7 +8,6 @@ Singleton {
     id: root
 
     property var items: []
-    property int seq: 1
 
     signal due(var item)
 
@@ -79,66 +78,47 @@ Singleton {
         const p = root.parse(text, baseDay);
         if (!p)
             return null;
-        const r = { id: root.seq++, title: p.title, at: p.at, done: false, fired: p.at <= Date.now() };
-        root.items = root.items.concat([r]).sort((a, b) => a.at - b.at);
-        root.persist();
+        const r = { action: "add", title: p.title, at: p.at, fired: p.at <= Date.now() };
+        root.request(r);
         return r;
     }
 
-    function remove(id) {
-        root.items = root.items.filter(r => r.id !== id);
-        root.persist();
-    }
+    signal request(var change)
 
+    function update(id, action, extra) {
+        const item = items.find(r => r.id === id);
+        if (item) request(Object.assign({id: id, revision: item.revision, action: action}, extra));
+    }
+    function remove(id) { update(id, "remove", {}); }
     function toggle(id) {
-        root.items = root.items.map(r => r.id === id ? Object.assign({}, r, { done: !r.done }) : r);
-        root.persist();
+        const item = items.find(r => r.id === id);
+        if (item) update(id, "done", {done: !item.done});
     }
+    function finish(id) { update(id, "done", {done: true}); }
+    function snooze(id, minutes) { update(id, "snooze", {at: Date.now() + minutes * 60000}); }
 
-    function finish(id) {
-        root.items = root.items.map(r => r.id === id ? Object.assign({}, r, { done: true, fired: true }) : r);
-        root.persist();
-    }
-
-    function snooze(id, minutes) {
-        const at = Date.now() + minutes * 60000;
-        root.items = root.items.map(r => r.id === id
-            ? Object.assign({}, r, { at: at, fired: false, done: false }) : r)
-            .sort((a, b) => a.at - b.at);
-        root.persist();
+    function receive(message) {
+        if (!message.items) {
+            console.warn("Reminder update failed", message.error);
+            return;
+        }
+        items = message.items;
+        const stillDue = old => items.some(r => r.id === old.id && !r.done && r.at === old.at);
+        queue = queue.filter(stillDue);
+        if (ringing && !stillDue(ringing)) nextRing();
+        for (const r of items) {
+            if (message.due.includes(r.id)) {
+                ring(r);
+                due(r);
+            }
+        }
     }
 
     Timer {
         interval: 1000
         repeat: true
         running: root.pending.length > 0
-        onTriggered: {
-            root.now = Date.now();
-            root.check(false);
-        }
-    }
-
-    function check(boot) {
-        const now = Date.now();
-        let fire = [];
-        let changed = false;
-        const next = root.items.map(r => {
-            if (r.fired || r.done || r.at > now)
-                return r;
-            changed = true;
-            const late = now - r.at;
-            if (!boot || late < 12 * 3600000)
-                fire.push(r);
-            return Object.assign({}, r, { fired: true });
-        });
-        if (!changed)
-            return;
-        root.items = next;
-        root.persist();
-        for (const r of fire) {
-            root.ring(r);
-            root.due(r);
-        }
+        onTriggered: root.now = Date.now()
     }
 
     readonly property var weekdaysRu: ["воскресень", "понедельник", "вторник", "сред", "четверг", "пятниц", "суббот"]
@@ -267,41 +247,6 @@ Singleton {
         title = title.charAt(0).toUpperCase() + title.slice(1);
 
         return { at: at, title: title, hasTime: h >= 0 || rel >= 0 };
-    }
-
-    function persist() {
-        const keep = Date.now() - 7 * 86400000;
-        adapter.list = JSON.stringify(root.items.filter(r => !(r.done && r.at < keep)));
-        view.writeAdapter();
-    }
-
-    function restore() {
-        let rows;
-        try {
-            rows = JSON.parse(adapter.list || "[]");
-        } catch (e) {
-            return;
-        }
-        root.items = (rows || []).sort((a, b) => a.at - b.at);
-        for (const r of root.items)
-            root.seq = Math.max(root.seq, r.id + 1);
-        Qt.callLater(() => root.check(true));
-    }
-
-    FileView {
-        id: view
-        path: (Quickshell.env("HOME") + "/.config/quickintosh/rosa/" + "reminders.json")
-        watchChanges: false
-        onLoaded: root.restore()
-        onLoadFailed: (error) => {
-            if (error === FileViewError.FileNotFound)
-                view.writeAdapter();
-        }
-
-        JsonAdapter {
-            id: adapter
-            property string list: "[]"
-        }
     }
 
     IpcHandler {

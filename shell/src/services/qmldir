@@ -138,3 +138,4 @@ singleton ControllerPhotos ControllerPhotos.qml
 CompositorQuery CompositorQuery.qml
 OnDemandWorker OnDemandWorker.qml
 Retry Retry.qml
+singleton MailState MailState.qml

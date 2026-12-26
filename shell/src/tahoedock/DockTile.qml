@@ -65,6 +65,23 @@ Item {
    layer.enabled:false
    layer.effect:IconTreatment{}
   }
+  Rectangle {
+   anchors.right:parent.right
+   anchors.top:parent.top
+   visible:root.entry.kind==='app' && /^(org[.]quickintosh[.]mail|quickintosh-mail)([.]desktop)?$/i.test(root.entry.desktopId || root.entry.key || '') && MailState.unread>0
+   color:'#ff3b30'
+   height:Math.max(16,root.iconSize*.32)
+   width:Math.max(height,count.implicitWidth+8)
+   radius:height/2
+   Text {
+    id:count
+    anchors.centerIn:parent
+    color:'white'
+    font.pixelSize:parent.height*.72
+    font.bold:true
+    text:MailState.unread>99 ? '99+' : String(MailState.unread)
+   }
+  }
   Repeater {
    model:root.previewStack ? root.entry.previews.slice(0,3) : []
    Item {

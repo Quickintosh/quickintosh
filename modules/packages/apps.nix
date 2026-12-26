@@ -22,10 +22,12 @@ rec {
     text = ''exec ${pkgs.python3}/bin/python3 ${quickintoshRoot}/island-shelf/mcp_server.py "$@"'';
   };
   organizer = let
-    python = pkgs.python3.withPackages (p: [ p.pyside6 p.icalendar p.google-auth-oauthlib ]);
+    python = pkgs.python3.withPackages (p: [ p.pyside6 p.pygobject3 p.icalendar p.google-auth-oauthlib ]);
     make = mode: name: icon: let
       command = "quickintosh-${pkgs.lib.toLower mode}";
       run = pkgs.writeShellScriptBin command ''
+        export QUICKINTOSH_CLI="''${QUICKINTOSH_CLI:-quickintosh}"
+        export QUICKINTOSH_WINDOW_STATE=${quickintoshRoot}/window-controls/window_state.py
         export QI_ROOT=${quickintoshRoot}
         export PYTHONPATH=${../quickintosh/activity-monitor}
         export PATH=${pkgs.lib.makeBinPath [ pkgs.libsecret pkgs.vdirsyncer pkgs.libnotify ]}:$PATH

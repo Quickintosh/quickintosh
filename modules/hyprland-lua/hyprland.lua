@@ -1119,6 +1119,7 @@ dofile(os.getenv("HOME").."/.config/hypr/cursor-locate.lua")
 hl.config({render={send_content_type=false,cm_auto_hdr=0,direct_scanout=0}})
 
 -- Calculator owns its translucent chrome; the compositor supplies live glass.
+hl.window_rule({name="quickintosh-organizer",match={class="^org[.]quickintosh[.](Calendar|Reminders|Mail|Accounts)$"},float=true,center=true,focus_on_activate=true,rounding=18,tag="+hyprglass_enabled"})
 hl.window_rule({name="quickintosh-calculator",match={title="^Quickintosh Calculator$"},float=true,center=true,focus_on_activate=true,opacity="1.0 1.0",tag="+hyprglass_enabled"})
 
 -- Profiles must be declared inside the real reload: hyprglass queues preset/layer
