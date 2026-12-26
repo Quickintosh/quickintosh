@@ -1,45 +1,35 @@
 #version 440
-// Contour glow (Spotlight hover): a crisp light line that follows the rounded outline, plus a soft halo,
-// brightest where the cursor is.
-// Build:  /usr/lib/qt6/bin/qsb --qt6 -o contourglow.frag.qsb contourglow.frag
 
 layout(location = 0) in vec2 qt_TexCoord0;
-layout(location = 0) out vec4 fragColor;
-
-layout(std140, binding = 0) uniform buf {
+layout(location = 0) out vec4 color;
+layout(std140, binding = 0) uniform Field {
     mat4 qt_Matrix;
     float qt_Opacity;
-    vec2 itemSize;      // this item in px (shape + pad on every side)
-    vec2 mouse;         // cursor in shape coordinates (0,0 = shape's top-left)
-    float pad;          // room around the shape for the halo
-    float cornerR;      // shape corner radius
-    float amount;       // 0..1 hover fade
-    float spread;       // how far the bright spot reaches, px
-    vec4 tint;          // glow colour (rgb)
+    vec2 extent;
+    vec2 pointer;
+    float halfLine;
+    float radius;
+    float reach;
+    float strength;
 };
-
-float sdRoundRect(vec2 p, vec2 halfSize, float r)
-{
-    vec2 q = abs(p) - halfSize + r;
-    return length(max(q, 0.0)) + min(max(q.x, q.y), 0.0) - r;
-}
 
 void main()
 {
-    vec2 p = qt_TexCoord0 * itemSize;
-    vec2 c = itemSize * 0.5;
-    float d = sdRoundRect(p - c, c - pad, cornerR);      // 0 on the outline, < 0 inside
+    // Distance from the finite horizontal axis of the password field.
+    vec2 position = extent * qt_TexCoord0;
+    vec2 offset = position - extent * 0.5;
+    offset.x = max(abs(offset.x) - halfLine, 0.0);
+    float depth = radius - length(offset);
+    float feather = max(fwidth(depth), 0.001) * 0.5;
+    if (depth <= -feather) {
+        color = vec4(0.0);
+        return;
+    }
 
-    // everything stays INSIDE the shape: a crisp line just inside the outline (anti-aliased over ~0.6 px at the
-    // edge) and a faint inner sheen — no halo spilling outside
-    float aa = max(fwidth(d), 0.001);
-    float inside = 1.0 - smoothstep(-0.5 * aa, 0.5 * aa, d);
-    float line = exp(-max(-d, 0.0) / 1.0) * inside;
-    float halo = exp(min(d, 0.0) / 5.0) * 0.14 * inside;
-
-    // the part of the outline nearest the cursor lights up most; the rest keeps a faint glow
-    float near = exp(-length(p - (mouse + pad)) / spread);
-    float a = (line * 0.95 + halo) * mix(0.18, 1.0, near) * amount;
-
-    fragColor = vec4(tint.rgb * a, a) * qt_Opacity;
+    float coverage = 1.0 - smoothstep(-feather, feather, -depth);
+    // Evaluate the narrow rim and the wider interior reflection together.
+    vec2 profile = exp(-max(depth, 0.0) * vec2(1.0, 0.2));
+    float reflection = profile.x * coverage * 0.95 + profile.y * 0.14 * coverage;
+    float intensity = mix(0.18, 1.0, exp(-distance(pointer, position) / reach));
+    color = vec4(reflection * intensity * strength * qt_Opacity);
 }

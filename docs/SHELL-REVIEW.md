@@ -123,3 +123,13 @@ As 120 imagens do pacote, com 15 instantes por tema e escala, reproduziram os 71
 Com `QI_SETTLE_MEDIA=1`, o teste `test_control_media_events_ui.py` mede o clique, aguarda 1,3 s e captura a coluna de texto do player e o desktop privado. Os 16 estados MPRIS coincidiram. A latência mediana passou de 137 para 138 ms e o máximo de 186 para 160 ms. Na primeira comparação, 11 das 16 imagens da coluna foram idênticas. Nas outras cinco variaram um ou dois pixels por imagem, com diferença máxima de dois níveis por canal. As 16 capturas de desktop inteiro apresentaram diferenças, inclusive entre pacotes com o mesmo QML. Elas não entram no total de imagens idênticas da cena controlada.
 
 Na repetição com `QT_HASH_SEED=0` e `QSG_RENDER_LOOP=basic`, os 16 pares de imagens da coluna coincidiram pixel a pixel, tanto entre versões quanto em duas execuções da referência. Os desktops completos ainda diferiram nas duas comparações. O resultado de igualdade se limita aos componentes de texto. A busca de blocos semelhantes em 105 fontes do MacShell deixou de apontar os dois componentes revisados e ainda aponta 36 arquivos que precisam de avaliação.
+
+## Iluminação do campo de senha
+
+A cena isolada `GlowReview` usa a referência de `1f50dd9e` com manifesto SHA-256 `af10078848c6f880a3deb6cafcf7f754b6c58842c99658f06ef2f873e52d41e2`. Ela testa quatro cápsulas de larguras 189, 210, 236 e 295 px, com o ponteiro no centro, nas pontas ou perto da borda. Cada entrada, pressão e saída é observada em 0, 80, 160, 240 e 320 ms. O teste verifica o valor da intensidade durante a curva e o retorno à imagem inicial. A cena não instancia autenticação nem bloqueia a sessão.
+
+O efeito calcula a distância até o segmento central da cápsula, dispensa o cálculo de iluminação fora do campo e usa uma única intensidade para os canais branco e alfa. O componente atende ao único uso na shell, com brilho branco e raio de metade da altura. A referência ao contorno foi retirada da lista de adaptações. A atribuição de Rickky permanece para os demais componentes, incluindo a transição das capas.
+
+A instalação limpa, a atualização e a restauração em diretórios temporários passaram, assim como 64 testes no ambiente isolado. Apenas `ui/lockscreen/mac/contourglow.frag.qsb` mudou entre os 44 shaders. A verificação dos fontes do MacShell encontrou 34 arquivos com pelo menos três blocos normalizados em comum. Esse inventário também inclui declarações padrão de shaders.
+
+Na comparação final do pacote em OpenGL, coincidiram os 71.064.000 pixels dos 120 quadros nos temas claro e escuro e nas escalas de 100, 125, 150 e 200%. Não foi medido o tempo de GPU em outros drivers.

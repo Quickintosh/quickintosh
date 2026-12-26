@@ -28,6 +28,7 @@ MENU_STEPS = (0, 25, 50, 75, 'browser', 'chat', 'design', 'fallback', 'ide', 'im
 
 
 SCENES = {
+    'GlowReview': tuple(f'{phase}-{t}' for phase in ('enter', 'press', 'exit') for t in range(0, 101, 25)),
     'ClockReview': STEPS,
     'TaskReview': TASK_STEPS,
     'CoverReview': range(0, 101, 25),
@@ -44,7 +45,7 @@ def fingerprint(folder, frames):
 
 def capture(source, output, scale, plugins, scene, steps):
     output.mkdir(parents=True)
-    for theme in (('light', 'dark') if scene in ('MenuReview', 'TitleReview') else ('both',)):
+    for theme in (('light', 'dark') if scene in ('MenuReview', 'TitleReview', 'GlowReview') else ('both',)):
         render(source, output, scale, plugins, scene, theme)
     check_frames(output, scale, scene, steps)
 
@@ -112,6 +113,12 @@ def check_frames(output, scale, scene, steps):
                         raise ValueError(f'Incorrect edge opacity in {frame} at {y}: {red}')
             if image.size != (480 * scale // 100, 560 * scale // 100):
                 raise ValueError(f'Wrong dimensions: {frame} {image.size}')
+    if scene == 'GlowReview':
+        for theme in ('light', 'dark'):
+            states = [(output / f'{theme}-{step}.png').read_bytes() for step in steps]
+            if len(set(states[:5])) < 4 or states[0] != states[-1] or states[4] == states[9]:
+                raise ValueError(f'Unexpected hover or press response in {output}')
+        return
     if scene == 'TitleReview':
         for theme in ('light', 'dark'):
             for start, end in [(0, 420), (2400, 3150), (3400, 3820)]:

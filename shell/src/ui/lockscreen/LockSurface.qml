@@ -762,7 +762,6 @@ WlSessionLockSurface {
                     hovered: passHover.hovered || passField.pressed
                     boost: passField.pressed ? 1.6 : 1.0
                     at: passField.hoverPoint
-                    glowColor: "white"
                 }
 
                 SequentialAnimation {
