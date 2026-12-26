@@ -29,6 +29,7 @@ MENU_STEPS = (0, 25, 50, 75, 'browser', 'chat', 'design', 'fallback', 'ide', 'im
 
 
 SCENES = {
+    'TransportReview': tuple(f'{mode}-{t}' for mode in ('pause', 'resume', 'interrupt') for t in range(0, 101, 25)),
     'GlassReview': tuple(f'{label}-{t}' for label in ('open', 'return') for t in range(0, 101, 25)),
     'DashboardReview': tuple(f'{label}-{t}' for label in ('show', 'hide', 'clocks') for t in range(0, 101, 25)) + ('game-0',),
     'ChatReview': tuple(range(0, 101, 25)),
@@ -59,7 +60,7 @@ def capture(source, output, scale, plugins, scene, steps):
         subprocess.run(['ffmpeg', '-nostdin', '-loglevel', 'error', '-f', 'lavfi', '-i',
                         'color=c=0x2080ee:s=320x180:r=24:d=2', '-an', '-c:v', 'mpeg4',
                         str(output / 'preview clip.mp4')], check=True, timeout=10)
-    for theme in (('light', 'dark') if scene in ('GlassReview', 'DashboardReview', 'ChatReview', 'InstallerReview', 'BackdropReview', 'MenuReview', 'EditorReview', 'TitleReview', 'GlowReview') else ('both',)):
+    for theme in (('light', 'dark') if scene in ('TransportReview', 'GlassReview', 'DashboardReview', 'ChatReview', 'InstallerReview', 'BackdropReview', 'MenuReview', 'EditorReview', 'TitleReview', 'GlowReview') else ('both',)):
         render(source, output, scale, plugins, scene, theme)
     check_frames(output, scale, scene, steps)
 
@@ -184,6 +185,14 @@ def check_frames(output, scale, scene, steps):
                     actual = frame.getpixel((240 * scale // 100, 180 * scale // 100))
                     if abs(actual[0] - expected) > 2:
                         raise ValueError(f'Unexpected wallpaper at {step}: {actual}')
+        return
+    if scene == 'TransportReview':
+        for theme in ('light', 'dark'):
+            states = [(output / f'{theme}-{step}.png').read_bytes() for step in steps]
+            if any(len(set(states[i:i+5])) != 5 for i in (0, 5, 10)):
+                raise ValueError(f'Stalled playback transition in {output}')
+            if states[0] != states[9] or states[4] != states[5] or states[14] == states[4]:
+                raise ValueError(f'Unexpected playback state in {output}')
         return
     if scene == 'GlassReview':
         for theme in ('light', 'dark'):

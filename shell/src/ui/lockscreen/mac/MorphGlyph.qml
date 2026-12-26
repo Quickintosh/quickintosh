@@ -1,42 +1,64 @@
+pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Effects
 
 Item {
-    id: mg
+    id: control
     property string kind: ""
-    property color color: "white"
     property int duration: 360
-    property bool flip: false
-    property bool ready: false
-    Component.onCompleted: { ga.kind = kind; ready = true; }
+    property color color: "white"
+    property Item current: null
+
+    Component.onCompleted: {
+        first.symbol = kind
+        current = first
+    }
     onKindChanged: {
-        if (!ready) return;
-        var incoming = flip ? ga : gb, outgoing = flip ? gb : ga;
-        if (outgoing.kind === kind) return;
-        incoming.kind = kind;
-        flip = !flip;
-        morph.stop(); morph.inG = incoming; morph.outG = outgoing; morph.start();
+        if (!current || current.symbol === kind) return
+        motion.stop()
+        // A second toggle can arrive before the previous symbol settles.
+        current.exitOpacity = current.opacity
+        current.exitBlur = current.softness
+        current.exitScale = current.scale
+        const next = current === first ? second : first
+        next.symbol = kind
+        current = next
+        motion.start()
     }
-    component G: Item {
-        id: gi
-        property alias kind: gl.kind
-        property real bl: 0
+
+    ReplacementMotion {
+        id: motion
+        span: control.duration
+        fadeFraction: 0.7
+    }
+
+    component Frame: Item {
+        id: plane
+        property alias symbol: graphic.kind
+        property real exitOpacity: 0
+        property real exitBlur: 0
+        property real exitScale: 1
+        readonly property bool entering: control.current === plane
+        readonly property real softness: entering ? 1 - motion.arrival
+            : exitBlur + (1 - exitBlur) * motion.departure
+
         anchors.fill: parent
-        Glyph { id: gl; anchors.fill: parent; color: mg.color }
-        layer.enabled: bl > 0.001
-        layer.effect: MultiEffect { blurEnabled: true; blurMax: 16; blur: gi.bl; autoPaddingEnabled: true }
+        opacity: entering ? motion.arrival : exitOpacity * (1 - motion.departure)
+        scale: entering ? 1.3 - 0.3 * motion.arrival
+            : exitScale + (0.7 - exitScale) * motion.arrival
+        layer.enabled: opacity > 0 && softness > 0.001
+        layer.effect: MultiEffect {
+            blur: plane.softness
+            blurMax: 16
+            blurEnabled: true
+        }
+        Glyph {
+            id: graphic
+            color: control.color
+            anchors.fill: parent
+        }
     }
-    G { id: ga; opacity: 1 }
-    G { id: gb; opacity: 0 }
-    ParallelAnimation {
-        id: morph
-        property Item inG: null
-        property Item outG: null
-        NumberAnimation { target: morph.outG; property: "opacity"; to: 0; duration: mg.duration * 0.7; easing.type: Easing.OutCubic }
-        NumberAnimation { target: morph.outG; property: "bl"; to: 1; duration: mg.duration * 0.7; easing.type: Easing.OutCubic }
-        NumberAnimation { target: morph.outG; property: "scale"; to: 0.7; duration: mg.duration; easing.type: Easing.OutQuint }
-        NumberAnimation { target: morph.inG; property: "opacity"; from: 0; to: 1; duration: mg.duration; easing.type: Easing.OutQuint }
-        NumberAnimation { target: morph.inG; property: "bl"; from: 1; to: 0; duration: mg.duration; easing.type: Easing.OutQuint }
-        NumberAnimation { target: morph.inG; property: "scale"; from: 1.3; to: 1; duration: mg.duration; easing.type: Easing.OutQuint }
-    }
+
+    Frame { id: first }
+    Frame { id: second }
 }

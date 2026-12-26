@@ -4,3 +4,4 @@ MacNowPlaying MacNowPlaying.qml
 MorphGlyph MorphGlyph.qml
 MorphText MorphText.qml
 ContourGlow ContourGlow.qml
+ReplacementMotion ReplacementMotion.qml

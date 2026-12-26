@@ -22,8 +22,8 @@ Item {
 
     property Item current: front
     property bool initialized: false
-    property real arrival: 1
-    property real departure: 1
+    readonly property alias arrival: transition.arrival
+    readonly property alias departure: transition.departure
     readonly property real morphBlur: 1 - arrival
     property real alignment: horizontalAlignment === Text.AlignRight ? 1 :
                              horizontalAlignment === Text.AlignHCenter ? 0.5 : 0
@@ -40,18 +40,10 @@ Item {
         NumberAnimation { duration: label.duration; easing.type: Easing.OutQuint }
     }
 
-    // Only two independent curves. A replacement snapshots the current
-    // presentation so that a second change can interrupt the first.
-    ParallelAnimation {
+    ReplacementMotion {
         id: transition
-        NumberAnimation {
-            target: label; property: "arrival"; from: 0; to: 1
-            duration: label.duration; easing.type: Easing.OutQuint
-        }
-        NumberAnimation {
-            target: label; property: "departure"; from: 0; to: 1
-            duration: label.duration * 0.75; easing.type: Easing.OutCubic
-        }
+        span: label.duration
+        fadeFraction: 0.75
     }
     function ratio(start, end) {
         return stretch ? Math.min(2.5, Math.max(0.35, start / Math.max(1, end))) : 1
