@@ -89,14 +89,14 @@ Singleton {
     readonly property color blurSurface: root.isLight ? Qt.rgba(1, 1, 1, ShellConfig.options.appearance.blurSurfaceAlpha) : Qt.rgba(0, 0, 0, ShellConfig.options.appearance.blurSurfaceAlpha)
 
     readonly property var elementSpecs: [
-        { key: "refractionWidth",     label: I18n.tr("Réfraction"),              min: 0, max: 60,  def: 21 },
-        { key: "magnifyGlassStrength", label: I18n.tr("Grossissement"),          min: 0, max: 0.5, def: 0.09 },
-        { key: "rgbDriftStrength",    label: I18n.tr("Dispersion chromatique"),  min: 0, max: 30,  def: 10 },
-        { key: "highlightWidth",      label: I18n.tr("Largeur du reflet"),       min: 0, max: 12,  def: 4 },
-        { key: "highlightStrength",   label: I18n.tr("Intensité du reflet"),     min: 0, max: 1,   def: 0.14 },
-        { key: "saturation",          label: I18n.tr("Saturation"),              min: 0, max: 2.5, def: 1.22 },
+        { key: "refractionWidth",     label: I18n.tr("Réfraction"),              min: 0, max: 60,  def: 18 },
+        { key: "magnifyGlassStrength", label: I18n.tr("Grossissement"),          min: 0, max: 0.5, def: 0.1 },
+        { key: "rgbDriftStrength",    label: I18n.tr("Dispersion chromatique"),  min: 0, max: 30,  def: 12 },
+        { key: "highlightWidth",      label: I18n.tr("Largeur du reflet"),       min: 0, max: 12,  def: 3.5 },
+        { key: "highlightStrength",   label: I18n.tr("Intensité du reflet"),     min: 0, max: 1,   def: 0.1 },
+        { key: "saturation",          label: I18n.tr("Saturation"),              min: 0, max: 2.5, def: 1.33 },
         { key: "materialOpacity",     label: I18n.tr("Opacité du matériau"),     min: 0, max: 1,   def: 1 },
-        { key: "centerOpacity",       label: I18n.tr("Opacité du centre"),       min: 0, max: 1,   def: 0.97 },
+        { key: "centerOpacity",       label: I18n.tr("Opacité du centre"),       min: 0, max: 1,   def: 0.98 },
         { key: "blurRadius",          label: I18n.tr("Rayon de flou"),           min: 0, max: 8,   def: 1 },
         { key: "tintAlpha",           label: I18n.tr("Teinte du verre"),         min: 0, max: 0.9, def: -1 },
         { key: "surfaceAlpha",        label: I18n.tr("Opacité en flou Hyprland"), min: 0, max: 1,  def: -1 }

@@ -42,6 +42,6 @@ Item{
    blurRadius:32
   }
   Rectangle{anchors.fill:parent;radius:material.cornerRadius;antialiasing:true;color:'#d92b2b32';visible:MenuBarMetrics.blurMenus && !backdrop.captureSettled}
-  PrismSurface{anchors.fill:parent;backdrop:backdrop.ready ? backdrop:null;cornerRadius:material.cornerRadius;autoDarken:false;refractionWidth:1.5;highlightStrength:.15;materialOpacity:1;centerOpacity:1}
+  TahoeGlass{anchors.fill:parent;backdrop:backdrop.ready ? backdrop:null;cornerRadius:material.cornerRadius;autoDarken:false;refractionWidth:1.5;highlightStrength:.15;materialOpacity:1;centerOpacity:1}
   Rectangle{anchors.fill:parent;radius:material.cornerRadius;antialiasing:true;color:MenuBarMetrics.darkPopupFill;border.width:1;border.color:'#27ffffff'}
  }

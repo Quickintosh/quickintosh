@@ -79,7 +79,7 @@ Item {
         anchors.fill: parent
         active: box.glassed
 
-        sourceComponent: PrismSurface {
+        sourceComponent: TahoeGlass {
             trackingPaused:box.trackingPaused
             backdrop: box.backdrop
             cornerRadius: box.radius

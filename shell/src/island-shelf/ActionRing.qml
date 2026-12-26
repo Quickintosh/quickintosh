@@ -65,7 +65,7 @@ PanelWindow {
    property real reveal:1
    width:win.diameter;height:width;anchors.centerIn:parent
    scale:reveal*disc.width/width
-   PrismSurface {
+   TahoeGlass {
     anchors.fill:parent;backdrop:backdrop.ready ? backdrop:null
     cornerRadius:width/2;autoDarken:false;materialOpacity:1;centerOpacity:1
    }

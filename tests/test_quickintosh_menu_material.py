@@ -25,7 +25,7 @@ class MenuMaterial(unittest.TestCase):
     with self.subTest(path=path):
      self.assertRegex(path.read_text(),r'MenuBarMetrics\.(menuFill|submenuFill|darkPopupFill)')
   stack=(source/'tahoedock/DockStack.qml').read_text()
-  self.assertNotIn('PrismSurface{',stack)
+  self.assertNotIn('TahoeGlass{',stack)
   self.assertIn('preferences.close()',stack)
   self.assertIn('MenuBarMetrics.blurMenus',stack)
   self.assertIn('MenuBarMetrics.submenuFill',(source/'services/Theme.qml').read_text())

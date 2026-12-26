@@ -43,7 +43,7 @@ O diretório de [fontes dos widgets](shell/src/assets/fonts/creative/) contém d
 
 ## Procedência do vidro e distribuição
 
-Em 20 de dezembro de 2026 o Quickintosh substituiu os materiais de painéis e da busca pelo [Prism](shell/src/assets/shaders/prism/). As duas variantes usam o mesmo código de fragmento e o estágio de vértices do Qt Quick. O sistema de captura da base, o desfoque compartilhado e a animação de separação da busca mantêm suas respectivas origens. Os avisos de componentes retirados ficam arquivados em `THIRD_PARTY_LICENSES/history/` para consulta de versões anteriores.
+Os painéis e a busca usam TahoeGlass e SplitLiquidGlass da revisão 40a39c03, com efeitos adaptados de [MacTahoe Liquid KDE de Lester Cordero Murillo](https://github.com/lestercorderomurillo/macos-tahoe-liquid-kde/commit/d71edc6) sob [GPL-3.0-or-later](THIRD_PARTY_LICENSES/MacTahoeLiquidKDE-GPL-3.0.txt).
 
 A distribuição da shell inclui `LICENSE`, `THIRD_PARTY.md`, o registro da base em `SOURCES.json` e os avisos em `THIRD_PARTY_LICENSES/`. Os links relativos deste documento apontam para a árvore do [repositório](https://github.com/Quickintosh/quickintosh). Para reproduzir uma distribuição, use a revisão publicada com ela e seu `flake.lock`. Os avisos não substituem a disponibilização do código correspondente.
 

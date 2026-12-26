@@ -27,32 +27,35 @@ class BakedGlass(unittest.TestCase):
   self.assertNotIn('discard;',baked)
  def test_shelf_material_overrides(self):
   source=Path(SOURCE)
-  wrapper=(source/'components/glass/PrismSurface.qml').read_text()
+  wrapper=(source/'components/glass/TahoeGlass.qml').read_text()
   shelf=(source/'island-shelf/ShelfPanelMaterial.qml').read_text()
   for name in ('refractionWidth','highlightStrength'):
    with self.subTest(property=name):
     self.assertIn(name+':',shelf)
     self.assertIn('property real '+name+':',wrapper)
-    self.assertIn('surface.'+name,wrapper)
+    self.assertIn('root.'+name,wrapper)
  def test_panel_and_search_materials(self):
   source=Path(SOURCE)
-  shaders=source/'assets/shaders/prism'
-  wrapper=(source/'components/glass/PrismSurface.qml').read_text()
-  self.assertIn('PrismSurface PrismSurface.qml',(source/'components/glass/qmldir').read_text())
-  for name in ['Prism', 'SearchPrism']:
-   with self.subTest(name=name):
-    path=shaders/(name+'.frag.qsb')
-    baked=subprocess.check_output([QSB,'--dump',str(path)],text=True)
+  components=source/'components/glass'
+  for folder,name,component,texture in [('tahoeglass','TahoeGlass','TahoeGlass','texUnit'),
+                                        ('liquidglass','SplitLiquidGlass','SplitGlass','backTex')]:
+   wrapper=(components/(component+'.qml')).read_text()
+   self.assertIn(component+' '+component+'.qml',(components/'qmldir').read_text())
+   for stage in ('frag','vert'):
+    filename=f'{name}.{stage}.qsb'
+    self.assertIn(filename,wrapper)
+    baked=subprocess.check_output([QSB,'--dump',str(source/'assets/shaders'/folder/filename)],text=True)
     self.assertIn('GLSL 100 es',baked)
     self.assertIn('GLSL 150',baked)
-    self.assertIn('fwidth',baked)
-    self.assertIn('qt_TexCoord0',baked)
-    for key in ('scene','bounds','plate','optics','finish','shade','viewport'):
-     self.assertIn('"name": "'+key+'"',baked)
-     self.assertIn(' '+key+':',wrapper)
-    for i in range(4):
-     self.assertEqual('"name": "shortcut'+str(i)+'"' in baked, name=='SearchPrism')
-  for filename in ['components/glass/BoxGlass.qml','components/glass/SplitGlass.qml','tahoedock/TahoeDockSurface.qml']:
-   self.assertIn('PrismSurface',(source/filename).read_text())
+    if stage=='frag':
+     self.assertIn('fwidth',baked)
+     for key in (texture,'screenOrigin','refractionWidth','rgbDriftStrength','highlightStrength','centerOpacity'):
+      self.assertIn('"name": "'+key+'"',baked)
+      self.assertIn(' '+key+':',wrapper)
+     if component=='SplitGlass':
+      for i in range(4):self.assertIn('"name": "bud'+str(i)+'"',baked)
+  for filename in ['components/glass/BoxGlass.qml','tahoedock/TahoeDockSurface.qml']:
+   self.assertIn('TahoeGlass',(source/filename).read_text())
+  self.assertFalse((components/'PrismSurface.qml').exists())
   self.assertFalse((source/'THIRD_PARTY_LICENSES/history').exists())
 if __name__=='__main__':unittest.main()

@@ -38,8 +38,8 @@ FloatingWindow {
         screenSize: Qt.size(win.width, win.height)
         tint: "transparent"
     }
-    PrismSurface {
-        id: prism
+    TahoeGlass {
+        id: panel
         anchors.centerIn: parent
         width: 540; height: 64
         cornerRadius: 30
@@ -57,7 +57,7 @@ FloatingWindow {
         interval: 2000; running: true
         onTriggered: {
             if (!bg.captureSettled || !win.aligned(light) || !win.aligned(sound)) { Qt.exit(2); return }
-            if (!prism.grabToImage(result => {
+            if (!panel.grabToImage(result => {
                 if (!result.saveToFile(Quickshell.env("CHECK_PATH"))) { Qt.exit(3); return }
                 Qt.quit()
             })) Qt.exit(4)
