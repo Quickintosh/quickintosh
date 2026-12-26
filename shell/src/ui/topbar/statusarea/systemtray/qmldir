@@ -1,4 +1,6 @@
 BTDeviceTray BTDeviceTray.qml
+RunningAppMenu RunningAppMenu.qml
+RunningApps RunningApps.qml
 SysTrayItem SysTrayItem.qml
 SystemTray SystemTray.qml
 TrayContextMenuPanel TrayContextMenuPanel.qml

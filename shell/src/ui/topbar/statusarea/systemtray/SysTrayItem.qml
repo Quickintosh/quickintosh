@@ -2,30 +2,41 @@ import QtQuick
 import QtQuick.Layouts
 import QtQuick.Effects
 import Quickshell
+import Quickshell.Hyprland
+import Quickshell.Io
 import Quickshell.Services.SystemTray
 import Quickshell.Widgets
 import qs.ui.topbar.statusarea
 import qs.services
 import qs.components
+import "RunningAppsModel.js" as RunningAppsModel
 
 MouseArea {
     id: root
     required property SystemTrayItem item
     property var hostWindow: null
     readonly property color foreground:TopBarStyle.colorFor(root.hostWindow?.screen || QsWindow.window?.screen,"right")
-    property int trayItemSize: 22
+    property int trayItemSize: 20
     property bool showLabel: false
     property bool hovered: false
     property bool contextMenuOpen: false
+    property bool appMenuOpen: false
 
     Connections {
         target: WorkspaceWatcher
 
         function onChanged() {
             root.contextMenuOpen = false
+            root.appMenuOpen = false
         }
     }
     property int contextMenuX: 0
+
+    Process {
+        id: dockerStop
+    }
+
+    readonly property var actionInfo: RunningAppsModel.buildTrayActions(root.item, Hyprland.toplevels.values)
 
     acceptedButtons: Qt.LeftButton | Qt.RightButton
     implicitWidth: showLabel ? rowLayout.implicitWidth : trayItemSize
@@ -40,9 +51,52 @@ MouseArea {
     }
 
     function openContextMenu(x) {
+        root.appMenuOpen = false
         if(root.contextMenuOpen){root.contextMenuOpen=false;return}
         root.contextMenuX = root.mapToItem(null, root.trayItemSize/2, 0).x
         root.contextMenuOpen = true
+    }
+
+    function openAppMenu() {
+        root.contextMenuOpen = false
+        if (root.appMenuOpen) { root.appMenuOpen = false; return }
+        root.contextMenuX = root.mapToItem(null, root.trayItemSize/2, 0).x
+        root.appMenuOpen = true
+    }
+
+    function activateTrayApp() {
+        const addresses = root.actionInfo.addresses
+        if (addresses.length > 0) {
+            const addr = RunningAppsModel.normalizeAddress(addresses[0])
+            if (addr) {
+                Hyprland.dispatch('hl.dsp.focus({window=' + JSON.stringify("address:" + addr) + '})')
+                return
+            }
+        }
+        if (item.onlyMenu === true && item.menu) root.openContextMenu(0)
+        else item.activate()
+    }
+
+    function quitTrayApp() {
+        if (root.actionInfo.isDocker) {
+            if (!dockerStop.running) {
+                dockerStop.command = [
+                    "sh", "-c",
+                    "systemctl stop docker.service docker.socket || pkexec systemctl stop docker.service docker.socket"
+                ]
+                dockerStop.running = true
+            }
+            return
+        }
+        const addresses = root.actionInfo.addresses
+        if (addresses.length > 0) {
+            for (let i = 0; i < addresses.length; i++) {
+                const addr = RunningAppsModel.normalizeAddress(addresses[i])
+                if (addr) Hyprland.dispatch('hl.dsp.window.close({window=' + JSON.stringify("address:" + addr) + '})')
+            }
+        } else {
+            item.secondaryActivate()
+        }
     }
 
     onEntered: root.hovered = true
@@ -51,21 +105,36 @@ MouseArea {
     onClicked: (event) => {
         switch (event.button) {
         case Qt.LeftButton:
-            if (item.onlyMenu === true && item.menu) {
-                root.openContextMenu(event.x)
-            } else {
-                item.activate()
-            }
+            root.openAppMenu()
             break
         case Qt.RightButton:
             if (item.menu) {
                 root.openContextMenu(event.x)
             } else {
-                item.secondaryActivate()
+                root.openAppMenu()
             }
             break
         }
         event.accepted = true
+    }
+
+    Loader {
+        active: root.appMenuOpen
+        sourceComponent: RunningAppMenu {
+            screen: root.hostWindow?.screen || root.QsWindow.window?.screen
+            anchorX: root.contextMenuX
+            appName: root.labelText
+            iconSource: String(root.item.icon || "")
+            isDocker: root.actionInfo.isDocker
+            hasNativeMenu: !!root.item.menu
+            onOpenRequested: root.activateTrayApp()
+            onQuitRequested: root.quitTrayApp()
+            onNativeMenuRequested: {
+                root.appMenuOpen = false
+                root.contextMenuOpen = true
+            }
+            onCloseRequested: root.appMenuOpen = false
+        }
     }
 
     Loader {

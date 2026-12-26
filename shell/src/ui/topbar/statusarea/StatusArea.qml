@@ -44,7 +44,22 @@ RowLayout {
             id: systemTray
             anchors.fill: parent
             hostWindow: root.hostWindow
-            maxWidth: Math.max(60, root.barWidth / 2 - otherControlsRowItem.implicitWidth - root.spacing)
+            maxWidth: Math.max(60, root.barWidth / 2 - otherControlsRowItem.implicitWidth - runningAppsItem.implicitWidth - root.spacing * 2)
+        }
+    }
+
+    Item {
+        id: runningAppsItem
+        Layout.alignment: Qt.AlignVCenter
+        implicitWidth: runningApps.implicitWidth
+        implicitHeight: runningApps.implicitHeight
+        visible: runningApps.visible
+
+        RunningApps {
+            id: runningApps
+            anchors.fill: parent
+            hostWindow: root.hostWindow
+            trayItems: systemTray.allItems
         }
     }
 
@@ -119,23 +134,178 @@ RowLayout {
         }
 
         Item {
-            objectName:"menubar-target-batteryOpened"
+            id: ethernetButton
+            objectName: "menubar-target-ethernetOpened"
             HoverHandler {
-                onHoveredChanged: if (hovered && StatusMenuState.switching && !Panels.batteryOpened) {
-                    root.toggleBattery(parent.mapToItem(null,parent.width/2,0).x)
+                onHoveredChanged: if (hovered && StatusMenuState.switching && !Panels.ethernetOpened) {
+                    root.toggleEthernet(parent.mapToItem(null,parent.width/2,0).x)
                 }
             }
-            implicitWidth:batteryIcon.implicitWidth+2*MenuBarMetrics.controlPadding
-            implicitHeight:MenuBarMetrics.controlHeight
-            Layout.alignment:Qt.AlignVCenter
-            visible:batteryIcon.visible
-            MouseArea{anchors.fill:parent;onClicked:root.toggleBattery(parent.mapToItem(null,parent.width/2,0).x)}
-            BarMenuHighlight{active:Panels.batteryOpened}
-        Battery {
-            id: batteryIcon
-            z:1;anchors.centerIn:parent
-            onToggleBattery: (x) => root.toggleBattery(x)
+            implicitWidth: MenuBarMetrics.controlIconSize + 2 * MenuBarMetrics.controlPadding
+            implicitHeight: MenuBarMetrics.controlHeight
+            Layout.alignment: Qt.AlignVCenter
+            visible: (ShellConfig.options.topbar.showEthernet && (!ShellConfig.options.topbar.ethernetActiveOnly || !!Wired.first?.connected)) && !!Wired.first
+            Accessible.role: Accessible.Button
+            Accessible.name: "Ethernet · " + Wired.status(Wired.first)
+            BarMenuHighlight { active: Panels.ethernetOpened }
+            ConnectionIcon {
+                anchors.centerIn: parent
+                icon: "ethernet.png"
+                size: MenuBarMetrics.controlIconSize
+                color: TopBarStyle.colorFor(QsWindow.window ? QsWindow.window.screen : null,"right")
+                opacity: Wired.first?.connected || Wired.cableError ? 1 : 0.4
+                anchors.horizontalCenterOffset: Wired.cableError ? -2 : 0
+            }
+            ConnectionIcon {
+                visible: Wired.cableError
+                anchors.centerIn: parent
+                anchors.horizontalCenterOffset: 5
+                anchors.verticalCenterOffset: 4
+                icon: "link-error.png"
+                size: 8
+                color: TopBarStyle.colorFor(QsWindow.window ? QsWindow.window.screen : null,"right")
+            }
+            MouseArea {
+                anchors.fill: parent
+                cursorShape: Qt.PointingHandCursor
+                onClicked: root.toggleEthernet(parent.mapToItem(null,parent.width/2,0).x)
+            }
         }
+
+        Item {
+            id: notifBtn
+            objectName: "menubar-target-notifCenterOpened"
+            implicitWidth: MenuBarMetrics.controlIconSize + 2 * MenuBarMetrics.controlPadding
+            implicitHeight: MenuBarMetrics.controlHeight
+            Layout.alignment: Qt.AlignVCenter
+            Accessible.role: Accessible.Button
+            Accessible.name: I18n.tr("Notifications")
+            BarMenuHighlight { active: Panels.notifCenterOpened }
+
+            CFVI {
+                anchors.centerIn: parent
+                icon: "notch/bell.svg"
+                size: MenuBarMetrics.controlIconSize
+                color: TopBarStyle.colorFor(QsWindow.window ? QsWindow.window.screen : null, "right")
+            }
+
+            Rectangle {
+                visible: root.notifUnreadCount > 0 && ShellConfig.options.topbar.clockBadgeVisible
+                width: 6
+                height: 6
+                radius: 3
+                color: "#ff453a"
+                anchors.top: parent.top
+                anchors.topMargin: 3
+                anchors.right: parent.right
+                anchors.rightMargin: 4
+            }
+
+            MouseArea {
+                anchors.fill: parent
+                hoverEnabled: true
+                cursorShape: Qt.PointingHandCursor
+                onClicked: root.toggleNotifCenter()
+            }
+        }
+
+        Item {
+            id: spotlightBtn
+            width: MenuBarMetrics.controlIconSize + 2 * MenuBarMetrics.controlPadding
+            height: MenuBarMetrics.controlHeight
+            Layout.alignment: Qt.AlignVCenter
+            visible: ShellConfig.options.topbar.showSpotlight
+
+            property bool hovered: false
+
+            Image {
+        // Keep icon textures above physical resolution without reducing the existing 64px budget.
+        layer.mipmap: true
+
+                anchors.centerIn:parent;width:MenuBarMetrics.controlIconSize;height:MenuBarMetrics.controlIconSize
+                source: Qt.resolvedUrl(Quickshell.shellDir + "/assets/icons/settings-png/search-menubar.png")
+                sourceSize: Qt.size(256,256); fillMode:Image.PreserveAspectFit; smooth: true; mipmap: true
+                layer.enabled: true;layer.smooth: true;layer.textureSize: Qt.size(Math.ceil(width*Screen.devicePixelRatio*4), Math.ceil(height*Screen.devicePixelRatio*4))
+                layer.effect:ShaderEffect {property var source;property color tint:TopBarStyle.colorFor(QsWindow.window ? QsWindow.window.screen : null,"right");fragmentShader:Quickshell.shellDir+"/components/bar-tint.frag.qsb"}
+            }
+
+            MouseArea {
+                anchors.fill: parent
+                hoverEnabled: true
+                cursorShape: Qt.PointingHandCursor
+                onEntered: spotlightBtn.hovered = true
+                onExited:  spotlightBtn.hovered = false
+                acceptedButtons: Qt.LeftButton | Qt.RightButton
+                onClicked: event => {
+                    if (event.button === Qt.RightButton && ShellConfig.options.spotlight.searchOrAsk) {
+                        LauncherState.pendingAction = "ask"
+                        LauncherState.requested()
+                    } else root.toggleSpotlight()
+                }
+            }
+        }
+
+        MouseArea {
+            id:controlCenterButton
+            objectName:"menubar-target-ccOpened"
+            readonly property int extra:MediaCaptureState.locationShown ? 12 : 0
+            Image {
+                anchors.right:parent.right; anchors.rightMargin:MenuBarMetrics.controlPadding
+                anchors.verticalCenter:parent.verticalCenter
+                visible:MediaCaptureState.locationShown
+                source:Quickshell.shellDir+"/assets/icons/location-active.png"
+                width:9;height:9;mipmap:true
+                Accessible.name:I18n.tr("Location")
+                layer.enabled:true
+                layer.effect:MultiEffect{colorization:1;colorizationColor:TopBarStyle.colorFor(QsWindow.window?.screen ?? null,"right")}
+            }
+            width: extra + MenuBarMetrics.controlIconSize + 2 * MenuBarMetrics.controlPadding
+            height: MenuBarMetrics.controlHeight
+            BarMenuHighlight{active:Panels.ccOpened}
+            Layout.alignment: Qt.AlignVCenter
+            hoverEnabled: true
+            cursorShape: Qt.PointingHandCursor
+            visible: ShellConfig.options.topbar.showControlCenter
+            onClicked: root.toggleCC()
+
+            Image {
+        // Keep icon textures above physical resolution without reducing the existing 64px budget.
+        layer.mipmap: true
+
+                anchors.centerIn: parent
+                anchors.horizontalCenterOffset:-controlCenterButton.extra/2
+                width:MenuBarMetrics.controlIconSize;height:MenuBarMetrics.controlIconSize
+                source:Qt.resolvedUrl(Quickshell.shellDir+"/assets/icons/controlcenter.svg")
+                sourceSize: Qt.size(256,256); fillMode:Image.PreserveAspectFit; smooth: true; mipmap: true
+                layer.enabled: true;layer.smooth: true;layer.textureSize: Qt.size(Math.ceil(width*Screen.devicePixelRatio*4), Math.ceil(height*Screen.devicePixelRatio*4))
+                layer.effect:ShaderEffect {property var source;property color tint:TopBarStyle.colorFor(QsWindow.window ? QsWindow.window.screen : null,"right");fragmentShader:Quickshell.shellDir+"/components/bar-tint.frag.qsb"}
+            }
+        }
+
+        Item {
+            id: aiBtn
+            width: MenuBarMetrics.controlIconSize + 2 * MenuBarMetrics.controlPadding
+            height: MenuBarMetrics.controlHeight
+            Layout.alignment: Qt.AlignVCenter
+            visible: ShellConfig.options.topbar.showAI
+
+            property bool hovered: false
+
+            Image {
+                anchors.centerIn:parent;width:MenuBarMetrics.controlIconSize;height:MenuBarMetrics.controlIconSize
+                source: Qt.resolvedUrl(Quickshell.shellDir + "/assets/icons/ai-assistance.svg")
+                sourceSize: Qt.size(Math.ceil(width*Screen.devicePixelRatio*4), Math.ceil(height*Screen.devicePixelRatio*4))
+                fillMode:Image.PreserveAspectFit; smooth: true; mipmap: true
+            }
+
+            MouseArea {
+                anchors.fill: parent
+                hoverEnabled: true
+                cursorShape: Qt.PointingHandCursor
+                onEntered: aiBtn.hovered = true
+                onExited:  aiBtn.hovered = false
+                onClicked: root.toggleAI()
+            }
         }
 
         Item {
@@ -187,140 +357,23 @@ RowLayout {
         }
 
         Item {
-            id: ethernetButton
-            objectName: "menubar-target-ethernetOpened"
+            objectName:"menubar-target-batteryOpened"
             HoverHandler {
-                onHoveredChanged: if (hovered && StatusMenuState.switching && !Panels.ethernetOpened) {
-                    root.toggleEthernet(parent.mapToItem(null,parent.width/2,0).x)
+                onHoveredChanged: if (hovered && StatusMenuState.switching && !Panels.batteryOpened) {
+                    root.toggleBattery(parent.mapToItem(null,parent.width/2,0).x)
                 }
             }
-            implicitWidth: 16 + 2 * MenuBarMetrics.controlPadding
-            implicitHeight: MenuBarMetrics.controlHeight
-            Layout.alignment: Qt.AlignVCenter
-            visible: (ShellConfig.options.topbar.showEthernet && (!ShellConfig.options.topbar.ethernetActiveOnly || !!Wired.first?.connected)) && !!Wired.first
-            Accessible.role: Accessible.Button
-            Accessible.name: "Ethernet · " + Wired.status(Wired.first)
-            BarMenuHighlight { active: Panels.ethernetOpened }
-            ConnectionIcon {
-                anchors.centerIn: parent
-                icon: "ethernet.png"
-                size: 14
-                color: TopBarStyle.colorFor(QsWindow.window ? QsWindow.window.screen : null,"right")
-                opacity: Wired.first?.connected || Wired.cableError ? 1 : 0.4
-                anchors.horizontalCenterOffset: Wired.cableError ? -2 : 0
-            }
-            ConnectionIcon {
-                visible: Wired.cableError
-                anchors.centerIn: parent
-                anchors.horizontalCenterOffset: 5
-                anchors.verticalCenterOffset: 4
-                icon: "link-error.png"
-                size: 8
-                color: TopBarStyle.colorFor(QsWindow.window ? QsWindow.window.screen : null,"right")
-            }
-            MouseArea {
-                anchors.fill: parent
-                cursorShape: Qt.PointingHandCursor
-                onClicked: root.toggleEthernet(parent.mapToItem(null,parent.width/2,0).x)
-            }
+            implicitWidth:batteryIcon.implicitWidth+2*MenuBarMetrics.controlPadding
+            implicitHeight:MenuBarMetrics.controlHeight
+            Layout.alignment:Qt.AlignVCenter
+            visible:batteryIcon.visible
+            MouseArea{anchors.fill:parent;onClicked:root.toggleBattery(parent.mapToItem(null,parent.width/2,0).x)}
+            BarMenuHighlight{active:Panels.batteryOpened}
+        Battery {
+            id: batteryIcon
+            z:1;anchors.centerIn:parent
+            onToggleBattery: (x) => root.toggleBattery(x)
         }
-
-        Item {
-            id: spotlightBtn
-            width:16 + 2 * MenuBarMetrics.controlPadding
-            height:MenuBarMetrics.controlHeight
-            Layout.alignment: Qt.AlignVCenter
-            visible: ShellConfig.options.topbar.showSpotlight
-
-            property bool hovered: false
-
-            Image {
-        // Keep icon textures above physical resolution without reducing the existing 64px budget.
-        layer.mipmap: true
-
-                anchors.centerIn:parent;width:16;height:16
-                source: Qt.resolvedUrl(Quickshell.shellDir + "/assets/icons/settings-png/search-menubar.png")
-                sourceSize: Qt.size(256,256); fillMode:Image.PreserveAspectFit; smooth: true; mipmap: true
-                layer.enabled: true;layer.smooth: true;layer.textureSize: Qt.size(Math.ceil(width*Screen.devicePixelRatio*4), Math.ceil(height*Screen.devicePixelRatio*4))
-                layer.effect:ShaderEffect {property var source;property color tint:TopBarStyle.colorFor(QsWindow.window ? QsWindow.window.screen : null,"right");fragmentShader:Quickshell.shellDir+"/components/bar-tint.frag.qsb"}
-            }
-
-            MouseArea {
-                anchors.fill: parent
-                hoverEnabled: true
-                cursorShape: Qt.PointingHandCursor
-                onEntered: spotlightBtn.hovered = true
-                onExited:  spotlightBtn.hovered = false
-                acceptedButtons: Qt.LeftButton | Qt.RightButton
-                onClicked: event => {
-                    if (event.button === Qt.RightButton && ShellConfig.options.spotlight.searchOrAsk) {
-                        LauncherState.pendingAction = "ask"
-                        LauncherState.requested()
-                    } else root.toggleSpotlight()
-                }
-            }
-        }
-
-        MouseArea {
-            id:controlCenterButton
-            objectName:"menubar-target-ccOpened"
-            readonly property int extra:MediaCaptureState.locationShown ? 12 : 0
-            Image {
-                anchors.right:parent.right; anchors.rightMargin:MenuBarMetrics.controlPadding
-                anchors.verticalCenter:parent.verticalCenter
-                visible:MediaCaptureState.locationShown
-                source:Quickshell.shellDir+"/assets/icons/location-active.png"
-                width:9;height:9;mipmap:true
-                Accessible.name:I18n.tr("Location")
-                layer.enabled:true
-                layer.effect:MultiEffect{colorization:1;colorizationColor:TopBarStyle.colorFor(QsWindow.window?.screen ?? null,"right")}
-            }
-            width:extra+16 + 2 * MenuBarMetrics.controlPadding
-            height:MenuBarMetrics.controlHeight
-            BarMenuHighlight{active:Panels.ccOpened}
-            Layout.alignment: Qt.AlignVCenter
-            hoverEnabled: true
-            cursorShape: Qt.PointingHandCursor
-            visible: ShellConfig.options.topbar.showControlCenter
-            onClicked: root.toggleCC()
-
-            Image {
-        // Keep icon textures above physical resolution without reducing the existing 64px budget.
-        layer.mipmap: true
-
-                anchors.centerIn: parent
-                anchors.horizontalCenterOffset:-controlCenterButton.extra/2
-                width:16;height:16
-                source:Qt.resolvedUrl(Quickshell.shellDir+"/assets/icons/settings-png/controlcenter-menubar.png")
-                sourceSize: Qt.size(256,256); fillMode:Image.PreserveAspectFit; smooth: true; mipmap: true
-                layer.enabled: true;layer.smooth: true;layer.textureSize: Qt.size(Math.ceil(width*Screen.devicePixelRatio*4), Math.ceil(height*Screen.devicePixelRatio*4))
-                layer.effect:ShaderEffect {property var source;property color tint:TopBarStyle.colorFor(QsWindow.window ? QsWindow.window.screen : null,"right");fragmentShader:Quickshell.shellDir+"/components/bar-tint.frag.qsb"}
-            }
-        }
-
-        Item {
-            id: aiBtn
-            width:16 + 2 * MenuBarMetrics.controlPadding
-            height:MenuBarMetrics.controlHeight
-            Layout.alignment: Qt.AlignVCenter
-            visible: ShellConfig.options.topbar.showAI
-
-            property bool hovered: false
-
-            Image {
-                anchors.centerIn:parent;width:16;height:16
-                source: Qt.resolvedUrl(Quickshell.shellDir + "/assets/icons/settings-png/assistant-menubar.png")
-                sourceSize: Qt.size(128,128); fillMode:Image.PreserveAspectFit; smooth: true; mipmap: true
-            }
-
-            MouseArea {
-                anchors.fill: parent
-                hoverEnabled: true
-                cursorShape: Qt.PointingHandCursor
-                onEntered: aiBtn.hovered = true
-                onExited:  aiBtn.hovered = false
-                onClicked: root.toggleAI()
-            }
         }
 
         Row {

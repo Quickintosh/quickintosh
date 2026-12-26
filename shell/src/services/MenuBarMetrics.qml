@@ -24,9 +24,11 @@ QtObject {
     }
     readonly property int barHeight: 32
     readonly property int controlHeight: 26
-    readonly property int controlPadding: 8
+    readonly property int controlButtonWidth: 30
+    readonly property int controlIconSize: 16
+    readonly property int controlPadding: 7
     readonly property int actionMenuWidth: 300
-    readonly property int controlGap: 2
+    readonly property int controlGap: 4
     readonly property int panelGap: 8
     readonly property int tooltipGap: 10
     readonly property int panelTop: barHeight + panelGap
@@ -65,6 +67,6 @@ QtObject {
     // Whitelist: native anchored status menus. Search, Siri-like AI, clock,
     // custom stats and privacy indicators do not inherit a generic pill.
     function supportsHighlight(key) {
-        return ['ccOpened','wifiOpened','ethernetOpened','bluetoothOpened','batteryOpened','volumeOpened'].includes(key)
+        return ['ccOpened','notifCenterOpened','wifiOpened','ethernetOpened','bluetoothOpened','batteryOpened','volumeOpened'].includes(key)
     }
 }

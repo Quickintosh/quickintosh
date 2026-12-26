@@ -297,7 +297,7 @@
     "showSpotlight": true,
     "showSystemTray": true,
     "blurEnabled": false,
-    "trayOnArrowOnly": true,
+    "trayOnArrowOnly": false,
     "volumeVisible": false
   }
 }

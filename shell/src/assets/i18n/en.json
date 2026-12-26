@@ -9375,5 +9375,9 @@
  "Allow…": "Allow…",
  "Revoke…": "Revoke…",
  "Firewall unchanged": "Firewall unchanged",
- "Private IPv4 networks until reboot. Requires administrator approval.": "Private IPv4 networks until reboot. Requires administrator approval."
+ "Private IPv4 networks until reboot. Requires administrator approval.": "Private IPv4 networks until reboot. Requires administrator approval.",
+  "App Menu": "App Menu",
+  "Stop Docker?": "Stop Docker?",
+  "Stop Docker": "Stop Docker",
+  "Stopping Docker will stop all running containers.": "Stopping Docker will stop all running containers."
 }

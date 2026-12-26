@@ -1,2 +1,3 @@
 Battery Battery.qml
+BatteryGlyph BatteryGlyph.qml
 BatteryPanel BatteryPanel.qml

@@ -9466,5 +9466,9 @@
  "Allow…": "Permitir…",
  "Revoke…": "Revocar…",
  "Firewall unchanged": "Cortafuegos sin cambios",
- "Private IPv4 networks until reboot. Requires administrator approval.": "Redes IPv4 privadas hasta reiniciar. Requiere autorización administrativa."
+ "Private IPv4 networks until reboot. Requires administrator approval.": "Redes IPv4 privadas hasta reiniciar. Requiere autorización administrativa.",
+  "App Menu": "Menú de la aplicación",
+  "Stop Docker?": "¿Detener Docker?",
+  "Stop Docker": "Detener Docker",
+  "Stopping Docker will stop all running containers.": "Detener Docker detendrá todos los contenedores en ejecución."
 }
