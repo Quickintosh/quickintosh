@@ -29,6 +29,7 @@ MENU_STEPS = (0, 25, 50, 75, 'browser', 'chat', 'design', 'fallback', 'ide', 'im
 
 
 SCENES = {
+    'ChatReview': tuple(range(0, 101, 25)),
     'InstallerReview': ('about', 'empty', 'installed') + tuple(
         f'{phase}-{t}' for phase in ('doctor', 'update') for t in range(0, 101, 25)),
     'BackdropReview': tuple(f'{phase}-{t}' for phase in ('forward', 'return', 'interrupted') for t in range(0, 101, 25)),
@@ -56,9 +57,31 @@ def capture(source, output, scale, plugins, scene, steps):
         subprocess.run(['ffmpeg', '-nostdin', '-loglevel', 'error', '-f', 'lavfi', '-i',
                         'color=c=0x2080ee:s=320x180:r=24:d=2', '-an', '-c:v', 'mpeg4',
                         str(output / 'preview clip.mp4')], check=True, timeout=10)
-    for theme in (('light', 'dark') if scene in ('InstallerReview', 'BackdropReview', 'MenuReview', 'EditorReview', 'TitleReview', 'GlowReview') else ('both',)):
+    for theme in (('light', 'dark') if scene in ('ChatReview', 'InstallerReview', 'BackdropReview', 'MenuReview', 'EditorReview', 'TitleReview', 'GlowReview') else ('both',)):
         render(source, output, scale, plugins, scene, theme)
     check_frames(output, scale, scene, steps)
+
+
+def chat_fixture(source, app):
+    # Expose the real window and its saved session only inside the temporary shell.
+    history = app.parent / '.config/macos-shell/ai-chats'
+    parts = ('ui', 'topbar', 'statusarea', 'ai', 'AiWindow.qml')
+    for part, following in zip(parts, parts[1:]):
+        source, app = source / part, app / part
+        app.mkdir()
+        for child in source.iterdir():
+            if child.name != following:
+                (app / child.name).symlink_to(child)
+    window = (source / 'AiWindow.qml').read_text()
+    window = window.replace('id: root', 'id: root; property var preview; property alias session: savedSession', 1)
+    window = window.replace('id: win', 'id: win; Item { id: reviewSurface; anchors.fill: parent; Component.onCompleted: root.preview = reviewSurface }', 1)
+    window = window.replace('id: panelViewport', 'id: panelViewport; parent: reviewSurface', 1)
+    (app / 'AiWindow.qml').write_text(window)
+    history.mkdir(parents=True)
+    (history / 'index.json').write_text('[{"id":"chat_1_2","title":"Test"}]')
+    messages = [dict(role='user', content='Onde estão os arquivos?'),
+                dict(role='assistant', content='Na pasta **Documentos**.\nA revisão está concluída.')]
+    (history / 'chat_1_2.json').write_text(json.dumps(dict(messages=messages)))
 
 
 def render(source, output, scale, plugins, scene, theme):
@@ -72,7 +95,9 @@ def render(source, output, scale, plugins, scene, theme):
                     for n, label in enumerate(["Review", "Archive", "Publish"])]
             (cache / "spotlight_todos.json").write_text(json.dumps(rows))
         for item in source.iterdir():
-            if scene == 'InstallerReview' and item.name == 'services':
+            if scene == 'ChatReview' and item.name == 'ui':
+                chat_fixture(source, app)
+            elif scene == 'InstallerReview' and item.name == 'services':
                 services = app / item.name
                 services.mkdir()
                 for service in item.iterdir():
@@ -89,7 +114,7 @@ def render(source, output, scale, plugins, scene, theme):
         if os.getenv('QUICKINTOSH_TEST_DRM'):
             extra.update(WLR_RENDERER='gles2', WLR_RENDER_DRM_DEVICE=os.environ['QUICKINTOSH_TEST_DRM'],
                          LIBGL_ALWAYS_SOFTWARE='0')
-        size = f'{480 * scale // 100}x{560 * scale // 100}' if scene in ('MenuReview', 'EditorReview') else '1200x1200'
+        size = f'{480 * scale // 100}x{560 * scale // 100}' if scene in ('MenuReview', 'EditorReview', 'ChatReview') else '1200x1200'
         with PrivateScreen(home, size, extra) as screen:
             log_path = output / ('render.log' if theme == 'both' else theme + '.log')
             with log_path.open('w') as log:
@@ -152,6 +177,14 @@ def check_frames(output, scale, scene, steps):
                     actual = frame.getpixel((240 * scale // 100, 180 * scale // 100))
                     if abs(actual[0] - expected) > 2:
                         raise ValueError(f'Unexpected wallpaper at {step}: {actual}')
+        return
+    if scene == 'ChatReview':
+        for theme in ('light', 'dark'):
+            with Image.open(output / f'{theme}-100.png') as image:
+                if not image.getbbox():
+                    raise ValueError('Empty chat panel')
+            if len({(output / f'{theme}-{step}.png').read_bytes() for step in steps}) != 5:
+                raise ValueError('Stalled chat panel')
         return
     if scene == 'InstallerReview':
         for theme in ('light', 'dark'):

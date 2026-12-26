@@ -169,3 +169,15 @@ O analisador por precedência substitui as funções separadas por nível de ope
 Outras 20 mil combinações de tokens, incluindo entradas incompletas, produziram as mesmas respostas no Node. Em nove rodadas medidas, alternando os pacotes com afinidade de CPU fixa após um aquecimento, a mediana das 4.833 consultas foi de 33,61 ms antes e 30,38 ms depois. A variação entre rodadas foi alta. Essa medição cobre o cálculo no Node, sem medir a abertura do Spotlight.
 
 Passaram o teste de consultas do Spotlight, 180 testes isolados, a instalação limpa, a atualização e a restauração. Os 44 shaders permaneceram idênticos. Nenhum componente visual foi alterado nesta etapa.
+
+## Histórico do assistente
+
+A cena `ChatReview` abre uma conversa local de duas mensagens no painel real, com uma superfície de captura temporária. A referência de `b994707d` tem manifesto SHA-256 `6c67345e897ae5a48ff1320cbba47eb0d5abdf30eb58d56eb0c0ec3adbb94bcb`. Os 40 quadros do pacote coincidiram pixel a pixel em 0%, 25%, 50%, 75% e 100% da abertura de 300 ms, nos dois temas e nas quatro escalas.
+
+Os 18 cenários de `tests/test_ai_conversation_ui.py` rodaram em três grupos isolados com provedores locais simulados. As requisições, mensagens, estados dos controles e arquivos normalizados reproduziram `tests/fixtures/ai-conversation.json` nas duas versões (SHA-256 `ac806722146e4719a8c41e392984562c7c4b232d0ba4ca59c778ffae5d326ced`). Os registros de cancelamento ainda contêm avisos do provedor ao receber dados após o fechamento da janela, também presentes na referência.
+
+O teste de armazenamento cobre leitura de histórico anterior, 20 atualizações seguidas, reinício, título, espaços e apóstrofo no caminho, Unicode, mensagem de 150 mil caracteres e exclusão. A pasta legada permanece para leitura e gravação. Em seis rodadas alternadas por versão, o tempo mediano entre salvar e recuperar uma mensagem de 7.500 caracteres foi de 28,5 ms antes e 2 ms depois. A medição usa uma pasta temporária em memória e repete a leitura quando o arquivo ainda não está disponível. Não mede persistência em disco físico.
+
+Passaram 181 testes isolados, a instalação limpa, a atualização e a restauração. Os 44 shaders permaneceram idênticos.
+
+Nas capturas adicionais do desktop, os caminhos aleatórios dos arquivos de teste apareciam no texto. Repetindo com caminhos iguais e 650 ms extras para estabilizar a edição, 10 das 16 imagens estáticas foram idênticas. As seis restantes variaram na faixa de dois pixels em y=34–35, acima do painel. Duas delas também variaram em uma coluna de 1 × 18 pixels no campo de entrada após reabrir a janela. As quatro imagens durante o recebimento de texto variaram no indicador animado de 18 × 18 pixels e, em alguns casos, na faixa superior. Essas capturas não usam o relógio controlado da cena de abertura.
