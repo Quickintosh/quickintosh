@@ -161,3 +161,11 @@ A referência de `8192bdc4` para `InstallerReview` tem manifesto SHA-256 `150ece
 As 104 capturas do pacote coincidiram pixel a pixel nos temas claro e escuro, a 100%, 125%, 150% e 200%. A amostra inclui Sobre, diagnóstico vazio, atualização com instalação detectada e cinco pontos de cada barra de progresso em ciclos de 1.100 ms. O diário contém 45 linhas com cinco estilos e quebra de texto.
 
 Passaram 179 testes isolados e a verificação de instalação limpa, atualização e restauração do pacote. Os 44 shaders permaneceram idênticos. Essa comparação cobre o fluxo simulado das páginas e não mede o tempo de uma atualização real do sistema.
+
+## Expressões do Spotlight
+
+O analisador por precedência substitui as funções separadas por nível de operação. A interface continua usando o valor numérico e a mesma formatação local. O teste `node tests/test_spotlight_expressions.cjs` verifica 4.833 entradas, valores, textos de exibição e erros contra o SHA-256 de referência de `8192bdc4`. A referência também foi reproduzida com o pacote de `f47bd6c7`. O resumo usa a serialização JSON do Node, que converte valores infinitos em null. A verificação em Quickshell confere o texto exibido para infinito, entre outros casos.
+
+Outras 20 mil combinações de tokens, incluindo entradas incompletas, produziram as mesmas respostas no Node. Em nove rodadas medidas, alternando os pacotes com afinidade de CPU fixa após um aquecimento, a mediana das 4.833 consultas foi de 33,61 ms antes e 30,38 ms depois. A variação entre rodadas foi alta. Essa medição cobre o cálculo no Node, sem medir a abertura do Spotlight.
+
+Passaram o teste de consultas do Spotlight, 180 testes isolados, a instalação limpa, a atualização e a restauração. Os 44 shaders permaneceram idênticos. Nenhum componente visual foi alterado nesta etapa.

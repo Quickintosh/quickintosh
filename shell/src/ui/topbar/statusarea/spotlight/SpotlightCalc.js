@@ -1,211 +1,120 @@
 .pragma library
 
-var CONSTANTS = {
-    pi: Math.PI,
-    tau: Math.PI * 2,
-    e: Math.E,
-    phi: 1.6180339887498948
+// Higher binding powers consume their operands first. Juxtaposition binds
+// more tightly than division, so 1/2(3+4) is interpreted as 1/(2*7).
+const power = { "+": 1, "-": 1, "*": 2, "/": 2, "^": 4 }
+const symbols = new Map([["pi", Math.PI], ["tau", 2 * Math.PI],
+                         ["phi", (1 + Math.sqrt(5)) / 2], ["e", Math.E]])
+const functions = new Map()
+for (const name of "sqrt cbrt abs sin cos tan asin acos atan sinh cosh tanh log2 exp floor ceil round sign min max pow atan2 hypot".split(" "))
+    functions.set(name, Math[name])
+functions.set("ln", Math.log)
+functions.set("log", Math.log10)
+
+function product(n) {
+    if (n < 0 || Math.floor(n) !== n)
+        throw new Error("La factorielle n'est définie que pour les entiers positifs")
+    if (n > 170) throw new Error("Nombre trop grand pour la factorielle")
+    let total = 1
+    for (let factor = 2; factor <= n; ++factor) total *= factor
+    return total
 }
 
-var FUNCTIONS = {
-    sqrt: Math.sqrt,
-    cbrt: Math.cbrt,
-    abs: Math.abs,
-    sin: Math.sin,
-    cos: Math.cos,
-    tan: Math.tan,
-    asin: Math.asin,
-    acos: Math.acos,
-    atan: Math.atan,
-    sinh: Math.sinh,
-    cosh: Math.cosh,
-    tanh: Math.tanh,
-    ln: Math.log,
-    log: Math.log10,
-    log2: Math.log2,
-    exp: Math.exp,
-    floor: Math.floor,
-    ceil: Math.ceil,
-    round: Math.round,
-    sign: Math.sign
+function scan(source) {
+    const parts = source.match(/[\d.]+(?:[eE][+-]?\d+|[eE][+-])?|[A-Za-z_]\w*|[^ \t]/g) || []
+    for (let i = 0; i < parts.length; ++i) {
+        const token = parts[i]
+        if (/^[\d.]/.test(token)) {
+            if (token.indexOf(".") !== token.lastIndexOf("."))
+                throw new Error("Nombre invalide : " + token)
+            parts[i] = parseFloat(token)
+        } else if (/^[A-Za-z_]/.test(token)) parts[i] = token.toLowerCase()
+        else if (token === "×") parts[i] = "*"
+        else if (token === "÷") parts[i] = "/"
+        else if (!"+-*/^%!(),".includes(token))
+            throw new Error("Caractère non reconnu : '" + token + "'")
+    }
+    return parts
 }
 
-var MULTI_FUNCTIONS = {
-    min: Math.min,
-    max: Math.max,
-    pow: Math.pow,
-    atan2: Math.atan2,
-    hypot: Math.hypot
-}
+function compute(parts) {
+    let cursor = 0
+    function close() {
+        if (parts[cursor++] !== ")") throw new Error("Parenthèse fermante manquante")
+    }
+    function atom() {
+        const head = parts[cursor++]
+        if (head === undefined) throw new Error("Expression incomplète")
+        if (typeof head === "number") return head
+        if (head === "-" || head === "+") return (head === "-" ? -1 : 1) * expression(4)
+        if (head === "(") {
+            const grouped = expression(1)
+            close()
+            return grouped
+        }
+        if (!/^[a-z_]/.test(head)) throw new Error("Expression invalide près de '" + head + "'")
+        const fn = functions.get(head)
+        if (parts[cursor] !== "(") {
+            if (symbols.has(head)) return symbols.get(head)
+            if (fn) throw new Error("'" + head + "' est une fonction, utilisez " + head + "(...)")
+            throw new Error("Symbole inconnu : '" + head + "'")
+        }
+        const args = []
+        do {
+            ++cursor
+            args.push(expression(1))
+        } while (parts[cursor] === ",")
+        close()
+        if (!fn) throw new Error("Fonction inconnue : " + head)
+        return fn.apply(null, args)
+    }
 
-function tokenize(input) {
-    var tokens = []
-    var i = 0
-    var n = input.length
-    while (i < n) {
-        var c = input[i]
-        if (c === " " || c === "\t") { i++; continue }
-        if (c >= "0" && c <= "9" || c === ".") {
-            var start = i
-            while (i < n && (input[i] >= "0" && input[i] <= "9" || input[i] === ".")) i++
-            if (i < n && (input[i] === "e" || input[i] === "E") && i + 1 < n && (input[i + 1] >= "0" && input[i + 1] <= "9" || input[i + 1] === "+" || input[i + 1] === "-")) {
-                i++
-                if (input[i] === "+" || input[i] === "-") i++
-                while (i < n && input[i] >= "0" && input[i] <= "9") i++
+    function expression(minimum) {
+        let value = atom()
+        while (cursor < parts.length) {
+            const op = parts[cursor]
+            if (op === "," || op === ")") break
+            if (op === "!" || op === "%") {
+                ++cursor
+                value = op === "!" ? product(value) : value / 100
+                continue
             }
-            var raw = input.slice(start, i)
-            if ((raw.match(/\./g) || []).length > 1) throw new Error("Nombre invalide : " + raw)
-            tokens.push({ type: "num", value: parseFloat(raw) })
-            continue
-        }
-        if (/[a-zA-Z_]/.test(c)) {
-            var start2 = i
-            while (i < n && /[a-zA-Z_0-9]/.test(input[i])) i++
-            tokens.push({ type: "ident", value: input.slice(start2, i).toLowerCase() })
-            continue
-        }
-        if (c === "×") { tokens.push({ type: "op", value: "*" }); i++; continue }
-        if (c === "÷") { tokens.push({ type: "op", value: "/" }); i++; continue }
-        if ("+-*/^%!(),".indexOf(c) !== -1) {
-            tokens.push({ type: "op", value: c })
-            i++
-            continue
-        }
-        throw new Error("Caractère non reconnu : '" + c + "'")
-    }
-    return tokens
-}
-
-function factorial(x) {
-    if (Math.floor(x) !== x || x < 0) throw new Error("La factorielle n'est définie que pour les entiers positifs")
-    if (x > 170) throw new Error("Nombre trop grand pour la factorielle")
-    var r = 1
-    for (var i = 2; i <= x; i++) r *= i
-    return r
-}
-
-function parse(tokens) {
-    var pos = 0
-    function peek() { return tokens[pos] }
-    function next() { return tokens[pos++] }
-    function isOp(t, v) { return !!t && t.type === "op" && t.value === v }
-
-    function parseExpression() { return parseAdditive() }
-
-    function parseAdditive() {
-        var left = parseMultiplicative()
-        while (isOp(peek(), "+") || isOp(peek(), "-")) {
-            var op = next().value
-            var right = parseMultiplicative()
-            left = op === "+" ? left + right : left - right
-        }
-        return left
-    }
-
-    function parseMultiplicative() {
-        var left = parseImplicit()
-        while (isOp(peek(), "*") || isOp(peek(), "/")) {
-            var op = next().value
-            var right = parseImplicit()
-            if (op === "*") {
-                left = left * right
-            } else {
-                if (right === 0) throw new Error("Division par zéro")
-                left = left / right
+            const implicit = typeof op === "number" || op === "(" || /^[a-z_]/.test(op)
+            const rank = implicit ? 3 : power[op]
+            if (rank < minimum) break
+            if (!implicit) ++cursor
+            const next = expression(op === "^" ? rank : rank + 1)
+            switch (op) {
+            case "+": value += next; break
+            case "-": value -= next; break
+            case "^": value = Math.pow(value, next); break
+            case "/":
+                if (next === 0) throw new Error("Division par zéro")
+                value /= next
+                break
+            default: value *= next
             }
         }
-        return left
+        return value
     }
 
-    function parseImplicit() {
-        var left = parseUnary()
-        while (peek() && (peek().type === "num" || peek().type === "ident" || isOp(peek(), "("))) {
-            var right = parseUnary()
-            left = left * right
-        }
-        return left
-    }
-
-    function parseUnary() {
-        if (isOp(peek(), "-")) { next(); return -parseUnary() }
-        if (isOp(peek(), "+")) { next(); return parseUnary() }
-        return parsePower()
-    }
-
-    function parsePower() {
-        var left = parsePostfix()
-        if (isOp(peek(), "^")) {
-            next()
-            var right = parseUnary()
-            left = Math.pow(left, right)
-        }
-        return left
-    }
-
-    function parsePostfix() {
-        var left = parsePrimary()
-        while (isOp(peek(), "!") || isOp(peek(), "%")) {
-            var op = next().value
-            left = op === "!" ? factorial(left) : left / 100
-        }
-        return left
-    }
-
-    function parsePrimary() {
-        var t = peek()
-        if (!t) throw new Error("Expression incomplète")
-        if (t.type === "num") { next(); return t.value }
-        if (isOp(t, "(")) {
-            next()
-            var v = parseExpression()
-            if (!isOp(peek(), ")")) throw new Error("Parenthèse fermante manquante")
-            next()
-            return v
-        }
-        if (t.type === "ident") {
-            next()
-            if (isOp(peek(), "(")) {
-                next()
-                var args = [parseExpression()]
-                while (isOp(peek(), ",")) { next(); args.push(parseExpression()) }
-                if (!isOp(peek(), ")")) throw new Error("Parenthèse fermante manquante")
-                next()
-                if (FUNCTIONS.hasOwnProperty(t.value)) return FUNCTIONS[t.value](args[0])
-                if (MULTI_FUNCTIONS.hasOwnProperty(t.value)) return MULTI_FUNCTIONS[t.value].apply(null, args)
-                throw new Error("Fonction inconnue : " + t.value)
-            }
-            if (CONSTANTS.hasOwnProperty(t.value)) return CONSTANTS[t.value]
-            if (FUNCTIONS.hasOwnProperty(t.value) || MULTI_FUNCTIONS.hasOwnProperty(t.value)) {
-                throw new Error("'" + t.value + "' est une fonction, utilisez " + t.value + "(...)")
-            }
-            throw new Error("Symbole inconnu : '" + t.value + "'")
-        }
-        throw new Error("Expression invalide près de '" + t.value + "'")
-    }
-
-    if (tokens.length === 0) throw new Error("Expression vide")
-    var result = parseExpression()
-    if (pos < tokens.length) throw new Error("Caractères inattendus après l'expression : '" + tokens[pos].value + "'")
-    return result
+    if (!parts.length) throw new Error("Expression vide")
+    const value = expression(1)
+    if (cursor !== parts.length)
+        throw new Error("Caractères inattendus après l'expression : '" + parts[cursor] + "'")
+    return value
 }
 
-function formatResult(n) {
-    if (typeof n !== "number" || isNaN(n)) throw new Error("Résultat indéfini")
-    if (!isFinite(n)) return n > 0 ? "∞" : "-∞"
-    if (Number.isInteger(n) && Math.abs(n) < 1e15) return n.toString()
-    var s = n.toPrecision(12)
-    if (s.indexOf("e") === -1 && s.indexOf(".") !== -1) {
-        s = s.replace(/0+$/, "").replace(/\.$/, "")
-    }
-    return s
-}
-
-function evaluate(expr) {
+function evaluate(source) {
     try {
-        var tokens = tokenize(expr)
-        var result = parse(tokens)
-        return { ok: true, value: result, display: formatResult(result) }
-    } catch (e) {
-        return { ok: false, error: e.message || "Expression invalide" }
+        const value = compute(scan(source))
+        if (Number.isNaN(value)) throw new Error("Résultat indéfini")
+        let display
+        if (!Number.isFinite(value)) display = value < 0 ? "-∞" : "∞"
+        else if (Number.isInteger(value) && Math.abs(value) < 1e15) display = String(value)
+        else display = value.toPrecision(12).replace(/(\.\d*?)0+$/, "$1").replace(/\.$/, "")
+        return {ok: true, value, display}
+    } catch (error) {
+        return {ok: false, error: error.message}
     }
 }
