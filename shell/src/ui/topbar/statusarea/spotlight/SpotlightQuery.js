@@ -123,8 +123,8 @@ function calculation(expression, description) {
 }
 
 function emojis(needle) {
-    return EmojiData.list().filter(([, name, keywords]) => name.includes(needle) || keywords.includes(needle)).slice(0, 40)
-        .map(([emoji, name]) => ({title: name, description: I18n.tr("Emoji · Entrée pour copier"), isEmoji: true, value: emoji, emojiUrl: emojiUrl(emoji)}))
+    return EmojiData.search(Services.EmojiState.items, needle)
+        .map(({emoji, name}) => ({title: name, description: I18n.tr("Emoji · Entrée pour copier"), isEmoji: true, value: emoji, emojiUrl: emojiUrl(emoji)}))
 }
 function emojiUrl(emoji) {
     const codes = Array.from(emoji, character => character.codePointAt(0)).filter(code => code !== 0xFE0F).map(code => code.toString(16))

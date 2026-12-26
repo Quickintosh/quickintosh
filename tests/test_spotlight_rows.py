@@ -174,6 +174,13 @@ exec {real} "$@"
         time.sleep(.5)
         subprocess.run(["grim", str(OUTPUT / f"{name}.png")], env=self.environment, check=True)
 
+    def test_first_emoji_query(self):
+        with self.spotlight():
+            self.open()
+            expected = json.loads((HERE / "fixtures/spotlight_rows.json").read_text())
+            self.assertEqual(self.ask(">:grinning"), expected[">:grinning"]["rows"])
+            self.assertEqual(len(self.ask(">:cat")), 7)
+
     def test_answers(self):
         with self.spotlight():
             self.open()

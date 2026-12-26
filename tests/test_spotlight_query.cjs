@@ -21,10 +21,25 @@ const Library = load('Library.js', {});
 Library.formatNumber = value => value.toLocaleString('en-US', {maximumFractionDigits: 11});
 const globals = {ApplicationSearch: load('ApplicationSearch.js', {}), Library, Calc: load('SpotlightCalc.js', {}),
     EmojiData: load('SpotlightEmojiData.js', {}), Qt: {locale: name => name},
-    Services: {I18n: {tr: text => english[text] ?? text, localeName: 'en_US'}, ShellConfig: {options: {spotlight}},
+    Services: {EmojiState: JSON.parse(read('shell/src/emoji/catalog.json')),
+        I18n: {tr: text => english[text] ?? text, localeName: 'en_US'}, ShellConfig: {options: {spotlight}},
         IconResolver: {fileIconName: name => ({pdf: 'application-pdf', png: 'image-x-generic', mp4: 'video-x-generic'})[name.split('.').pop()] || 'text-x-generic'}}};
 const Query = load('SpotlightQuery.js', globals);
 const plain = rows => JSON.parse(JSON.stringify(rows.map(row => ({...row, execute: undefined, emojiUrl: undefined, thumb: undefined, launches: row.launches || !!row.execute}))));
+
+// A cold catalog must not poison the cache. Keep both ranked star rows and
+// the original presentation selectors even when the catalog is reloaded.
+const {EmojiData, Services} = globals;
+const items = Services.EmojiState.items;
+assert.equal(EmojiData.search([], '').length, 0);
+assert.equal(Query.emojis('').length, 40);
+assert.deepEqual(Array.from(Query.emojis('etoile').filter(row => row.value === '⭐'), row => row.title), ['star', 'star basic']);
+assert.equal(Query.emojis('grinning')[0].value, '😀');
+const renamed = items.map(item => item.emoji === '😀' ? {...item, name: 'updated label'} : item);
+assert.equal(EmojiData.search(renamed, 'updated label')[0].emoji, '😀');
+assert.equal(Query.emojis('updated label').length, 0);
+const symbols = new Set(items.map(item => item.emoji.replace(/\uFE0F/g, '')));
+for (const [emoji] of EmojiData.shortcuts) assert(symbols.has(emoji.replace(/\uFE0F/g, '')), emoji);
 
 let launched = '';
 const names = {terminal: 'Terminal', 'text-editor': 'Text Editor', mail: 'Mail', map: 'Map', chat: 'Chat', film: 'Film', unsorted: 'Unsorted', 'org.quickintosh.QuickGaming': 'QuickGaming'};
