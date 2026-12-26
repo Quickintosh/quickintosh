@@ -1,4 +1,6 @@
+pragma ComponentBehavior: Bound
 import QtQuick
+import "Forecast.js" as Forecast
 import qs.components
 import qs.services
 
@@ -45,84 +47,45 @@ WidgetBase {
         ? I18n.tr("H:") + w.today.tempMax + w.unit + " " + I18n.tr("L:") + w.today.tempMin + w.unit
         : " "
 
-    readonly property var hourlyModel: {
-        var out = []
-        var src = WeatherState.hourly
-        for (var i = 0; i < src.length; i++) {
-            out.push({
-                h: w.hourLabel(src[i].time, i === 0),
-                t: src[i].temp,
-                k: WeatherState._kindFor(src[i].code, src[i].isDay)
-            })
+    component Caption: Text {
+        color: w.fg
+        font {
+            family: w.widgetData?.widgetFont || w.fam
+            pixelSize: 14 * w.s
+            weight: Font.DemiBold
         }
-        return out
+        renderType: Text.CurveRendering
     }
 
-    readonly property var dailyModel: {
-        var out = []
-        var src = WeatherState.forecast
-        for (var i = 0; i < src.length && i < 5; i++) {
-            out.push({
-                d: w.dayLabel(src[i].date, i),
-                lo: src[i].tempMin,
-                hi: src[i].tempMax,
-                k: WeatherState._kindFor(src[i].code, true)
-            })
-        }
-        return out
-    }
-
-    function hourLabel(iso, first) {
-        if (first) return I18n.tr("Now")
-        var h = parseInt(String(iso).substr(11, 2))
-        if (I18n.lang === "en") return (h % 12 === 0 ? 12 : h % 12) + (h < 12 ? "AM" : "PM")
-        return h + "h"
-    }
-
-    function dayLabel(dateString, i) {
-        if (i === 0) return I18n.tr("Today")
-        return Qt.locale(I18n.lang).dayName(new Date(dateString + "T12:00:00").getDay(), Locale.ShortFormat)
-    }
-
-    component HourCol: Column {
-        id: hc
-        required property var info
-        property real colW: 40
-        width: hc.colW
-        spacing: 3 * w.s
-
-        Text {
-            width: parent.width
+    component Hour: Column {
+        id: hour
+        required property int index
+        required property var modelData
+        spacing: w.s * 3
+        Caption {
+            objectName: "weather-hour-label"
+            width: hour.width
+            text: hour.index ? Forecast.hourLabel(hour.modelData.time, I18n.lang) : I18n.tr("Now")
             horizontalAlignment: Text.AlignHCenter
             elide: Text.ElideRight
-            objectName:'weather-hour-label';text: hc.info.h
             color: w.fgHour
-            font.family:w.widgetData?.widgetFont || w.fam
             font.pixelSize: 12 * w.s
-            font.weight: Font.DemiBold
-            renderType: Text.CurveRendering
         }
-
         Item {
-            width: parent.width
+            width: hour.width
             height: 20 * w.s
-
             WeatherIconGlyph {
                 anchors.centerIn: parent
-                kind: hc.info.k
+                kind: WeatherState._kindFor(hour.modelData.code, hour.modelData.isDay)
                 size: 18 * w.s
             }
         }
-
-        Text {
-            width: parent.width
+        Caption {
+            objectName: "weather-hour-temperature"
+            width: hour.width
+            text: hour.modelData.temp + w.unit
             horizontalAlignment: Text.AlignHCenter
-            objectName:'weather-hour-temperature';text: hc.info.t + w.unit
-            color: w.fg
-            font.family:w.widgetData?.widgetFont || w.fam
             font.pixelSize: 15 * w.s
-            font.weight: Font.DemiBold
-            renderType: Text.CurveRendering
         }
     }
 
@@ -201,28 +164,17 @@ WidgetBase {
             }
         }
 
-        Text {
-            width: parent.width
+        Caption {
+            width: condCol.width
             horizontalAlignment: w.isLarge ? Text.AlignRight : Text.AlignLeft
             text: WeatherState.description
             elide: Text.ElideRight
-            color: w.fg
-            font.family:w.widgetData?.widgetFont || w.fam
-            font.pixelSize: 14 * w.s
-            font.weight: Font.DemiBold
-            renderType: Text.CurveRendering
         }
-
-        Text {
-            width: parent.width
+        Caption {
+            width: condCol.width
             horizontalAlignment: w.isLarge ? Text.AlignRight : Text.AlignLeft
-            elide: Text.ElideRight
             text: w.hiLo
-            color: w.fg
-            font.family:w.widgetData?.widgetFont || w.fam
-            font.pixelSize: 14 * w.s
-            font.weight: Font.DemiBold
-            renderType: Text.CurveRendering
+            elide: Text.ElideRight
         }
     }
 
@@ -236,146 +188,87 @@ WidgetBase {
     }
 
     Row {
-        visible: w.isMedium
-        x: 172 * w.s
+        id: hours
+        readonly property int capacity: w.isLarge ? 6 : w.isMedium ? 4 : 0
+        readonly property real available: w.isMedium ? w.width - x - w.pad + 4 * w.s : w.width - 2 * w.pad
+        x: w.isMedium ? 172 * w.s : w.pad
+        y: w.isMedium ? (w.height - height) / 2 : 142 * w.s
+        Repeater {
+            model: hours.capacity ? WeatherState.hourly.slice(0, hours.capacity) : []
+            delegate: Hour { width: hours.available / Math.max(1, hours.capacity) }
+        }
+    }
+
+    Repeater {
+        model: w.isLarge ? [134, 206] : []
+        delegate: Rectangle {
+            required property int modelData
+            x: w.pad
+            y: modelData * w.s
+            width: w.width - 2 * w.pad
+            height: 1
+            color: w.line
+        }
+    }
+
+    component DayText: Caption {
         anchors.verticalCenter: parent.verticalCenter
-
-        Repeater {
-            model: w.isMedium ? w.hourlyModel.slice(0, 4) : []
-
-            delegate: HourCol {
-                required property var modelData
-                info: modelData
-                colW: (w.width - 172 * w.s - w.pad + 4 * w.s) / 4
-            }
-        }
-    }
-
-    Rectangle {
-        visible: w.isLarge
-        x: w.pad
-        y: 134 * w.s
-        width: w.width - 2 * w.pad
-        height: 1
-        color: w.line
-    }
-
-    Row {
-        visible: w.isLarge
-        x: w.pad
-        y: 142 * w.s
-
-        Repeater {
-            model: w.isLarge ? w.hourlyModel.slice(0, 6) : []
-
-            delegate: HourCol {
-                required property var modelData
-                info: modelData
-                colW: (w.width - 2 * w.pad) / 6
-            }
-        }
-    }
-
-    Rectangle {
-        visible: w.isLarge
-        x: w.pad
-        y: 206 * w.s
-        width: w.width - 2 * w.pad
-        height: 1
-        color: w.line
+        horizontalAlignment: Text.AlignRight
+        width: 32 * w.s
     }
 
     Column {
-        id: dailyCol
-        visible: w.isLarge
+        id: week
         x: w.pad
         y: 210 * w.s
         width: w.width - 2 * w.pad
 
-        readonly property var days: w.dailyModel
-        readonly property real minT: {
-            var m = 1e9
-            for (var i = 0; i < days.length; i++) m = Math.min(m, days[i].lo)
-            return m
-        }
-        readonly property real maxT: {
-            var m = -1e9
-            for (var i = 0; i < days.length; i++) m = Math.max(m, days[i].hi)
-            return m
-        }
-
         Repeater {
-            model: dailyCol.days
-
+            model: w.isLarge ? Forecast.days(WeatherState.forecast, I18n.tr("Today"),
+                day => Qt.locale(I18n.lang).dayName(day, Locale.ShortFormat),
+                (code, day) => WeatherState._kindFor(code, day)) : []
             delegate: Item {
-                id: dr
+                id: dayRow
                 required property var modelData
-                width: dailyCol.width
+                width: week.width
                 height: 27 * w.s
-                readonly property real span: Math.max(1, dailyCol.maxT - dailyCol.minT)
 
-                Text {
-                    x: 0
+                Caption {
+                    anchors.verticalCenter: parent.verticalCenter
                     width: 66 * w.s
-                    anchors.verticalCenter: parent.verticalCenter
                     elide: Text.ElideRight
-                    text: dr.modelData.d
-                    color: w.fg
-                    font.family:w.widgetData?.widgetFont || w.fam
-                    font.pixelSize: 14 * w.s
-                    font.weight: Font.DemiBold
-                    renderType: Text.CurveRendering
+                    text: dayRow.modelData.label
                 }
-
                 WeatherIconGlyph {
+                    anchors.verticalCenter: parent.verticalCenter
                     x: 72 * w.s
-                    anchors.verticalCenter: parent.verticalCenter
-                    kind: dr.modelData.k
                     size: 18 * w.s
+                    kind: dayRow.modelData.kind
                 }
-
-                Text {
+                DayText {
                     x: 104 * w.s
-                    width: 32 * w.s
-                    horizontalAlignment: Text.AlignRight
-                    anchors.verticalCenter: parent.verticalCenter
-                    text: dr.modelData.lo + w.unit
                     color: w.fgSub
-                    font.family:w.widgetData?.widgetFont || w.fam
-                    font.pixelSize: 14 * w.s
-                    font.weight: Font.DemiBold
-                    renderType: Text.CurveRendering
+                    text: dayRow.modelData.low + w.unit
                 }
-
                 Rectangle {
-                    id: track
+                    id: range
+                    anchors.verticalCenter: parent.verticalCenter
                     x: 144 * w.s
-                    width: dr.width - 144 * w.s - 38 * w.s
+                    width: dayRow.width - x - 38 * w.s
                     height: 4 * w.s
                     radius: height / 2
-                    anchors.verticalCenter: parent.verticalCenter
                     color: w.barTrack
-
                     Rectangle {
-                        x: track.width * (dr.modelData.lo - dailyCol.minT) / dr.span
-                        width: Math.max(track.height, track.width * (dr.modelData.hi - dr.modelData.lo) / dr.span)
-                        height: parent.height
-                        radius: height / 2
+                        x: range.width * dayRow.modelData.start
+                        width: Math.max(range.height, range.width * dayRow.modelData.extent)
+                        height: range.height
+                        radius: range.radius
                         color: w.barFill
                     }
                 }
-
-                Text {
-                    x: dr.width - 32 * w.s
-                    width: 32 * w.s
-                    horizontalAlignment: Text.AlignRight
-                    anchors.verticalCenter: parent.verticalCenter
-                    text: dr.modelData.hi + w.unit
-                    color: w.fg
-                    font.family:w.widgetData?.widgetFont || w.fam
-                    font.pixelSize: 14 * w.s
-                    font.weight: Font.DemiBold
-                    renderType: Text.CurveRendering
+                DayText {
+                    anchors.right: parent.right
+                    text: dayRow.modelData.high + w.unit
                 }
             }
         }

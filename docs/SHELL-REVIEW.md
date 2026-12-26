@@ -251,3 +251,11 @@ A tela de bloqueio usa somente `prev`, `play`, `pause`, `next` e `note` dos 50 n
 A cena de símbolos verifica três tamanhos e cinco níveis de opacidade. A cena dos botões testa cinco tamanhos, controles bloqueados, ausência de reprodutor, cliques, pausa, retomada e inversão durante a animação. As amostras incluem os quartos de 340 e 410 ms arredondados para milissegundos inteiros. O teste `test_media_button.py` verifica que o botão oculto desativa ambas as camadas, o botão parado mantém uma e uma troca em andamento usa as duas. O teste inclui movimento reduzido.
 
 Os 40 quadros de símbolos, 96 dos widgets de tempo e 240 dos botões coincidiram pixel a pixel nos fundos claro e escuro a 100%, 125%, 150% e 200%. Passaram os 185 testes, a instalação limpa, a atualização e a restauração isoladas. Os 44 shaders compilados permaneceram idênticos.
+
+## Previsão no widget de clima
+
+A cena `WeatherReview` usa a classificação de condições do pacote e dados locais. O manifesto da referência de `1762d33d` tem SHA-256 `d0d7886727a74afebd8953514864b3480f3ebbc58107a7f51839ca97e7ed5a5b`. A cena cobre os três tamanhos do widget, ausência de dados, noite, temperaturas iguais, localização oculta e previsões em inglês, espanhol e português. A chuva é amostrada em cinco instantes igualmente espaçados, de 8 a 13 no relógio do shader.
+
+Os tamanhos médio e grande compartilham a mesma linha de horas. O tamanho pequeno não cria colunas de horas e somente o grande cria as linhas diárias. `Forecast.js` calcula as proporções a partir dos cinco dias visíveis. O teste `node tests/test_forecast.cjs` cobre o ciclo de 24 horas nos três idiomas, a virada da semana, temperaturas negativas, extremos fora dos cinco dias, dados vazios e intervalo nulo. As imagens PNG de outros painéis têm proporções diferentes. O componente de ícones existente e sua atribuição foram preservados.
+
+Os 80 quadros do pacote coincidiram pixel a pixel nos dois temas a 100%, 125%, 150% e 200%. O teste `test_weather_atmosphere_ui.py` passou nos 78 casos de clima e apresentação e em dois estados sem dados. Verificou nove condições animadas, suspensão dos efeitos e recuperação após falha do shader. Passaram os 185 testes de regressão, a instalação limpa, a atualização e a restauração isoladas. Os 44 shaders compilados permaneceram idênticos.

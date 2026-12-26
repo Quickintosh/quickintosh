@@ -29,6 +29,7 @@ MENU_STEPS = (0, 25, 50, 75, 'browser', 'chat', 'design', 'fallback', 'ide', 'im
 
 
 SCENES = {
+    'WeatherReview': ('empty', 'compact', 'night', 'equal', 'pt', 'rain-0', 'rain-25', 'rain-50', 'rain-75', 'rain-100'),
     'WidgetSymbolsReview': tuple(range(0, 101, 25)),
     'PlaybackReview': tuple(f'{mode}-{t}' for mode in ('seek', 'pause', 'resume') for t in range(0, 101, 25)),
     'AlbumReview': (0, 163, 275, 325, 488, 550, 650, 825, 1100),
@@ -65,7 +66,7 @@ def capture(source, output, scale, plugins, scene, steps):
         subprocess.run(['ffmpeg', '-nostdin', '-loglevel', 'error', '-f', 'lavfi', '-i',
                         'color=c=0x2080ee:s=320x180:r=24:d=2', '-an', '-c:v', 'mpeg4',
                         str(output / 'preview clip.mp4')], check=True, timeout=10)
-    for theme in (('light', 'dark') if scene in ('MediaButtonsReview', 'WidgetSymbolsReview', 'PlaybackReview', 'AlbumReview', 'TransportReview', 'GlassReview', 'DashboardReview', 'ChatReview', 'InstallerReview', 'BackdropReview', 'MenuReview', 'EditorReview', 'TitleReview', 'GlowReview') else ('both',)):
+    for theme in (('light', 'dark') if scene in ('WeatherReview', 'MediaButtonsReview', 'WidgetSymbolsReview', 'PlaybackReview', 'AlbumReview', 'TransportReview', 'GlassReview', 'DashboardReview', 'ChatReview', 'InstallerReview', 'BackdropReview', 'MenuReview', 'EditorReview', 'TitleReview', 'GlowReview') else ('both',)):
         render(source, output, scale, plugins, scene, theme)
     check_frames(output, scale, scene, steps)
 
@@ -127,6 +128,11 @@ def render(source, output, scale, plugins, scene, theme):
             if scene == 'DashboardReview' and item.name == 'services':
                 from dashboard_fixture import prepare
                 prepare(source, app)
+            elif scene == 'WeatherReview' and item.name == 'services':
+                origin, target = fixture_directory(source, app, ('services', 'WeatherState.qml'))
+                # Keep the real condition mapping, omit all timers and network requests.
+                state = (origin / 'WeatherState.qml').read_text()
+                (target / 'WeatherState.qml').write_text(state[:state.index('    function _get(')] + '}\n')
             elif scene in ('PlaybackReview', 'AlbumReview') and item.name == 'ui':
                 album_fixture(source, app)
             elif scene == 'ChatReview' and item.name == 'ui':
