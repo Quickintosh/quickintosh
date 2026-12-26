@@ -1,4 +1,4 @@
-"""Capture real Quickintosh clock widgets in a private compositor and compare with a sealed reference."""
+"""Capture real Quickintosh clock and task widgets in a private compositor and compare with a sealed reference."""
 import argparse
 import hashlib
 import json
@@ -16,23 +16,28 @@ from private_screen import PrivateScreen, QS
 
 SCALES = (100, 125, 150, 200)
 STEPS = (*range(0, 101, 25), *(f'motion-{ms}' for ms in (0, 125, 250, 375, 500, 750, 1000)))
-FRAMES = tuple(f'{scale}/{theme}-{step}.png' for scale in SCALES
-               for theme in ('light', 'dark') for step in STEPS)
+TASK_STEPS = tuple(f'motion-{ms}' for ms in (0, 55, 70, 80, 110, 140, 160, 165, 210, 220, 240, 280, 320))
 
 
-def fingerprint(folder):
-    return {name: hashlib.sha256((folder / name).read_bytes()).hexdigest() for name in FRAMES}
+def fingerprint(folder, frames):
+    return {name: hashlib.sha256((folder / name).read_bytes()).hexdigest() for name in frames}
 
 
-def capture(source, output, scale, plugins):
+def capture(source, output, scale, plugins, scene, steps):
     output.mkdir(parents=True)
     with tempfile.TemporaryDirectory(prefix='qi-clock-review-') as home:
         app = Path(home) / 'app'
         app.mkdir()
+        if scene == "TaskReview":
+            cache = Path(home) / ".cache/quickshell"
+            cache.mkdir(parents=True)
+            rows = [{"id": n, "text": label, "done": n == 1}
+                    for n, label in enumerate(["Review", "Archive", "Publish"])]
+            (cache / "spotlight_todos.json").write_text(json.dumps(rows))
         for item in source.iterdir():
             if item.name != 'shell.qml':
                 (app / item.name).symlink_to(item)
-        (app / 'shell.qml').write_bytes(Path(__file__).with_name('ClockReview.qml').read_bytes())
+        (app / 'shell.qml').write_bytes(Path(__file__).with_name(scene + '.qml').read_bytes())
         extra = dict(QT_SCALE_FACTOR=str(scale / 100), REVIEW_PATH=str(output),
                      QML_IMPORT_PATH=os.pathsep.join([str(plugins), os.getenv('QML_IMPORT_PATH', '')]),
                      QT_HASH_SEED='0', QSG_RENDER_LOOP='basic', QSG_RHI_BACKEND='opengl', QSG_INFO='1')
@@ -56,7 +61,7 @@ def capture(source, output, scale, plugins):
             image.load()
             if image.size != (480 * scale // 100, 560 * scale // 100):
                 raise ValueError(f'Wrong dimensions: {frame} {image.size}')
-    if len(set(f.read_bytes() for f in output.glob('*.png'))) != 2 * len(STEPS):
+    if len(set(f.read_bytes() for f in output.glob('*.png'))) != 2 * len(steps):
         raise ValueError(f'Incomplete or duplicated frames: {output}')
 
 
@@ -66,21 +71,25 @@ def main():
     parser.add_argument('--output', type=Path, required=True)
     parser.add_argument('--reference', type=Path)
     parser.add_argument('--plugins', type=Path, required=True, help='parent of the ReviewClock plugin directory')
+    parser.add_argument('--scene', choices=('ClockReview', 'TaskReview'), default='ClockReview')
     args = parser.parse_args()
+    steps = TASK_STEPS if args.scene == 'TaskReview' else STEPS
+    frames = tuple(f'{scale}/{theme}-{step}.png' for scale in SCALES
+                   for theme in ('light', 'dark') for step in steps)
     folder = args.output.resolve()
     if args.reference:
         expected = json.loads((args.reference / 'manifest.json').read_text())
-        if expected != fingerprint(args.reference):
+        if expected != fingerprint(args.reference, frames):
             sys.exit('Reference files changed')
     folder.mkdir(parents=True, exist_ok=False)
     for scale in SCALES:
-        capture(args.source.resolve(), folder / str(scale), scale, args.plugins.resolve())
-    manifest = fingerprint(folder)
+        capture(args.source.resolve(), folder / str(scale), scale, args.plugins.resolve(), args.scene, steps)
+    manifest = fingerprint(folder, frames)
     (folder / 'manifest.json').write_text(json.dumps(manifest, indent=2) + '\n')
     if not args.reference:
         return
     results = {}
-    for name in FRAMES:
+    for name in frames:
         with Image.open(args.reference / name) as before, Image.open(folder / name) as after:
             row, diff = compare(before, after)
         results[name] = row
