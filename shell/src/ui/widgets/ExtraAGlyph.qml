@@ -104,16 +104,6 @@ Canvas {
                     c.stroke()
                 }
             }
-        } else if (k === "moon") {
-            c.fillStyle = wi.color
-            c.beginPath()
-            c.arc(9, 9, 6.8, 0, PI * 2)
-            c.fill()
-            c.globalCompositeOperation = "destination-out"
-            c.beginPath()
-            c.arc(12.2, 6.4, 5.6, 0, PI * 2)
-            c.fill()
-            c.globalCompositeOperation = "source-over"
         } else if (k === "reset") {
             c.strokeStyle = wi.color
             c.fillStyle = wi.color

@@ -2,7 +2,7 @@ import QtQuick
 
 Canvas {
     id: g
-    property string kind: "alarm"
+    required property string kind
     property color color: "#FF9F0A"
     width: 16; height: 16
     antialiasing: true
@@ -19,18 +19,7 @@ Canvas {
         c.lineCap = "round"; c.lineJoin = "round";
         var PI = Math.PI;
         function cut(fn) { c.save(); c.globalCompositeOperation = "destination-out"; c.strokeStyle = "black"; c.fillStyle = "black"; fn(); c.restore(); }
-        if (kind === "alarm") {
-            c.save(); c.translate(4.1, 4.3); c.rotate(-PI / 4);
-            c.beginPath(); c.arc(0, 0.9, 3.0, PI, 0); c.closePath(); c.fill(); c.restore();
-            c.save(); c.translate(15.9, 4.3); c.rotate(PI / 4);
-            c.beginPath(); c.arc(0, 0.9, 3.0, PI, 0); c.closePath(); c.fill(); c.restore();
-            c.lineWidth = 1.8;
-            c.beginPath(); c.moveTo(5.3, 16.2); c.lineTo(3.8, 18.0); c.stroke();
-            c.beginPath(); c.moveTo(14.7, 16.2); c.lineTo(16.2, 18.0); c.stroke();
-            cut(function () { c.beginPath(); c.arc(10, 11, 8.4, 0, PI * 2); c.fill(); });
-            c.beginPath(); c.arc(10, 11, 7.1, 0, PI * 2); c.fill();
-            cut(function () { c.lineWidth = 1.7; c.beginPath(); c.moveTo(10, 7.0); c.lineTo(10, 11.2); c.lineTo(12.8, 12.9); c.stroke(); });
-        } else if (kind === "stopwatch") {
+        if (kind === "stopwatch") {
             c.beginPath(); c.roundedRect(7.6, 0.8, 4.8, 2.2, 0.9, 0.9); c.fill();
             c.lineWidth = 1.9; c.beginPath(); c.moveTo(10, 2.6); c.lineTo(10, 4.4); c.stroke();
             c.save(); c.translate(16.4, 5.4); c.rotate(PI / 4); c.beginPath(); c.roundedRect(-1.2, -0.9, 2.4, 1.8, 0.6, 0.6); c.fill(); c.restore();

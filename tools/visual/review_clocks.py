@@ -29,9 +29,12 @@ MENU_STEPS = (0, 25, 50, 75, 'browser', 'chat', 'design', 'fallback', 'ide', 'im
 
 
 SCENES = {
+    'WidgetSymbolsReview': tuple(range(0, 101, 25)),
     'PlaybackReview': tuple(f'{mode}-{t}' for mode in ('seek', 'pause', 'resume') for t in range(0, 101, 25)),
     'AlbumReview': (0, 163, 275, 325, 488, 550, 650, 825, 1100),
     'TransportReview': tuple(f'{mode}-{t}' for mode in ('pause', 'resume', 'interrupt') for t in range(0, 101, 25)),
+    'MediaButtonsReview': tuple(f'{mode}-{t}' for mode in ('pause', 'resume', 'interrupt')
+                                for t in (0, 85, 103, 110, 170, 205, 255, 308, 340, 410)),
     'GlassReview': tuple(f'{label}-{t}' for label in ('open', 'return') for t in range(0, 101, 25)),
     'DashboardReview': tuple(f'{label}-{t}' for label in ('show', 'hide', 'clocks') for t in range(0, 101, 25)) + ('game-0',),
     'ChatReview': tuple(range(0, 101, 25)),
@@ -62,7 +65,7 @@ def capture(source, output, scale, plugins, scene, steps):
         subprocess.run(['ffmpeg', '-nostdin', '-loglevel', 'error', '-f', 'lavfi', '-i',
                         'color=c=0x2080ee:s=320x180:r=24:d=2', '-an', '-c:v', 'mpeg4',
                         str(output / 'preview clip.mp4')], check=True, timeout=10)
-    for theme in (('light', 'dark') if scene in ('PlaybackReview', 'AlbumReview', 'TransportReview', 'GlassReview', 'DashboardReview', 'ChatReview', 'InstallerReview', 'BackdropReview', 'MenuReview', 'EditorReview', 'TitleReview', 'GlowReview') else ('both',)):
+    for theme in (('light', 'dark') if scene in ('MediaButtonsReview', 'WidgetSymbolsReview', 'PlaybackReview', 'AlbumReview', 'TransportReview', 'GlassReview', 'DashboardReview', 'ChatReview', 'InstallerReview', 'BackdropReview', 'MenuReview', 'EditorReview', 'TitleReview', 'GlowReview') else ('both',)):
         render(source, output, scale, plugins, scene, theme)
     check_frames(output, scale, scene, steps)
 
@@ -226,6 +229,13 @@ def check_frames(output, scale, scene, steps):
         for theme in ('light', 'dark'):
             if len({(output / f'{theme}-{t}.png').read_bytes() for t in (0, 550, 1100)}) != 3:
                 raise ValueError(f'Missing album transition: {output} {theme}')
+        return
+    if scene == 'MediaButtonsReview':
+        for theme in ('light', 'dark'):
+            for mode in ('pause', 'resume', 'interrupt'):
+                frames = [(output / f'{theme}-{mode}-{t}.png').read_bytes() for t in (0, 85, 170, 255, 340)]
+                if len(set(frames)) != 5:
+                    raise ValueError(f'Stalled media button animation: {theme} {mode}')
         return
     if scene == 'TransportReview':
         for theme in ('light', 'dark'):

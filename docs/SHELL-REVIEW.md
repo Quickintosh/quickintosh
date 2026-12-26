@@ -235,3 +235,19 @@ O manifesto de referência de `PlaybackReview` em `e3bb299b` tem SHA-256 `6c3d47
 O componente `PlaybackTimeline` separa a consulta de posição a cada 500 ms da estimativa entre amostras. A estimativa usa um temporizador de 50 ms apenas durante a reprodução com o texto sincronizado aberto ou em transição. A busca binária preserva o adiantamento de 250 ms e seleciona a última marcação em caso de empate. O teste exige no máximo 13 leituras para localizar uma marcação em 4.096 entradas sintéticas. Verifica também a troca de reprodutor, a ausência de consultas com o painel oculto, a duração desconhecida e a retomada da leitura. Os desenhos dos botões permanecem os existentes.
 
 Os 120 quadros dos controles e os 72 quadros da troca de capas foram idênticos às respectivas referências nos dois fundos e nas quatro escalas. Passaram os 184 testes, a instalação limpa, a atualização e a restauração em ambiente isolado. Os 44 shaders compilados continuaram idênticos.
+
+## Símbolos em uso e botões de mídia
+
+Antes da limpeza, a revisão de `e903b01d` registrou os seguintes manifestos SHA-256 em sessão isolada.
+
+| Cena | Manifesto |
+| --- | --- |
+| `WidgetSymbolsReview` | `86739e5897ffc997aa296801d38729a9e3dd734ce81ddb1c7204e02b1047bf05` |
+| `ClockReview` | `affbfb3fac05666721be46ce6d8062580b40aedb3cd3f3629521b671ec19e863` |
+| `MediaButtonsReview` | `d7085da09bcd7bd21ca698868d112ebe4ba9770182bab7c47dffef4ad5d811fd` |
+
+A tela de bloqueio usa somente `prev`, `play`, `pause`, `next` e `note` dos 50 nomes atendidos pelo antigo componente. Foram excluídas as outras 45 opções, além de `moon` do conjunto de dispositivos, `alarm` dos relógios e `waves` do reprodutor. A revisão dos consumidores incluiu as opções selecionadas dinamicamente por tipo de dispositivo e estado de reprodução. Os nove estados do clima têm uso e foram mantidos. A retirada de código sem uso reduz a contagem de arquivos idênticos, mas os desenhos ativos ainda são adaptações e os créditos permanecem.
+
+A cena de símbolos verifica três tamanhos e cinco níveis de opacidade. A cena dos botões testa cinco tamanhos, controles bloqueados, ausência de reprodutor, cliques, pausa, retomada e inversão durante a animação. As amostras incluem os quartos de 340 e 410 ms arredondados para milissegundos inteiros. O teste `test_media_button.py` verifica que o botão oculto desativa ambas as camadas, o botão parado mantém uma e uma troca em andamento usa as duas. O teste inclui movimento reduzido.
+
+Os 40 quadros de símbolos, 96 dos widgets de tempo e 240 dos botões coincidiram pixel a pixel nos fundos claro e escuro a 100%, 125%, 150% e 200%. Passaram os 185 testes, a instalação limpa, a atualização e a restauração isoladas. Os 44 shaders compilados permaneceram idênticos.

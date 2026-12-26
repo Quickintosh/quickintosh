@@ -83,18 +83,6 @@ Canvas {
             c.stroke();
             c.beginPath(); c.moveTo(0.24 * W, 0.34 * H); c.lineTo(0.76 * W, 0.34 * H); c.stroke();
             c.beginPath(); c.moveTo(0.24 * W, 0.54 * H); c.lineTo(0.56 * W, 0.54 * H); c.stroke();
-        } else if (kind === "waves") {
-            c.lineWidth = 0.13 * H;
-            for (var n = 0; n < 3; n++) {
-                c.beginPath();
-                var amp = (0.34 - n * 0.06) * H, ph = n * 0.9, x0 = (0.02 + n * 0.12) * W;
-                for (var x = x0; x <= W * 0.98; x += 1) {
-                    var t = (x - x0) / (W * 0.98 - x0) * Math.PI * 2.2 + ph;
-                    var y = 0.5 * H + amp * Math.sin(t) * Math.sin(Math.min(1, (x - x0) / (0.25 * W)) * Math.PI / 2);
-                    if (x === x0) c.moveTo(x, y); else c.lineTo(x, y);
-                }
-                c.stroke();
-            }
         }
     }
 }
