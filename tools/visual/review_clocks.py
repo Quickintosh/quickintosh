@@ -27,13 +27,24 @@ MENU_STEPS = (0, 25, 50, 75, 'browser', 'chat', 'design', 'fallback', 'ide', 'im
               'mail', 'media', 'office', 'pdf', 'texteditor', 'zathura', 'vscode')
 
 
+SCENES = {
+    'ClockReview': STEPS,
+    'TaskReview': TASK_STEPS,
+    'CoverReview': range(0, 101, 25),
+    'EdgeReview': range(0, 101, 25),
+    'PageReview': PAGE_STEPS,
+    'MenuReview': MENU_STEPS,
+    'TitleReview': (0, 105, 210, 315, 420, 650, 2400, 2650, 2900, 3150, 3400, 3505, 3610, 3715, 3820),
+}
+
+
 def fingerprint(folder, frames):
     return {name: hashlib.sha256((folder / name).read_bytes()).hexdigest() for name in frames}
 
 
 def capture(source, output, scale, plugins, scene, steps):
     output.mkdir(parents=True)
-    for theme in (('light', 'dark') if scene == 'MenuReview' else ('both',)):
+    for theme in (('light', 'dark') if scene in ('MenuReview', 'TitleReview') else ('both',)):
         render(source, output, scale, plugins, scene, theme)
     check_frames(output, scale, scene, steps)
 
@@ -101,6 +112,13 @@ def check_frames(output, scale, scene, steps):
                         raise ValueError(f'Incorrect edge opacity in {frame} at {y}: {red}')
             if image.size != (480 * scale // 100, 560 * scale // 100):
                 raise ValueError(f'Wrong dimensions: {frame} {image.size}')
+    if scene == 'TitleReview':
+        for theme in ('light', 'dark'):
+            for start, end in [(0, 420), (2400, 3150), (3400, 3820)]:
+                group = [(output / f'{theme}-{step}.png').read_bytes() for step in steps if start <= step <= end]
+                if len(set(group)) != len(group):
+                    raise ValueError(f'Stalled title animation at {start} in {output}')
+        return
     if scene == 'MenuReview':
         for theme in ('light', 'dark'):
             with Image.open(output / f'{theme}-0.png') as empty:
@@ -119,9 +137,9 @@ def main():
     parser.add_argument('--output', type=Path, required=True)
     parser.add_argument('--reference', type=Path)
     parser.add_argument('--plugins', type=Path, required=True, help='parent of the ReviewClock plugin directory')
-    parser.add_argument('--scene', choices=('ClockReview', 'TaskReview', 'EdgeReview', 'CoverReview', 'PageReview', 'MenuReview'), default='ClockReview')
+    parser.add_argument('--scene', choices=SCENES, default='ClockReview')
     args = parser.parse_args()
-    steps = {'ClockReview': STEPS, 'TaskReview': TASK_STEPS, 'CoverReview': range(0, 101, 25), 'EdgeReview': range(0, 101, 25), 'PageReview': PAGE_STEPS, 'MenuReview': MENU_STEPS}[args.scene]
+    steps = SCENES[args.scene]
     frames = tuple(f'{scale}/{theme}-{step}.png' for scale in SCALES
                    for theme in ('light', 'dark') for step in steps)
     folder = args.output.resolve()

@@ -1,12 +1,11 @@
-import qs.services as RenderPolicy
+pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Effects
 import qs.services
 
 Item {
-    id: m
-
-    property string text: I18n.tr("")
+    id: label
+    property string text: ""
     property color color: "white"
     property string fam: "SF Pro Text"
     property real pixelSize: 16
@@ -16,85 +15,67 @@ Item {
     property real speed: 34
     property bool animate: true
 
-    height: Math.ceil(pixelSize * 1.3)
-    readonly property real gap: pixelSize * 3
-    readonly property bool overflow: probe.implicitWidth > width - startPad
+    height: Math.ceil(1.3 * pixelSize)
+    readonly property real gap: 3 * pixelSize
+    readonly property real period: first.implicitWidth + gap
+    readonly property bool overflow: first.implicitWidth + startPad > width
+    readonly property real inset: Math.min(0.45, fade / Math.max(width, 1))
     property real scrollX: 0
 
-    Text {
-        id: probe
-        visible: false
-        text: m.text
-        font.family: m.fam
-        font.pixelSize: m.pixelSize
-        font.weight: m.weight
+    component Caption: Text {
+        text: label.text
+        font.family: label.fam
+        font.weight: label.weight
+        font.pixelSize: label.pixelSize
+        color: label.color
+        verticalAlignment: Text.AlignVCenter
+        height: label.height
     }
 
+    // The rendered caption supplies its own advance, including fractional
+    // glyph widths. Its neighbour takes the same position one period later.
     Item {
-        id: strip
+        id: viewport
         anchors.fill: parent
-        visible: false
         clip: true
-        Row {
-            x: m.startPad + m.scrollX
-            spacing: m.gap
-            Text {
-                text: m.text
-                color: m.color
-                height: strip.height
-                verticalAlignment: Text.AlignVCenter
-                font.family: m.fam
-                font.pixelSize: m.pixelSize
-                font.weight: m.weight
-            }
-            Text {
-                visible: m.overflow
-                text: m.text
-                color: m.color
-                height: strip.height
-                verticalAlignment: Text.AlignVCenter
-                font.family: m.fam
-                font.pixelSize: m.pixelSize
-                font.weight: m.weight
-            }
-        }
+        visible: false
+        Caption { id: first; x: label.startPad + label.scrollX }
+        Caption { visible: label.overflow; x: first.x + label.period }
     }
 
     Rectangle {
-        id: edgeMask
+        id: edges
         anchors.fill: parent
         visible: false
-        layer.enabled: true
+        layer.enabled: label.overflow
         gradient: Gradient {
             orientation: Gradient.Horizontal
-            GradientStop { position: 0.0; color: "transparent" }
-            GradientStop { position: Math.min(0.45, m.fade / Math.max(1, m.width)); color: "black" }
-            GradientStop { position: Math.max(0.55, 1 - m.fade / Math.max(1, m.width)); color: "black" }
-            GradientStop { position: 1.0; color: "transparent" }
+            GradientStop { position: 0; color: "transparent" }
+            GradientStop { position: label.inset; color: "black" }
+            GradientStop { position: 1 - label.inset; color: "black" }
+            GradientStop { position: 1; color: "transparent" }
         }
     }
     MultiEffect {
         anchors.fill: parent
-        source: strip
-        maskEnabled: m.overflow
-        maskSource: edgeMask
+        source: viewport
+        maskEnabled: label.overflow
+        maskSource: label.overflow ? edges : null
     }
 
     onTextChanged: scrollX = 0
     SequentialAnimation {
- paused:running && !RenderPolicy.RenderingState.ambientAnimations
-
-        running: m.overflow && m.animate && m.visible
+        running: label.visible && label.animate && label.overflow
+        paused: running && !RenderingState.ambientAnimations
+        onRunningChanged: if (!running) label.scrollX = 0
         loops: Animation.Infinite
-        onRunningChanged: if (!running) m.scrollX = 0
         PauseAnimation { duration: 2400 }
         NumberAnimation {
-            target: m
+            target: label
             property: "scrollX"
             from: 0
-            to: -(probe.implicitWidth + m.gap)
-            duration: Math.max(1, (probe.implicitWidth + m.gap) / m.speed * 1000)
-            easing.type: Easing.Linear
+            to: -label.period
+            duration: Math.max(1, 1000 * label.period / label.speed)
         }
     }
 }

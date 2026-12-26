@@ -113,3 +113,13 @@ O teste `test_control_media_events_ui.py` usou um serviço MPRIS privado nas qua
 As oito capturas assíncronas feitas após cliques variaram tanto ao repetir a própria referência (96,65 a 99,92% de pixels iguais) quanto na revisão (94,53 a 99,81%). Elas ficam fora da contagem de quadros idênticos. A variação precisa ser investigada com o tempo de animação controlado.
 
 A busca por blocos de três linhas normalizadas em 105 fontes de MacShell e MacLock encontrou 38 arquivos com pelo menos três blocos em comum, incluindo declarações genéricas de shaders. A tela de bloqueio e os componentes do player têm correspondências extensas. Os avisos de autoria foram mantidos.
+
+## Rolagem e substituição de texto no player
+
+A referência de `abcf7713` para `TitleReview` tem manifesto SHA-256 `4b45384b27b1d87fd210d635fb23ef81f841910dd99b9ee60a3f287e2c81c684`. A cena combina texto curto, rolagem após 2.400 ms, troca com corte à direita, alinhamento, relógio com renderização de curvas e mudança instantânea sem desfoque. Uma segunda troca interrompe a anterior. A nova versão mede a própria legenda visível e usa duas curvas de animação para coordenar as camadas de texto.
+
+As 120 imagens do pacote, com 15 instantes por tema e escala, reproduziram os 71.064.000 pixels da referência. Também coincidiram os registros de largura, posição e desfoque. A instalação limpa, a atualização e a restauração em diretórios temporários passaram. Os 44 shaders permaneceram idênticos.
+
+Com `QI_SETTLE_MEDIA=1`, o teste `test_control_media_events_ui.py` mede o clique, aguarda 1,3 s e captura a coluna de texto do player e o desktop privado. Os 16 estados MPRIS coincidiram. A latência mediana passou de 137 para 138 ms e o máximo de 186 para 160 ms. Na primeira comparação, 11 das 16 imagens da coluna foram idênticas. Nas outras cinco variaram um ou dois pixels por imagem, com diferença máxima de dois níveis por canal. As 16 capturas de desktop inteiro apresentaram diferenças, inclusive entre pacotes com o mesmo QML. Elas não entram no total de imagens idênticas da cena controlada.
+
+Na repetição com `QT_HASH_SEED=0` e `QSG_RENDER_LOOP=basic`, os 16 pares de imagens da coluna coincidiram pixel a pixel, tanto entre versões quanto em duas execuções da referência. Os desktops completos ainda diferiram nas duas comparações. O resultado de igualdade se limita aos componentes de texto. A busca de blocos semelhantes em 105 fontes do MacShell deixou de apontar os dois componentes revisados e ainda aponta 36 arquivos que precisam de avaliação.

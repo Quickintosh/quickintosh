@@ -1,125 +1,152 @@
+pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Effects
-import qs.services
 
 Item {
-    id: mt
-    property string text: I18n.tr("")
+    id: label
+    property string text: ""
     property font font
     property color color: "white"
-    property int horizontalAlignment: Text.AlignLeft
-    property int elide: Text.ElideNone
     property int renderType: Text.QtRendering
-    property int duration: 420
-    property int alignDuration: 650
-    property real blurMax: 44
+    property int elide: Text.ElideNone
+    property int horizontalAlignment: Text.AlignLeft
+
     property bool animateWidth: true
+    property bool stretch: true
     property bool useBlur: true
+    property real blurMax: 44
     property real scaleIn: 1.06
     property real scaleOut: 0.94
-    property real morphBlur: 0
-    property bool stretch: true
+    property int duration: 420
+    property int alignDuration: 650
 
-    property real wTarget: (flip ? b : a).textW
-    Behavior on wTarget { enabled: mt.animateWidth && mt.ready; NumberAnimation { duration: mt.duration; easing.type: Easing.OutQuint } }
-    implicitWidth: wTarget
-    implicitHeight: (flip ? b : a).implicitHeight
+    property Item current: front
+    property bool initialized: false
+    property real arrival: 1
+    property real departure: 1
+    readonly property real morphBlur: 1 - arrival
+    property real alignment: horizontalAlignment === Text.AlignRight ? 1 :
+                             horizontalAlignment === Text.AlignHCenter ? 0.5 : 0
+    property real measuredWidth: current.naturalWidth
+    implicitWidth: measuredWidth
+    implicitHeight: current.implicitHeight
 
-    property real alignT: horizontalAlignment === Text.AlignHCenter ? 0.5 : (horizontalAlignment === Text.AlignRight ? 1 : 0)
-    Behavior on alignT { enabled: mt.ready; NumberAnimation { duration: mt.alignDuration; easing.type: Easing.OutQuint } }
-
-    property bool flip: false
-    property bool ready: false
-    Component.onCompleted: { a.text = text; ready = true; }
-    onTextChanged: {
-        if (!ready) return;
-        var incoming = flip ? a : b, outgoing = flip ? b : a;
-        if (outgoing.text === text) return;
-        incoming.text = text;
-        flip = !flip;
-        morph.stop();
-        morph.inT = incoming; morph.outT = outgoing;
-        var wo = Math.max(1, outgoing.width * outgoing.sx), wi = Math.max(1, incoming.textW);
-        morph.outSx = stretch ? Math.max(0.35, Math.min(2.5, wi / Math.max(1, outgoing.width))) : 1;
-        morph.inSx = stretch ? Math.max(0.35, Math.min(2.5, wo / wi)) : 1;
-        morph.start();
+    Behavior on alignment {
+        enabled: label.initialized
+        NumberAnimation { duration: label.alignDuration; easing.type: Easing.OutQuint }
+    }
+    Behavior on measuredWidth {
+        enabled: label.initialized && label.animateWidth
+        NumberAnimation { duration: label.duration; easing.type: Easing.OutQuint }
     }
 
-    component Layer: Item {
-        id: ly
-        property string text: I18n.tr("")
-        property real bl: 0
-        readonly property real textW: crisp.implicitWidth
-        implicitHeight: crisp.implicitHeight
-        readonly property real boxW: mt.width > 0 ? mt.width : textW
-        width: mt.elide === Text.ElideNone ? textW : Math.min(textW, boxW)
-        height: implicitHeight
+    // Only two independent curves. A replacement snapshots the current
+    // presentation so that a second change can interrupt the first.
+    ParallelAnimation {
+        id: transition
+        NumberAnimation {
+            target: label; property: "arrival"; from: 0; to: 1
+            duration: label.duration; easing.type: Easing.OutQuint
+        }
+        NumberAnimation {
+            target: label; property: "departure"; from: 0; to: 1
+            duration: label.duration * 0.75; easing.type: Easing.OutCubic
+        }
+    }
+    function ratio(start, end) {
+        return stretch ? Math.min(2.5, Math.max(0.35, start / Math.max(1, end))) : 1
+    }
+    Component.onCompleted: {
+        current.caption = text
+        initialized = true
+    }
+    onTextChanged: {
+        if (!initialized || current.caption === text) return
+        transition.stop()
+        const previous = current
+        const next = current === front ? back : front
+        previous.startOpacity = previous.opacity
+        previous.startBlur = previous.blurAmount
+        previous.startScale = previous.scale
+        previous.startWidth = previous.factor
+        next.caption = text
+        const desired = Math.max(1, next.naturalWidth)
+        next.entryWidth = ratio(Math.max(1, previous.width * previous.factor), desired)
+        previous.exitWidth = ratio(desired, previous.width)
+        current = next
+        transition.start()
+    }
+
+    component Caption: Text {
+        font: label.font
+        color: label.color
+        renderType: label.renderType
+        elide: label.elide
+    }
+
+    component Plane: Item {
+        id: plane
+        property string caption: ""
+        property real startOpacity: 1
+        property real startBlur: 0
+        property real startScale: 1
+        property real startWidth: 1
+        property real entryWidth: 1
+        property real exitWidth: 1
+        readonly property bool selected: plane === label.current
+        readonly property real naturalWidth: sharp.implicitWidth
+        readonly property real factor: selected ? entryWidth + label.arrival * (1 - entryWidth)
+                                               : startWidth + label.arrival * (exitWidth - startWidth)
+        readonly property real blurAmount: selected ? label.morphBlur : startBlur + label.departure * (1 - startBlur)
+        readonly property real blend: label.useBlur ? Math.min(blurAmount / 0.35, 1) : 0
+        opacity: selected ? label.arrival : startOpacity * (1 - label.departure)
+        scale: selected ? label.scaleIn + label.arrival * (1 - label.scaleIn)
+                        : startScale + label.arrival * (label.scaleOut - startScale)
+        implicitHeight: sharp.implicitHeight
+        width: label.elide === Text.ElideNone || label.width <= 0 ? naturalWidth : Math.min(label.width, naturalWidth)
         anchors.verticalCenter: parent.verticalCenter
-        x: mt.alignT * (mt.width - width)
-        transformOrigin: Item.Center
-        property real sx: 1
-        transform: Scale { origin.x: mt.alignT * ly.width; origin.y: ly.height / 2; xScale: ly.sx }
-        readonly property real fx: mt.useBlur ? Math.min(1, ly.bl / 0.35) : 0
-        Text {
-            id: crisp
+        x: (label.width - width) * label.alignment
+        transform: Scale {
+            origin.x: plane.width * label.alignment
+            origin.y: plane.height / 2
+            xScale: plane.factor
+        }
+
+        Caption {
+            id: sharp
             anchors.fill: parent
-            opacity: 1 - ly.fx
-            visible: opacity > 0.001
-            text: ly.text
+            text: plane.caption
             horizontalAlignment: Text.AlignLeft
-            elide: mt.elide
-            font: mt.font
-            color: mt.color
-            renderType: mt.renderType
+            opacity: 1 - plane.blend
+            visible: opacity > 0.001
         }
         Item {
-            id: pbox
-            readonly property real pad: Math.ceil(mt.blurMax)
-            x: -pad; y: -pad
-            width: ly.width + 2 * pad; height: ly.height + 2 * pad
-            visible: mt.useBlur && ly.fx > 0.001
+            readonly property int margin: Math.ceil(label.blurMax)
+            anchors.fill: parent
+            anchors.margins: -margin
+            visible: plane.blend > 0.001
             Item {
-                id: srcBox
+                id: texture
                 anchors.fill: parent
                 visible: false
-                Text {
-                    x: pbox.pad; y: pbox.pad
-                    width: ly.width; height: ly.height
-                    text: ly.text
-                    elide: mt.elide
-                    font: mt.font
-                    color: mt.color
-                    renderType: mt.renderType
+                Caption {
+                    anchors.centerIn: parent
+                    width: plane.width
+                    height: plane.height
+                    text: plane.caption
                 }
             }
             MultiEffect {
                 anchors.fill: parent
-                source: srcBox
-                opacity: ly.fx
-                blurEnabled: true
-                blurMax: mt.blurMax
-                blur: ly.bl
+                source: texture
+                opacity: plane.blend
                 autoPaddingEnabled: false
+                blurEnabled: true
+                blurMax: label.blurMax
+                blur: plane.blurAmount
             }
         }
     }
-    Layer { id: a; opacity: 1 }
-    Layer { id: b; opacity: 0 }
-
-    ParallelAnimation {
-        id: morph
-        property Item inT: null
-        property Item outT: null
-        property real outSx: 1
-        property real inSx: 1
-        NumberAnimation { target: morph.outT; property: "sx"; to: morph.outSx; duration: mt.duration; easing.type: Easing.OutQuint }
-        NumberAnimation { target: morph.inT; property: "sx"; from: morph.inSx; to: 1; duration: mt.duration; easing.type: Easing.OutQuint }
-        NumberAnimation { target: morph.outT; property: "opacity"; to: 0; duration: mt.duration * 0.75; easing.type: Easing.OutCubic }
-        NumberAnimation { target: morph.outT; property: "bl"; to: 1; duration: mt.duration * 0.75; easing.type: Easing.OutCubic }
-        NumberAnimation { target: morph.outT; property: "scale"; to: mt.scaleOut; duration: mt.duration; easing.type: Easing.OutQuint }
-        NumberAnimation { target: morph.inT; property: "opacity"; from: 0; to: 1; duration: mt.duration; easing.type: Easing.OutQuint }
-        NumberAnimation { target: morph.inT; property: "bl"; from: 1; to: 0; duration: mt.duration; easing.type: Easing.OutQuint }
-        NumberAnimation { target: morph.inT; property: "scale"; from: mt.scaleIn; to: 1; duration: mt.duration; easing.type: Easing.OutQuint }
-        NumberAnimation { target: mt; property: "morphBlur"; from: 1; to: 0; duration: mt.duration; easing.type: Easing.OutQuint }
-    }
+    Plane { id: front }
+    Plane { id: back }
 }
