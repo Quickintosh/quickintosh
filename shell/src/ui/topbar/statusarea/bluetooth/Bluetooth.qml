@@ -8,7 +8,7 @@ import Quickshell.Bluetooth
 Item {
     id: root
 
-    property int iconSize: 14
+    property int iconSize: 16
     property string color: TopBarStyle.colorFor(QsWindow.window ? QsWindow.window.screen : null,"right")
     property var adapter: Bluetooth.defaultAdapter
     property bool bluetoothOn: adapter ? adapter.enabled : false

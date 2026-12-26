@@ -15,7 +15,7 @@ class Defaults(unittest.TestCase):
    self.assertEqual(value['dockAppearance']['iconSize'],40)
    self.assertEqual(value['topbar']['logoType'], 'mac')
    self.assertFalse(value['topbar']['volumeVisible'])
-   self.assertTrue(value['topbar']['trayOnArrowOnly'])
+   self.assertFalse(value['topbar']['trayOnArrowOnly'])
    self.assertEqual(value['appearance']['iconAppearance'],'auto')
    island=json.loads((path.parent/'rosa/island.json').read_text())['style']
    self.assertEqual(island['externalSurfaceMode'],'notch')

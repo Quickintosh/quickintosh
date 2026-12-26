@@ -1,4 +1,5 @@
 import "../../../components/logo/LogoCatalog.js" as LogoCatalog
+import "../../topbar/statusarea/StatusAreaOrder.js" as StatusAreaOrder
 import qs.settingsapp
 import "../../../island-shelf" as Shelf
 import QtQuick
@@ -25,6 +26,112 @@ ContentPage {
                 ShellConfig.options.menuBar.hideMode = mode
                 ShellConfig.options.menuBar.autoHide = mode === 'always' || mode === 'desktop'
             }
+        }
+    }
+
+    ContentSection {
+        id: panelLayoutSection
+        title: I18n.tr("Panel layout")
+
+        readonly property var currentOrder: StatusAreaOrder.normalizeOrder(ShellConfig.options.topbar.itemOrder)
+
+        function movePanelItem(id, delta) {
+            ShellConfig.options.topbar.itemOrder = StatusAreaOrder.moveItem(panelLayoutSection.currentOrder, id, delta)
+        }
+
+        function resetPanelLayout() {
+            const bar = ShellConfig.options.topbar
+            const defaults = StatusAreaOrder.defaultOrder()
+            bar.itemOrder = defaults
+            bar.appOrder = []
+            for (let i = 0; i < defaults.length; i++) {
+                const key = StatusAreaOrder.toggleKeyFor(defaults[i])
+                if (key) bar[key] = StatusAreaOrder.defaultVisibleFor(defaults[i])
+            }
+        }
+
+        Repeater {
+            model: panelLayoutSection.currentOrder
+            delegate: Item {
+                id: orderRow
+                required property string modelData
+                required property int index
+                readonly property string toggleKey: StatusAreaOrder.toggleKeyFor(modelData)
+
+                Layout.fillWidth: true
+                implicitHeight: 40
+
+                RowLayout {
+                    anchors.fill: parent
+                    spacing: 10
+
+                    Text {
+                        Layout.fillWidth: true
+                        text: I18n.tr(StatusAreaOrder.labelFor(orderRow.modelData))
+                        font.family: "SF Pro Text"
+                        font.pixelSize: 13
+                        color: Theme.textPrimary
+                        elide: Text.ElideRight
+                    }
+
+                    TahoeButton {
+                        settingsAction: true
+                        objectName: "panel-move-up-" + orderRow.modelData
+                        text: "↑"
+                        enabled: orderRow.index > 0
+                        Accessible.name: I18n.tr("Move Up")
+                        implicitWidth: 28
+                        implicitHeight: 24
+                        onClicked: panelLayoutSection.movePanelItem(orderRow.modelData, -1)
+                    }
+
+                    TahoeButton {
+                        settingsAction: true
+                        objectName: "panel-move-down-" + orderRow.modelData
+                        text: "↓"
+                        enabled: orderRow.index < panelLayoutSection.currentOrder.length - 1
+                        Accessible.name: I18n.tr("Move Down")
+                        implicitWidth: 28
+                        implicitHeight: 24
+                        onClicked: panelLayoutSection.movePanelItem(orderRow.modelData, 1)
+                    }
+
+                    Switch {
+                        id: orderToggle
+                        objectName: "panel-toggle-" + orderRow.modelData
+                        hoverEnabled: true
+                        focusPolicy: Qt.StrongFocus
+                        implicitWidth: 46
+                        implicitHeight: 26
+                        padding: 0
+                        checked: orderRow.toggleKey ? !!ShellConfig.options.topbar[orderRow.toggleKey] : true
+                        enabled: orderRow.toggleKey !== ""
+                        Accessible.name: I18n.tr(StatusAreaOrder.labelFor(orderRow.modelData))
+                        onToggled: {
+                            if (orderRow.toggleKey) ShellConfig.options.topbar[orderRow.toggleKey] = checked
+                        }
+                        indicator: TahoeIndicator {
+                            owner: orderToggle
+                            width: Math.min(46, orderToggle.width)
+                        }
+                    }
+                }
+
+                Rectangle {
+                    anchors { left: parent.left; right: parent.right; bottom: parent.bottom }
+                    height: 1
+                    color: Theme.isLight ? "#10000000" : "#18ffffff"
+                }
+            }
+        }
+
+        SettingsRow {
+            objectName: "panel-reset-layout"
+            label: I18n.tr("Reset panel layout")
+            description: I18n.tr("Restore default order and visibility for top panel items.")
+            kind: "button"
+            buttonText: I18n.tr("Reset")
+            onActivated: panelLayoutSection.resetPanelLayout()
         }
     }
 
@@ -72,6 +179,14 @@ ContentPage {
             text: I18n.tr("Icônes système (tray)")
             checked: ShellConfig.options.topbar.showSystemTray
             onToggled: function(v) { ShellConfig.options.topbar.showSystemTray = v }
+        }
+
+        MenuIndicatorRow { routeIcon:"../settings-png/tray.png";
+            objectName: "menubar-running-apps-visibility"
+            text: I18n.tr("Show running apps")
+            description: I18n.tr("Show allowlisted running apps (Docker and Claude) in the top panel.")
+            checked: ShellConfig.options.topbar.showRunningApps
+            onToggled: function(v) { ShellConfig.options.topbar.showRunningApps = v }
         }
 
         MenuIndicatorRow { routeIcon:"../settings-png/reveal-tray.png";

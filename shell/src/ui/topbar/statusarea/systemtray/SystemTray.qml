@@ -8,7 +8,7 @@ import qs.services
 
 RowLayout {
     id: root
-    spacing: 8
+    spacing: 4
 
     property var hostWindow: null
     property int maxVisibleItems: 3
@@ -51,7 +51,7 @@ RowLayout {
 
         RowLayout {
             id: overflowRow
-            spacing: 8
+            spacing: 4
             height: parent.height
 
             Repeater {

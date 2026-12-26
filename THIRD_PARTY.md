@@ -29,6 +29,8 @@ Os [créditos de controles e do QuickGaming](docs/controllers/LICENSES.md) detal
 | Quickshell, Nautilus, Matugen, Equicord e demais dependências | Inputs/Nixpkgs fixados em flake.lock | Cada dependência conserva sua licença |
 | Símbolos de ações dos menus | Google Material Design Icons, variantes outlined em PNG | [Apache 2.0](shell/src/menu-actions-LICENSE) e [aviso](shell/src/menu-actions-NOTICE) |
 | Ícones Lucide do Quickshot | shell/src/capture/assets | Lucide-LICENSE incluída |
+| Cápsula da bateria e ícones da Central de Controle, assistente IA e brilho/tela na barra superior | [macos-tahoe-liquid-kde](https://github.com/lestercorderomurillo/macos-tahoe-liquid-kde) / [macos-golden-gate-liquid-kde](https://github.com/lestercorderomurillo/macos-golden-gate-liquid-kde) de Lester Cordero Murillo (`BatteryGlyph.qml`, `controlcenter.svg`, `ai-assistance.svg` e `display-sun.svg`, adaptados em 26/12/2026 sem dependências KDE) | GPL-3.0-or-later (`ai-assistance.svg` usa referência da Siri; `display-sun.svg` usa contorno da fonte SF Pro Display da Apple, fora da licença GPL) |
+| Ícone monocromático do Docker | Silhueta branca original em `shell/src/ui/topbar/statusarea/systemtray/docker.svg`, inspirada no ícone da bandeja do Docker Desktop mostrado na referência | Marca e símbolo da baleia pertencem à Docker Inc. |
 
 A aparência do Quickshot foi inspirada em https://github.com/simmzl/quickshot. Quick Look segue o fluxo visual do macOS; não contém binários do QuickLook da Apple. Os assets/fonts herdados do upstream conservam os direitos e condições dos respectivos titulares; a licença deste código não concede direitos adicionais sobre marcas, fontes ou artes de terceiros.
 

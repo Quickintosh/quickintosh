@@ -9508,5 +9508,19 @@
  "Allow…": "Permitir…",
  "Revoke…": "Revogar…",
  "Firewall unchanged": "Firewall inalterado",
- "Private IPv4 networks until reboot. Requires administrator approval.": "Redes IPv4 privadas até reiniciar. Requer autorização do administrador."
+ "Private IPv4 networks until reboot. Requires administrator approval.": "Redes IPv4 privadas até reiniciar. Requer autorização do administrador.",
+  "App Menu": "Menu do aplicativo",
+  "Stop Docker?": "Parar o Docker?",
+  "Stop Docker": "Parar o Docker",
+  "Stopping Docker will stop all running containers.": "Parar o Docker encerrará todos os contêineres em execução.",
+  "Panel layout": "Layout do painel",
+  "Reset panel layout": "Redefinir layout do painel",
+  "Restore default order and visibility for top panel items.": "Restaurar a ordem e a visibilidade padrão dos itens da barra superior.",
+  "System tray icons": "Ícones da bandeja do sistema",
+  "Running apps": "Aplicativos em execução",
+  "Bluetooth devices": "Dispositivos Bluetooth",
+  "System stats": "Estatísticas do sistema",
+  "Show volume percentage in menu bar": "Mostrar porcentagem de volume na barra de menus",
+  "Show running apps": "Mostrar aplicativos em execução",
+  "Show allowlisted running apps (Docker and Claude) in the top panel.": "Mostrar aplicativos permitidos em execução (Docker e Claude) na barra superior."
 }

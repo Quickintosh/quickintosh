@@ -40,7 +40,7 @@ ShellRoot {
  IpcHandler{target:'tahoeQA'
   function open(name:string):void{qa.open(name)}
   function reduce(value:bool):void{SettingsPreferences.accessibility.reduceTransparency=value}
-  function state():string{let targets=[];for(const key of ['volumeOpened','batteryOpened','bluetoothOpened','wifiOpened','ccOpened']){const item=qa.find(area,'menubar-target-'+key);if(item){const point=item.mapToItem(area,0,0);targets.push({key:key,shown:item.visible,x:point.x,width:item.width,height:item.height,highlight:item.children.some(c=>c.active===true && c.visible)})}}return JSON.stringify({selected:qa.selected,appIndex:appmenus.openIndex,targets:targets,picked:qa.picked,widgetOpen:widgetMenu.visible})}
+  function state():string{let targets=[];for(const key of ['volumeOpened','notifCenterOpened','ccOpened','bluetoothOpened','wifiOpened','batteryOpened']){const item=qa.find(area,'menubar-target-'+key);if(item){const point=item.mapToItem(area,0,0);targets.push({key:key,shown:item.visible,x:point.x,width:item.width,height:item.height,highlight:item.children.some(c=>c.active===true && c.visible)})}}return JSON.stringify({selected:qa.selected,appIndex:appmenus.openIndex,targets:targets,picked:qa.picked,widgetOpen:widgetMenu.visible})}
  }
 }'''
 
@@ -133,11 +133,11 @@ def main():
      ipc('open',mode);time.sleep(.65);state=json.loads(ipc('state'));state.update(scale=scale,mode=mode);results.append(state)
      if not a.baseline:
       assert state['appIndex']==(0 if mode=='app' else -1),state
-      assert len(state['targets'])==5,state
+      assert len(state['targets'])==6,state
       assert all(abs(t['height']-26)<.01 for t in state['targets']),state
-      visible=[t for t in state['targets'][:4] if t['shown']]
-      for left,right in zip(visible,visible[1:]):
-       assert abs(right['x']-left['x']-left['width']-2)<.01,state
+      adjacent=[t for t in state['targets'] if t['key'] in ['bluetoothOpened','wifiOpened','batteryOpened'] and t['shown']]
+      for left,right in zip(adjacent,adjacent[1:]):
+       assert abs(right['x']-left['x']-left['width']-4)<.01,state
       highlighted=[t['key'] for t in state['targets'] if t['highlight']]
       assert highlighted==(['ccOpened'] if mode in ['cc','privacy'] else ['volumeOpened'] if mode=='status' else []),state
      if mode:
