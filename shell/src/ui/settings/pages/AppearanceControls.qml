@@ -186,7 +186,7 @@ ColumnLayout {
       x:sampleWindow.x;y:sampleWindow.y;width:sampleWindow.width;height:sampleWindow.height
       cornerRadius:sampleWindow.radius
       coordinateSpace:glassSample
-      backdrop:previewScene.ready ? previewScene : null
+      backdrop:previewScene?.ready ? previewScene : null
      }
      Repeater {
       model:glassSample.tools
@@ -196,7 +196,7 @@ ColumnLayout {
        x:sampleTools.x+index*(28+sampleTools.spacing);y:sampleTools.y
        width:glassSample.toolWidth(modelData);height:28;cornerRadius:height/2
        coordinateSpace:glassSample
-       backdrop:previewScene.ready && visible ? previewScene : null
+       backdrop:previewScene?.ready && visible ? previewScene : null
       }
      }
      Rectangle {

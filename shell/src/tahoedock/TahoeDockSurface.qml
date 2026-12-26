@@ -26,6 +26,7 @@ Scope {
  readonly property bool requestDockGlass:!Theme.plainSurfaces
      && SettingsPreferences.inputOverrides["native-glass:dock:enabled"] !== false
  readonly property bool nativeDockGlass:requestDockGlass && nativeDockGlassAvailable
+ readonly property bool clientDockGlass:requestDockGlass && !nativeDockGlassAvailable
  function retryDockGlass(){
   if(requestDockGlass && !nativeDockGlassAvailable){nativeProbeAttempts=0;dockNativeRetry.restart()}
  }
@@ -465,7 +466,7 @@ PadUI.ControllerScope {
    id:dockGlass;wallpaperPath:GlassWallpaper.path;screenSize:Qt.size(dock.screen.width,dock.screen.height);windowPosition:root.origin
    captureRegion:Qt.rect(root.origin.x+plate.x+dockSlide.x,root.origin.y+plate.y+dockSlide.y,plate.width,plate.height)
    monitorName:dock.screen.name;element:'dock';captureWindows:ShellConfig.options.glass.captureWindows
-   instantReveal:true;ready:!root.nativeDockGlass && !Theme.plainSurfaces && dockGlassPresence.present;windowOpacity:ShellConfig.options.glass.windowOpacity;windowOpacityByClass:ShellConfig.options.glass.windowOpacityByClass
+   instantReveal:true;ready:root.clientDockGlass && dockGlassPresence.present;windowOpacity:ShellConfig.options.glass.windowOpacity;windowOpacityByClass:ShellConfig.options.glass.windowOpacityByClass
   }
   Item {
    id:plate
@@ -482,8 +483,8 @@ PadUI.ControllerScope {
    x:root.vertical ? (options.position==='right' ? dock.width-width-root.metrics.edge : root.metrics.edge) : (dock.width-width)/2
    y:root.vertical ? (dock.height-height)/2 : dock.height-height-root.metrics.edge
    transform:Translate{id:dockSlide;x:!root.displayShown && root.vertical ? (options.position==='right' ? plate.width+root.metrics.edge+4 : -plate.width-root.metrics.edge-4) : 0;y:!root.displayShown && !root.vertical ? plate.height+root.metrics.edge+4 : 0;Behavior on x{NumberAnimation{id:dockSlideX;duration:RenderPolicy.ShellMotion.duration(160);easing.type:Easing.OutCubic}}Behavior on y{NumberAnimation{id:dockSlideY;duration:RenderPolicy.ShellMotion.duration(160);easing.type:Easing.OutCubic}}}
-   TahoeGlass{anchors.fill:parent;visible:!root.nativeDockGlass;backdrop:Theme.plainSurfaces || root.nativeDockGlass ? null : dockGlass;cornerRadius:24}
-   Rectangle{anchors.fill:parent;radius:24;color:Theme.plainSurfaces ? Theme.surfaceFor('dock') : root.nativeDockGlass ? '#08000000':'transparent';border.width:Theme.plainSurfaces ? 1 : 0;border.color:'#38ffffff'}
+   TahoeGlass{anchors.fill:parent;visible:root.clientDockGlass;backdrop:root.clientDockGlass ? dockGlass : null;cornerRadius:24}
+   Rectangle{anchors.fill:parent;radius:24;color:!root.requestDockGlass ? Theme.surfaceFor('dock') : root.nativeDockGlass ? '#08000000':'transparent';border.width:root.requestDockGlass ? 0 : 1;border.color:'#38ffffff'}
 
    DropArea{id:lensDrop;anchors.fill:parent;onEntered:drag=>root.trackDrag(lensDrop,drag);onPositionChanged:drag=>root.trackDrag(lensDrop,drag);onExited:root.finishDragLens();onDropped:drop=>{root.finishDragLens();if(drop.hasUrls){for(const url of drop.urls)controller.pinDroppedPath(decodeURIComponent(url.toString().replace(/^file:\/\//,'')));drop.acceptProposedAction()}}}
    ListModel{id:entryModel;dynamicRoles:true}
@@ -588,7 +589,7 @@ DropArea{id:stackDrop;anchors.fill:parent;enabled:slot.modelData.kind==='stack'
    scale:root.activeCall ? 1:0.96
    Behavior on opacity{NumberAnimation{duration:ShellMotion.fade();easing.type:Easing.OutCubic}}
    Behavior on scale{NumberAnimation{duration:ShellMotion.spatial();easing.type:Easing.OutCubic}}
-   TahoeGlass{anchors.fill:parent;backdrop:Theme.plainSurfaces ? null:dockGlass;cornerRadius:height/2}
+   TahoeGlass{anchors.fill:parent;backdrop:root.clientDockGlass ? dockGlass:null;cornerRadius:height/2}
    Rectangle{anchors.fill:parent;radius:height/2;color:'#66171a1d';border.width:1;border.color:'#55ffffff'}
    Row{
     anchors.fill:parent;anchors.leftMargin:10;anchors.rightMargin:12;spacing:10
