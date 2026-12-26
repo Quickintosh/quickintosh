@@ -92,7 +92,7 @@ class ShellStorage(unittest.TestCase):
     @unittest.skipUnless(CC, 'needs a C compiler for the slow disk')
     def test_edits_made_during_a_write_are_kept_without_waiting(self):
         with tempfile.TemporaryDirectory() as home:
-            result = self.run_shell(home, NOTES, ('NotesState.qml', 'AlarmState.qml'), slow=300)
+            result = self.run_shell(home, NOTES, ('NotesState.qml', 'AlarmState.qml', 'ClockChime.qml'), slow=300)
             store = Path(home)/'.config/quickintosh/core'
             notes = [note['text'] for note in json.loads((store/'notes.json').read_text())['list']]
             alarms = [alarm['label'] for alarm in json.loads((store/'alarms.json').read_text())['list']]

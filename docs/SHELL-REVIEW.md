@@ -65,3 +65,19 @@ A partir de `b3a6dcac`, a variante vertical usa a máscara de texto da Rosa. O f
 O teste `--scene EdgeReview` usa texto de teste e uma faixa de cor sólida para conferir a opacidade, sem ativar a tela de bloqueio. As 40 imagens da rolagem coincidiram com a referência, cujo manifesto tem SHA-256 `509f6c0fc69af670ff0ab792de3c0a467ccf1db9bd56a867802dacc5bb11a90d`. O inventário passou a 50 e 2 correspondências, respectivamente.
 
 Em um barramento privado, os 16 comandos de reprodução e pausa com o serviço MPRIS simulado funcionaram em cada versão. A latência mediana foi de 128 ms antes e 139 ms depois. O máximo passou de 174 ms a 152 ms, abaixo do limite de 600 ms do teste. Essas medições incluem a comunicação do teste com o processo e não isolam o custo da GPU.
+
+## Estágio de vértices do vidro
+
+Na revisão `bd641b45`, cinco fontes de vértices eram idênticos e outro invertia o eixo vertical da textura. O [estágio de vértices compartilhado](../shell/shaders/grxframe.vert) do Quickintosh agora compila as variantes necessárias. A opção `GLASS_UV=1` preserva as coordenadas e `GLASS_UV=2` inverte o eixo vertical. O [manifesto](../shell/shaders.json) conserva os nomes dos binários usados pelos componentes QML. Os avisos originais continuam a documentar a origem dos materiais.
+
+Use `python3 tools/visual/compare_shaders.py "$BASE/shell" "$NEW/shell"` para conferir todos os arquivos QSB de duas compilações. O comando falha se faltar um arquivo, se aparecer um arquivo extra ou se qualquer conteúdo mudar. Para verificar o próprio comparador, a comparação entre a revisão anterior ao novo degradê de texto e `bd641b45` detectou exatamente a troca de `fade.frag.qsb`.
+
+A comparação com `bd641b45` confirmou que todos os 44 arquivos QSB permaneceram idênticos. O pacote passou em 71 testes de serviços, interface e distribuição e em 49 verificações no ambiente gráfico privado, com cobertura parcialmente comum. As comparações exatas passaram em 96 imagens de relógios, 104 de tarefas, 40 de degradê e três do vidro nativo. A ativação em diretório pessoal vazio e a atualização desde `296e68c7` preservaram as preferências de teste. O inventário de fontes passou a 44 e 2 correspondências. A consolidação de estágios de vértices elimina arquivos duplicados e mantém os créditos dos materiais que ainda são distribuídos.
+
+## Troca de páginas e fechamento dos painéis
+
+A referência da revisão `e33a04e3` tem manifesto SHA-256 `411d75033cdf8d33b5605fd7c9e1627d2948930132912e39c5b74c8e74c54edb`. A cena `--scene PageReview` usa o componente de navegação da ilha com as páginas reais de Foco e Temporizador. Cada sentido da troca é capturado em dez instantes, incluindo os quartos da saída de 120 ms, da entrada de 240 ms e da transição completa. O painel de teste usa fundos fixos, sem dados da sessão do usuário.
+
+O teste `tests/test_panel_lifetime.py` interrompe a troca de página, solicita uma terceira página, reabre o painel durante a saída e alterna para movimento reduzido. O teste `tests/test_dock_glass_exit.py` também verifica se a captura do Dock continua ativa até o fim do movimento. Use `QUICKINTOSH_TEST_SOURCE` com o diretório da shell montada e `QUICKINTOSH_TEST_QS` com seu executável Quickshell.
+
+O pacote manteve os 160 quadros idênticos pixel a pixel, com as mesmas posições e opacidades registradas pelo Qt. Todos os 44 shaders permaneceram idênticos. A instalação limpa e a atualização isolada passaram. O teste de reversão da ilha usava o antigo marcador `waves` e um caminho desatualizado para `demoWide`. Com a leitura limitada ao bloco de rastro e os dados de teste atualizados, ele passou tanto na referência quanto no pacote novo.

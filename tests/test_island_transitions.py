@@ -14,7 +14,7 @@ class IslandTransitions(unittest.TestCase):
     def test_no_echo_on_open_or_reversal(self):
         window = (Path(SOURCE)/"rosa/overlays/IslandWindow.qml").read_text()
         start = window.index("        Item {\n            id: trail")
-        end = window.index("        Repeater {\n            id: waves", start)
+        end = window.index("\n        }", start) + len("\n        }")
         with tempfile.TemporaryDirectory() as tmp:
             result = qml.Interface.run_qml(self, tmp, """
 import QtQuick
@@ -28,7 +28,7 @@ Scope {
         property bool opened: false
         property bool bigMotion: false
         property color tint: "yellow"
-        property var hub: ({kind:"timer",demoWide:false})
+        property var hub: ({kind:"timer",demos:{demoWide:false}})
         property string wideKind: hub.kind
         QtObject { id: stage; property int head:0 }
         Item { id: surface; width: 120; height: 40 }
@@ -43,7 +43,7 @@ Scope {
 """ + window[start:end].replace('IslandConfig.s("trail")','true').replace('IslandConfig.s("radius")','24') + """
         Timer { running:true; interval:20; onTriggered: {
             for (const kind of ["timer","record","power","download","voice","media"]) {
-                win.hub = {kind:kind,demoWide:false}
+                win.hub = {kind:kind,demos:{demoWide:false}}
                 if (trail.visible || trail.chasing) return Qt.exit(1)
                 win.wide = win.opened = true
                 morph.running = true
@@ -64,6 +64,7 @@ Scope {
 }
 """)
             self.assertIn("TRANSITIONS_OK",result)
+            self.assertNotIn("TypeError",result)
             self.assertNotIn("ReferenceError",result)
 
     def test_call_restart_and_streamer_preference(self):

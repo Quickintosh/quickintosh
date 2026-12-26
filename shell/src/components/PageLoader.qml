@@ -1,81 +1,62 @@
+pragma ComponentBehavior: Bound
 import QtQuick
 import qs.services
 
 Item {
-    id: root
-
+    id: stack
     property var pages: []
     property int index: 0
     property real slideDistance: ShellMotion.pageSlide
 
-    property int _shownIndex: -1
-    property int _direction: 1
-
-    function _component(i) {
-        return i >= 0 && i < root.pages.length ? root.pages[i] : null
-    }
-
-    onIndexChanged: {
-        if (root._shownIndex < 0 || root.index === root._shownIndex) return
-        root._direction = root.index > root._shownIndex ? 1 : -1
-        swap.restart()
-    }
-
-    Component.onCompleted: root._shownIndex = root.index
-
     Loader {
-        id: loader
-        width: root.width
-        height: root.height
-        sourceComponent: root._component(root._shownIndex)
+        id: viewport
+        width: stack.width
+        height: stack.height
+        property int current: -1
+        sourceComponent: stack.pages[current] ?? null
+    }
+
+    Component.onCompleted: viewport.current = index
+    onIndexChanged: {
+        if (viewport.current < 0 || index === viewport.current) return
+        transition.offset = Math.sign(index - viewport.current) * slideDistance
+        transition.restart()
+    }
+
+    // Both legs start at the current presentation values, so an interrupted
+    // transition can head straight to the latest requested page.
+    component Leg: ParallelAnimation {
+        id: leg
+        required property bool entering
+        readonly property int ms: ShellMotion.page(entering ? 1 : 0.5)
+        NumberAnimation {
+            target: viewport
+            property: "x"
+            to: leg.entering ? 0 : -transition.offset
+            duration: leg.ms
+            easing.type: Easing.BezierSpline
+            easing.bezierCurve: leg.entering ? ShellMotion.spatialCurve : ShellMotion.effectsCurve
+        }
+        NumberAnimation {
+            target: viewport
+            property: "opacity"
+            to: leg.entering ? 1 : 0
+            duration: leg.ms
+            easing.type: Easing.BezierSpline
+            easing.bezierCurve: ShellMotion.effectsCurve
+        }
     }
 
     SequentialAnimation {
-        id: swap
-
-        ParallelAnimation {
-            NumberAnimation {
-                target: loader
-                property: "opacity"
-                to: 0
-                duration: ShellMotion.page(0.5)
-                easing.type: Easing.BezierSpline
-                easing.bezierCurve: ShellMotion.effectsCurve
-            }
-            NumberAnimation {
-                target: loader
-                property: "x"
-                to: -root._direction * root.slideDistance
-                duration: ShellMotion.page(0.5)
-                easing.type: Easing.BezierSpline
-                easing.bezierCurve: ShellMotion.effectsCurve
-            }
-        }
-
+        id: transition
+        property real offset: 0
+        Leg { entering: false }
         ScriptAction {
             script: {
-                loader.x = root._direction * root.slideDistance
-                root._shownIndex = root.index
+                viewport.x = transition.offset
+                viewport.current = stack.index
             }
         }
-
-        ParallelAnimation {
-            NumberAnimation {
-                target: loader
-                property: "opacity"
-                to: 1
-                duration: ShellMotion.page()
-                easing.type: Easing.BezierSpline
-                easing.bezierCurve: ShellMotion.effectsCurve
-            }
-            NumberAnimation {
-                target: loader
-                property: "x"
-                to: 0
-                duration: ShellMotion.page()
-                easing.type: Easing.BezierSpline
-                easing.bezierCurve: ShellMotion.spatialCurve
-            }
-        }
+        Leg { entering: true }
     }
 }

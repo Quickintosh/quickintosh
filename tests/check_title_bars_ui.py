@@ -259,7 +259,15 @@ def main():
                 for y in (300 + BAR - 2, 300 + BAR + 1):
                     assert after.getpixel((x, y)) != after.getpixel((190, 290)), (x, y)
             assert before.crop((1000, 300, 1600, 700)).tobytes() == after.crop((1000, 300, 1600, 700)).tobytes()
-            red, yellow, green = (after.getpixel((200 + 18 + 20 * n, 300 + BAR // 2)) for n in range(3))
+            # The buttons are grey while another window is active and coloured in the active one.
+            def lights(image):
+                return [image.getpixel((200 + 18 + 20 * n, 300 + BAR // 2)) for n in range(3)]
+            assert all(max(light) - min(light) < 12 for light in lights(after)), lights(after)
+            ctl('dispatch', 'hl.dsp.focus({window="class:^qi[.]one$"})')
+            time.sleep(.5)
+            red, yellow, green = lights(capture('active'))
+            ctl('dispatch', 'hl.dsp.focus({window="class:^qi[.]two$"})')
+            time.sleep(.5)
             assert red[0] > 150 > red[1] and min(yellow[:2]) > 110 > yellow[2] and green[1] > 130 > green[0], (red, yellow, green)
             qa('light', 'true')
             time.sleep(1.2)

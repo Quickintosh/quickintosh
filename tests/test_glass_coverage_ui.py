@@ -41,7 +41,7 @@ ShellRoot {
    TahoeGlass { id: prism; backdrop: glass; cornerRadius: 24; transformOrigin: Item.TopLeft }
    LiquidGlass { id: liquid; backdrop: glass; x: prism.x + 20; y: prism.y + prism.height + 10; width: 90; height: 60; noise: 0 }
    // The search bar with its four buttons: they reach far beyond every other surface.
-   SplitGlass { backdrop: glass; progress: 1; bar: Qt.rect(prism.x + 40, prism.y + 230, 180, 60); barRadius: 30; bubbleCenterY: bar.y + 30; rightEdge: bar.x + bar.width + 290 }
+   SplitGlass { id: split; backdrop: glass; progress: 1; bar: Qt.rect(prism.x + 40, prism.y + 230, 180, 60); barRadius: 30; bubbleCenterY: bar.y + 30; rightEdge: bar.x + bar.width + 290 }
   }
  }
  Timer { id: later; interval: 250; property var then; onTriggered: then() }
@@ -63,7 +63,7 @@ ShellRoot {
   target: 'glass'
   function start(folder: string, radius: real): void { qa.folder = folder; glass.blurRadius = radius; qa.step = -1; qa.place(7); qa.after(() => qa.next()) } // Surfaces fade in once.
   function whole(on: bool): void { glass.wholeScreen = on }
-  function put(i: int): void { qa.place(i) }
+  function put(i: int): void { split.visible = false; qa.place(i) }
   function state(): string { return JSON.stringify({ready: glass.captureSettled && WidgetState.desktop.length === 2, step: qa.step, frames: qa.frames, drawn: [glass.drawn.x, glass.drawn.y, glass.drawn.width, glass.drawn.height], reach: glass.blurReach}) }
  }
 }'''

@@ -7,6 +7,19 @@ class BakedGlass(unittest.TestCase):
  def dump(self,name):
   p=Path(SOURCE)/'assets/shaders/liquidglass'/name
   return subprocess.check_output([QSB,'--dump',str(p)+'.frag.qsb'],text=True)
+ def test_vertex_texture_coordinates(self):
+  shaders=Path(SOURCE)/'assets/shaders'
+  direct=['liquidglass/'+name for name in ('GlyphGlass','LiquidGlassBlur','SplitLiquidGlass','WindowAlpha')]
+  direct.append('tahoeglass/TahoeGlass')
+  for name in direct+['liquidglass/LiquidGlass', 'grxframe']:
+   with self.subTest(shader=name):
+    code=subprocess.check_output([QSB,'--dump',str(shaders/(name+'.vert.qsb'))],text=True)
+    varying='qt_TexCoord0' if name=='grxframe' else 'v_TexCoord'
+    self.assertIn('varying vec2 '+varying+';',code)
+    if name=='liquidglass/LiquidGlass':
+     self.assertIn('1.0 - qt_MultiTexCoord0.y',code)
+    else:
+     self.assertIn(varying+' = qt_MultiTexCoord0;',code)
  def test_baked_glyphs_match_their_qml_interfaces(self):
   for name in ['GlyphGlass','WidgetGlyphGlass']:
    with self.subTest(shader=name):
