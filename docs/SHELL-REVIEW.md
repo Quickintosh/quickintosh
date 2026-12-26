@@ -101,3 +101,15 @@ O shader processa as linhas da célula em paralelo e, nos extremos, usa uma úni
 O teste `tests/test_battery_collector.py` simula UPower e Hyprland. Verifica a retenção de dez dias, a migração de linhas sem estado de tela, monitores ligados e desligados e a ausência de bateria ou porcentagem. Com 1.441 amostras sintéticas e 20 execuções alternadas por versão, a mediana da coleta caiu de 34,03 para 22,97 ms. O tempo inclui os processos simulados. A interface dos gráficos e o formato CSV permanecem iguais.
 
 A instalação limpa, a atualização desde `7626484a` e a restauração em diretórios temporários passaram. Dos 44 shaders compilados, só o de transição das capas mudou. A verificação final comparou 23.688.000 pixels sem diferenças.
+
+## Animações de fundo do player
+
+A referência do auxiliar vem do pacote de `5b511926`. Os cinco testes iniciais de `tests/test_canvas_art.py` foram executados primeiro nessa versão. O novo auxiliar também passou nos casos de falha ao publicar um arquivo e de remoção de dados sensíveis dos diagnósticos. A simulação usa respostas em memória, diretórios temporários, identificadores fictícios e um substituto de `playerctl`. Nenhuma conta ou mídia externa foi usada. A disponibilidade do serviço real e a decodificação de vídeos do serviço permanecem sem validação.
+
+O teste de cache com arquivo sintético incluiu a abertura de um novo processo Python em cada consulta. Em 20 execuções alternadas por versão, a mediana caiu de 94,11 para 40,69 ms. O pacote passou na instalação limpa, na atualização e na restauração isoladas. A única diferença entre as árvores montadas da shell foi `assets/lockscreen/spotify-canvas.py`. Os 44 shaders permaneceram idênticos e a cena `CoverReview` repetiu os 40 quadros sem diferenças.
+
+O teste `test_control_media_events_ui.py` usou um serviço MPRIS privado nas quatro escalas. Os 16 estados coincidiram após excluir o tempo de resposta da comparação. A latência máxima foi de 161 ms na referência e 163 ms na revisão, dentro do limite de 600 ms. O teste verifica o player, a capa alternativa e os controles. Ele não aciona o serviço externo de animações.
+
+As oito capturas assíncronas feitas após cliques variaram tanto ao repetir a própria referência (96,65 a 99,92% de pixels iguais) quanto na revisão (94,53 a 99,81%). Elas ficam fora da contagem de quadros idênticos. A variação precisa ser investigada com o tempo de animação controlado.
+
+A busca por blocos de três linhas normalizadas em 105 fontes de MacShell e MacLock encontrou 38 arquivos com pelo menos três blocos em comum, incluindo declarações genéricas de shaders. A tela de bloqueio e os componentes do player têm correspondências extensas. Os avisos de autoria foram mantidos.
