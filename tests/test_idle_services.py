@@ -137,8 +137,8 @@ log('end')
   else if (step === 1) { check(AlarmState.expecting && !AlarmState.firingAlarmId, 'a new one is for tomorrow'); Qt.quit() }
   step++
  } }'''
-            self.shell(body, ['AlarmState'], replace={'Quickshell.env("HOME")': json.dumps(home), 'interval: 5000': 'interval: 100',
-                                                      'command -v': 'false; command -v'})
+            self.shell(body, ['AlarmState', 'ClockChime'], replace={'Quickshell.env("HOME")': json.dumps(home), 'interval: 5000': 'interval: 100',
+                                                                    "'canberra-gtk-play": "'exit 0; canberra-gtk-play"})
 
     def test_what_cannot_start_is_tried_less_and_less(self):
         body = ''' property var waits: []

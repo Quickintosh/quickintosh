@@ -1,15 +1,13 @@
 pragma Singleton
-
 import Quickshell
-import QtQuick
+import Quickshell.Io
 
 Singleton {
-    id: root
-
-    function open(page) {
-        var cmd = ["quickshell", "-p", Quickshell.shellDir + "/installer.qml"]
-        if (page && page.length > 0)
-            cmd = ["env", "QUICKINTOSH_INSTALLER_PAGE=" + page].concat(cmd)
-        Quickshell.execDetached(cmd)
+    // Only the child process receives the optional initial page.
+    function open(page = "") {
+        Quickshell.execDetached({
+            command: ["quickshell", "-p", Quickshell.shellPath("installer.qml")],
+            environment: page ? { QUICKINTOSH_INSTALLER_PAGE: page } : {}
+        })
     }
 }

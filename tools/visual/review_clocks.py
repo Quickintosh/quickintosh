@@ -1,0 +1,114 @@
+"""Capture real Quickintosh widgets and text edges in a private compositor and compare with a sealed reference."""
+import argparse
+import hashlib
+import json
+import os
+from pathlib import Path
+import sys
+import tempfile
+from PIL import Image
+
+from compare_pixels import compare
+
+ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT / 'tests'))
+from private_screen import PrivateScreen, QS
+
+SCALES = (100, 125, 150, 200)
+STEPS = (*range(0, 101, 25), *(f'motion-{ms}' for ms in (0, 125, 250, 375, 500, 750, 1000)))
+TASK_STEPS = tuple(f'motion-{ms}' for ms in (0, 55, 70, 80, 110, 140, 160, 165, 210, 220, 240, 280, 320))
+
+
+def fingerprint(folder, frames):
+    return {name: hashlib.sha256((folder / name).read_bytes()).hexdigest() for name in frames}
+
+
+def capture(source, output, scale, plugins, scene, steps):
+    output.mkdir(parents=True)
+    with tempfile.TemporaryDirectory(prefix='qi-clock-review-') as home:
+        app = Path(home) / 'app'
+        app.mkdir()
+        if scene == "TaskReview":
+            cache = Path(home) / ".cache/quickshell"
+            cache.mkdir(parents=True)
+            rows = [{"id": n, "text": label, "done": n == 1}
+                    for n, label in enumerate(["Review", "Archive", "Publish"])]
+            (cache / "spotlight_todos.json").write_text(json.dumps(rows))
+        for item in source.iterdir():
+            if item.name != 'shell.qml':
+                (app / item.name).symlink_to(item)
+        (app / 'shell.qml').write_bytes(Path(__file__).with_name(scene + '.qml').read_bytes())
+        extra = dict(QT_SCALE_FACTOR=str(scale / 100), REVIEW_PATH=str(output),
+                     QML_IMPORT_PATH=os.pathsep.join([str(plugins), os.getenv('QML_IMPORT_PATH', '')]),
+                     QT_HASH_SEED='0', QSG_RENDER_LOOP='basic', QSG_RHI_BACKEND='opengl', QSG_INFO='1')
+        if os.getenv('QUICKINTOSH_TEST_DRM'):
+            extra.update(WLR_RENDERER='gles2', WLR_RENDER_DRM_DEVICE=os.environ['QUICKINTOSH_TEST_DRM'],
+                         LIBGL_ALWAYS_SOFTWARE='0')
+        with PrivateScreen(home, '1200x1200', extra) as screen:
+            with (output / 'render.log').open('w') as log:
+                proc = screen.start([QS, '-p', str(app)], 'clock.log')
+                try:
+                    code = proc.wait(timeout=45)
+                finally:
+                    log.write((Path(home) / 'clock.log').read_text())
+            text = (output / 'render.log').read_text()
+            if code or 'OpenGL VENDOR:' not in text or any(
+                error in text for error in ('TypeError', 'ReferenceError', 'Binding loop', 'Failed to create RHI', 'Invalid arguments', 'Unable to assign')
+            ):
+                raise RuntimeError(text[-2500:])
+    for frame in output.glob('*.png'):
+        with Image.open(frame) as image:
+            image.load()
+            if scene == 'EdgeReview':
+                # The solid strip samples the actual opacity at both ends and the center.
+                dark = frame.name.startswith('dark')
+                background, ink = (28, 255) if dark else (250, 16)
+                for y, expected in [(21, 0), (82, .5), (280, 1), (462, .5), (538, 0)]:
+                    red = image.getpixel((446 * scale // 100, y * scale // 100))[0]
+                    if abs((red - background) / (ink - background) - expected) > .02:
+                        raise ValueError(f'Incorrect edge opacity in {frame} at {y}: {red}')
+            if image.size != (480 * scale // 100, 560 * scale // 100):
+                raise ValueError(f'Wrong dimensions: {frame} {image.size}')
+    if len(set(f.read_bytes() for f in output.glob('*.png'))) != 2 * len(steps):
+        raise ValueError(f'Incomplete or duplicated frames: {output}')
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--source', type=Path, required=True)
+    parser.add_argument('--output', type=Path, required=True)
+    parser.add_argument('--reference', type=Path)
+    parser.add_argument('--plugins', type=Path, required=True, help='parent of the ReviewClock plugin directory')
+    parser.add_argument('--scene', choices=('ClockReview', 'TaskReview', 'EdgeReview'), default='ClockReview')
+    args = parser.parse_args()
+    steps = {'ClockReview': STEPS, 'TaskReview': TASK_STEPS, 'EdgeReview': range(0, 101, 25)}[args.scene]
+    frames = tuple(f'{scale}/{theme}-{step}.png' for scale in SCALES
+                   for theme in ('light', 'dark') for step in steps)
+    folder = args.output.resolve()
+    if args.reference:
+        expected = json.loads((args.reference / 'manifest.json').read_text())
+        if expected != fingerprint(args.reference, frames):
+            sys.exit('Reference files changed')
+    folder.mkdir(parents=True, exist_ok=False)
+    for scale in SCALES:
+        capture(args.source.resolve(), folder / str(scale), scale, args.plugins.resolve(), args.scene, steps)
+    manifest = fingerprint(folder, frames)
+    (folder / 'manifest.json').write_text(json.dumps(manifest, indent=2) + '\n')
+    if not args.reference:
+        return
+    results = {}
+    for name in frames:
+        with Image.open(args.reference / name) as before, Image.open(folder / name) as after:
+            row, diff = compare(before, after)
+        results[name] = row
+        if not row['pixelIdentical']:
+            diff.save((folder / name).with_suffix('.diff.png'))
+    (folder / 'results.json').write_text(json.dumps(results, indent=2) + '\n')
+    bad = [name for name, row in results.items() if not row['pixelIdentical']]
+    if bad:
+        sys.exit(f'Pixel differences in {bad}')
+    print(f'{len(results)} pixel-identical captures')
+
+
+if __name__ == '__main__':
+    main()

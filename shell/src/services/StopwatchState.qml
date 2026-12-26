@@ -1,67 +1,47 @@
 pragma Singleton
-pragma ComponentBehavior: Bound
-
 import QtQuick
 import Quickshell
 
 Singleton {
-    id: root
-
+    id: watch
     reloadableId: "stopwatchState"
-
-    property bool running: false
-    property double startedAtMs: 0
     property double accumulatedMs: 0
-
-    property int _tick: 0
-
-    readonly property double elapsedMs: {
-        root._tick
-        return root.running ? (root.accumulatedMs + (Date.now() - root.startedAtMs)) : root.accumulatedMs
-    }
-
-    function start() {
-        if (root.running) return
-        root.startedAtMs = Date.now()
-        root.running = true
-    }
-
-    function stop() {
-        if (!root.running) return
-        root.accumulatedMs += Date.now() - root.startedAtMs
-        root.running = false
-    }
-
-    function toggle() {
-        if (root.running) root.stop()
-        else root.start()
-    }
-
-    function reset() {
-        root.running = false
-        root.accumulatedMs = 0
-        root.startedAtMs = 0
-    }
-
-    function formatElapsed(ms) {
-        var totalCentis = Math.floor(ms / 10)
-        var centis = totalCentis % 100
-        var totalSecs = Math.floor(totalCentis / 100)
-        var secs = totalSecs % 60
-        var totalMins = Math.floor(totalSecs / 60)
-        var mins = totalMins % 60
-        var hours = Math.floor(totalMins / 60)
-
-        function pad(n) { return n < 10 ? "0" + n : "" + n }
-
-        if (hours > 0) return pad(hours) + ":" + pad(mins) + ":" + pad(secs)
-        return pad(mins) + ":" + pad(secs) + "." + pad(centis)
-    }
+    property double startedAtMs: 0
+    readonly property alias running: pulse.running
+    readonly property double elapsedMs: accumulatedMs + (running ? pulse.segment : 0)
 
     Timer {
-        interval: 33
-        running: root.running
+        id: pulse
+        property double segment: 0
         repeat: true
-        onTriggered: root._tick++
+        interval: 33
+        onTriggered: segment = watch.lap()
+    }
+
+    function lap() { return Math.max(0, Date.now() - startedAtMs) }
+    function start() {
+        if (!running) {
+            startedAtMs = Date.now()
+            pulse.segment = 0
+            pulse.start()
+        }
+    }
+    function stop() {
+        if (running) {
+            const duration = lap()
+            pulse.stop()
+            accumulatedMs += duration
+        }
+    }
+    function reset() {
+        pulse.stop()
+        startedAtMs = accumulatedMs = pulse.segment = 0
+    }
+    function toggle() { running ? stop() : start() }
+
+    function formatElapsed(ms) {
+        const pair = n => String(Math.trunc(n)).padStart(2, "0")
+        const timestamp = pair(ms / 60000 % 60) + ":" + pair(ms / 1000 % 60)
+        return ms < 3600000 ? timestamp + "." + pair(ms / 10 % 100) : pair(ms / 3600000) + ":" + timestamp
     }
 }

@@ -1,22 +1,16 @@
 pragma Singleton
-
-import QtQuick
+import QtQml
 import Quickshell
 import Quickshell.Hyprland
 
 Singleton {
-    id: root
-
     signal changed()
 
-    readonly property var eventNames: ["workspace", "workspacev2", "activespecial", "activespecialv2"]
-
-    Connections {
-        target: Hyprland
-
-        function onRawEvent(event) {
-            if (root.eventNames.indexOf(event.name) !== -1)
-                root.changed()
-        }
+    // Special workspaces need separate handling even if the focused workspace stays put.
+    function dispatch(event) {
+        if (/^(workspace|activespecial)(v2)?$/.test(event.name)) changed()
     }
+
+    Component.onCompleted: Hyprland.rawEvent.connect(dispatch)
+    Component.onDestruction: Hyprland.rawEvent.disconnect(dispatch)
 }

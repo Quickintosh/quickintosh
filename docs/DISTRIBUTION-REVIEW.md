@@ -20,7 +20,7 @@ Este roteiro complementa o [registro de terceiros](../THIRD_PARTY.md). Ele disti
 | Recursos gráficos e áudio | Registre a origem e a permissão para cada conjunto de ícones, cursores, fundos, sons e toques. A licença de um conversor ou tema não resolve automaticamente os direitos de todas as artes incluídas. |
 | Configurações pessoais | Confira os arquivos adicionados ao índice e os destinos dos links simbólicos. Exclua cópias privadas, credenciais, caches, configurações pessoais e capturas não destinadas à publicação. |
 
-Em `shell/src/assets/shaders/`, a revisão não encontrou fontes de nome correspondente para `grxframe.frag.qsb`, `lgxframe.frag-0.1.6.qsb`, `lgxframe.frag.qsb`, `lgxframe.vert.qsb` e `vertex.vert.qsb`. O primeiro é referenciado por `GlassRim.qml`. Não houve referência direta aos demais nos arquivos QML e JavaScript do pacote inspecionado. A busca por nome não exclui geração indireta. Localize e documente a fonte e os termos aplicáveis ou substitua o componente antes de distribuir um pacote que dependa dele. Exclua recursos sem autorização de redistribuição.
+O contorno de `GlassRim.qml` usa `shell/src/assets/shaders/grxframe.frag.qsb`. A fonte correspondente ainda precisa ser localizada e os termos de redistribuição verificados. A compilação de `splitglass.frag` agora usa o manifesto de shaders. A revisão removeu os binários sem consumidores de `lgxframe` e `vertex.vert`, além das variantes antigas de chuva, desfoque e vidro que a shell não carregava. Os efeitos de clima continuam em `assets/shaders/weather` e o vidro ativo mantém os caminhos registrados no manifesto.
 
 ## Testes reproduzíveis
 

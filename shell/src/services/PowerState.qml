@@ -1,18 +1,15 @@
 pragma Singleton
-
 import Quickshell
-import QtQuick
 
+// The dialog owns confirmation. This service only records a pending request.
 Singleton {
-    id: root
-
-    property string action: ""
+    property int selection: -1
+    readonly property var choices: ["poweroff", "reboot", "bios", "logout"]
+    readonly property string action: choices[selection] ?? ""
 
     function request(name) {
-        root.action = name
+        const index = choices.indexOf(name)
+        if (index >= 0) selection = index
     }
-
-    function clear() {
-        root.action = ""
-    }
+    function clear() { selection = -1 }
 }
