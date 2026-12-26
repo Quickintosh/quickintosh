@@ -6,12 +6,12 @@ Os [créditos de controles e do QuickGaming](docs/controllers/LICENSES.md) detal
 
 | Componente | Origem | Licença / avisos |
 | --- | --- | --- |
-| Widget de música, [instalador](shell/src/installer.qml), [navegação dos Ajustes](docs/SETTINGS.md#navigation-credits) e [efeitos da tela de bloqueio](shell/src/ui/lockscreen/mac/) | Rickky, incluindo o contorno, a transição das capas e o degradê das letras | [MIT](THIRD_PARTY_LICENSES/Rickky-MIT.txt) |
+| Widget de música, [instalador](shell/src/installer.qml), [navegação dos Ajustes](docs/SETTINGS.md#navigation-credits) e [efeitos da tela de bloqueio](shell/src/ui/lockscreen/mac/) | Rickky, incluindo o contorno e a transição das capas | [MIT](THIRD_PARTY_LICENSES/Rickky-MIT.txt) |
 | [LiquidGlass.qml](shell/src/components/glass/LiquidGlass.qml) e shaders de desfoque | [OverShifted/LiquidGlass](https://github.com/OverShifted/LiquidGlass) | [MIT](THIRD_PARTY_LICENSES/LiquidGlass-MIT.txt) |
 | Ícones dos Ajustes | [Apple Developer](https://developer.apple.com/documentation/uikit/supporting-dark-mode-in-your-interface) e [capturas do macOS Tahoe de Stephen Hackett](https://512pixels.net/projects/aqua-screenshot-library/macos-26-tahoe/) | A arte da Apple pertence à Apple. [Recortes e adaptações](artwork/settings-icons/README.md#sources-and-scope) |
 | Tema de ícones do desktop | [MacTahoe-icon-theme de vinceliuice](https://github.com/vinceliuice/MacTahoe-icon-theme), variante bold | [GPL v3](upstream/quickintosh/assets/icons_desktop/MacTahoe/COPYING) e [autores do tema](upstream/quickintosh/assets/icons_desktop/MacTahoe/AUTHORS) |
 | Fontes San Francisco, cursor e papéis de parede | [Arquivos da shell](shell/src/assets/) | As fontes San Francisco pertencem à Apple. Os demais recursos conservam os direitos dos respectivos autores. |
-| [Serviço islandd e utilitário hyprdo](modules/packages/native.nix) | https://github.com/fedyaqq34356/rosa | GPL-3.0, com ajustes locais no islandd |
+| [Serviço islandd, utilitário hyprdo e degradê de texto da Rosa](modules/packages/native.nix) | https://github.com/fedyaqq34356/rosa | GPL-3.0, com ajustes locais no islandd e no [shader de texto](shell/src/rosa/design/shaders/edgefade.frag) |
 | Hyprland | https://github.com/hyprwm/Hyprland | BSD-3-Clause; patches locais em modules/ |
 | Noctalia | https://github.com/noctalia-dev/noctalia | Licença do checkout fixado; não é re-licenciado aqui |
 | Caelestia | https://github.com/caelestia-dots/shell | Licença do input fixado |

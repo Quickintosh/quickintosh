@@ -1,4 +1,4 @@
-"""Capture real Quickintosh clock and task widgets in a private compositor and compare with a sealed reference."""
+"""Capture real Quickintosh widgets and text edges in a private compositor and compare with a sealed reference."""
 import argparse
 import hashlib
 import json
@@ -59,6 +59,14 @@ def capture(source, output, scale, plugins, scene, steps):
     for frame in output.glob('*.png'):
         with Image.open(frame) as image:
             image.load()
+            if scene == 'EdgeReview':
+                # The solid strip samples the actual opacity at both ends and the center.
+                dark = frame.name.startswith('dark')
+                background, ink = (28, 255) if dark else (250, 16)
+                for y, expected in [(21, 0), (82, .5), (280, 1), (462, .5), (538, 0)]:
+                    red = image.getpixel((446 * scale // 100, y * scale // 100))[0]
+                    if abs((red - background) / (ink - background) - expected) > .02:
+                        raise ValueError(f'Incorrect edge opacity in {frame} at {y}: {red}')
             if image.size != (480 * scale // 100, 560 * scale // 100):
                 raise ValueError(f'Wrong dimensions: {frame} {image.size}')
     if len(set(f.read_bytes() for f in output.glob('*.png'))) != 2 * len(steps):
@@ -71,9 +79,9 @@ def main():
     parser.add_argument('--output', type=Path, required=True)
     parser.add_argument('--reference', type=Path)
     parser.add_argument('--plugins', type=Path, required=True, help='parent of the ReviewClock plugin directory')
-    parser.add_argument('--scene', choices=('ClockReview', 'TaskReview'), default='ClockReview')
+    parser.add_argument('--scene', choices=('ClockReview', 'TaskReview', 'EdgeReview'), default='ClockReview')
     args = parser.parse_args()
-    steps = TASK_STEPS if args.scene == 'TaskReview' else STEPS
+    steps = {'ClockReview': STEPS, 'TaskReview': TASK_STEPS, 'EdgeReview': range(0, 101, 25)}[args.scene]
     frames = tuple(f'{scale}/{theme}-{step}.png' for scale in SCALES
                    for theme in ('light', 'dark') for step in steps)
     folder = args.output.resolve()

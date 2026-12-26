@@ -57,3 +57,11 @@ Use `python3 tools/reviews/source_inventory.py ARVORE.json --revision HEAD` com 
 | `a4144b3db29f9c075545524efc268e6f66e77ba5` | 3 | 3 |
 
 As três correspondências da segunda linha também aparecem na primeira. São o auxiliar de vídeo da tela bloqueada e os shaders de transição de capa e de degradê. Compilar a partir dos fontes mantém a procedência desses componentes.
+
+## Degradê vertical da tela bloqueada
+
+A partir de `b3a6dcac`, a variante vertical usa a máscara de texto da Rosa. O fonte horizontal original tem SHA-256 `672081544d92c232043e26e70ad16b4f3542ae6d76367a51d58b7c5262787cb9`, idêntico ao arquivo `config/quickshell/f/design/shaders/edgefade.frag` da revisão `19445006164bd7b1aae3b775f52deade131b3f20` de Rosa fixada no projeto. A versão horizontal recompilada manteve o binário original.
+
+O teste `--scene EdgeReview` usa texto de teste e uma faixa de cor sólida para conferir a opacidade, sem ativar a tela de bloqueio. As 40 imagens da rolagem coincidiram com a referência, cujo manifesto tem SHA-256 `509f6c0fc69af670ff0ab792de3c0a467ccf1db9bd56a867802dacc5bb11a90d`. O inventário passou a 50 e 2 correspondências, respectivamente.
+
+Em um barramento privado, os 16 comandos de reprodução e pausa com o serviço MPRIS simulado funcionaram em cada versão. A latência mediana foi de 128 ms antes e 139 ms depois. O máximo passou de 174 ms a 152 ms, abaixo do limite de 600 ms do teste. Essas medições incluem a comunicação do teste com o processo e não isolam o custo da GPU.

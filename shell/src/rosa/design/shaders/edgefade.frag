@@ -14,6 +14,13 @@
 layout(location = 0) in vec2 qt_TexCoord0;
 layout(location = 0) out vec4 fragColor;
 
+// Quickintosh also uses this mask on vertical text. Preserve the uniform
+// names expected by each existing QML layer.
+#ifdef VERTICAL_FADE
+#define fadeL fadeTop
+#define fadeR fadeBottom
+#endif
+
 layout(std140, binding = 0) uniform buf {
     mat4 qt_Matrix;
     float qt_Opacity;
@@ -24,7 +31,11 @@ layout(std140, binding = 0) uniform buf {
 layout(binding = 1) uniform sampler2D source;
 
 void main() {
+#ifdef VERTICAL_FADE
+    float x = qt_TexCoord0.y;
+#else
     float x = qt_TexCoord0.x;
+#endif
     float l = fadeL > 0.0001 ? smoothstep(0.0, fadeL, x) : 1.0;
     float r = fadeR > 0.0001 ? smoothstep(0.0, fadeR, 1.0 - x) : 1.0;
     fragColor = texture(source, qt_TexCoord0) * (l * r * qt_Opacity);
