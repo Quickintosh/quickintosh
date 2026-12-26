@@ -11,7 +11,7 @@ let
       (import ../modules/quickintosh/finder-portal/package.nix { inherit pkgs; }) (import ../modules/quickintosh/share-picker/cursor.nix { inherit pkgs; }) config.programs.hyprland.portalPackage build.appleEmoji build.quickintosh
       build.riceShell build.quickintoshClose packages.finder packages.finderDesktop
       packages.quickLookOpener packages.quickLookDesktop
-      packages.quickintoshAnima packages.wallpaperBenchmark packages.calculatorLauncher packages.appStore packages.activityMonitor packages.activityMonitorDesktop packages.calculatorDesktop packages.quickGamingDesktop
+      packages.quickintoshAnima packages.wallpaperBenchmark packages.organizer packages.calculatorLauncher packages.appStore packages.activityMonitor packages.activityMonitorDesktop packages.calculatorDesktop packages.quickGamingDesktop
       packages.desktopProfile packages.riceFileManager
       build.quickintoshDiscordInstall build.noctaliaLegacy
       build.eqsh pkgs.noctalia-shell

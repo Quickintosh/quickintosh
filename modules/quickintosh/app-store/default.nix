@@ -29,6 +29,7 @@ let
         --replace-fail "@QI_ART@" "${./tahoe/icons}" \
         --replace-fail "@QI_PYTHON@" "${pkgs.python3}/bin/python3" \
         --replace-fail "@QI_MINIMIZE@" "${./tahoe/minimize.py}" \
+        --replace-fail "@QI_HERO@" "${../../../shell/src/assets/wallpapers/daniel-leone.jpg}" \
         --replace-fail "@QI_STYLE@" "${./app-store.css}" \
         --replace-fail "@QI_THEME@" "${theme}/share/themes"
     '';

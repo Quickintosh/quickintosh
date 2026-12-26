@@ -48,7 +48,7 @@ let
     inherit (load ./shell.nix)
       quickintoshShellPackage quickintoshPackage;
     inherit (load ./apps.nix)
-      controllerPhotos shelfJobRunner shelfMcp calculatorLauncher calculatorDesktop wallpaperBenchmark
+      controllerPhotos shelfJobRunner shelfMcp organizer calculatorLauncher calculatorDesktop wallpaperBenchmark
       quickGamingDesktop activityMonitor activityMonitorDesktop quickintoshCloud quickintoshClose;
     inherit (load ./intelligence.nix)
       intelligenceEnvironment intelligence musicRecognition;

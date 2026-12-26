@@ -35,6 +35,7 @@ class TrafficButton(W.QAbstractButton):
   import os
   from pathlib import Path
   directory=Path(os.environ.get('QUICKINTOSH_TRAFFIC_ASSETS','/nonexistent'))
+  self.inactive=G.QPixmap(str(directory/'titlebutton-close-backdrop-dark@2.png'))
   self.artwork={name:{state:G.QPixmap(str(directory/f'titlebutton-{name}{state}-dark@2.png')) for state in ['', '-hover','-active']} for name in ([kind,'restore'] if kind=='maximize' else [kind])};self.images=self.artwork[kind]
  @C.Slot(bool)
  def setMaximized(self,value):
@@ -44,6 +45,7 @@ class TrafficButton(W.QAbstractButton):
  def leaveEvent(self,event):self.hovered=False;self.update();super().leaveEvent(event)
  def paintEvent(self,event):
   state='-active' if self.isDown() else '-hover' if self.hovered else '';pix=self.images[state]
+  if not self.window().isActiveWindow() and not self.hovered:pix=self.inactive
   if pix.isNull():pix=self.images['-hover' if self.hovered else '']
   painter=G.QPainter(self);painter.setRenderHint(G.QPainter.SmoothPixmapTransform)
   if not pix.isNull():painter.drawPixmap(self.rect(),pix)

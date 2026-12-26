@@ -86,6 +86,11 @@ ShellRoot {
                         width, height = (round(monitor[d]/monitor['scale']) for d in ('width','height'))
                         for mode in ('maximized', 'fullscreen'):
                             dispatch('fullscreen', 'mode="'+mode+'",action="toggle"')
+                            if app == 'org.quickintosh.Calculator':
+                                time.sleep(.25)
+                                self.assertEqual(current()['fullscreen'], 0)
+                                self.assertEqual(current()['size'], before['size'])
+                                continue
                             w = eventually(lambda: (w := current()) and w['fullscreen'] and w)
                             if inset:
                                 self.assertEqual(w['fullscreen'], 1)

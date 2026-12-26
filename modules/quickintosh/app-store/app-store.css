@@ -306,3 +306,19 @@ window.quickintosh-app-store:not(.qi-pointer-focus) popover.menu button:focus {
 window.quickintosh-app-store .qi-catalog button.qi-more {
   margin-top: 18px;
 }
+
+window.quickintosh-app-store .qi-discover-title {
+  font-size: 32px;
+  font-weight: 750;
+  margin-bottom: 16px;
+}
+window.quickintosh-app-store .qi-hero { min-height: 285px; }
+window.quickintosh-app-store .qi-hero label { color: white; }
+window.quickintosh-app-store .qi-hero .qi-big { font-size: 34px; }
+window.quickintosh-app-store .qi-stories { margin-top: 16px; }
+window.quickintosh-app-store .qi-stories .qi-feature { min-height: 168px; }
+window.quickintosh-app-store.qi-pointer-focus .qi-preferences :focus,
+window.quickintosh-app-store.qi-pointer-focus button:focus {
+  outline: none;
+  box-shadow: none;
+}

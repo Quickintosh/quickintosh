@@ -55,6 +55,10 @@ inline void setMode(CFullscreenController* manager, PHLWINDOW window,
                     std::optional<eFullscreenMode> internal, std::optional<eFullscreenMode> client,
                     std::optional<bool> layoutAware, eFullscreenMutationContext context) {
     if (window && context == FULLSCREEN_MUTATION_NORMAL && applies(*window)) {
+        if (window->metadata().appID() == "org.quickintosh.Calculator" &&
+            (internal == FSMODE_FULLSCREEN || client == FSMODE_FULLSCREEN ||
+             internal == FSMODE_MAXIMIZED || client == FSMODE_MAXIMIZED))
+            return;
         if (internal == FSMODE_FULLSCREEN || client == FSMODE_FULLSCREEN) {
             // A fullscreen toggle always asks for FULL when our current mode is MAX.
             // Consume the second toggle as restore before sending anything to GTK/Qt.

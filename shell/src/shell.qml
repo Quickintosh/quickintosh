@@ -616,6 +616,11 @@ ShellRoot {
     }
 
     Process {
+        command: ["quickintosh-calendar", "--background"]
+        running: true
+    }
+
+    Process {
         id: startupLockCheck
         command: ["sh", "-c", "m=\"${XDG_RUNTIME_DIR:-/tmp}/quickintosh-startup-lock\"; if [ -e \"$m\" ]; then echo skip; else : > \"$m\"; echo lock; fi"]
         stdout: StdioCollector {

@@ -1,0 +1,981 @@
+"""Quickintosh personal applications, each launched in its own Qt process."""
+
+import os, sys, datetime as dt
+from pathlib import Path
+from PySide6 import QtCore as C, QtWidgets as W, QtGui as G
+import post
+import dav
+
+ROOT = Path(
+    os.environ.get("QI_ROOT", Path(__file__).resolve().parents[3] / "shell/src")
+)
+sys.path.insert(0, str(ROOT / "island-shelf"))
+from calendar_store import CalendarStore
+from controls import TrafficButton
+
+
+def button(label, slot):
+    b = W.QPushButton(label)
+    b.clicked.connect(lambda: slot())
+    return b
+
+
+def section(layout, vertical=False):
+    box = W.QVBoxLayout() if vertical else W.QHBoxLayout()
+    layout.addLayout(box)
+    return box
+
+
+def form(parent, title, fields):
+    d = W.QDialog(parent)
+    d.setWindowTitle(title)
+    l = W.QFormLayout(d)
+    for k, v in fields:
+        l.addRow(k, v)
+    b = W.QDialogButtonBox(W.QDialogButtonBox.Ok | W.QDialogButtonBox.Cancel)
+    b.accepted.connect(d.accept)
+    b.rejected.connect(d.reject)
+    l.addRow(b)
+    return d.exec()
+
+
+class Drag(W.QFrame):
+    def mousePressEvent(self, e):
+        if e.button() == C.Qt.LeftButton:
+            self.window().windowHandle().startSystemMove()
+
+
+class Job(C.QThread):
+    result = C.Signal(str)
+
+    def run(self):
+        try:
+            self.work()
+            self.result.emit("")
+        except Exception as e:
+            self.result.emit(type(e).__name__)
+
+
+class App(W.QWidget):
+    def __init__(self, mode):
+        super().__init__()
+        self.mode = mode
+        self.setWindowFlag(C.Qt.FramelessWindowHint)
+        self.resizeGrip = W.QSizeGrip(self)
+        self.resize(1080, 690)
+        self.setWindowTitle(
+            dict(
+                Calendar="Calendário",
+                Reminders="Lembretes",
+                Mail="Mail",
+                Accounts="Contas de Internet",
+            )[mode]
+        )
+        self.job = None
+        row = W.QHBoxLayout(self)
+        row.setContentsMargins(8, 8, 8, 8)
+        row.setSpacing(14)
+        self.left = W.QFrame()
+        self.left.setObjectName("left")
+        self.left.setFixedWidth(236)
+        row.addWidget(self.left)
+        side = W.QVBoxLayout(self.left)
+        lights = Drag()
+        bar = W.QHBoxLayout(lights)
+        bar.setContentsMargins(6, 4, 6, 4)
+        for kind, slot in [
+            ("close", self.close),
+            ("minimize", self.showMinimized),
+            (
+                "maximize",
+                lambda: (
+                    self.showNormal() if self.isMaximized() else self.showMaximized()
+                ),
+            ),
+        ]:
+            b = TrafficButton(kind)
+            b.clicked.connect(slot)
+            bar.addWidget(b)
+        bar.addStretch()
+        side.addWidget(lights)
+        self.search = W.QLineEdit()
+        self.search.setPlaceholderText("Buscar")
+        side.addWidget(self.search)
+        self.tools = section(side, True)
+        self.nav = W.QListWidget()
+        side.addWidget(self.nav, 1)
+        self.bottom = section(side, True)
+        if mode != "Accounts":
+            self.bottom.addWidget(
+                button(
+                    "Contas de Internet",
+                    lambda: C.QProcess.startDetached("quickintosh-accounts", []),
+                )
+            )
+        self.main = section(row, True)
+        header = Drag()
+        self.bar = W.QHBoxLayout(header)
+        self.main.addWidget(header)
+        self.heading = W.QLabel(self.windowTitle())
+        self.heading.setObjectName("heading")
+        self.bar.addWidget(self.heading)
+        self.bar.addStretch()
+        self.body = section(self.main)
+        self.status = W.QLabel()
+        self.main.addWidget(self.status)
+        self.main.setStretchFactor(self.body, 1)
+        getattr(self, "setup" + mode)()
+        G.QShortcut(G.QKeySequence("Ctrl+W"), self, activated=self.close)
+        G.QShortcut(G.QKeySequence("Ctrl+F"), self, activated=self.search.setFocus)
+
+    def resizeEvent(self, event):
+        self.resizeGrip.move(
+            self.width() - self.resizeGrip.width(),
+            self.height() - self.resizeGrip.height(),
+        )
+        self.resizeGrip.raise_()
+
+    def closeEvent(self, event):
+        if hasattr(self, "store") and not (self.job and self.job.isRunning()):
+            self.timer.stop()
+            self.store.close()
+        if self.job and self.job.isRunning():
+            event.ignore()
+            self.status.setText("Aguarde o fim da operação.")
+
+    def run(self, work, then):
+        if self.job and self.job.isRunning():
+            return
+        self.status.setText("Aguarde…")
+        self.job = Job(self)
+        self.job.work = work
+        self.job.finished.connect(
+            lambda: (
+                setattr(self.job, "work", None) if not self.job.isRunning() else None
+            )
+        )
+
+        def finish(error):
+            self.status.setText("Falha na operação · " + error if error else "")
+            if not error:
+                then()
+
+        self.job.result.connect(finish, C.Qt.QueuedConnection)
+        self.job.start()
+
+    def setupCalendar(self):
+        self.store = CalendarStore()
+        self.date = C.QDate.currentDate()
+        self.filter = "Todos"
+        self.mini = W.QCalendarWidget()
+        self.mini.setVerticalHeaderFormat(W.QCalendarWidget.NoVerticalHeader)
+        self.mini.setGridVisible(False)
+        self.mini.setStyleSheet(
+            "QWidget#qt_calendar_navigationbar {background:transparent;} QToolButton {color:palette(text);}"
+        )
+        self.mini.setMaximumHeight(204)
+        self.mini.setMinimumWidth(0)
+        self.bottom.insertWidget(0, self.mini)
+        self.mini.clicked.connect(self.go)
+        self.view = W.QComboBox()
+        self.view.addItems(["Dia", "Semana", "Mês", "Ano"])
+        self.view.setCurrentIndex(2)
+        self.bar.addWidget(self.view)
+        self.view.currentIndexChanged.connect(self.render)
+        for label, fn in [
+            ("Anterior", lambda: self.step(-1)),
+            ("Hoje", lambda: self.go(C.QDate.currentDate())),
+            ("Próximo", lambda: self.step(1)),
+        ]:
+            self.bar.addWidget(button(label, fn))
+        self.grid = W.QTableWidget()
+        self.grid.setEditTriggers(W.QAbstractItemView.NoEditTriggers)
+        self.grid.setWordWrap(True)
+        self.grid.horizontalHeader().setSectionResizeMode(W.QHeaderView.Stretch)
+        self.grid.verticalHeader().setSectionResizeMode(W.QHeaderView.Stretch)
+        self.grid.verticalHeader().hide()
+        self.grid.cellDoubleClicked.connect(self.pick)
+        self.body.addWidget(self.grid)
+        files = section(self.bottom)
+        files.addWidget(button("Importar ICS", lambda: self.exchange(True)))
+        files.addWidget(button("Exportar ICS", lambda: self.exchange(False)))
+        self.common()
+
+    def exchange(self, reading):
+        import exchange
+
+        try:
+            if reading:
+                name, _ = W.QFileDialog.getOpenFileName(
+                    self, "Importar eventos", "", "iCalendar (*.ics)"
+                )
+                if name:
+                    with open(name, "rb") as stream:
+                        count = exchange.import_events(self.store, stream.read(2000001))
+                    self.load()
+                    self.status.setText(f"{count} eventos importados")
+            else:
+                name, _ = W.QFileDialog.getSaveFileName(
+                    self,
+                    "Exportar eventos locais visíveis",
+                    "Agenda.ics",
+                    "iCalendar (*.ics)",
+                )
+                if name:
+                    Path(name).write_bytes(exchange.export(self.data["entries"]))
+        except Exception as exc:
+            self.status.setText("Erro de calendário · " + str(exc))
+
+    def setupReminders(self):
+        self.store = CalendarStore()
+        self.date = C.QDate.currentDate()
+        self.filter = "Hoje"
+        cards = W.QGridLayout()
+        self.tools.addLayout(cards)
+        self.cards = {}
+        for i, (label, color) in enumerate(
+            zip(
+                ["Hoje", "Agendados", "Todos", "Sinalizados", "Concluídos"],
+                ["#1387ef", "#de4952", "#525861", "#eb851c", "#737f89"],
+            )
+        ):
+            b = button(label, lambda key=label: self.choose(key))
+            b.setStyleSheet(
+                f"background:{color};color:white;font-weight:bold;padding:9px 2px"
+            )
+            cards.addWidget(b, i // 2, i % 2)
+            self.cards[label] = b
+        self.tasks = W.QListWidget()
+        self.body.addWidget(self.tasks)
+        self.tasks.itemDoubleClicked.connect(lambda i: self.edit(i.data(256)))
+        self.tasks.itemChanged.connect(self.complete)
+        self.nav.itemClicked.connect(lambda i: self.choose(i.data(256)))
+        self.common()
+
+    def common(self):
+        self.bar.addWidget(button("Novo", self.edit))
+        self.bottom.addWidget(button("Nova lista", self.newlist))
+        self.nav.itemChanged.connect(self.visibility)
+        self.search.textChanged.connect(self.render)
+        self.load()
+        if self.data["canSync"]:
+            self.bottom.addWidget(
+                button("Sincronizar", lambda: self.run(sync, self.load))
+            )
+        self.timer = C.QTimer(self)
+        self.timer.timeout.connect(self.check)
+        self.timer.start(2500)
+
+    def check(self):
+        if not W.QApplication.activeModalWidget():
+            data = self.store.handle({})
+            if any(item.get("external") for item in data["entries"]):
+                self.load()
+                return
+            if data != self.data:
+                self.load()
+
+    def load(self, change=None):
+        try:
+            self.data = self.store.handle(change or {})
+        except (ValueError, OSError) as e:
+            self.status.setText(str(e))
+            return
+        with C.QSignalBlocker(self.nav):
+            self.nav.clear()
+            for l in self.data["lists"]:
+                item = W.QListWidgetItem(l["name"], self.nav)
+                item.setData(256, l["id"])
+                item.setForeground(G.QColor(l["color"]))
+                if self.mode == "Calendar":
+                    item.setCheckState(C.Qt.Checked if l["visible"] else C.Qt.Unchecked)
+        self.render()
+
+    def visibility(self, i):
+        self.load(
+            dict(
+                operation="visibility",
+                id=i.data(256),
+                visible=i.checkState() == C.Qt.Checked,
+            )
+        )
+
+    def newlist(self):
+        name, ok = W.QInputDialog.getText(self, "Nova lista", "Nome")
+        if ok and name.strip():
+            color = W.QColorDialog.getColor(G.QColor("#1685ed"), self)
+            if color.isValid():
+                self.load(dict(operation="saveList", name=name, color=color.name()))
+
+    def choose(self, key):
+        self.filter = key
+        self.render()
+
+    def go(self, date):
+        self.date = date
+        self.mini.setSelectedDate(date)
+        self.render()
+
+    def step(self, n):
+        i = self.view.currentIndex()
+        self.go(
+            self.date.addDays(n * (1 if i == 0 else 7))
+            if i < 2
+            else self.date.addMonths(n * (1 if i == 2 else 12))
+        )
+
+    def render(self):
+        for entry in self.data["entries"]:
+            entry.setdefault("end_day", entry["day"])
+            entry.setdefault("time", "")
+            entry.setdefault("end_time", "")
+            entry.setdefault("all_day", True)
+            entry.setdefault("color", "#1685ed")
+        rows = [
+            e
+            for e in self.data["entries"]
+            if self.search.text().casefold()
+            in (e["title"] + " " + e["notes"]).casefold()
+        ]
+        if self.mode == "Reminders":
+            today = dt.date.today().isoformat()
+            tasks = [e for e in rows if e["kind"] == "task"]
+
+            def match(e, key):
+                if e["completed"]:
+                    return key == "Concluídos"
+                return (
+                    key in ("Todos", "Agendados", e["list_id"])
+                    or key == "Hoje"
+                    and e["day"] == today
+                    or key == "Sinalizados"
+                    and e["priority"] > 0
+                )
+
+            for key, b in self.cards.items():
+                b.setText(key + "\n" + str(sum(match(e, key) for e in tasks)))
+            self.heading.setText(
+                next(
+                    (l["name"] for l in self.data["lists"] if l["id"] == self.filter),
+                    self.filter,
+                )
+            )
+            with C.QSignalBlocker(self.tasks):
+                self.tasks.clear()
+                for part, low, high in (
+                    [("Manhã", 0, 12), ("Tarde", 12, 18), ("Noite", 18, 24)]
+                    if self.filter == "Hoje"
+                    else [("", 0, 24)]
+                ):
+                    if part:
+                        i = W.QListWidgetItem(part, self.tasks)
+                        i.setFlags(C.Qt.NoItemFlags)
+                    for e in tasks:
+                        if (
+                            match(e, self.filter)
+                            and low <= int((e["time"] or "09")[:2]) < high
+                        ):
+                            i = W.QListWidgetItem(
+                                e["title"] + "     " + e["day"] + "  " + e["time"],
+                                self.tasks,
+                            )
+                            i.setData(256, e)
+                            i.setCheckState(
+                                C.Qt.Checked if e["completed"] else C.Qt.Unchecked
+                            )
+            return
+        d = self.date
+        v = self.view.currentIndex()
+        cols = [1, 7, 7, 4][v]
+        nr = [1, 1, 6, 3][v]
+        start = [
+            d,
+            d.addDays(1 - d.dayOfWeek()),
+            C.QDate(d.year(), d.month(), 1),
+            C.QDate(d.year(), 1, 1),
+        ][v]
+        if v == 2:
+            start = start.addDays(1 - start.dayOfWeek())
+        self.heading.setText(
+            str(d.year())
+            if v == 3
+            else C.QLocale().toString(d, "MMMM yyyy").capitalize()
+        )
+        g = self.grid
+        g.clear()
+        g.setRowCount(nr)
+        g.setColumnCount(cols)
+        g.horizontalHeader().setVisible(cols == 7)
+        if cols == 7:
+            g.setHorizontalHeaderLabels(
+                ["Seg", "Ter", "Qua", "Qui", "Sex", "Sáb", "Dom"]
+            )
+        g.verticalHeader().setVisible(v < 2)
+        g.verticalHeader().setSectionResizeMode(
+            W.QHeaderView.Fixed if v < 2 else W.QHeaderView.Stretch
+        )
+        if v < 2:
+            g.setRowCount(25)
+            g.setVerticalHeaderLabels(
+                ["Dia inteiro"] + [f"{h:02d}:00" for h in range(24)]
+            )
+            g.horizontalHeader().show()
+            g.setHorizontalHeaderLabels(
+                [C.QLocale().toString(start.addDays(j), "ddd dd") for j in range(cols)]
+            )
+            for j in range(cols):
+                date = start.addDays(j)
+                iso = date.toString(C.Qt.ISODate)
+                day = [
+                    e
+                    for e in rows
+                    if not e["completed"] and e["day"] <= iso <= e["end_day"]
+                ]
+                for h in range(25):
+                    g.setRowHeight(h, 48)
+                    matches = [
+                        e
+                        for e in day
+                        if (0 if e["all_day"] else int(e["time"][:2]) + 1) == h
+                    ]
+                    item = W.QTableWidgetItem("\n".join(e["title"] for e in matches))
+                    item.setData(256, (date, matches))
+                    if matches:
+                        color = G.QColor(matches[0]["color"])
+                        color.setAlpha(65)
+                        item.setBackground(color)
+                    g.setItem(h, j, item)
+            g.scrollToItem(g.item(9, 0), W.QAbstractItemView.PositionAtTop)
+            return
+        for j in range(cols * nr):
+            date = start.addMonths(j) if v == 3 else start.addDays(j)
+            iso = date.toString(C.Qt.ISODate)
+            end = (
+                date.addMonths(1).addDays(-1).toString(C.Qt.ISODate) if v == 3 else iso
+            )
+            events = [
+                e
+                for e in rows
+                if not e["completed"] and e["day"] <= end and e["end_day"] >= iso
+            ]
+            label = C.QLocale().toString(date, "MMMM" if v == 3 else "dd").capitalize()
+            lines = [
+                ("" if e["all_day"] else e["time"] + " ") + e["title"] for e in events
+            ]
+            i = W.QTableWidgetItem(label + "\n" + "\n".join(lines))
+            i.setData(256, (date, events))
+            i.setToolTip("\n".join(lines))
+            i.setTextAlignment(C.Qt.AlignTop | C.Qt.AlignLeft)
+            if date == C.QDate.currentDate():
+                i.setForeground(G.QColor("#ee3947"))
+            elif events:
+                i.setForeground(G.QColor(events[0]["color"]))
+            if v == 2 and date.month() != d.month():
+                i.setForeground(G.QColor("#999999"))
+            g.setItem(j // cols, j % cols, i)
+
+    def pick(self, r, c):
+        date, events = self.grid.item(r, c).data(256)
+        if self.view.currentIndex() == 3:
+            self.view.setCurrentIndex(2)
+            self.go(date)
+            return
+        self.go(date)
+        if not events:
+            return self.edit(hour=r - 1 if self.view.currentIndex() < 2 and r else 9)
+        options = [str(i + 1) + "  " + e["title"] for i, e in enumerate(events)] + [
+            "Novo"
+        ]
+        name, ok = W.QInputDialog.getItem(self, "Agenda", "Item", options, 0, False)
+        if ok:
+            self.edit(None if name == "Novo" else events[options.index(name)])
+
+    def complete(self, i):
+        e = i.data(256)
+        if e:
+            self.load(
+                dict(
+                    operation="complete",
+                    id=e["id"],
+                    revision=e["revision"],
+                    completed=i.checkState() == C.Qt.Checked,
+                )
+            )
+
+    def edit(self, e=None, hour=9):
+        e = e or {}
+        kind = e.get("kind", "task" if self.mode == "Reminders" else "event")
+        title = W.QLineEdit(e.get("title", ""))
+        notes = W.QPlainTextEdit(e.get("notes", ""))
+        lists = W.QComboBox()
+        for l in self.data["lists"]:
+            lists.addItem(l["name"], l["id"])
+        lists.setCurrentIndex(max(0, lists.findData(e.get("list_id", self.filter))))
+
+        def datefield(day, time, h):
+            d = C.QDateTimeEdit(
+                C.QDateTime(
+                    C.QDate.fromString(e[day], C.Qt.ISODate) if e else self.date,
+                    C.QTime.fromString(e.get(time, ""), "HH:mm")
+                    if e.get(time)
+                    else C.QTime(h, 0),
+                )
+            )
+            d.setCalendarPopup(True)
+            d.setDisplayFormat("dd/MM/yyyy HH:mm")
+            return d
+
+        start = datefield("day", "time", hour)
+        end = datefield("end_day", "end_time", (hour + 1) % 24)
+        if not e and hour == 23:
+            end.setDate(end.date().addDays(1))
+        start.dateTimeChanged.connect(
+            lambda value: (
+                end.setDateTime(value.addSecs(3600))
+                if end.dateTime() <= value
+                else None
+            )
+        )
+        allDay = W.QCheckBox()
+        allDay.setChecked(e.get("all_day", False))
+        priority = W.QSpinBox()
+        priority.setRange(0, 3)
+        priority.setValue(e.get("priority", 0))
+        action = W.QComboBox()
+        action.addItems(["Salvar", "Duplicar", "Excluir"] if e else ["Salvar"])
+        fields = (
+            [("Título", title), ("Lista", lists), ("Início", start)]
+            + ([("Fim", end)] if kind == "event" else [])
+            + [
+                ("Dia inteiro", allDay),
+                ("Prioridade", priority),
+                ("Notas", notes),
+                ("Ação", action),
+            ]
+        )
+        if not form(self, "Evento" if kind == "event" else "Lembrete", fields):
+            return
+        key = (
+            dict(id=e["id"], revision=e["revision"])
+            if e and action.currentIndex() != 1
+            else {}
+        )
+        if action.currentIndex() == 2:
+            if W.QMessageBox.question(self, "Excluir", e["title"]) == W.QMessageBox.Yes:
+                self.load(dict(operation="delete", **key))
+            return
+        self.load(
+            dict(
+                operation="save",
+                kind=kind,
+                title=title.text(),
+                listId=lists.currentData(),
+                day=start.date().toString(C.Qt.ISODate),
+                time=start.time().toString("HH:mm"),
+                endDay=(end if kind == "event" else start)
+                .date()
+                .toString(C.Qt.ISODate),
+                endTime=end.time().toString("HH:mm"),
+                allDay=allDay.isChecked(),
+                priority=priority.value(),
+                notes=notes.toPlainText(),
+                **key,
+            )
+        )
+
+    def setupAccounts(self):
+        self.search.hide()
+        self.resize(790, 520)
+        self.bar.addWidget(button("Mail", self.account))
+        self.bar.addWidget(button("CalDAV", self.addDav))
+        self.info = W.QLabel()
+        self.info.setWordWrap(True)
+        self.info.setTextFormat(C.Qt.PlainText)
+        self.body.addWidget(self.info)
+        self.bottom.addWidget(button("Remover conta", self.remove))
+        self.nav.currentItemChanged.connect(self.describe)
+        self.accounts()
+
+    def addDav(self):
+        fields = [W.QLineEdit() for _ in range(4)]
+        fields[-1].setEchoMode(W.QLineEdit.Password)
+        if form(
+            self,
+            "CalDAV",
+            list(zip(["Nome", "URL HTTPS da coleção", "Usuário", "Senha"], fields)),
+        ):
+            args = [f.text() for f in fields]
+            self.run(lambda: dav.add(*args), self.accounts)
+
+    def accounts(self):
+        self.nav.clear()
+        for enabled in dav.root().glob("qi_*/enabled"):
+            item = W.QListWidgetItem(enabled.read_text(), self.nav)
+            item.setData(256, {"dav": str(enabled.parent)})
+        for a in post.accounts():
+            item = W.QListWidgetItem(a["address"], self.nav)
+            item.setData(256, dict(a))
+        self.nav.setCurrentRow(0)
+        self.describe()
+
+    def describe(self, *args):
+        item = self.nav.currentItem()
+        if item and "dav" in item.data(256):
+            self.info.setText(item.text() + "\n\nCalDAV · Calendário e Lembretes")
+            return
+        self.info.setText(
+            (
+                "Mail\n\n"
+                + item.text()
+                + "\nIMAP  "
+                + item.data(256)["incoming"]
+                + "\nSMTP  "
+                + item.data(256)["outgoing"]
+                if item
+                else "Adicione uma conta de e-mail para começar."
+            )
+            + "\n\nCalendário e Lembretes usam as contas CalDAV configuradas no vdirsyncer."
+        )
+
+    def remove(self):
+        item = self.nav.currentItem()
+        if item and "dav" in item.data(256):
+            path = Path(item.data(256)["dav"])
+            if (
+                W.QMessageBox.question(
+                    self,
+                    "Desconectar",
+                    "Manter a cópia local e desconectar esta coleção?",
+                )
+                == W.QMessageBox.Yes
+            ):
+                self.run(lambda: dav.remove(path), self.accounts)
+            return
+        if (
+            not item
+            or W.QMessageBox.question(
+                self,
+                "Remover conta",
+                "Apagar também as mensagens em cache neste computador?",
+            )
+            != W.QMessageBox.Yes
+        ):
+            return
+        addr = item.text()
+
+        def work():
+            post.secret(addr, "clear")
+            with post.db() as db:
+                for table in ["messages", "categories", "accounts"]:
+                    db.execute("DELETE FROM " + table + " WHERE address=?", (addr,))
+
+        self.run(work, self.accounts)
+
+    def account(self):
+        address = W.QLineEdit()
+        incoming = W.QLineEdit()
+        outgoing = W.QLineEdit()
+        password = W.QLineEdit()
+        password.setEchoMode(W.QLineEdit.Password)
+        gmail = W.QCheckBox("Gmail via OAuth")
+        gmail.toggled.connect(
+            lambda v: [w.setDisabled(v) for w in (incoming, outgoing, password)]
+        )
+        if not form(
+            self,
+            "Adicionar conta",
+            [
+                ("E-mail", address),
+                ("", gmail),
+                ("IMAP · 993", incoming),
+                ("SMTP · 465 ou 587", outgoing),
+                ("Senha", password),
+            ],
+        ):
+            return
+        addr = address.text().strip()
+        oauth = gmail.isChecked()
+        imap = "imap.gmail.com" if oauth else incoming.text().strip()
+        smtp = "smtp.gmail.com" if oauth else outgoing.text().strip()
+        pw = password.text()
+        if "@" not in addr or not imap or not smtp or not (oauth or pw):
+            self.status.setText("Preencha os dados da conta.")
+            return
+        if oauth and not os.environ.get("QUICKINTOSH_GOOGLE_OAUTH_FILE"):
+            self.status.setText(
+                "Configure QUICKINTOSH_GOOGLE_OAUTH_FILE para ativar o login Google."
+            )
+            return
+        if any(a["address"] == addr for a in post.accounts()):
+            self.status.setText("Conta já cadastrada.")
+            return
+
+        def work():
+            post.secret(addr, "store", post.authorize(addr) if oauth else pw)
+            with post.db() as db:
+                db.execute(
+                    "INSERT INTO accounts VALUES(?,?,?,?)",
+                    (addr, imap, smtp, int(oauth)),
+                )
+
+        self.run(work, self.accounts)
+
+    def setupMail(self):
+        self.resize(1230, 735)
+        self.box = W.QComboBox()
+        self.box.addItems(
+            ["Principal", "Transações", "Atualizações", "Promoções", "Todos os E-mails"]
+        )
+        self.box.setCurrentIndex(4)
+        self.tools.addWidget(self.box)
+        self.messages = W.QListWidget()
+        self.reader = Reader()
+        self.reader.setOpenLinks(False)
+        split = W.QSplitter()
+        split.addWidget(self.messages)
+        split.addWidget(self.reader)
+        split.setSizes([330, 620])
+        self.body.addWidget(split)
+        self.rows = []
+        self.accountsById = {a["address"]: dict(a) for a in post.accounts()}
+        self.nav.addItem("Todas as entradas")
+        self.nav.addItems(list(self.accountsById))
+        self.nav.setCurrentRow(0)
+        for label, fn in [
+            ("Receber", self.fetch),
+            ("Escrever", self.compose),
+            ("Responder", lambda: self.compose(True)),
+            ("Sinalizar", self.mark),
+            ("Categoria", self.classify),
+            ("Anexos", self.savefile),
+        ]:
+            self.bar.addWidget(button(label, fn))
+        self.nav.currentRowChanged.connect(self.listmail)
+        self.messages.currentRowChanged.connect(self.read)
+        self.search.textChanged.connect(self.listmail)
+        self.box.currentIndexChanged.connect(self.listmail)
+        self.listmail()
+        self.accountWatch = C.QTimer(self)
+        self.accountWatch.timeout.connect(self.refreshAccounts)
+        self.accountWatch.start(5000)
+        if self.accountsById:
+            self.fetch()
+
+    def refreshAccounts(self):
+        updated = {a["address"]: dict(a) for a in post.accounts()}
+        if self.accountsById == updated:
+            return
+        self.accountsById = updated
+        with C.QSignalBlocker(self.nav):
+            self.nav.clear()
+            self.nav.addItem("Todas as entradas")
+            self.nav.addItems(list(updated))
+            self.nav.setCurrentRow(0)
+        self.listmail()
+        if updated:
+            self.fetch()
+
+    def fetch(self):
+        selected = self.nav.currentRow()
+        accounts = list(self.accountsById.values())
+        if accounts:
+            self.run(
+                lambda: [
+                    post.refresh(a, "INBOX")
+                    for a in (
+                        accounts[selected - 1 : selected] if selected else accounts
+                    )
+                ],
+                self.listmail,
+            )
+
+    def listmail(self):
+        self.messages.clear()
+        self.rows = []
+        with post.db() as db:
+            self.populate(db)
+
+    def populate(self, db):
+        for row in db.execute("SELECT * FROM messages ORDER BY rowid DESC"):
+            if (
+                self.nav.currentRow() > 0
+                and row["address"] != self.nav.currentItem().text()
+            ):
+                continue
+            msg = post.parse(row["raw"])
+            sender = str(msg.get("From", ""))
+            subject = str(msg.get("Subject", ""))
+            saved = db.execute(
+                "SELECT category FROM categories WHERE address=? AND sender=?",
+                (row["address"], sender),
+            ).fetchone()
+            if self.box.currentIndex() not in (
+                4,
+                saved[0] if saved else post.category(msg),
+            ):
+                continue
+            if self.search.text().casefold() not in (sender + " " + subject).casefold():
+                continue
+            self.rows.append((row, msg))
+            self.messages.addItem(
+                sender + "\n" + subject + "\n" + str(msg.get("Date", ""))
+            )
+        self.messages.setCurrentRow(0)
+        self.read()
+
+    def read(self, *args):
+        idx = self.messages.currentRow()
+        if idx < 0:
+            self.reader.setPlainText(
+                "Nenhuma mensagem selecionada"
+                if self.accountsById
+                else "Adicione uma conta em Contas de Internet."
+            )
+            return
+        row, msg = self.rows[idx]
+        part = msg.get_body(preferencelist=("plain", "html"))
+        self.reader.clear()
+        self.reader.insertPlainText(
+            str(msg.get("Subject", "")) + "\n" + str(msg.get("From", "")) + "\n\n"
+        )
+        if part:
+            if part.get_content_type() == "text/html":
+                self.reader.insertHtml(part.get_content())
+            else:
+                self.reader.insertPlainText(part.get_content())
+        self.reader.moveCursor(G.QTextCursor.Start)
+
+    def classify(self):
+        if self.messages.currentRow() < 0:
+            return
+        row, msg = self.rows[self.messages.currentRow()]
+        labels = [self.box.itemText(i) for i in range(4)]
+        v, ok = W.QInputDialog.getItem(
+            self, "Categoria", "Mensagens deste remetente", labels, 0, False
+        )
+        if ok:
+            with post.db() as db:
+                db.execute(
+                    "INSERT OR REPLACE INTO categories VALUES(?,?,?)",
+                    (row["address"], str(msg.get("From", "")), labels.index(v)),
+                )
+            self.listmail()
+
+    def mark(self):
+        if self.messages.currentRow() < 0:
+            return
+        row, msg = self.rows[self.messages.currentRow()]
+        self.run(
+            lambda: post.flag(self.accountsById[row["address"]], row, "\\Flagged"),
+            lambda: self.status.setText("Sinalizada"),
+        )
+
+    def savefile(self):
+        if self.messages.currentRow() < 0:
+            return
+        for part in self.rows[self.messages.currentRow()][1].iter_attachments():
+            name, _ = W.QFileDialog.getSaveFileName(
+                self, "Salvar anexo", Path(part.get_filename() or "anexo").name
+            )
+            if name:
+                Path(name).write_bytes(part.get_payload(decode=True))
+
+    def compose(self, reply=False):
+        if not self.accountsById:
+            self.status.setText("Adicione uma conta primeiro.")
+            return
+        sender = W.QComboBox()
+        sender.addItems(list(self.accountsById))
+        to = W.QLineEdit()
+        sub = W.QLineEdit()
+        body = W.QTextEdit()
+        files = []
+        if reply:
+            if self.messages.currentRow() < 0:
+                return
+            row, msg = self.rows[self.messages.currentRow()]
+            sender.setCurrentText(row["address"])
+            to.setText(str(msg.get("Reply-To", msg.get("From", ""))))
+            sub.setText("Re: " + str(msg.get("Subject", "")))
+        attach = button(
+            "Anexar", lambda: files.extend(W.QFileDialog.getOpenFileNames(self)[0])
+        )
+        if not form(
+            self,
+            "Nova mensagem",
+            [("De", sender), ("Para", to), ("Assunto", sub), ("", body), ("", attach)],
+        ):
+            return
+        args = (
+            self.accountsById[sender.currentText()],
+            to.text(),
+            sub.text(),
+            body.toPlainText(),
+            body.toHtml(),
+            files,
+        )
+        if (
+            to.text()
+            and W.QMessageBox.question(self, "Enviar", "Enviar para " + to.text() + "?")
+            == W.QMessageBox.Yes
+        ):
+            self.run(
+                lambda: post.send(*args),
+                lambda: self.status.setText("Mensagem enviada"),
+            )
+
+
+class Reader(W.QTextBrowser):
+    def loadResource(self, kind, url):
+        return C.QByteArray()
+
+
+def sync():
+    store = CalendarStore()
+    try:
+        store.handle({"operation": "sync"})
+    finally:
+        store.close()
+
+
+def application():
+    os.umask(0o077)
+    os.environ.setdefault(
+        "QUICKINTOSH_TRAFFIC_ASSETS", str(ROOT / "assets/window-controls")
+    )
+    C.QLocale.setDefault(C.QLocale("pt_BR"))
+    app = W.QApplication(sys.argv)
+    app.setFont(G.QFont("SF Pro Text", 10))
+    dark = app.palette().window().color().lightness() < 128
+    bg, side, ink, field, line = (
+        ("#222225", "#303034", "#eeeef0", "#39393d", "#414146")
+        if dark
+        else ("#ffffff", "#f1f2f6", "#22232a", "#e6e7eb", "#e4e5e9")
+    )
+    app.setStyleSheet(f"""
+ QWidget {{ color:{ink}; }} QWidget:window {{background:{bg};}}
+ QFrame#left {{background:{side};border-radius:17px;}}
+ QLabel#heading {{font-size:24px;font-weight:bold;padding:6px;}}
+ QPushButton,QComboBox,QLineEdit {{background:{field};border:none;border-radius:13px;padding:7px 11px;}}
+ QPushButton:hover {{background:#3188e9;color:white;}}
+ QListWidget,QTextBrowser,QTableWidget {{background:transparent;border:none;gridline-color:{line};}}
+ QListWidget::item {{padding:9px;border-radius:8px;}}
+ QListWidget::item:selected {{background:#177dea;color:white;}}
+ QHeaderView::section {{background:{bg};padding:5px;border:0;}}
+ QTextBrowser {{padding:18px;font-size:15px;}}
+ """)
+    return app
+
+
+if __name__ == "__main__":
+    if "--background" in sys.argv:
+        import session
+
+        os.umask(0o077)
+        session.main(CalendarStore())
+    app = application()
+    mode = sys.argv[1]
+    app.setDesktopFileName("org.quickintosh." + mode)
+    win = App(mode)
+    win.show()
+    sys.exit(app.exec())

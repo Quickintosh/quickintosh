@@ -112,6 +112,10 @@ qi_palette (BzWindow *self)
         "window.quickintosh-app-store .qi-controls%s button#%s {"
         "background-image:url('file://@QI_THEME@/%s/gtk-4.0/windows-assets/titlebutton-%s%s@2.png');}",
         hover ? ":hover" : "", actions[i], palette, actions[i], hover ? "-hover" : "");
+  g_string_append_printf (rules,
+      "window.quickintosh-app-store:backdrop .qi-controls:not(:hover) button {"
+      "background-image:url('file://@QI_THEME@/%s/gtk-4.0/windows-assets/titlebutton-close-backdrop@2.png');}"
+      "window.quickintosh-app-store .qi-hero {background:linear-gradient(90deg,#102138,rgba(20,40,60,.12)),url('file://@QI_HERO@') center / cover;}", palette);
   gtk_css_provider_load_from_string (provider, rules->str);
 }
 

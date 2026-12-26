@@ -337,6 +337,7 @@ ScrollView{
   }else if(pageId==='passwords'){
    result.push(card('Passwords & Keys',[button('Your Keyring','Open Passwords…','passwords',{available:cap.passwords}),button('Login Password','Change Password…','password')], 'Credentials remain in the system keyring. Quickintosh does not copy or display saved passwords.'))
   }else if(pageId==='accounts'){
+   result.push(card('Internet Accounts',[button('Mail','Manage…','organizer-accounts')]))
    result.push(card('Connected Servers',Array.from(SettingsPreferences.servers).reduce((rows,server,index)=>rows.concat([row(server.name,'navigate',{action:'server-open',target:server.url,value:server.url}),button(I18n.tr('Remove %1').arg(server.name),'Remove','server-remove',{target:index})]),[]), 'Connect to SFTP, SMB or WebDAV servers through Finder. Authentication is handled by the file manager.'))
    result.push(card('Add a Server',[
     row('Name','field',{value:serverName,action:'server-name'}),row('Server Address','field',{value:serverAddress,action:'server-address',description:I18n.tr('sftp://host, smb://host/share or davs://host/folder')}),
@@ -540,6 +541,7 @@ ScrollView{
    SettingsState.change(name,{name:row.target || ''});return
   }
   if(name==='server-name'){serverName=value;return}
+  if(name==='organizer-accounts'){Quickshell.execDetached(['quickintosh-accounts']);return}
   if(name==='server-address'){serverAddress=value;return}
   if(name==='server-remove'){SettingsPreferences.servers=SettingsPreferences.servers.filter((item,index)=>index!==row.target);return}
   if(name==='server-open'){SettingsState.change('open-server',{url:row.target});return}

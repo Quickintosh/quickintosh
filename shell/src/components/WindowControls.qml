@@ -8,6 +8,8 @@ import qs.components.glass
 Item {
     id: root
     property var window: null
+    property bool allowZoom: true
+    readonly property bool foreground: nativeClient ? nativeClient.focusHistoryID === 0 : Window.active
     property bool showMaximize: true
     property real buttonSize: 13
     property real spacing: 8
@@ -184,6 +186,7 @@ Item {
         }
     }
     function toggleMaximize() {
+        if (!allowZoom) return
         if(WindowManager.mode==='macos' && nativeClient){
             dispatcher.script='if hl._quickintoshWM then hl._quickintoshWM.zoom('+JSON.stringify(nativeClient.address)+',false) end'
             dispatcher.running=true;return
@@ -234,7 +237,9 @@ Item {
         hoverEnabled: true; focusPolicy: Qt.TabFocus
         background: Rectangle { anchors.fill: parent; anchors.margins: -3; radius: width / 2; color: 'transparent'; border.width: 1; border.color: Theme.accent; visible: parent.visualFocus; antialiasing: true }
         contentItem: Image {
-            source: Quickshell.shellDir + '/assets/window-controls/titlebutton-' + kind + (trafficButton.down ? '-active' : trafficButton.hovered ? '-hover' : '') + '-dark@2.png'
+            source: Quickshell.shellDir + '/assets/window-controls/titlebutton-' +
+                    (!trafficButton.enabled || (!root.foreground && !root.hovered) ? 'close-backdrop' :
+                     kind + (trafficButton.down ? '-active' : root.hovered ? '-hover' : '')) + '-dark@2.png'
             fillMode: Image.PreserveAspectFit; smooth: true; mipmap: true
         }
         Accessible.name: I18n.tr(kind === 'close' ? 'Close Window' : kind === 'minimize' ? 'Minimize' : root.maximized ? 'Restore Window' : 'Maximize Window')
@@ -243,6 +248,6 @@ Item {
         anchors.left: parent.left; anchors.verticalCenter: parent.verticalCenter; spacing: root.spacing
         TrafficButton { id: closeButton; objectName: 'window-close'; kind: 'close'; onClicked: root.closeRequested() }
         TrafficButton { id: minimizeButton; objectName: 'window-minimize'; kind: 'minimize'; enabled: !!root.window; onClicked: root.minimize() }
-        TrafficButton { id: maximizeButton; objectName: 'window-maximize'; kind: root.maximized ? 'restore' : 'maximize'; visible: root.showMaximize; enabled: !!root.window; onClicked: root.toggleMaximize() }
+        TrafficButton { id: maximizeButton; objectName: 'window-maximize'; kind: root.maximized ? 'restore' : 'maximize'; visible: root.showMaximize; enabled: root.allowZoom && !!root.window; onClicked: root.toggleMaximize() }
     }
 }

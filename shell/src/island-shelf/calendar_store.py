@@ -17,7 +17,14 @@ def clock(value):
  if not isinstance(value,str) or not re.fullmatch(r'(?:[01]\d|2[0-3]):[0-5]\d',value):raise ValueError('Use a valid time in HH:MM format')
  return value
 
+def managed_calendars():
+ root=Path.home()/'.local/state/quickintosh/dav'
+ return {p.parent.name:p.parent/'events' for p in root.glob('qi_*/enabled') if re.fullmatch('qi_[a-f0-9]{32}',p.parent.name)}
+
 def calendar_sync_pairs():
+ return {**configured_pairs(),**managed_calendars()}
+
+def configured_pairs():
  config_dir=Path(os.environ.get('XDG_CONFIG_HOME') or Path.home()/'.config')
  legacy=Path.home()/'.vdirsyncer/config'
  default_path=legacy if legacy.exists() else config_dir/'vdirsyncer/config'
@@ -49,6 +56,9 @@ def synced_calendar_lists(pairs):
    identifier='caldav-list:'+hashlib.sha256(str(folder.resolve()).encode()).hexdigest()
    lists[identifier]=dict(id=identifier,name=name if folder==directory else name+' · '+folder.name,
                           color='#5dadff',external=True,visible=True,directory=folder)
+ for agenda in lists.values():
+  label=agenda['directory'].parent/'enabled'
+  if agenda['name'] in managed_calendars() and label.is_file():agenda['name']=label.read_text()[:80]
  return lists
 
 def synced_items(pairs, include_sources=False):
@@ -282,7 +292,12 @@ CREATE INDEX IF NOT EXISTS entries_day ON entries(day);''')
     pairs=calendar_sync_pairs()
     if not pairs:raise ValueError('No filesystem and CalDAV calendar pair configured')
     try:
-     subprocess.run(['vdirsyncer','sync',*pairs],stdin=subprocess.DEVNULL,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL,timeout=90,check=True)
+     managed=managed_calendars()
+     external=[key for key in pairs if key not in managed]
+     commands=[['vdirsyncer','sync',*external]] if external else []
+     commands.extend(['vdirsyncer','-c',str(path.parent/'config'),'sync',key] for key,path in managed.items())
+     for command in commands:
+      subprocess.run(command,stdin=subprocess.DEVNULL,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL,timeout=90,check=True)
     except (OSError,subprocess.SubprocessError):
      raise ValueError('Calendar sync failed. Check the connection and vdirsyncer configuration.')
    elif action!='query':raise ValueError('Unknown calendar operation')

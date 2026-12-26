@@ -4,7 +4,7 @@
   quickintoshWindowGlass, quickLookPython, activityMonitorPython, gamingTV, gamingStream, rosaIslandd,
   rosaTools, intelligenceEnvironment, desktopProfile, finder, finderDesktop, quickLookOpener,
   quickLookDesktop, appStore, quickintoshCloud, activityMonitor, activityMonitorDesktop, calculatorLauncher,
-  calculatorDesktop, quickGamingDesktop, wallpaperBenchmark, quickintoshAnima, shelfJobRunner, shelfMcp,
+  organizer, calculatorDesktop, quickGamingDesktop, wallpaperBenchmark, quickintoshAnima, shelfJobRunner, shelfMcp,
   intelligence, musicRecognition, ...
 }:
 rec {
@@ -155,12 +155,12 @@ rec {
     ln -s ${quickLookOpener}/bin/quickintosh-quicklook $out/bin/quickintosh-quicklook
     ln -s ${appStore}/bin/quickintosh-app-store $out/bin/quickintosh-app-store
     # Keep the standalone Nix package as complete as the NixOS session.
-    for package in ${musicRecognition} ${intelligence} ${shelfJobRunner} ${shelfMcp} ${calculatorLauncher} ${desktopProfile} ${quickintoshAnima} ${wallpaperBenchmark}; do
+    for package in ${musicRecognition} ${intelligence} ${shelfJobRunner} ${shelfMcp} ${organizer} ${calculatorLauncher} ${desktopProfile} ${quickintoshAnima} ${wallpaperBenchmark}; do
       for command in "$package"/bin/*; do
         ln -s "$command" "$out/bin/$(basename "$command")"
       done
     done
-    for desktop in ${finderDesktop} ${quickLookDesktop} ${calculatorDesktop} ${quickGamingDesktop} ${appStore}; do
+    for desktop in ${finderDesktop} ${quickLookDesktop} ${organizer} ${calculatorDesktop} ${quickGamingDesktop} ${appStore}; do
       ln -s "$desktop"/share/applications/* $out/share/applications/
     done
   '';

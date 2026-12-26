@@ -216,6 +216,16 @@ qi_collect (BzWindow *self, GHashTable *allowed, guint index, guint limit)
   GListModel *cats = hub ? bz_flathub_state_get_categories (hub) : NULL;
   g_autoptr(GListModel) ranked = NULL;
   if (!source) return rows;
+  // An unavailable or filtered pick must never escape the active catalogue.
+  if (index == DISCOVER && !self->qi_limit)
+    {
+      const char *picks[] = {"org.kde.krita", "org.gnome.Papers", "org.blender.Blender"};
+      for (guint i = 0; i < G_N_ELEMENTS (picks) && rows->len < limit; i++)
+        {
+          BzEntryGroup *pick = g_hash_table_lookup (allowed, picks[i]);
+          if (pick) g_ptr_array_add (rows, g_object_ref (pick));
+        }
+    }
   // Prefer the server's ranking, including new releases. Resolve against the
   // locally filtered model even when a stale cached selection is available.
   for (guint n = 0; cats && n < g_list_model_get_n_items (cats); n++)
@@ -303,7 +313,17 @@ qi_card (BzWindow *self, BzEntryGroup *g, gboolean feature)
   gtk_button_set_child (GTK_BUTTON (btn), face);
   gtk_widget_set_valign (labels, GTK_ALIGN_CENTER);
   if (feature)
-    qi_text (labels, bz_entry_group_get_developer (g), "qi-kicker");
+    {
+      const char *id = bz_entry_group_get_id (g);
+      const char *story = g_strcmp0 (id, "org.kde.krita") == 0 ?
+        qi_local ("Paint a landscape", "Pinte uma paisagem", "Pinta un paisaje") :
+        g_strcmp0 (id, "org.gnome.Papers") == 0 ?
+        qi_local ("Read and annotate", "Leia e anote", "Lee y anota") :
+        g_strcmp0 (id, "org.blender.Blender") == 0 ?
+        qi_local ("Create in 3D", "Crie em 3D", "Crea en 3D") :
+        bz_entry_group_get_developer (g);
+      qi_text (labels, story, "qi-kicker");
+    }
   else
     qi_add (face, art, NULL);
   qi_add (face, labels, NULL);
@@ -409,7 +429,18 @@ qi_section (BzWindow *self, GHashTable *allowed, guint index, gboolean entire, g
   if (!rows->len) return;
   GtkWidget *box = GTK_WIDGET (self->qi_catalog);
   int cols = gtk_widget_get_width (GTK_WIDGET (self->qi_scroll)) < 630 ? 1 : 2;
-  if (featured && rows->len > skip)
+  if (featured && index == DISCOVER && rows->len >= 3)
+    {
+      skip = 3;
+      qi_text (box, qi_title (index), "qi-discover-title");
+      qi_add (box, qi_card (self, rows->pdata[0], TRUE), "qi-hero");
+      GtkWidget *stories = qi_box (box, cols == 1, 16, "qi-stories");
+      gtk_box_set_homogeneous (GTK_BOX (stories), TRUE);
+      for (guint i = 1; i < skip; i++)
+        qi_add (stories, qi_card (self, rows->pdata[i], TRUE), NULL);
+      if (rows->len == skip) return;
+    }
+  else if (featured && rows->len > skip)
     {
       GtkWidget *slider = qi_add (box, adw_carousel_new (), "qi-carousel");
       adw_carousel_set_spacing (ADW_CAROUSEL (slider), 14);
@@ -473,6 +504,8 @@ qi_render (BzWindow *self)
   else if (route == DISCOVER && self->qi_limit == 0)
     {
       qi_section (self, allowed, DISCOVER, FALSE, TRUE);
+      qi_section (self, allowed, CREATE, FALSE, FALSE);
+      qi_section (self, allowed, WORK, FALSE, FALSE);
       qi_section (self, allowed, 17, FALSE, FALSE);
       qi_section (self, allowed, 15, FALSE, FALSE);
       qi_section (self, allowed, PLAY, FALSE, FALSE);
@@ -498,7 +531,7 @@ qi_sync (BzWindow *self)
   if (g_strcmp0 (page,"installed")==0) { selected = LIBRARY; text = qi_title (selected); }
   if (g_strcmp0 (page,"flathub")==0) { selected = 99; text = _("Explore"); }
   if (g_strcmp0 (page,"browse")==0) { selected = 99; text = _("Curated"); }
-  gtk_label_set_text (self->qi_title, text);
+  gtk_label_set_text (self->qi_title, selected == DISCOVER && !self->qi_limit ? "" : text);
   for (guint i=0; i<=LIBRARY; ++i)
     {
       if (selected == i) gtk_widget_add_css_class (self->qi_buttons[i], "qi-chosen");

@@ -79,9 +79,10 @@ s = replace(s, 'name: "browse";', '''name: "tahoe";
                         child: ScrolledWindow qi_scroll {
                           // Allow the viewport to shrink below the two-card minimum.
                           hscrollbar-policy: external;
-                          child: Box qi_catalog {
+                          child: Adw.Clamp { maximum-size: 1140; tightening-threshold: 860; child: Box qi_catalog {
                             orientation: vertical;
                             styles ["qi-catalog"]
+                          };
                           };
                         };
                       }
@@ -227,6 +228,9 @@ s = replace(p.read_text(), '  Stack stack {', '''  Stack stack {
     hhomogeneous: bind template.wide inverted;''')
 s = replace(s, 'margin-start: 4;', 'margin-start: bind $choose(template.wide, 0, 4) as <int>;')
 p.write_text(s)
+p = source / "bz-screenshots-carousel.blp"
+s = replace(p.read_text(), 'Gtk.Button next_button {', 'Gtk.Button next_button { margin-end: 24;')
+p.write_text(replace(s, 'Gtk.Button prev_button {', 'Gtk.Button prev_button { margin-start: 24;'))
 p = source / "bz-preferences-dialog.blp"
 s = p.read_text()
 s = replace(s, 'content-height: 500;', 'content-height: 550;\n  content-width: 535;\n  styles ["qi-preferences"]')

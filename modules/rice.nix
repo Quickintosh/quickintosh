@@ -97,7 +97,7 @@ with packages;
     };
   };
   services.udisks2.enable = true;
-  environment.systemPackages = [ controllerPhotos activityMonitor activityMonitorDesktop intelligence musicRecognition shelfJobRunner shelfMcp desktopProfile finder finderDesktop riceFileManager quickLookOpener quickLookDesktop calculatorLauncher calculatorDesktop quickGamingDesktop appStore quickintoshAnima wallpaperBenchmark
+  environment.systemPackages = [ controllerPhotos activityMonitor activityMonitorDesktop intelligence musicRecognition shelfJobRunner shelfMcp desktopProfile finder finderDesktop riceFileManager quickLookOpener quickLookDesktop organizer calculatorLauncher calculatorDesktop quickGamingDesktop appStore quickintoshAnima wallpaperBenchmark
     pkgs.noctalia-shell
     noctaliaLegacyPackage
     quickintoshShellPackage

@@ -21,6 +21,32 @@ rec {
     runtimeInputs = [ pkgs.python3 ];
     text = ''exec ${pkgs.python3}/bin/python3 ${quickintoshRoot}/island-shelf/mcp_server.py "$@"'';
   };
+  organizer = let
+    python = pkgs.python3.withPackages (p: [ p.pyside6 p.icalendar p.google-auth-oauthlib ]);
+    make = mode: name: icon: let
+      command = "quickintosh-${pkgs.lib.toLower mode}";
+      run = pkgs.writeShellScriptBin command ''
+        export QI_ROOT=${quickintoshRoot}
+        export PYTHONPATH=${../quickintosh/activity-monitor}
+        export PATH=${pkgs.lib.makeBinPath [ pkgs.libsecret pkgs.vdirsyncer pkgs.libnotify ]}:$PATH
+        exec ${python}/bin/python3 ${../quickintosh/organizer}/app.py ${mode} "$@"
+      '';
+      desktop = pkgs.makeDesktopItem {
+        name = "org.quickintosh.${mode}";
+        desktopName = mode;
+        extraConfig."Name[pt_BR]" = name;
+        exec = "${run}/bin/${command}";
+        icon = "${quickintoshRoot}/${icon}.png";
+        categories = [ "Office" ];
+      };
+    in [ run desktop ];
+  in pkgs.symlinkJoin {
+    name = "quickintosh-organizer";
+    paths = make "Calendar" "Calendário" "assets/icons/settings-png/calendar"
+      ++ make "Reminders" "Lembretes" "island-shelf/icons/review/list"
+      ++ make "Mail" "Mail" "island-shelf/icons/review/mail"
+      ++ make "Accounts" "Contas de Internet" "assets/icons/settings-png/accounts";
+  };
   calculatorLauncher = pkgs.writeShellApplication {
     name = "quickintosh-calculator";
     runtimeInputs = [ quickintoshQs pkgs.wl-clipboard pkgs.hyprland ];

@@ -113,13 +113,13 @@ Scope {
   Accessible.name:label
   background:Rectangle {
    radius:Math.min(width,height)/2
-   color:button.orange ? (button.down ? '#ffd28a':'#ff9f0a'):button.down ? (app.light ? '#b9b9bf':'#99999f'):button.utility ? (app.light ? '#b0bec5':'#708590a3'):(app.light ? '#c0c5cb':'#507585a0')
-   border.width:button.hovered ? 1:0;border.color:app.light ? '#22000000':'#30ffffff'
+   color:button.orange ? (button.down ? '#ffd28a':'#ff9f0a'):button.down ? (app.light ? '#b9b9bf':'#99999f'):button.utility ? (app.light ? '#b0bec5':'#707070'):(app.light ? '#c0c5cb':'#454545')
+   border.width:1;border.color:app.light ? '#22000000':'#30ffffff'
    Behavior on color{ColorAnimation{duration:75}}
   }
   contentItem:Item {
-   Text {anchors.fill:parent;visible:button.keyValue!=='mode';text:button.label;font.family:'SF Pro Display';font.pixelSize:Math.min(button.textSize,Math.max(12,button.width*.42));font.weight:Font.Normal;horizontalAlignment:Text.AlignHCenter;verticalAlignment:Text.AlignVCenter;color:button.orange ? 'white':app.ink}
-   Image{anchors.centerIn:parent;visible:button.keyValue==='mode';width:25;height:30;source:Quickshell.shellDir+'/calculator/mode.svg';fillMode:Image.PreserveAspectFit}
+   Text {anchors.fill:parent;visible:button.keyValue!=='⌫';text:button.label;font.family:'SF Pro Display';font.pixelSize:Math.min(button.textSize,Math.max(12,button.width*.42));font.weight:Font.Normal;horizontalAlignment:Text.AlignHCenter;verticalAlignment:Text.AlignVCenter;color:button.orange ? 'white':app.ink}
+   Image{anchors.centerIn:parent;visible:button.keyValue==='⌫';width:23;height:23;source:Quickshell.shellDir+'/assets/icons/menu-actions/arrow_back.png';fillMode:Image.PreserveAspectFit}
   }
   onClicked:{if(keyValue==='mode')modeMenu.open();else if(keyValue==='2nd')app.second=!app.second;else if(keyValue==='angle')app.send({action:'degrees'});else app.key(keyValue);keyboard.forceActiveFocus()}
  }
@@ -231,7 +231,7 @@ Scope {
     Shortcut{sequence:"F11";autoRepeat:false;onActivated:windowControls.toggleMaximize()}
     Item {
      anchors.fill:parent
-     TapHandler{onDoubleTapped:windowControls.toggleMaximize()}
+
      DragHandler{target:null;onActiveChanged:if(active)window.startSystemMove()}
     }
     WindowControls {
@@ -239,13 +239,14 @@ Scope {
      x:20;y:18;width:58;height:24
      window:window
      buttonSize:14
-     showMaximize:true
+     showMaximize:true;allowZoom:false
      onCloseRequested:app.opened=false
     }
-    SmallButton{anchors{right:parent.right;rightMargin:13;verticalCenter:parent.verticalCenter}label:'';iconSource:Quickshell.shellDir+'/assets/icons/notch/sidebar.svg';Accessible.name:app.tr('Show History');onClicked:app.historyShown=!app.historyShown}
+    SmallButton{anchors{left:parent.left;leftMargin:Math.max(90,window.sidebarWidth-47);verticalCenter:parent.verticalCenter}label:'';iconSource:Quickshell.shellDir+'/assets/icons/menu-actions/view_column.png';Accessible.name:app.tr('Show History');onClicked:app.historyShown=!app.historyShown}
+    SmallButton{anchors{right:parent.right;rightMargin:13;verticalCenter:parent.verticalCenter}label:'';iconSource:Quickshell.shellDir+'/assets/icons/settings-png/calculator.png';Accessible.name:app.tr('Calculator');onClicked:modeMenu.open()}
    }
    Item {
-    id:sidebar;visible:app.historyShown && width>0;width:window.sidebarWidth
+    id:sidebar;visible:width>0;width:window.sidebarWidth;Behavior on width{NumberAnimation{duration:150;easing.type:Easing.OutCubic}}
     anchors{left:parent.left;top:titlebar.bottom;bottom:parent.bottom}
     Rectangle{anchors{right:parent.right;top:parent.top;bottom:parent.bottom}width:1;color:app.light ? '#22000000':'#40000000'}
     Text{visible:app.state.history.length===0;anchors.centerIn:parent;text:app.tr('No calculations yet');color:app.secondaryInk;font.family:'SF Pro Text';font.pixelSize:13}
@@ -352,8 +353,8 @@ Scope {
      }
      }
      Grid {id:numberKeys;columns:4;spacing:8;x:pad.stacked ? (pad.width-width)/2:extraKeys.visible ? extraKeys.width+10:0;y:pad.stacked ? extraKeys.height+18:0
-      Repeater {model:['AC','±','%','÷','7','8','9','×','4','5','6','−','1','2','3','+','mode','0','.','=']
-       CalcButton{required property string modelData;keyValue:modelData;label:modelData==='mode' ? '▦':modelData==='±' ? '+/−':modelData==='=' && app.state.rpn ? '↵':modelData;implicitWidth:pad.cell;implicitHeight:pad.rowHeight;textSize:modelData==='±' ? 23:modelData==='mode' ? 25:modelData==='=' && app.state.rpn ? 26:29;orange:['÷','×','−','+','='].includes(modelData);utility:['AC','±','%'].includes(modelData);enabled:app.state.mode!=='programmer' || !/^[0-9]$/.test(modelData) || Number(modelData)<app.state.base}
+      Repeater {model:['⌫','AC','%','÷','7','8','9','×','4','5','6','−','1','2','3','+','±','0','.','=']
+       CalcButton{required property string modelData;keyValue:modelData;label:modelData==='±' ? '+/−':modelData==='=' && app.state.rpn ? '↵':modelData;implicitWidth:pad.cell;implicitHeight:pad.rowHeight;textSize:modelData==='±' ? 23:modelData==='mode' ? 25:modelData==='=' && app.state.rpn ? 26:29;orange:['÷','×','−','+','='].includes(modelData);utility:['⌫','AC','%'].includes(modelData);enabled:app.state.mode!=='programmer' || !/^[0-9]$/.test(modelData) || Number(modelData)<app.state.base}
       }
      }
     }
@@ -374,10 +375,10 @@ Scope {
     SmallButton{label:app.tr('Basic');onClicked:app.changeMode('basic')}
    }
    CalcMenu {
-    id:modeMenu;x:Math.max(10,window.width-width-15);y:window.height-height-20
-    CalcMenuItem{text:app.tr('Basic');hint:'Ctrl+1';onTriggered:app.changeMode('basic')}
-    CalcMenuItem{text:app.tr('Scientific');hint:'Ctrl+2';onTriggered:app.changeMode('scientific')}
-    CalcMenuItem{text:app.tr('Programmer');hint:'Ctrl+3';onTriggered:app.changeMode('programmer')}
+    id:modeMenu;x:Math.max(10,window.width-width-15);y:50
+    CalcMenuItem{text:app.tr('Basic');hint:'Ctrl+1';checkable:true;checked:app.state.mode==='basic';onTriggered:app.changeMode('basic')}
+    CalcMenuItem{text:app.tr('Scientific');hint:'Ctrl+2';checkable:true;checked:app.state.mode==='scientific';onTriggered:app.changeMode('scientific')}
+    CalcMenuItem{text:app.tr('Programmer');hint:'Ctrl+3';checkable:true;checked:app.state.mode==='programmer';onTriggered:app.changeMode('programmer')}
     CalcSeparator{}
     CalcMenuItem{text:app.tr('Convert');checkable:true;checked:app.converting;enabled:app.state.mode==='basic' || app.state.mode==='scientific';onTriggered:app.converting=!app.converting}
     CalcMenuItem{text:app.tr('RPN Mode');checkable:true;checked:app.state.rpn;enabled:app.state.mode==='basic' || app.state.mode==='scientific';onTriggered:app.send({action:'rpn'})}

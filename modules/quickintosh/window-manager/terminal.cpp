@@ -61,7 +61,8 @@ class Title final : public IHyprWindowDecoration {
         const bool active = Desktop::focusState()->isWindowActive(w);
         const bool zoomed = mode(w)==Fullscreen::FSMODE_MAXIMIZED;
         const auto& title = w->metadata().title();
-        const std::string text = config.title==2 ? "" : config.title==1 && !title.empty() ? title : "Kitty";
+        const std::string text = w->metadata().appID()!="kitty" ?
+            (title.empty() ? std::string(w->metadata().appID()) : std::string(title)) : config.title==2 ? "" : config.title==1 && !title.empty() ? title : "Kitty";
         auto next=std::format("{}:{}:{}:{}:{}:{}:{}:{}:{}",width,height,scale,active,zoomed,hover,pressed,config.light,text);
         if (key==next && texture) return;
         key=next;
@@ -88,7 +89,7 @@ class Title final : public IHyprWindowDecoration {
         cairo_paint(cr);
         cairo_restore(cr);
         for (int i=0;i<3;i++) {
-            const auto kind=i==0?"close":i==1?"minimize":zoomed?"restore":"maximize";
+            const auto kind=!active && hover<0?"close-backdrop":i==0?"close":i==1?"minimize":zoomed?"restore":"maximize";
             const auto state=pressed==i && hover==i?"-active":hover>=0?"-hover":"";
             auto path=std::format(QI_LIGHTS "/titlebutton-{}{}-dark@2.png",kind,state);
             auto icon=cairo_image_surface_create_from_png(path.c_str());
@@ -228,7 +229,11 @@ class Title final : public IHyprWindowDecoration {
     }
 };
 void attach(PHLWINDOW w) {
-    if (!validMapped(w) || w->metadata().appID()!="kitty" || bars.contains(w.get())) return;
+    if (!validMapped(w) || bars.contains(w.get()) || w->backend().parent()) return;
+    // Server-decorated clients. A missing title is not evidence of missing CSD.
+    const auto& app = w->metadata().appID();
+    if (app!="kitty" && app!="Alacritty" && app!="foot" && app!="footclient" &&
+        app!="org.wezfurlong.wezterm" && app!="org.kde.konsole") return;
     auto bar=makeShared<Title>(w);
     bars[w.get()]=bar;
     if (!HyprlandAPI::addWindowDecoration(owner,w,std::move(bar))) bars.erase(w.get());
