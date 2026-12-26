@@ -57,7 +57,7 @@ Singleton {
 
     Process {
         id: _collectProc
-        command: ["bash", Quickshell.shellDir + "/tools/battery-history/collect.sh"]
+        command: ["bash", Quickshell.shellDir + "/tools/battery-history/collect.sh", root.historyPath]
         onExited: root._loadHistory()
     }
 

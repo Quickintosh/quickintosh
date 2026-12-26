@@ -87,3 +87,17 @@ O pacote manteve os 160 quadros idênticos pixel a pixel, com as mesmas posiçõ
 A cena `MenuReview` usa a referência de `45c42c44` com manifesto SHA-256 `fca13969f90c235bb92465945f1a2c85682f8aa397d9aea273650e00ad6ece7c`. Nos dois temas e nas quatro escalas, os 136 quadros do primeiro menu de cada categoria e da abertura do menu do navegador coincidiram pixel a pixel. A captura visual cobre o inglês. O teste `review_application_menus.py` comparou os 13 catálogos em inglês, português brasileiro e espanhol, incluindo o VS Code como controle. Os 39 resultados coincidiram com a referência de SHA-256 `e83ff499f762e423fe6bfce72fa8373e51f18861cbd203ca9c54fa51721bf503`.
 
 O pacote passou em 76 testes, na instalação limpa e na atualização isolada. Os 44 shaders permaneceram idênticos. Em uma rodada de 13 mil consultas por idioma, a referência levou 27, 22 e 35 ms e o pacote novo levou 23, 39 e 44 ms, respectivamente. A variação exige novas medições antes de concluir sobre desempenho. A centralização de 12 perfis conserva os dados de compatibilidade e as atribuições.
+
+Em seis rodadas alternando a ordem das duas versões, as medianas das 13 mil consultas foram de 26, 24 e 35,5 ms na referência e 23,5, 33,5 e 28,5 ms no novo catálogo. O resultado em português ainda precisa de investigação. A comparação de conteúdo passou nas doze execuções.
+
+Com afinidade fixa em um núcleo e 130 mil consultas, quatro rodadas por versão deram medianas de 220, 189 e 186 ms na referência e 215,5, 197 e 178 ms no novo catálogo. A diferença em português caiu para cerca de 0,06 µs por consulta. Esse ensaio mede a consulta em memória, sem a renderização do menu.
+
+## Transição de capas e histórico de bateria
+
+A cena `CoverReview` exercita o shader empacotado com gradientes sintéticos, sem acessar um reprodutor ou bloquear a sessão. A referência de `7626484a` tem manifesto SHA-256 `edcd127d226657ccfedb1c5a7e852c777c2c579476c1f1a18923bdd0a65015a1`. A cena contém uma capa de 384 px e duas de 58 px com três sementes fixas. Duas usam a curva cúbica de 1.100 ms e uma usa progresso linear. O teste verifica as cores das duas capas, a presença de ambas no meio da transição e o recorte dos cantos. Nos dois temas e nas quatro escalas, os 40 quadros coincidiram pixel a pixel.
+
+O shader processa as linhas da célula em paralelo e, nos extremos, usa uma única textura sem calcular o ruído. O campo de interpolação mantém os parâmetros visuais da adaptação de Rickky. A comparação cobre o OpenGL do ambiente de teste e não mede o tempo de GPU em outros drivers.
+
+O teste `tests/test_battery_collector.py` simula UPower e Hyprland. Verifica a retenção de dez dias, a migração de linhas sem estado de tela, monitores ligados e desligados e a ausência de bateria ou porcentagem. Com 1.441 amostras sintéticas e 20 execuções alternadas por versão, a mediana da coleta caiu de 34,03 para 22,97 ms. O tempo inclui os processos simulados. A interface dos gráficos e o formato CSV permanecem iguais.
+
+A instalação limpa, a atualização desde `7626484a` e a restauração em diretórios temporários passaram. Dos 44 shaders compilados, só o de transição das capas mudou. A verificação final comparou 23.688.000 pixels sem diferenças.

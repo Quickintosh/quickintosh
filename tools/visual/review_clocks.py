@@ -78,6 +78,19 @@ def check_frames(output, scale, scene, steps):
     for frame in output.glob('*.png'):
         with Image.open(frame) as image:
             image.load()
+            if scene == 'CoverReview':
+                progress = int(frame.stem.split('-')[-1])
+                background = image.getpixel((0, 0))
+                for x, y, size in ((48, 32, 384), (128, 460, 58), (294, 460, 58)):
+                    if image.getpixel((x * scale // 100, y * scale // 100)) != background:
+                        raise ValueError(f'Unclipped cover corner in {frame}')
+                    inset = size // 6
+                    area = image.crop(tuple(v * scale // 100 for v in
+                                            (x + inset, y + inset, x + size - inset, y + size - inset)))
+                    low, high = area.getextrema()[0]
+                    if ((progress == 0 and low < 210) or (progress == 100 and high > 20)
+                            or (progress == 50 and (low > 20 or high < 210))):
+                        raise ValueError(f'Unexpected cover colors in {frame} at {x}, {y}')
             if scene == 'EdgeReview':
                 # The solid strip samples the actual opacity at both ends and the center.
                 dark = frame.name.startswith('dark')
@@ -106,9 +119,9 @@ def main():
     parser.add_argument('--output', type=Path, required=True)
     parser.add_argument('--reference', type=Path)
     parser.add_argument('--plugins', type=Path, required=True, help='parent of the ReviewClock plugin directory')
-    parser.add_argument('--scene', choices=('ClockReview', 'TaskReview', 'EdgeReview', 'PageReview', 'MenuReview'), default='ClockReview')
+    parser.add_argument('--scene', choices=('ClockReview', 'TaskReview', 'EdgeReview', 'CoverReview', 'PageReview', 'MenuReview'), default='ClockReview')
     args = parser.parse_args()
-    steps = {'ClockReview': STEPS, 'TaskReview': TASK_STEPS, 'EdgeReview': range(0, 101, 25), 'PageReview': PAGE_STEPS, 'MenuReview': MENU_STEPS}[args.scene]
+    steps = {'ClockReview': STEPS, 'TaskReview': TASK_STEPS, 'CoverReview': range(0, 101, 25), 'EdgeReview': range(0, 101, 25), 'PageReview': PAGE_STEPS, 'MenuReview': MENU_STEPS}[args.scene]
     frames = tuple(f'{scale}/{theme}-{step}.png' for scale in SCALES
                    for theme in ('light', 'dark') for step in steps)
     folder = args.output.resolve()
