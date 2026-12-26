@@ -140,6 +140,7 @@ Singleton {
 
                 property bool brightnessVisible:false
                 property bool volumeVisible:true
+                property bool volumeTextVisible: true
                 property bool batteryVisible:      true
                 property bool batteryTextVisible:  true
                 property bool batteryIconVisible:  true

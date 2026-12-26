@@ -250,7 +250,8 @@ ScrollView{
    result.push(card('Output',[
     choice('Select a device for sound output',outputs.map(n=>n.name),outputs.findIndex(n=>n.id===out.id),'audio-output',{available:outputs.length>0}),
     row('Output volume','slider',{number:out.volume || 0,minimum:0,maximum:1,step:.01,action:'audio-volume',target:'output',available:!!out.available}),
-    toggle('Mute',out.muted,'audio-mute',{target:'output',available:!!out.available})
+    toggle('Mute',out.muted,'audio-mute',{target:'output',available:!!out.available}),
+    toggle('Show volume percentage in menu bar',ShellConfig.options.topbar.volumeTextVisible,'volume-text')
    ]))
    result.push(card('Input',[
     choice('Select a device for sound input',inputs.map(n=>n.name),inputs.findIndex(n=>n.id===source.id),'audio-input',{available:inputs.length>0}),
@@ -523,6 +524,7 @@ ScrollView{
   if(name.startsWith('quickintosh-update-')){SettingsState.change('quickintosh-update',{action:name.slice('quickintosh-update-'.length)});return}
   if(name==='login-toggle'){SettingsState.change(name,{id:row.target,enabled:value});return}
   if(name==='network-profile'){SettingsState.change(value ? 'network-up':'network-down',{uuid:row.target});return}
+  if(name==='volume-text'){ShellConfig.options.topbar.volumeTextVisible=value;return}
   if(name==='audio-output' || name==='audio-input'){const list=name==='audio-output' ? liveAudio.snapshot.outputs:liveAudio.snapshot.inputs;if(list?.[value])SettingsState.change('audio-default',{id:list[value].id});return}
   if(name==='audio-volume' || name==='audio-mute'){
    const node=row.target==='output' ? liveAudio.sink : liveAudio.source

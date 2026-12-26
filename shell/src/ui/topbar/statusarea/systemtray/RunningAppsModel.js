@@ -56,7 +56,7 @@ function toplevelInfo(toplevel) {
     const address = String(ipc.address || toplevel.address || "").trim()
     const normalized = normalizeKey(rawClass || title)
     if (!normalized) return null
-    const isDocker = isDockerText(rawClass) || isDockerText(title)
+    const isDocker = isDockerText(rawClass)
     return {
         key: isDocker ? "docker" : normalized,
         appId: rawClass || normalized,
@@ -96,6 +96,7 @@ function build(trayItems, toplevels, dockerActive, dockerScope) {
                 key: info.key,
                 appId: info.appId,
                 name: info.name,
+                title: info.title,
                 isDocker: info.key === "docker",
                 dockerScope: dockerScope === "user" ? "user" : "system",
                 addresses: [],

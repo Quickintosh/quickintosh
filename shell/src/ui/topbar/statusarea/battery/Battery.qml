@@ -8,7 +8,8 @@ import qs.services
 
 Item {
     id: root
-    visible: ShellConfig.options.topbar.batteryVisible && charge.present && (ShellConfig.options.topbar.batteryTextVisible || ShellConfig.options.topbar.batteryIconVisible)
+    readonly property bool shown: ShellConfig.options.topbar.batteryVisible && charge.present && (ShellConfig.options.topbar.batteryTextVisible || ShellConfig.options.topbar.batteryIconVisible)
+    visible: shown
 
     signal toggleBattery(int xPos)
 

@@ -34,7 +34,7 @@ RowLayout {
 
         SoundLevelIcon {
             objectName:'menubar-sound-png'
-            anchors.fill:parent;size:14
+            anchors.fill:parent;size:16
             pixelAligned:true
             muted:root.muted || root.volume===0
             level:root.volume<.33 ? 'low':root.volume<.66 ? 'medium':'high'
@@ -55,7 +55,7 @@ RowLayout {
         color: TopBarStyle.colorFor(QsWindow.window ? QsWindow.window.screen : null,"right")
         font.pixelSize: 13
         renderType: TextRendering.at(Window.window?.devicePixelRatio ?? Screen.devicePixelRatio)
-        visible: Pipewire.ready && !root.muted && root.volume > 0
+        visible: ShellConfig.options.topbar.volumeTextVisible && Pipewire.ready && !root.muted && root.volume > 0
         Layout.alignment: Qt.AlignVCenter
     }
 }

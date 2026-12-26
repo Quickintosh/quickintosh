@@ -52,21 +52,20 @@ ContentPage {
 
         Repeater {
             model: panelLayoutSection.currentOrder
-            delegate: Rectangle {
+            delegate: Item {
                 id: orderRow
                 required property string modelData
                 required property int index
                 readonly property string toggleKey: StatusAreaOrder.toggleKeyFor(modelData)
 
                 Layout.fillWidth: true
-                implicitHeight: 38
-                color: "transparent"
+                implicitHeight: 40
 
                 RowLayout {
-                    anchors { left: parent.left; right: parent.right; verticalCenter: parent.verticalCenter; leftMargin: 14; rightMargin: 14 }
-                    spacing: 8
+                    anchors.fill: parent
+                    spacing: 10
 
-                    CFText {
+                    Text {
                         Layout.fillWidth: true
                         text: I18n.tr(StatusAreaOrder.labelFor(orderRow.modelData))
                         font.family: "SF Pro Text"
@@ -75,42 +74,53 @@ ContentPage {
                         elide: Text.ElideRight
                     }
 
-                    Button {
+                    TahoeButton {
+                        settingsAction: true
                         objectName: "panel-move-up-" + orderRow.modelData
                         text: "↑"
                         enabled: orderRow.index > 0
                         Accessible.name: I18n.tr("Move Up")
                         implicitWidth: 28
                         implicitHeight: 24
-                        padding: 0
                         onClicked: panelLayoutSection.movePanelItem(orderRow.modelData, -1)
                     }
 
-                    Button {
+                    TahoeButton {
+                        settingsAction: true
                         objectName: "panel-move-down-" + orderRow.modelData
                         text: "↓"
                         enabled: orderRow.index < panelLayoutSection.currentOrder.length - 1
                         Accessible.name: I18n.tr("Move Down")
                         implicitWidth: 28
                         implicitHeight: 24
-                        padding: 0
                         onClicked: panelLayoutSection.movePanelItem(orderRow.modelData, 1)
                     }
 
                     Switch {
+                        id: orderToggle
                         objectName: "panel-toggle-" + orderRow.modelData
+                        hoverEnabled: true
+                        focusPolicy: Qt.StrongFocus
+                        implicitWidth: 46
+                        implicitHeight: 26
+                        padding: 0
                         checked: orderRow.toggleKey ? !!ShellConfig.options.topbar[orderRow.toggleKey] : true
                         enabled: orderRow.toggleKey !== ""
+                        Accessible.name: I18n.tr(StatusAreaOrder.labelFor(orderRow.modelData))
                         onToggled: {
                             if (orderRow.toggleKey) ShellConfig.options.topbar[orderRow.toggleKey] = checked
+                        }
+                        indicator: TahoeIndicator {
+                            owner: orderToggle
+                            width: Math.min(46, orderToggle.width)
                         }
                     }
                 }
 
                 Rectangle {
-                    anchors { left: parent.left; right: parent.right; bottom: parent.bottom; leftMargin: 14; rightMargin: 14 }
+                    anchors { left: parent.left; right: parent.right; bottom: parent.bottom }
                     height: 1
-                    color: Theme.isLight ? "#12000000" : "#18ffffff"
+                    color: Theme.isLight ? "#10000000" : "#18ffffff"
                 }
             }
         }

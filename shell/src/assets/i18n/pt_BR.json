@@ -9519,5 +9519,6 @@
   "System tray icons": "Ícones da bandeja do sistema",
   "Running apps": "Aplicativos em execução",
   "Bluetooth devices": "Dispositivos Bluetooth",
-  "System stats": "Estatísticas do sistema"
+  "System stats": "Estatísticas do sistema",
+  "Show volume percentage in menu bar": "Mostrar porcentagem de volume na barra de menus"
 }

@@ -63,7 +63,7 @@ GridLayout {
         Layout.alignment: Qt.AlignVCenter
         implicitWidth: runningApps.implicitWidth
         implicitHeight: runningApps.implicitHeight
-        visible: runningApps.visible
+        visible: runningApps.hasApps
 
         RunningApps {
             id: runningApps
@@ -98,16 +98,32 @@ GridLayout {
         }
         visible: ShellConfig.options.topbar.brightnessVisible
         onVisibleChanged: if (!visible) StatusMenuState.brightnessOpened=false
-        implicitWidth: 17 + 2 * MenuBarMetrics.controlPadding
+        implicitWidth: MenuBarMetrics.controlIconSize + 2 * MenuBarMetrics.controlPadding
         implicitHeight: MenuBarMetrics.controlHeight
         Layout.alignment: Qt.AlignVCenter
         Accessible.role: Accessible.Button
         Accessible.name: I18n.tr("Display")
         function toggle(){StatusMenuState.openBrightness(mapToItem(null,width/2,0).x)}
         Accessible.onPressAction: toggle()
-        GalleryPngIcon {
-            anchors.centerIn: parent; iconName: "desktop_mac"; size: 17
-            foreground: TopBarStyle.colorFor(QsWindow.window ? QsWindow.window.screen:null,"right")
+        Image {
+            // Keep icon textures above physical resolution without reducing the existing 64px budget.
+            layer.mipmap: true
+            anchors.centerIn: parent
+            width: MenuBarMetrics.controlIconSize
+            height: MenuBarMetrics.controlIconSize
+            source: Qt.resolvedUrl(Quickshell.shellDir + "/assets/icons/display-sun.svg")
+            sourceSize: Qt.size(256, 256)
+            fillMode: Image.PreserveAspectFit
+            smooth: true
+            mipmap: true
+            layer.enabled: true
+            layer.smooth: true
+            layer.textureSize: Qt.size(Math.ceil(width*Screen.devicePixelRatio*4), Math.ceil(height*Screen.devicePixelRatio*4))
+            layer.effect: ShaderEffect {
+                property var source
+                property color tint: TopBarStyle.colorFor(QsWindow.window ? QsWindow.window.screen : null, "right")
+                fragmentShader: Quickshell.shellDir + "/components/bar-tint.frag.qsb"
+            }
         }
         MouseArea {anchors.fill:parent;onClicked:parent.toggle()}
         BarMenuHighlight {
@@ -396,7 +412,7 @@ GridLayout {
         implicitWidth:batteryIcon.implicitWidth+2*MenuBarMetrics.controlPadding
         implicitHeight:MenuBarMetrics.controlHeight
         Layout.alignment:Qt.AlignVCenter
-        visible:batteryIcon.visible
+        visible: batteryIcon.shown
         MouseArea{anchors.fill:parent;onClicked:root.toggleBattery(parent.mapToItem(null,parent.width/2,0).x)}
         BarMenuHighlight{active:Panels.batteryOpened}
         Battery {

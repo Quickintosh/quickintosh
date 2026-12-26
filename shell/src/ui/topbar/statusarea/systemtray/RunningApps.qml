@@ -31,7 +31,8 @@ RowLayout {
         if (merged.length !== current.length) ShellConfig.options.topbar.appOrder = merged
     }
 
-    visible: ShellConfig.options.topbar.showRunningApps && apps.length > 0
+    readonly property bool hasApps: ShellConfig.options.topbar.showRunningApps && apps.length > 0
+    visible: hasApps
 
     Timer {
         interval: 5000
@@ -101,7 +102,8 @@ RowLayout {
 
     function appIconSource(entry) {
         if (entry.isDocker) return Qt.resolvedUrl("docker.svg")
-        return IconResolver.forAppId(entry.appId) || IconResolver.generic()
+        const resolved = IconResolver.forAppId(entry.appId) || IconResolver.generic()
+        return resolved
     }
 
     function openEntry(entry) {
@@ -183,7 +185,9 @@ RowLayout {
 
             HoverHandler { id: appHover }
             ToolTip.visible: appHover.hovered && !appSlot.menuOpen
-            ToolTip.text: appSlot.displayName
+            ToolTip.text: appSlot.modelData.title && appSlot.modelData.title !== appSlot.displayName
+                ? appSlot.displayName + " — " + appSlot.modelData.title
+                : appSlot.displayName
 
             MouseArea {
                 anchors.fill: parent
