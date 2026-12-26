@@ -1,74 +1,63 @@
+pragma ComponentBehavior: Bound
 import QtQuick
 
 Item {
-    id: root
-
+    id: backdrop
     property string path: ""
     property size targetSize: Qt.size(0, 0)
     property int duration: 350
 
-    property bool frontIsA: true
-    readonly property var front: frontIsA ? slotA : slotB
-    readonly property var incoming: frontIsA ? slotB : slotA
+    // One layer owns the last completed image. The other can be discarded
+    // at any time, including while its asynchronous load is still pending.
+    property Item displayed: first
+    readonly property Item pending: displayed === first ? second : first
+    property real progress: 0
+    property bool initialized: false
 
-    function retarget() {
-        if (path === "" || path === front.path) return
-        if (front.path === "") {
-            front.path = path
-            front.opacity = 1
+    component Layer: WallpaperSlot {
+        anchors.fill: parent
+        targetSize: backdrop.targetSize
+        z: this === backdrop.pending ? 1 : 0
+        opacity: this === backdrop.displayed || !path ? 1 : backdrop.progress
+        onReady: backdrop.begin(this)
+    }
+    Layer { id: first }
+    Layer { id: second }
+
+    function select() {
+        if (!initialized || !path) return
+        dissolve.stop()
+        progress = 0
+        if (!displayed.path) {
+            displayed.path = path
             return
         }
-        fade.stop()
-        incoming.opacity = 0
-        incoming.z = 1
-        front.z = 0
-        incoming.path = path
-        Qt.callLater(checkIncoming)
+        pending.path = displayed.path === path ? "" : path
+        // Cached images can already be ready when the assignment returns.
+        begin(pending)
     }
-
-    function checkIncoming() {
-        if (incoming.path !== "" && incoming.path === path && incoming.imageStatus === Image.Ready && !fade.running && incoming.opacity < 1) fade.restart()
+    function begin(layer) {
+        if (layer !== pending || !path || layer.path !== path || dissolve.running) return
+        if (layer.imageStatus === Image.Ready) dissolve.start()
     }
-
-    onPathChanged: retarget()
-
     Component.onCompleted: {
-        if (path !== "" && front.path === "") {
-            front.path = path
-            front.opacity = 1
-        }
+        initialized = true
+        select()
     }
+    onPathChanged: select()
 
     NumberAnimation {
-        id: fade
-        target: root.incoming
-        property: "opacity"
+        id: dissolve
+        target: backdrop
+        property: "progress"
         from: 0
         to: 1
-        duration: root.duration
         easing.type: Easing.InOutQuad
+        duration: backdrop.duration
         onFinished: {
-            root.front.path = ""
-            root.frontIsA = !root.frontIsA
-            root.retarget()
+            const retired = backdrop.displayed
+            backdrop.displayed = backdrop.pending
+            retired.path = ""
         }
-    }
-
-    WallpaperSlot {
-        id: slotA
-        anchors.fill: parent
-        targetSize: root.targetSize
-        onReady: root.slotReady(slotA)
-    }
-
-    WallpaperSlot {
-        id: slotB
-        anchors.fill: parent
-        targetSize: root.targetSize
-        onReady: root.slotReady(slotB)
-    }
-
-    function slotReady(slot) {
-        if (slot === incoming && slot.path !== "" && !fade.running && slot.opacity < 1) fade.restart()
     }
 }

@@ -173,7 +173,7 @@ ListView {
                 anchors.fill: parent
                 active: row.modelData.isVideo === true
                 source: "../../../../components/VideoFrame.qml"
-                onLoaded: item.source = row.modelData.path
+                onLoaded: item.source = Qt.binding(() => row.modelData.path)
             }
 
 

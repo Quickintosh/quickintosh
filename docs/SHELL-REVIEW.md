@@ -145,3 +145,11 @@ A referência de `MenuReview` tem manifesto SHA-256 `fca13969f90c235bb92465945f1
 O pacote corrigido reproduziu as 1.846 classificações, as combinações de modificadores e os 39 catálogos de ações em inglês, português brasileiro e espanhol. Com afinidade de CPU fixa e quatro rodadas alternadas por versão, a mediana para classificar o conjunto inteiro passou de 1.043 para 95,5 ms. O teste inclui a primeira consulta no processo. O tempo de abertura de janelas não faz parte dessa medição. Os 64 testes no ambiente isolado, a instalação limpa, a atualização e a restauração passaram. Os 44 shaders permaneceram idênticos.
 
 As duas cenas corrigidas reproduziram os 136 quadros dos menus gerais e os 104 quadros do editor, sem diferenças de pixels nas quatro escalas e nos dois temas.
+
+## Papel de parede e prévia de vídeos
+
+A cena `BackdropReview` usa imagens de cores sólidas e um vídeo MPEG-4 sintético sem áudio. A referência de `dd75815e` tem manifesto SHA-256 `f7b3538f706a4a4840f5adbdec08444ad59305cf9a69b45d10215975467b32d0`. A cena usa 400 ms para dividir a animação em quatro intervalos iguais. A duração padrão da shell continua em 350 ms. A comparação inclui ida, volta e substituição da imagem no meio da transição. O fundo preto e a imagem da camada de entrada recebem a mesma opacidade.
+
+Os 120 quadros do pacote coincidiram nos dois temas e nas quatro escalas. Os 44 shaders permaneceram idênticos. A instalação limpa, a atualização e a restauração passaram em diretórios isolados. A prévia foi verificada com um vídeo local de cor constante. O ambiente recorreu à decodificação por software para esse perfil MPEG-4. A comparação não mede a latência de outros codecs nem garante o mesmo instante de pausa em um vídeo com movimento.
+
+A suíte passou em 67 testes. Em `tests/test_preview_lifecycle.py`, um carregador reutilizado seleciona dois arquivos de durações diferentes, incluindo espaços e os caracteres `#`, `%` e `?`. O teste confirma a duração de cada arquivo, a pausa antes do final e a ausência de saída de áudio. O teste de imagem simula uma resposta tardia, cancela uma troca durante a animação e verifica a liberação da camada anterior.

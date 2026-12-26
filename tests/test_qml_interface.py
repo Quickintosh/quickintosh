@@ -12,12 +12,14 @@ QS=os.environ.get('QUICKINTOSH_TEST_QS') or shutil.which('quickshell') or shutil
 
 @unittest.skipUnless(QS,'Set QUICKINTOSH_TEST_QS to run the optional offscreen checks')
 class Interface(unittest.TestCase):
-    def run_qml(self,directory,text,factor='1'):
+    def run_qml(self,directory,text,factor='1',*,bundle_modules=False):
         root=Path(directory)
         (root/'runtime').mkdir(mode=0o700,exist_ok=True)
         (root/'shell.qml').write_text(text)
         env=dict(os.environ,QT_QPA_PLATFORM='offscreen',QT_SCALE_FACTOR=factor,XDG_RUNTIME_DIR=str(root/'runtime'))
-        for key in ('DISPLAY','WAYLAND_DISPLAY','QT_PLUGIN_PATH','QML_IMPORT_PATH','QML2_IMPORT_PATH'):env.pop(key,None)
+        for key in ('DISPLAY','WAYLAND_DISPLAY'):env.pop(key,None)
+        if not bundle_modules:
+            for key in ('QT_PLUGIN_PATH','QML_IMPORT_PATH','QML2_IMPORT_PATH'):env.pop(key,None)
         result=subprocess.run([QS,'-p',str(root)],env=env,capture_output=True,text=True,timeout=10)
         self.assertEqual(result.returncode,0,result.stdout+result.stderr)
         return result.stdout+result.stderr

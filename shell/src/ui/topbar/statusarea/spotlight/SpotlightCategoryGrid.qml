@@ -178,7 +178,7 @@ Item {
                                             anchors.fill: parent
                                             active: root.visible && tile.modelData.isVideo === true
                                             source: "../../../../components/VideoFrame.qml"
-                                            onLoaded: item.source = tile.modelData.path
+                                            onLoaded: item.source = Qt.binding(() => tile.modelData.path)
                                         }
 
 

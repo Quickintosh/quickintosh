@@ -4,6 +4,7 @@ import hashlib
 import json
 import os
 from pathlib import Path
+import subprocess
 import sys
 import tempfile
 from PIL import Image
@@ -28,6 +29,7 @@ MENU_STEPS = (0, 25, 50, 75, 'browser', 'chat', 'design', 'fallback', 'ide', 'im
 
 
 SCENES = {
+    'BackdropReview': tuple(f'{phase}-{t}' for phase in ('forward', 'return', 'interrupted') for t in range(0, 101, 25)),
     'GlowReview': tuple(f'{phase}-{t}' for phase in ('enter', 'press', 'exit') for t in range(0, 101, 25)),
     'ClockReview': STEPS,
     'TaskReview': TASK_STEPS,
@@ -46,7 +48,13 @@ def fingerprint(folder, frames):
 
 def capture(source, output, scale, plugins, scene, steps):
     output.mkdir(parents=True)
-    for theme in (('light', 'dark') if scene in ('MenuReview', 'EditorReview', 'TitleReview', 'GlowReview') else ('both',)):
+    if scene == 'BackdropReview':
+        for name, color in [('a', '#e03050'), ('b', '#20b080'), ('c', '#3155df')]:
+            Image.new('RGB', (128, 96), color).save(output / (name + '.png'))
+        subprocess.run(['ffmpeg', '-nostdin', '-loglevel', 'error', '-f', 'lavfi', '-i',
+                        'color=c=0x2080ee:s=320x180:r=24:d=2', '-an', '-c:v', 'mpeg4',
+                        str(output / 'preview clip.mp4')], check=True, timeout=10)
+    for theme in (('light', 'dark') if scene in ('BackdropReview', 'MenuReview', 'EditorReview', 'TitleReview', 'GlowReview') else ('both',)):
         render(source, output, scale, plugins, scene, theme)
     check_frames(output, scale, scene, steps)
 
@@ -89,7 +97,7 @@ def render(source, output, scale, plugins, scene, theme):
 
 
 def check_frames(output, scale, scene, steps):
-    for frame in output.glob('*.png'):
+    for frame in output.glob('*-*.png'):
         with Image.open(frame) as image:
             image.load()
             if scene == 'CoverReview':
@@ -115,6 +123,26 @@ def check_frames(output, scale, scene, steps):
                         raise ValueError(f'Incorrect edge opacity in {frame} at {y}: {red}')
             if image.size != (480 * scale // 100, 560 * scale // 100):
                 raise ValueError(f'Wrong dimensions: {frame} {image.size}')
+    if scene == 'BackdropReview':
+        for theme in ('light', 'dark'):
+            for step in steps:
+                with Image.open(output / f'{theme}-{step}.png') as frame:
+                    sample = frame.getpixel((240 * scale // 100, 440 * scale // 100))
+                    if sample[2] < 220 or sample[0] > 45:
+                        raise ValueError(f'Missing video preview at {step}: {sample}')
+                    phase, percent = step.split('-')
+                    tick = int(percent) // 25
+                    old, new = (32, 224) if phase == 'return' else (224, 32)
+                    if phase == 'interrupted' and tick > 2:
+                        tick -= 2
+                        new = 49
+                    amount = (0, 0.125, 0.5, 0.875, 1)[tick]
+                    # Both the black backing and the incoming image inherit slot opacity.
+                    expected = old * (1 - amount) ** 2 + new * amount
+                    actual = frame.getpixel((240 * scale // 100, 180 * scale // 100))
+                    if abs(actual[0] - expected) > 2:
+                        raise ValueError(f'Unexpected wallpaper at {step}: {actual}')
+        return
     if scene == 'GlowReview':
         for theme in ('light', 'dark'):
             states = [(output / f'{theme}-{step}.png').read_bytes() for step in steps]
