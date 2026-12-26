@@ -19,6 +19,10 @@ STEPS = (*range(0, 101, 25), *(f'motion-{ms}' for ms in (0, 125, 250, 375, 500, 
 TASK_STEPS = tuple(f'motion-{ms}' for ms in (0, 55, 70, 80, 110, 140, 160, 165, 210, 220, 240, 280, 320))
 
 
+PAGE_STEPS = tuple(f'{direction}-{ms}' for direction in ('next', 'back')
+                   for ms in (0, 30, 60, 90, 120, 180, 240, 270, 300, 360))
+
+
 def fingerprint(folder, frames):
     return {name: hashlib.sha256((folder / name).read_bytes()).hexdigest() for name in frames}
 
@@ -79,9 +83,9 @@ def main():
     parser.add_argument('--output', type=Path, required=True)
     parser.add_argument('--reference', type=Path)
     parser.add_argument('--plugins', type=Path, required=True, help='parent of the ReviewClock plugin directory')
-    parser.add_argument('--scene', choices=('ClockReview', 'TaskReview', 'EdgeReview'), default='ClockReview')
+    parser.add_argument('--scene', choices=('ClockReview', 'TaskReview', 'EdgeReview', 'PageReview'), default='ClockReview')
     args = parser.parse_args()
-    steps = {'ClockReview': STEPS, 'TaskReview': TASK_STEPS, 'EdgeReview': range(0, 101, 25)}[args.scene]
+    steps = {'ClockReview': STEPS, 'TaskReview': TASK_STEPS, 'EdgeReview': range(0, 101, 25), 'PageReview': PAGE_STEPS}[args.scene]
     frames = tuple(f'{scale}/{theme}-{step}.png' for scale in SCALES
                    for theme in ('light', 'dark') for step in steps)
     folder = args.output.resolve()

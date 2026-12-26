@@ -1,28 +1,23 @@
 import QtQuick
-import Quickshell
 import qs.services
 
-Scope {
-    id: root
-
+// Keep the panel mounted until its exit finishes. A new request cancels
+// the pending release, including one scheduled for the next frame.
+Timer {
     property bool wanted: false
-    property int exitDuration: ShellMotion.fade()
-    property bool present: false
+    property alias exitDuration: lifetime.interval
+    readonly property bool present: wanted || retained
+    property bool retained: false
 
+    id: lifetime
+    interval: ShellMotion.fade()
     onWantedChanged: {
-        if (root.wanted) {
-            exitTimer.stop()
-            root.present = true
-        } else {
-            exitTimer.restart()
+        if (wanted) {
+            retained = true
+            stop()
+        } else if (retained) {
+            start()
         }
     }
-
-    Component.onCompleted: root.present = root.wanted
-
-    Timer {
-        id: exitTimer
-        interval: root.exitDuration
-        onTriggered: root.present = false
-    }
+    onTriggered: retained = false
 }
