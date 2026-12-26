@@ -16,7 +16,7 @@ class GlassMaterial(unittest.TestCase):
             output = qml.Interface.run_qml(self, directory, 'import QtQuick\nimport Quickshell\nScope {\n' + body + '\n}')
             self.assertIn('MATERIAL_OK', output)
 
-    def test_dock_uses_appearance_without_an_explicit_native_profile(self):
+    def test_dock_uses_native_without_an_explicit_native_profile(self):
         source = (Path(SOURCE) / 'tahoedock/TahoeDockSurface.qml').read_text()
         start = source.index('readonly property bool requestDockGlass:')
         policy = source[start:source.index('function retryDockGlass', start)]
@@ -28,11 +28,21 @@ class GlassMaterial(unittest.TestCase):
  QtObject { id: prefs; property var inputOverrides: ({}) }
  """ + policy.replace('Theme.', 'theme.').replace('NativeGlassState.', 'profiles.').replace('SettingsPreferences.', 'prefs.') + """
  Timer { interval: 20; running: true; onTriggered: {
-    if (requestDockGlass || nativeDockGlass) { Qt.exit(1); return }
+    if (!requestDockGlass || !nativeDockGlass || clientDockGlass) { Qt.exit(1); return }
     profiles.active = true
     if (!nativeDockGlass) { Qt.exit(2); return }
     prefs.inputOverrides = ({"native-glass:dock:enabled":false})
-    if (requestDockGlass) { Qt.exit(3); return }
+    if (requestDockGlass || clientDockGlass) { Qt.exit(3); return }
+    prefs.inputOverrides = ({})
+    profiles.active = false
+    if (!nativeDockGlass) { Qt.exit(4); return }
+    theme.plainSurfaces = true
+    if (requestDockGlass || clientDockGlass) { Qt.exit(5); return }
+    theme.plainSurfaces = false
+    nativeDockGlassAvailable = false
+    if (!requestDockGlass || nativeDockGlass || !clientDockGlass) { Qt.exit(6); return }
+    nativeDockGlassAvailable = true
+    if (!nativeDockGlass) { Qt.exit(7); return }
     console.log("MATERIAL_OK"); Qt.quit()
  }}
 """)

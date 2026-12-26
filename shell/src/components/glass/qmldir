@@ -9,7 +9,7 @@ singleton GlassWallpaper GlassWallpaper.qml
 GlassWindows GlassWindows.qml
 LiquidGlass LiquidGlass.qml
 LiquidGlassBackdrop LiquidGlassBackdrop.qml
-PrismSurface PrismSurface.qml
+TahoeGlass TahoeGlass.qml
 SplitGlass SplitGlass.qml
 WallpaperCrossfade WallpaperCrossfade.qml
 WallpaperSlot WallpaperSlot.qml

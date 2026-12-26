@@ -8,6 +8,7 @@ import Qt5Compat.GraphicalEffects as PreviewFX
 import Quickshell
 import qs.services
 import qs.components
+import qs.components.glass
 import qs.settingsapp
 import qs.ui.settings.widgets
 ColumnLayout {
@@ -156,7 +157,6 @@ ColumnLayout {
      Item {
       id:backdrop
       anchors.fill:parent
-      layer.enabled:frost.visible
       Image {
        anchors.fill:parent
        visible:wallpaper.status!==Image.Ready
@@ -171,26 +171,33 @@ ColumnLayout {
        fillMode:Image.PreserveAspectCrop;sourceSize:Qt.size(600,320);mipmap:true
       }
      }
-     Item {
-      id:glassMask
-      anchors.fill:parent;visible:false;layer.enabled:frost.visible
-      Rectangle {x:sampleWindow.x;y:sampleWindow.y;width:sampleWindow.width;height:sampleWindow.height;radius:sampleWindow.radius}
-      Row {
-       x:sampleTools.x;y:sampleTools.y;spacing:sampleTools.spacing
-       Repeater {
-        model:glassSample.tools
-        delegate:Rectangle {
-         required property string modelData
-         width:glassSample.toolWidth(modelData);height:28;radius:14
-        }
-       }
-      }
+     LiquidGlassBackdrop {
+      id:previewScene
+      element:"*"
+      ready:glassSample.visible && glassSample.density<1
+      screenSize:Qt.size(glassSample.width,glassSample.height)
+      frozenSource:backdrop
+      captureWindows:false
+      showDesktopItems:false
+      showDesktopWidgets:false
+      tint:"transparent"
      }
-     MultiEffect {
-      id:frost
-      anchors.fill:parent;source:backdrop;visible:glassSample.density<1
-      autoPaddingEnabled:false;blurEnabled:true;blurMax:8;blur:.55
-      maskEnabled:true;maskSource:glassMask
+     TahoeGlass {
+      x:sampleWindow.x;y:sampleWindow.y;width:sampleWindow.width;height:sampleWindow.height
+      cornerRadius:sampleWindow.radius
+      coordinateSpace:glassSample
+      backdrop:previewScene?.ready ? previewScene : null
+     }
+     Repeater {
+      model:glassSample.tools
+      delegate: TahoeGlass {
+       required property var modelData
+       required property int index
+       x:sampleTools.x+index*(28+sampleTools.spacing);y:sampleTools.y
+       width:glassSample.toolWidth(modelData);height:28;cornerRadius:height/2
+       coordinateSpace:glassSample
+       backdrop:previewScene?.ready && visible ? previewScene : null
+      }
      }
      Rectangle {
       id:sampleWindow;objectName:"glass-window"

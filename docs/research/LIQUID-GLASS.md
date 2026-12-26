@@ -346,14 +346,14 @@ Vérifié : shader comparé fonction par fonction au repo (identique, sauf synta
 
 ### Décisions du propriétaire qui ont changé le plan initial
 
-- Depuis le 20 décembre 2026, Quickintosh utilise son matériau Prism pour les panneaux et le champ de recherche. Voir `shell/src/assets/shaders/prism/` dans le dépôt principal.
+- Les panneaux et la recherche utilisent TahoeGlass et SplitLiquidGlass de la révision 40a39c03.
 - Le control center et tous les autres composants (sauf le notch) reprennent la logique du dock. Les poignées de `CFSwitch` et `CFSlider` restent blanches, sans verre.
 - Le port fidèle d'OverShifted (`LiquidGlass.qml`, `assets/shaders/liquidglass/LiquidGlass*.frag`, `tools/liquid-glass/fidelity.py`) reste dans le dépôt, vérifié identique au dépôt d'origine, mais n'est plus utilisé par aucun composant.
 
 ### Architecture
 
 - `components/glass/GlassBackdrop.qml` : à placer une fois par fenêtre ; trouve sa fenêtre (`QsWindow.window`), calcule sa position écran depuis ses ancres et marges (exact pour `exclusiveZone: -1`), s'enregistre dans `GlassRegistry`, et ne montre le contenu de la fenêtre que lorsque le verre est prêt (sécurité de 400 ms).
-- `components/glass/BoxGlass.qml` : API inchangée ; avec un backdrop (explicite ou trouvé via le registre) il charge `PrismSurface`, sinon il garde `GlassRim`.
+- `components/glass/BoxGlass.qml` : API inchangée ; avec un backdrop (explicite ou trouvé via le registre) il charge `TahoeGlass`, sinon il garde `GlassRim`.
 - `GlyphGlass` : verre en forme de texte, pour l'horloge de l'écran de verrouillage ; l'effet givré d'origine reste en repli.
 - `WindowAlpha` : restitue le fond translucide des fenêtres capturées (texte opaque), par classe de fenêtre.
 - `GlassWindows` / `GlassTracker` : captures de fenêtres Hyprland, suspendues pendant le verrouillage et 1,5 s après.
@@ -410,7 +410,7 @@ Parades dans ce dépôt :
 
 ### Variables du verre exposées aux Réglages
 
-**Réglages de rendu par élément.** Les valeurs par défaut sont définies dans `services/Theme.qml` (`elementSpecs`). Les préférences enregistrées dans `ShellConfig.options.appearance.glassElements` ont priorité. `PrismSurface` utilise les réglages du panneau concerné et `LiquidGlassBackdrop` conserve le contrôle du flou.
+**Réglages de rendu par élément.** Les valeurs par défaut sont définies dans `services/Theme.qml` (`elementSpecs`). Les préférences enregistrées dans `ShellConfig.options.appearance.glassElements` ont priorité. `TahoeGlass` utilise les réglages du panneau concerné et `LiquidGlassBackdrop` conserve le contrôle du flou.
 
 **Options de capture des fenêtres (`~/.config/quickintosh/shell-config.json`, section `glass`) : pas encore dans les Réglages.** Relues à chaud.
 
