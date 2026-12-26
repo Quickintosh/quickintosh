@@ -181,6 +181,14 @@ ContentPage {
             onToggled: function(v) { ShellConfig.options.topbar.showSystemTray = v }
         }
 
+        MenuIndicatorRow { routeIcon:"../settings-png/tray.png";
+            objectName: "menubar-running-apps-visibility"
+            text: I18n.tr("Show running apps")
+            description: I18n.tr("Show allowlisted running apps (Docker and Claude) in the top panel.")
+            checked: ShellConfig.options.topbar.showRunningApps
+            onToggled: function(v) { ShellConfig.options.topbar.showRunningApps = v }
+        }
+
         MenuIndicatorRow { routeIcon:"../settings-png/reveal-tray.png";
             objectName: "menubar-tray-reveal"
             text: I18n.tr("Show system tray icons only on arrow click")

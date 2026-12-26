@@ -36,7 +36,12 @@ GridLayout {
     property int notifUnreadCount: 0
     property real barWidth: 0
     readonly property var itemOrder: StatusAreaOrder.normalizeOrder(ShellConfig.options.topbar.itemOrder)
-    function orderCol(id) { return StatusAreaOrder.indexOfItem(root.itemOrder, id) }
+    readonly property var orderMap: {
+        const map = ({})
+        for (let i = 0; i < root.itemOrder.length; i++) map[root.itemOrder[i]] = i
+        return map
+    }
+    function orderCol(id) { return root.orderMap[id] !== undefined ? root.orderMap[id] : root.itemOrder.length }
 
 
     Item {
@@ -61,15 +66,18 @@ GridLayout {
         Layout.row: 0
         Layout.column: root.orderCol("runningApps")
         Layout.alignment: Qt.AlignVCenter
-        implicitWidth: runningApps.implicitWidth
-        implicitHeight: runningApps.implicitHeight
-        visible: runningApps.hasApps
+        implicitWidth: runningAppsLoader.item ? runningAppsLoader.item.implicitWidth : 0
+        implicitHeight: runningAppsLoader.item ? runningAppsLoader.item.implicitHeight : 0
+        visible: runningAppsLoader.item ? runningAppsLoader.item.hasApps : false
 
-        RunningApps {
-            id: runningApps
+        Loader {
+            id: runningAppsLoader
             anchors.fill: parent
-            hostWindow: root.hostWindow
-            trayItems: systemTray.allItems
+            active: ShellConfig.options.topbar.showRunningApps
+            sourceComponent: RunningApps {
+                hostWindow: root.hostWindow
+                trayItems: systemTray.allItems
+            }
         }
     }
 

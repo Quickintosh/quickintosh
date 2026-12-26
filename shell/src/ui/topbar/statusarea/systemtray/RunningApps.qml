@@ -19,14 +19,20 @@ RowLayout {
     property string dockerScope: "system"
     property string openKey: ""
 
-    readonly property var rawApps: Model.build(root.trayItems, Hyprland.toplevels.values, root.dockerActive, root.dockerScope)
-    readonly property var apps: Order.sortApps(rawApps, ShellConfig.options.topbar.appOrder)
+    readonly property var rawApps: ShellConfig.options.topbar.showRunningApps
+        ? Model.build(root.trayItems, Hyprland.toplevels.values, root.dockerActive, root.dockerScope)
+        : []
+    readonly property var sortedApps: Order.sortApps(rawApps, ShellConfig.options.topbar.appOrder)
+    readonly property string appsSignature: sortedApps.map(a => a.key + ":" + a.appId + ":" + (a.isDocker ? 1 : 0) + ":" + (a.dockerScope || "") + ":" + (a.addresses || []).join(",")).join("|")
+    property var apps: []
+    onAppsSignatureChanged: root.apps = root.sortedApps
+    Component.onCompleted: root.apps = root.sortedApps
     readonly property color foreground: TopBarStyle.colorFor(root.hostWindow?.screen || QsWindow.window?.screen, "right")
 
-    onRawAppsChanged: {
-        if (!ShellConfig.ready || rawApps.length === 0) return
+    onAppsChanged: {
+        if (!ShellConfig.ready || !ShellConfig.options.topbar.showRunningApps || apps.length === 0) return
         const current = ShellConfig.options.topbar.appOrder || []
-        const keys = rawApps.map(entry => entry.key)
+        const keys = apps.map(entry => entry.key)
         const merged = Order.mergeAppOrder(current, keys)
         if (merged.length !== current.length) ShellConfig.options.topbar.appOrder = merged
     }
@@ -35,9 +41,9 @@ RowLayout {
     visible: hasApps
 
     Timer {
-        interval: 5000
+        interval: 15000
         repeat: true
-        running: true
+        running: ShellConfig.options.topbar.showRunningApps
         triggeredOnStart: true
         onTriggered: if (!dockerCheck.running) dockerCheck.running = true
     }

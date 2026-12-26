@@ -9520,5 +9520,7 @@
   "Running apps": "Aplicativos em execução",
   "Bluetooth devices": "Dispositivos Bluetooth",
   "System stats": "Estatísticas do sistema",
-  "Show volume percentage in menu bar": "Mostrar porcentagem de volume na barra de menus"
+  "Show volume percentage in menu bar": "Mostrar porcentagem de volume na barra de menus",
+  "Show running apps": "Mostrar aplicativos em execução",
+  "Show allowlisted running apps (Docker and Claude) in the top panel.": "Mostrar aplicativos permitidos em execução (Docker e Claude) na barra superior."
 }

@@ -36,7 +36,12 @@ MouseArea {
         id: dockerStop
     }
 
-    readonly property var actionInfo: RunningAppsModel.buildTrayActions(root.item, Hyprland.toplevels.values)
+    property var activeActionInfo: ({ key: "", name: "", isDocker: false, addresses: [] })
+
+    function refreshActionInfo() {
+        root.activeActionInfo = RunningAppsModel.buildTrayActions(root.item, Hyprland.toplevels.values)
+        return root.activeActionInfo
+    }
 
     acceptedButtons: Qt.LeftButton | Qt.RightButton
     implicitWidth: showLabel ? rowLayout.implicitWidth : trayItemSize
@@ -60,12 +65,13 @@ MouseArea {
     function openAppMenu() {
         root.contextMenuOpen = false
         if (root.appMenuOpen) { root.appMenuOpen = false; return }
+        root.refreshActionInfo()
         root.contextMenuX = root.mapToItem(null, root.trayItemSize/2, 0).x
         root.appMenuOpen = true
     }
 
     function activateTrayApp() {
-        const addresses = root.actionInfo.addresses
+        const addresses = root.refreshActionInfo().addresses
         if (addresses.length > 0) {
             const addr = RunningAppsModel.normalizeAddress(addresses[0])
             if (addr) {
@@ -78,7 +84,8 @@ MouseArea {
     }
 
     function quitTrayApp() {
-        if (root.actionInfo.isDocker) {
+        const info = root.refreshActionInfo()
+        if (info.isDocker) {
             if (!dockerStop.running) {
                 dockerStop.command = [
                     "sh", "-c",
@@ -88,7 +95,7 @@ MouseArea {
             }
             return
         }
-        const addresses = root.actionInfo.addresses
+        const addresses = info.addresses
         if (addresses.length > 0) {
             for (let i = 0; i < addresses.length; i++) {
                 const addr = RunningAppsModel.normalizeAddress(addresses[i])
@@ -125,7 +132,7 @@ MouseArea {
             anchorX: root.contextMenuX
             appName: root.labelText
             iconSource: String(root.item.icon || "")
-            isDocker: root.actionInfo.isDocker
+            isDocker: root.activeActionInfo.isDocker
             hasNativeMenu: !!root.item.menu
             onOpenRequested: root.activateTrayApp()
             onQuitRequested: root.quitTrayApp()

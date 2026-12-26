@@ -9387,5 +9387,7 @@
   "Running apps": "Running apps",
   "Bluetooth devices": "Bluetooth devices",
   "System stats": "System stats",
-  "Show volume percentage in menu bar": "Show volume percentage in menu bar"
+  "Show volume percentage in menu bar": "Show volume percentage in menu bar",
+  "Show running apps": "Show running apps",
+  "Show allowlisted running apps (Docker and Claude) in the top panel.": "Show allowlisted running apps (Docker and Claude) in the top panel."
 }
