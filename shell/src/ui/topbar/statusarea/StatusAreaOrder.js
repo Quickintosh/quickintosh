@@ -1,12 +1,8 @@
 .pragma library
 
 var DEFAULT_ITEM_ORDER = [
-    "tray",
     "runningApps",
-    "btDevices",
-    "screenSharing",
     "display",
-    "stats",
     "volume",
     "ethernet",
     "notifications",
@@ -16,17 +12,12 @@ var DEFAULT_ITEM_ORDER = [
     "bluetooth",
     "wifi",
     "battery",
-    "weather",
     "clock"
 ];
 
 var ITEM_META = {
-    tray: { label: "System tray icons", toggle: "showSystemTray", defaultVisible: true },
     runningApps: { label: "Running apps", toggle: "showRunningApps", defaultVisible: true },
-    btDevices: { label: "Bluetooth devices", toggle: "showBluetoothDevices", defaultVisible: true },
-    screenSharing: { label: "Screen sharing", toggle: "showScreenSharing", defaultVisible: true },
     display: { label: "Display", toggle: "brightnessVisible", defaultVisible: false },
-    stats: { label: "System stats", toggle: "showStats", defaultVisible: true },
     volume: { label: "Sound", toggle: "volumeVisible", defaultVisible: true },
     ethernet: { label: "Ethernet", toggle: "showEthernet", defaultVisible: true },
     notifications: { label: "Notifications", toggle: "showNotifications", defaultVisible: true },
@@ -36,7 +27,6 @@ var ITEM_META = {
     bluetooth: { label: "Bluetooth", toggle: "showBluetooth", defaultVisible: true },
     wifi: { label: "Wi-Fi", toggle: "showWifi", defaultVisible: true },
     battery: { label: "Battery", toggle: "batteryVisible", defaultVisible: true },
-    weather: { label: "Weather", toggle: "weatherVisible", defaultVisible: false },
     clock: { label: "Clock", toggle: "clockVisible", defaultVisible: true }
 };
 

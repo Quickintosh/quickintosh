@@ -41,13 +41,18 @@ GridLayout {
         for (let i = 0; i < root.itemOrder.length; i++) map[root.itemOrder[i]] = i
         return map
     }
-    function orderCol(id) { return root.orderMap[id] !== undefined ? root.orderMap[id] : root.itemOrder.length }
+    // Columns 0..3 hold upstream indicators (system tray, BT devices, screen
+    // sharing, stats) unchanged. Columns 4..15 hold the 12 orderable items.
+    function orderCol(id) {
+        const idx = root.orderMap[id] !== undefined ? root.orderMap[id] : root.itemOrder.length
+        return 4 + idx
+    }
 
 
     Item {
         id: systemTrayItem
         Layout.row: 0
-        Layout.column: root.orderCol("tray")
+        Layout.column: 0
         Layout.alignment: Qt.AlignVCenter
         implicitWidth:  systemTray.implicitWidth
         implicitHeight: systemTray.implicitHeight
@@ -83,16 +88,15 @@ GridLayout {
 
     BTDeviceTray {
         Layout.row: 0
-        Layout.column: root.orderCol("btDevices")
+        Layout.column: 1
         Layout.alignment: Qt.AlignVCenter
-        visible: ShellConfig.options.topbar.showBluetoothDevices && implicitWidth > 0
+        visible: implicitWidth > 0
     }
 
     ScreenSharingIndicator {
         Layout.row: 0
-        Layout.column: root.orderCol("screenSharing")
+        Layout.column: 2
         Layout.alignment: Qt.AlignVCenter
-        allowed: ShellConfig.options.topbar.showScreenSharing
         hostWindow: root.hostWindow
     }
     Item {
@@ -143,9 +147,8 @@ GridLayout {
 
     ShelfStatsReadout {
         Layout.row: 0
-        Layout.column: root.orderCol("stats")
+        Layout.column: 3
         Layout.alignment:Qt.AlignVCenter
-        visible: ShellConfig.options.topbar.showStats && ShelfState.utilityPreferences.statsMenubar === true
     }
 
     Item {
@@ -433,7 +436,7 @@ GridLayout {
     Row {
         objectName:"menubar-weather"
         Layout.row: 0
-        Layout.column: root.orderCol("weather")
+        Layout.column: 16
         visible:ShellConfig.options.topbar.weatherVisible
         spacing:4
         Layout.alignment:Qt.AlignVCenter
@@ -450,7 +453,7 @@ GridLayout {
     Item {
         id: _clockWrap
         Layout.row: 0
-        Layout.column: root.orderCol("clock")
+        Layout.column: root.orderCol("clock") === 15 ? 17 : root.orderCol("clock")
         Layout.leftMargin: aiBtn.visible && !ShellConfig.options.topbar.weatherVisible ? 4 : 0
         Layout.alignment: Qt.AlignVCenter
         visible: ShellConfig.options.topbar.clockVisible

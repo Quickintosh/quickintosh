@@ -44,8 +44,8 @@ MouseArea {
     }
 
     acceptedButtons: Qt.LeftButton | Qt.RightButton
-    implicitWidth: showLabel ? rowLayout.implicitWidth : trayItemSize
-    implicitHeight: showLabel ? Math.max(trayItemSize, rowLayout.implicitHeight) : trayItemSize
+    implicitWidth: showLabel ? rowLayout.implicitWidth : MenuBarMetrics.controlButtonWidth
+    implicitHeight: showLabel ? Math.max(trayItemSize, rowLayout.implicitHeight) : MenuBarMetrics.controlHeight
     hoverEnabled: true
 
     readonly property string labelText: {
@@ -58,7 +58,7 @@ MouseArea {
     function openContextMenu(x) {
         root.appMenuOpen = false
         if(root.contextMenuOpen){root.contextMenuOpen=false;return}
-        root.contextMenuX = root.mapToItem(null, root.trayItemSize/2, 0).x
+        root.contextMenuX = root.mapToItem(null, root.width/2, 0).x
         root.contextMenuOpen = true
     }
 
@@ -66,7 +66,7 @@ MouseArea {
         root.contextMenuOpen = false
         if (root.appMenuOpen) { root.appMenuOpen = false; return }
         root.refreshActionInfo()
-        root.contextMenuX = root.mapToItem(null, root.trayItemSize/2, 0).x
+        root.contextMenuX = root.mapToItem(null, root.width/2, 0).x
         root.appMenuOpen = true
     }
 
@@ -156,8 +156,8 @@ MouseArea {
 
     RowLayout {
         id: rowLayout
-        anchors.verticalCenter: parent.verticalCenter
-        x: 0
+        anchors.centerIn: root.showLabel ? undefined : parent
+        anchors.verticalCenter: root.showLabel ? parent.verticalCenter : undefined
         spacing: 8
 
         Item {

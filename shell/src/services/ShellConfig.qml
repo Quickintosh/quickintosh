@@ -146,9 +146,6 @@ Singleton {
                 property bool batteryIconVisible:  true
 
                 property bool showBluetooth:  true
-                property bool showBluetoothDevices: true
-                property bool showScreenSharing: true
-                property bool showStats: true
                 property bool showEthernet: true
                 property bool showNotifications: true
                 property bool showRunningApps: true
@@ -158,10 +155,9 @@ Singleton {
                 property bool showAI:            true
                 property bool showSpotlight:     true
                 property var itemOrder: [
-                    "tray", "runningApps", "btDevices", "screenSharing",
-                    "display", "stats", "volume", "ethernet", "notifications",
-                    "spotlight", "controlCenter", "ai", "bluetooth", "wifi",
-                    "battery", "weather", "clock"
+                    "runningApps", "display", "volume", "ethernet",
+                    "notifications", "spotlight", "controlCenter", "ai",
+                    "bluetooth", "wifi", "battery", "clock"
                 ]
                 property var appOrder: []
                 property string clockFormat:  "ddd d MMM HH:mm"

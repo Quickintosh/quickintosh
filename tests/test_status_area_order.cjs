@@ -9,13 +9,19 @@ const ctx = vm.createContext({ String });
 vm.runInContext(code, ctx);
 
 const defaults = Array.from(ctx.defaultOrder());
+assert.strictEqual(defaults.length, 12);
 assert.ok(defaults.includes('ethernet'));
 assert.ok(defaults.includes('notifications'));
 assert.ok(defaults.includes('runningApps'));
-assert.ok(defaults.includes('tray'));
 assert.ok(defaults.includes('battery'));
 assert.ok(defaults.includes('ai'));
 assert.ok(defaults.includes('clock'));
+// Upstream-only indicators without our layout entries stay untouched outside itemOrder.
+assert.ok(!defaults.includes('tray'));
+assert.ok(!defaults.includes('btDevices'));
+assert.ok(!defaults.includes('screenSharing'));
+assert.ok(!defaults.includes('stats'));
+assert.ok(!defaults.includes('weather'));
 
 // Normalize drops duplicates/unknown items and appends any missing defaults.
 const normalized = Array.from(ctx.normalizeOrder(['clock', 'unknown', 'clock', 'ethernet']));
