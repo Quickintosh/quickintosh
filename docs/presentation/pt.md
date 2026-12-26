@@ -3,7 +3,7 @@
 <p align="center"><strong>O MELHOR desktop Linux inspirado no macOS.</strong></p>
 <p align="center">
   <a href="https://quickintosh.github.io/pt.html" title="Ver o tour do desktop"><kbd>&ensp;<strong>Site</strong>&ensp;</kbd></a>
-  <a href="#distributions"><kbd>&ensp;<strong>Distribuições compatíveis</strong>&ensp;</kbd></a>
+  <a href="#distributions" title="Distribuições compatíveis"><kbd>&ensp;<strong>Distribuições compatíveis</strong>&ensp;</kbd></a>
 </p>
 <p align="center">
   <a href="https://github.com/Quickintosh/quickintosh/releases" title="Releases"><img src="badges/releases.png" height="20" alt="Releases"></a>
@@ -61,24 +61,32 @@ Deixe arquivos na bandeja enquanto troca de app. Conecte o Google Drive, Dropbox
 
 <a id="distributions"></a>
 
-| Distribuições detectadas pelo instalador | Pacotes do sistema |
+| Pacotes do sistema | Detectadas pelo instalador |
 | --- | --- |
-| Arch Linux, CachyOS, EndeavourOS, Manjaro, Omarchy | `pacman` (atualização completa do sistema) · [Guia de instalação no Arch](../ARCH.md) |
-| Fedora | `dnf` |
-| Debian, Ubuntu, Linux Mint, Pop!_OS, Zorin OS, elementary OS | `apt` |
-| NixOS | `nixos-rebuild` · [Reconstruir no NixOS](../REPRODUCING.md) |
+| `pacman`<br>[Guia do Arch](../ARCH.md)<br>Atualização completa do sistema | <kbd><img src="icons/arch.png" width="36" height="36" align="absmiddle" alt="">&nbsp;Arch&nbsp;Linux&ensp;</kbd> <kbd><img src="icons/cachyos.png" width="36" height="36" align="absmiddle" alt="">&nbsp;CachyOS&ensp;</kbd> <kbd><img src="icons/endeavouros.png" width="36" height="36" align="absmiddle" alt="">&nbsp;EndeavourOS&ensp;</kbd> <kbd><img src="icons/manjaro.png" width="36" height="36" align="absmiddle" alt="">&nbsp;Manjaro&ensp;</kbd> <kbd><img src="icons/omarchy.png" width="36" height="36" align="absmiddle" alt="">&nbsp;Omarchy&ensp;</kbd> |
+| `dnf` | <kbd><img src="icons/fedora.png" width="36" height="36" align="absmiddle" alt="">&nbsp;Fedora&ensp;</kbd> |
+| `apt` | <kbd><img src="icons/debian.png" width="36" height="36" align="absmiddle" alt="">&nbsp;Debian&ensp;</kbd> <kbd><img src="icons/ubuntu.png" width="36" height="36" align="absmiddle" alt="">&nbsp;Ubuntu&ensp;</kbd> <kbd><img src="icons/linuxmint.png" width="36" height="36" align="absmiddle" alt="">&nbsp;Linux&nbsp;Mint&ensp;</kbd> <kbd><img src="icons/pop.png" width="36" height="36" align="absmiddle" alt="">&nbsp;Pop!_OS&ensp;</kbd> <kbd><img src="icons/zorin.png" width="36" height="36" align="absmiddle" alt="">&nbsp;Zorin&nbsp;OS&ensp;</kbd> <kbd><img src="icons/elementary.png" width="36" height="36" align="absmiddle" alt="">&nbsp;elementary&nbsp;OS&ensp;</kbd> |
+| `nixos-rebuild`<br>[Guia do NixOS](../REPRODUCING.md) | <kbd><img src="icons/nixos.png" width="36" height="36" align="absmiddle" alt="">&nbsp;NixOS&ensp;</kbd> |
 
-Para reconhecer outras derivadas, o instalador também consulta `ID_LIKE` em `/etc/os-release`. Os testes automatizados de lançamento verificam a instalação e a remoção em máquinas virtuais com Arch Linux, Fedora, Ubuntu e Linux Mint.
+Os testes de lançamento verificam a instalação e a remoção no **Arch Linux, Fedora, Ubuntu e Linux Mint** em máquinas virtuais. Para outras derivadas, o instalador também consulta `ID_LIKE` em `/etc/os-release`.
 
-Execute o comando como usuário comum, sem `sudo`.
+### Instalar
+
+Você precisa de x86_64, systemd, sudo e vários GB para o primeiro download. Execute como usuário comum, **sem sudo**.
 
 ```bash
 curl -fsSL https://quickintosh.github.io/install.sh | bash
 ```
 
-O instalador usa Nix e requer x86_64, systemd e sudo. A primeira instalação baixa binários prontos (vários GB) em vez de compilar, e uma janela mostra todas as opções antes de qualquer mudança. A sessão inclui temas GTK MacTahoe, Finder com Nautilus personalizado, KDE Connect e integrações da Dynamic Island. A instalação prepara o Discord quando ausente e instala o Spotify pelo Flathub para o usuário atual. No NixOS, o instalador pede confirmação antes de preparar o próximo boot. Toda mudança fica registrada e `bash -s -- --uninstall` desfaz tudo exatamente. [Requisitos, notas por sistema e recuperação · PT / EN / ES](../ONE-COMMAND.md) · [Releases](https://github.com/Quickintosh/quickintosh/releases)
+Escolha **1** para instalar o Nix e abrir a configuração (cerca de 300 MB) ou pressione **0** ou **Enter** para cancelar. Revise as opções de ambiente gráfico e os aplicativos opcionais antes de confirmar. No NixOS, siga as instruções no terminal e confirme antes de preparar a próxima inicialização.
 
-As demonstrações oficiais atuais são gravações silenciosas de uma sessão gráfica real em resolução nativa de 1920×1080, a 60 FPS, capturadas com GPU Screen Recorder sem áudio nem cursor. Os arquivos e eventos de demonstração incluem metadados fictícios de música, eventos de chamadas do Discord e metadados da fila do Spotify; nenhuma chamada externa é realizada para essas demonstrações. Demonstrações anteriores usaram “Snowfall”, de Scott Buckley; esse crédito histórico continua válido para aquelas gravações. Consulte [Media](MEDIA.md) para o contexto das capturas e as atribuições.
+### Desinstalar
+
+```bash
+curl -fsSL https://quickintosh.github.io/install.sh | bash -s -- --uninstall
+```
+
+[Requisitos e recuperação · PT / EN / ES](../ONE-COMMAND.md) · [Releases](https://github.com/Quickintosh/quickintosh/releases)
 
 [Media](MEDIA.md) · [Validation](VALIDATION.md) · [Capture sources](PRODUCTION.md) · [Keyboard shortcuts](SHORTCUTS.md)
 
@@ -113,11 +121,7 @@ As demonstrações oficiais atuais são gravações silenciosas de uma sessão g
 
 ## <img id="créditos-e-licenças" src="../../shell/src/assets/icons/settings-png/about.png" width="36" align="absmiddle" alt=""> Créditos e licenças
 
-### Inspiração visual
-
-O macOS Tahoe da Apple inspirou a organização do Quickintosh, da barra de menus translúcida à resposta do Dock ao movimento do ponteiro. O Liquid Glass e a Dynamic Island orientaram a apresentação dos controles e das atividades em tempo real no Linux.
-
-### Aviso legal
+O visual do desktop se inspira no macOS Tahoe, no Liquid Glass e na Dynamic Island.
 
 O Quickintosh é um projeto independente para Linux, sem vínculo, patrocínio ou endosso da Apple Inc. Apple e macOS são [marcas da Apple Inc.](https://www.apple.com/legal/intellectual-property/trademark/appletmlist.html). A [licença do Quickintosh](../../LICENSE) não concede direitos sobre fontes, ícones ou outras obras da Apple.
 

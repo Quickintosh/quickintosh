@@ -39,30 +39,78 @@ TEXT = {
     ),
 }
 
+DISTRIBUTIONS = {
+    'pacman': [('arch', 'Arch Linux'), ('cachyos', 'CachyOS'), ('endeavouros', 'EndeavourOS'),
+               ('manjaro', 'Manjaro'), ('omarchy', 'Omarchy')],
+    'dnf': [('fedora', 'Fedora')],
+    'apt': [('debian', 'Debian'), ('ubuntu', 'Ubuntu'), ('linuxmint', 'Linux Mint'),
+            ('pop', 'Pop!_OS'), ('zorin', 'Zorin OS'), ('elementary', 'elementary OS')],
+    'nixos-rebuild': [('nixos', 'NixOS')],
+}
+
+INSTALL = {
+    'en': (
+        'Supported distributions', 'Detected by the installer', 'System packages',
+        'Full system upgrade', 'Arch guide', 'NixOS guide',
+        'Release tests cover installation and removal on **Arch Linux, Fedora, Ubuntu and Linux Mint** in virtual machines. For other derivatives, the installer also checks `ID_LIKE` in `/etc/os-release`.',
+        'Install', 'Uninstall', 'Requirements and recovery',
+        'You need x86_64, systemd, sudo and several GB for the first download. Run as your regular user, **without sudo**.',
+        'Choose **1** to install Nix and open setup (about 300 MB), or press **0** or **Enter** to cancel. Review desktop options and optional apps before confirming. On NixOS, follow the terminal prompts and confirm before preparing the next boot.',
+    ),
+    'pt': (
+        'Distribuições compatíveis', 'Detectadas pelo instalador', 'Pacotes do sistema',
+        'Atualização completa do sistema', 'Guia do Arch', 'Guia do NixOS',
+        'Os testes de lançamento verificam a instalação e a remoção no **Arch Linux, Fedora, Ubuntu e Linux Mint** em máquinas virtuais. Para outras derivadas, o instalador também consulta `ID_LIKE` em `/etc/os-release`.',
+        'Instalar', 'Desinstalar', 'Requisitos e recuperação',
+        'Você precisa de x86_64, systemd, sudo e vários GB para o primeiro download. Execute como usuário comum, **sem sudo**.',
+        'Escolha **1** para instalar o Nix e abrir a configuração (cerca de 300 MB) ou pressione **0** ou **Enter** para cancelar. Revise as opções de ambiente gráfico e os aplicativos opcionais antes de confirmar. No NixOS, siga as instruções no terminal e confirme antes de preparar a próxima inicialização.',
+    ),
+    'es': (
+        'Distribuciones compatibles', 'Detectadas por el instalador', 'Paquetes del sistema',
+        'Actualización completa del sistema', 'Guía de Arch', 'Guía de NixOS',
+        'Las pruebas de cada versión verifican la instalación y la desinstalación en **Arch Linux, Fedora, Ubuntu y Linux Mint** en máquinas virtuales. Para otras derivadas, el instalador también consulta `ID_LIKE` en `/etc/os-release`.',
+        'Instalar', 'Desinstalar', 'Requisitos y recuperación',
+        'Necesitas x86_64, systemd, sudo y varios GB para la primera descarga. Ejecuta el comando como usuario normal, **sin sudo**.',
+        'Elige **1** para instalar Nix y abrir la configuración (unos 300 MB) o pulsa **0** o **Enter** para cancelar. Revisa las opciones de escritorio y las aplicaciones opcionales antes de confirmar. En NixOS, sigue las instrucciones de la terminal y confirma antes de preparar el próximo arranque.',
+    ),
+}
+
+
+def installation(lang, docs, icons):
+    (_, detected, packages, upgrade, arch, nixos, tested, install, uninstall,
+     recovery, requirements, setup) = INSTALL[lang]
+    rows = [f'| {packages} | {detected} |', '| --- | --- |']
+    notes = {
+        'pacman': f'<br>[{arch}]({docs}ARCH.md)<br>{upgrade}',
+        'nixos-rebuild': f'<br>[{nixos}]({docs}REPRODUCING.md)',
+    }
+    for manager, systems in DISTRIBUTIONS.items():
+        badges = ' '.join(
+            f'<kbd><img src="{icons}{key}.png" width="36" height="36" align="absmiddle" alt="">&nbsp;{name.replace(" ", "&nbsp;")}&ensp;</kbd>'
+            for key, name in systems
+        )
+        rows.append(f'| `{manager}`{notes.get(manager, "")} | {badges} |')
+    command = 'curl -fsSL https://quickintosh.github.io/install.sh | bash'
+    return '\n\n'.join([
+        '<a id="distributions"></a>', '\n'.join(rows), tested,
+        f'### {install}', requirements, f'```bash\n{command}\n```', setup,
+        f'### {uninstall}', f'```bash\n{command} -s -- --uninstall\n```',
+        f'[{recovery} · PT / EN / ES]({docs}ONE-COMMAND.md) · [{COPY[lang]["releases"]}]({RELEASES})',
+    ])
+
+
 CREDITS = {
-    'en': ('Credits and licenses', '''### Design inspiration
-
-Apple’s macOS Tahoe inspired the layout of Quickintosh, from the translucent menu bar to the way the Dock responds to the pointer. Liquid Glass and Dynamic Island informed how we present controls and live activity on Linux.
-
-### Legal notice
+    'en': ('Credits and licenses', '''The desktop takes visual cues from macOS Tahoe, Liquid Glass and Dynamic Island.
 
 Quickintosh is an independent Linux project. Apple Inc. does not develop, sponsor or endorse it. Apple and macOS are [trademarks of Apple Inc.]({trademarks}). The [Quickintosh license]({base}LICENSE) does not grant rights to Apple’s fonts, icons or other artwork.
 
 [Third-party licenses]({base}THIRD_PARTY.md)'''),
-    'pt': ('Créditos e licenças', '''### Inspiração visual
-
-O macOS Tahoe da Apple inspirou a organização do Quickintosh, da barra de menus translúcida à resposta do Dock ao movimento do ponteiro. O Liquid Glass e a Dynamic Island orientaram a apresentação dos controles e das atividades em tempo real no Linux.
-
-### Aviso legal
+    'pt': ('Créditos e licenças', '''O visual do desktop se inspira no macOS Tahoe, no Liquid Glass e na Dynamic Island.
 
 O Quickintosh é um projeto independente para Linux, sem vínculo, patrocínio ou endosso da Apple Inc. Apple e macOS são [marcas da Apple Inc.]({trademarks}). A [licença do Quickintosh]({base}LICENSE) não concede direitos sobre fontes, ícones ou outras obras da Apple.
 
 [Licenças de terceiros]({base}THIRD_PARTY.md)'''),
-    'es': ('Créditos y licencias', '''### Inspiración visual
-
-macOS Tahoe de Apple inspiró la organización de Quickintosh, desde la barra de menús translúcida hasta la respuesta del Dock al movimiento del puntero. Liquid Glass y Dynamic Island guiaron la presentación de los controles y las actividades en tiempo real en Linux.
-
-### Aviso legal
+    'es': ('Créditos y licencias', '''El diseño del escritorio se inspira en macOS Tahoe, Liquid Glass y Dynamic Island.
 
 Quickintosh es un proyecto independiente para Linux, sin afiliación, patrocinio ni respaldo de Apple Inc. Apple y macOS son [marcas de Apple Inc.]({trademarks}). La [licencia de Quickintosh]({base}LICENSE) no concede derechos sobre fuentes, iconos ni otras obras de Apple.
 
@@ -97,12 +145,12 @@ def render(lang, main=False, existing=None, rebuild=False):
     settings_icons = base + 'shell/src/assets/icons/settings-png/'
     apps = base + 'shell/src/assets/icons/'
     website, license_label, credits_label, bug_label = LINK_LABELS[lang]
+    distribution_label = INSTALL[lang][0]
     navigation = centered([
         f'<a href="{href}" title="{escape(tooltip)}"><kbd>&ensp;<strong>{label}</strong>&ensp;</kbd></a>'
         for href, label, tooltip in [
             (site, website, tour),
-            (docs + 'REPRODUCING.md', 'NixOS', 'NixOS'),
-            (docs + 'ARCH.md', 'Arch Linux', 'Arch Linux'),
+            ('#distributions', distribution_label, distribution_label),
         ]
     ])
 
@@ -191,13 +239,7 @@ def render(lang, main=False, existing=None, rebuild=False):
 
 ## {t['install']}
 
-{t['installText']}
-
-- [NixOS]({docs}REPRODUCING.md)
-- [Arch Linux]({docs}ARCH.md)
-- [{t['releases']}]({RELEASES})
-
-{t['capture']}
+{installation(lang, docs, icons)}
 
 [Media]({media}MEDIA.md) · [Validation]({media}VALIDATION.md) · [Capture sources]({media}PRODUCTION.md) · [Keyboard shortcuts]({media}SHORTCUTS.md)'''
 
@@ -215,6 +257,9 @@ def render(lang, main=False, existing=None, rebuild=False):
                 r'(?:<img [^>]+> )?' + re.escape(credits_title), footer.partition('\n')[0]):
             raise ValueError(f'Expected a tagline, tour and final credits section ({lang})')
         header = prefix + tagline
+        start = body.index('<a id="distributions"></a>')
+        end = body.index('\n[Media](', start) + 1
+        body = body[:start] + installation(lang, docs, icons) + '\n\n' + body[end:]
 
     page = f'''{header}
 {navigation}
