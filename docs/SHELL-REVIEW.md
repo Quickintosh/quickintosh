@@ -133,3 +133,15 @@ O efeito calcula a distância até o segmento central da cápsula, dispensa o c�
 A instalação limpa, a atualização e a restauração em diretórios temporários passaram, assim como 64 testes no ambiente isolado. Apenas `ui/lockscreen/mac/contourglow.frag.qsb` mudou entre os 44 shaders. A verificação dos fontes do MacShell encontrou 34 arquivos com pelo menos três blocos normalizados em comum. Esse inventário também inclui declarações padrão de shaders.
 
 Na comparação final do pacote em OpenGL, coincidiram os 71.064.000 pixels dos 120 quadros nos temas claro e escuro e nas escalas de 100, 125, 150 e 200%. Não foi medido o tempo de GPU em outros drivers.
+
+## Identificação de aplicativos e menus do editor
+
+Para verificar a classificação, execute `tools/visual/review_menu_routing.py` com a shell montada de `90aa90c2` e um caminho de saída novo. Execute novamente com o pacote candidato e passe o arquivo anterior em `--reference`. A lista de entradas é derivada da referência para detectar uma eventual remoção de aplicativos. O arquivo de referência tem SHA-256 `2379527c8395c3f8e62963248d96af8637856eab9445cae66e806d7390747ce6`. O teste inclui variações de caixa, nomes com pontos, canais de atualização, nomes desconhecidos e as 16 combinações dos quatro modificadores. O comando `node tests/test_application_menus.cjs` também testa o índice e os atalhos em sequência sem precisar da referência.
+
+O índice separa nomes completos de prefixos. O perfil do VS Code usa o catálogo compartilhado, agora com suporte a submenus e sequências de teclas. A lista de identificadores e os dados dos menus continuam derivados dos perfis anteriores. A mudança de implementação preserva as atribuições.
+
+A referência de `MenuReview` tem manifesto SHA-256 `fca13969f90c235bb92465945f1a2c85682f8aa397d9aea273650e00ad6ece7c`. A cena adicional `EditorReview` abre os oito grupos do editor e mostra os itens de Preferências no mesmo painel. Seu manifesto de referência tem SHA-256 `c6a5e2c4d40f308e86518ecf2bc969836bade36b7faf55b8c68147ab9657b527`. A tentativa inicial de consolidar a medição e a exibição de atalhos alterou pixels em 125 e 150%. O componente de exibição original foi restaurado.
+
+O pacote corrigido reproduziu as 1.846 classificações, as combinações de modificadores e os 39 catálogos de ações em inglês, português brasileiro e espanhol. Com afinidade de CPU fixa e quatro rodadas alternadas por versão, a mediana para classificar o conjunto inteiro passou de 1.043 para 95,5 ms. O teste inclui a primeira consulta no processo. O tempo de abertura de janelas não faz parte dessa medição. Os 64 testes no ambiente isolado, a instalação limpa, a atualização e a restauração passaram. Os 44 shaders permaneceram idênticos.
+
+As duas cenas corrigidas reproduziram os 136 quadros dos menus gerais e os 104 quadros do editor, sem diferenças de pixels nas quatro escalas e nos dois temas.

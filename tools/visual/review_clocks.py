@@ -35,6 +35,7 @@ SCENES = {
     'EdgeReview': range(0, 101, 25),
     'PageReview': PAGE_STEPS,
     'MenuReview': MENU_STEPS,
+    'EditorReview': (0, 25, 50, 75, 'file', 'edit', 'selection', 'view', 'go', 'run', 'terminal', 'help', 'preferences'),
     'TitleReview': (0, 105, 210, 315, 420, 650, 2400, 2650, 2900, 3150, 3400, 3505, 3610, 3715, 3820),
 }
 
@@ -45,7 +46,7 @@ def fingerprint(folder, frames):
 
 def capture(source, output, scale, plugins, scene, steps):
     output.mkdir(parents=True)
-    for theme in (('light', 'dark') if scene in ('MenuReview', 'TitleReview', 'GlowReview') else ('both',)):
+    for theme in (('light', 'dark') if scene in ('MenuReview', 'EditorReview', 'TitleReview', 'GlowReview') else ('both',)):
         render(source, output, scale, plugins, scene, theme)
     check_frames(output, scale, scene, steps)
 
@@ -63,14 +64,15 @@ def render(source, output, scale, plugins, scene, theme):
         for item in source.iterdir():
             if item.name != 'shell.qml':
                 (app / item.name).symlink_to(item)
-        (app / 'shell.qml').write_bytes(Path(__file__).with_name(scene + '.qml').read_bytes())
-        extra = dict(REVIEW_THEME=theme, QT_SCALE_FACTOR=str(scale / 100), REVIEW_PATH=str(output),
+        fixture = 'MenuReview' if scene == 'EditorReview' else scene
+        (app / 'shell.qml').write_bytes(Path(__file__).with_name(fixture + '.qml').read_bytes())
+        extra = dict(REVIEW_SCENE=scene, REVIEW_THEME=theme, QT_SCALE_FACTOR=str(scale / 100), REVIEW_PATH=str(output),
                      QML_IMPORT_PATH=os.pathsep.join([str(plugins), os.getenv('QML_IMPORT_PATH', '')]),
                      QT_HASH_SEED='0', QSG_RENDER_LOOP='basic', QSG_RHI_BACKEND='opengl', QSG_INFO='1')
         if os.getenv('QUICKINTOSH_TEST_DRM'):
             extra.update(WLR_RENDERER='gles2', WLR_RENDER_DRM_DEVICE=os.environ['QUICKINTOSH_TEST_DRM'],
                          LIBGL_ALWAYS_SOFTWARE='0')
-        size = f'{480 * scale // 100}x{560 * scale // 100}' if scene == 'MenuReview' else '1200x1200'
+        size = f'{480 * scale // 100}x{560 * scale // 100}' if scene in ('MenuReview', 'EditorReview') else '1200x1200'
         with PrivateScreen(home, size, extra) as screen:
             log_path = output / ('render.log' if theme == 'both' else theme + '.log')
             with log_path.open('w') as log:
@@ -126,7 +128,7 @@ def check_frames(output, scale, scene, steps):
                 if len(set(group)) != len(group):
                     raise ValueError(f'Stalled title animation at {start} in {output}')
         return
-    if scene == 'MenuReview':
+    if scene in ('MenuReview', 'EditorReview'):
         for theme in ('light', 'dark'):
             with Image.open(output / f'{theme}-0.png') as empty:
                 if any(low != high for low, high in empty.convert('RGB').getextrema()):

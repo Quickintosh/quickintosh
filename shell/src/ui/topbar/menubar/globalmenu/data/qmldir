@@ -1,6 +1,4 @@
-singleton Categories Categories.qml
 singleton Terminal Terminal.qml
-singleton VsCode VsCode.qml
 singleton FinderMenus FinderMenus.qml
 singleton CalculatorMenus CalculatorMenus.qml
 singleton ArdiaMenus ArdiaMenus.qml

@@ -50,7 +50,7 @@ ShellRoot {
 """
 
 
-def snapshot(source):
+def run_scene(source, scenario):
     with tempfile.TemporaryDirectory(prefix='qi-menu-catalog-') as tmp:
         home = Path(tmp)
         app = home / 'app'
@@ -58,13 +58,19 @@ def snapshot(source):
         for item in source.resolve().iterdir():
             if item.name != 'shell.qml':
                 (app / item.name).symlink_to(item)
-        scenario = SCENARIO.replace('LANGUAGES', json.dumps(LANGUAGES)).replace('CATEGORIES', json.dumps(CATEGORIES))
         (app / 'shell.qml').write_text(scenario)
         with PrivateScreen(home, '1200x1200') as screen:
             result = subprocess.run([QS, '-p', str(app)], env=screen.env,
                                     stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, timeout=15)
+    if result.returncode or any(error in result.stdout for error in ('TypeError', 'ReferenceError', 'Binding loop')):
+        raise RuntimeError(result.stdout[-1800:])
+    return result.stdout
+
+
+def snapshot(source):
+    scenario = SCENARIO.replace('LANGUAGES', json.dumps(LANGUAGES)).replace('CATEGORIES', json.dumps(CATEGORIES))
     records = {}
-    for line in result.stdout.splitlines():
+    for line in run_scene(source, scenario).splitlines():
         if 'MENU_TIMING ' in line:
             print('Language, initial catalog and logging (ms), 13000 lookups (ms), groups returned',
                   line.split('MENU_TIMING ', 1)[1])
@@ -72,9 +78,8 @@ def snapshot(source):
             lang, kind, record = line.split('MENU_FIXTURE ', 1)[1].split(' ', 2)
             records[f'{lang}/{kind}'] = json.loads(record)
     expected = {f'{lang}/{kind}' for lang in LANGUAGES for kind in CATEGORIES}
-    if (result.returncode or records.keys() != expected or not all(records.values())
-            or any(error in result.stdout for error in ('TypeError', 'ReferenceError', 'Binding loop'))):
-        raise RuntimeError(result.stdout[-1800:])
+    if records.keys() != expected or not all(records.values()):
+        raise RuntimeError(f'Incomplete catalog, missing {expected - records.keys()}')
     return records
 
 

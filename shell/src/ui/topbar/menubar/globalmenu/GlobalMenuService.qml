@@ -2,6 +2,7 @@ pragma Singleton
 import QtQuick
 import qs.services
 import qs.components.glass
+import "data/ApplicationIds.js" as ApplicationIds
 import "data/ApplicationMenus.js" as Applications
 import "DesktopFocus.js" as DesktopFocus
 import Quickshell
@@ -72,12 +73,7 @@ Item {
         if (/^org\.quickintosh\.settings$/i.test(id)) return "settings"
         if (!id) return "fallback"
         if (/^(ardia|dev\.ardia\.Ardia)$/i.test(id)) return "ardia"
-        for (var i = 0; i < Categories.matchers.length; i++) {
-            var m = Categories.matchers[i]
-            var re = new RegExp(m.pattern, "i")
-            if (re.test(id)) return m.category
-        }
-        return "fallback"
+        return ApplicationIds.lookup(id)
     }
 
     // Each language change replaces the cache. Build only categories that
@@ -95,7 +91,6 @@ Item {
         case "settings": return SettingsMenus.menus
         case "calculator": return CalculatorMenus.menus
         case "ardia": return ArdiaMenus.menus
-        case "vscode": return VsCode.menus
         case "terminal": return Terminal.menus
         case "filemanager": return FinderMenus.menus
         case "quickintoshWindow":

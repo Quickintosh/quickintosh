@@ -47,6 +47,82 @@ const documentStart = ["create", "open", "save"]
 // A row is a shared command, a local [label, icon, shortcut] or a separator.
 // Unavailable commands retain their shortcut for display.
 const profiles = {
+    vscode: [
+        ["Fichier",
+            ["New Text File", "plus", "CTRL N"], ["New File...", "plus", "CTRL ALT SUPER N"],
+            ["New Window", "layout", "CTRL SHIFT N"], ["New Window with Profile"], null,
+            ["Open File...", "folder", "CTRL O"], {title: "Open Folder...", sequence: ["CTRL K", "CTRL O"]},
+            ["Open Workspace from File..."], ["Open Recent"], null, ["Add Folder to Workspace..."],
+            ["Save Workspace As..."], ["Duplicate Workspace"], null, ["Save", "save", "CTRL S"],
+            ["Save As...", "save", "CTRL SHIFT S"], ["Save All"], null, ["Share"], null, ["Auto Save"],
+            {title: "Preferences", submenu: [
+                ["Settings", "settings", "CTRL comma"], ["Extensions", "package", "CTRL SHIFT X"],
+                {title: "Keyboard Shortcuts", sequence: ["CTRL K", "CTRL S"]},
+                null, ["Profiles"], ["Turn on Settings Sync..."]
+            ]},
+            null, ["Revert File"], ["Close Editor", "x", "CTRL W"],
+            {title: "Close Folder", sequence: ["CTRL K", "F"]}, ["Close Window", "x", "ALT F4"], null,
+            ["Exit", "power", "CTRL Q"]],
+        ["Édition",
+            ["Undo", "rotate-ccw", "CTRL Z"], ["Redo", "rotate-cw", "CTRL Y"], null, ["Cut", "crop", "CTRL X"],
+            ["Copy", "copy", "CTRL C"], ["Paste", "clipboard", "CTRL V"], null, ["Find", "search", "CTRL F"],
+            ["Replace", "refresh-cw", "CTRL H"], null, ["Find in Files", "search", "CTRL SHIFT F"],
+            ["Replace in Files", "refresh-cw", "CTRL SHIFT H"], null,
+            ["Toggle Line Comment", "code", "CTRL SHIFT 7"], ["Toggle Block Comment", "code", "CTRL SHIFT A"],
+            ["Emmet: Expand Abbreviation", "code", "Tab"]],
+        ["Sélection",
+            ["Select All", "check", "CTRL A"], ["Expand Selection", "check", "SHIFT ALT Right"],
+            ["Shrink Selection", "check", "SHIFT ALT Left"], null, ["Copy Line Up", "copy", "CTRL SHIFT ALT Up"],
+            ["Copy Line Down", "copy", "CTRL SHIFT ALT Down"], ["Move Line Up", "move", "ALT Up"],
+            ["Move Line Down", "move", "ALT Down"], ["Duplicate Selection"], null,
+            ["Add Cursor Above", "plus-circle", "SHIFT ALT Up"],
+            ["Add Cursor Below", "plus-circle", "SHIFT ALT Down"],
+            ["Add Cursors to Line Ends", "plus-circle", "SHIFT ALT I"],
+            ["Add Next Occurrence", "plus-circle", "CTRL D"], ["Add Previous Occurrence"],
+            ["Select All Occurrences", "check", "CTRL SHIFT L"], null, ["Switch to Ctrl+Click for Multi-Cursor"],
+            ["Column Selection Mode"]],
+        ["Affichage",
+            ["Command Palette...", "search", "CTRL SHIFT P"], ["Open View..."], null, ["Appearance"],
+            ["Editor Layout"], null, ["Explorer", "folder", "CTRL SHIFT E"], ["Search", "search", "CTRL SHIFT F"],
+            ["Source Control", "git-commit", "CTRL SHIFT G"], ["Run", "play", "CTRL SHIFT D"],
+            ["Extensions", "package", "CTRL SHIFT X"], ["Testing"], null, ["Chat", "message-square", "CTRL ALT I"],
+            ["Browser", "globe", "CTRL SHIFT ALT 7"], null, ["Problems", "alert-triangle", "CTRL SHIFT M"],
+            {title: "Output", sequence: ["CTRL K", "CTRL H"]}, ["Debug Console", "tool", "CTRL SHIFT Y"],
+            ["Terminal", "terminal", "CTRL SHIFT grave"], null, ["Word Wrap", "type", "ALT Z"]],
+        ["Aller à",
+            ["Back", "corner-down-left", "CTRL ALT minus"], ["Forward", "corner-down-right", "CTRL SHIFT minus"],
+            ["Last Edit Location"], null, ["Switch Editor"], ["Switch Group"], null,
+            ["Go to File...", "search", "CTRL P"], ["Go to Symbol in Workspace...", "search", "CTRL T"],
+            ["Go to Symbol in Editor...", "search", "CTRL SHIFT O"],
+            ["Go to Definition", "corner-down-right", "F12"], ["Go to Declaration"], ["Go to Type Definition"],
+            ["Go to Implementations", "corner-down-right", "CTRL F12"],
+            ["Go to References", "corner-down-right", "SHIFT F12"], null,
+            ["Go to Line/Column...", "corner-down-right", "CTRL G"],
+            ["Go to Bracket", "corner-down-right", "CTRL bar"], null, ["Next Problem", "alert-triangle", "F8"],
+            ["Previous Problem", "alert-triangle", "SHIFT F8"], null, ["Next Change", "skip-forward", "ALT F3"],
+            ["Previous Change", "skip-back", "SHIFT ALT F3"]],
+        ["Exécuter",
+            ["Start Debugging", "tool", "F5"], ["Run Without Debugging", "tool", "CTRL F5"],
+            ["Stop Debugging", "tool", "SHIFT F5"], ["Restart Debugging", "tool", "CTRL SHIFT F5"], null,
+            ["Open Configurations"], ["Add Configuration..."], null, ["Step Over", "skip-forward", "F10"],
+            ["Step Into", "skip-forward", "F11"], ["Step Out", "skip-forward", "SHIFT F11"],
+            ["Continue", "play", "F5"], null, ["Toggle Breakpoint", "circle", "F9"], ["New Breakpoint"], null,
+            ["Enable All Breakpoints"], ["Disable All Breakpoints"], ["Remove All Breakpoints"], null,
+            ["Install Additional Debuggers..."]],
+        ["Terminal",
+            ["New Terminal"], ["Split Terminal", "terminal", "CTRL SHIFT 5"], ["New Terminal Window"], null,
+            ["Run Task..."], ["Run Build Task...", "play", "CTRL SHIFT B"], ["Run Active File"],
+            ["Run Selected Text"], null, ["Show Running Tasks..."], ["Restart Running Task..."],
+            ["Terminate Task..."], null, ["Configure Tasks..."], ["Configure Default Build Task..."]],
+        ["Help",
+            ["Welcome"], ["Show All Commands", "sidebar", "CTRL SHIFT P"], ["Documentation"],
+            ["Editor Playground"], ["Open Walkthrough..."], ["Show Release Notes"],
+            ["Get Started with Accessibility Features"], ["Ask @vscode"], null,
+            {title: "Keyboard Shortcuts Reference", sequence: ["CTRL K", "CTRL R"]}, ["Video Tutorials"],
+            ["Tips and Tricks"], null, ["Join Us on YouTube"], ["Search Feature Requests"], ["Report Issue"],
+            null, ["View License"], ["Privacy Statement"], null, ["Toggle Developer Tools"],
+            ["Open Process Explorer"], null, ["About"]],
+    ],
     fallback: [
         [file, ...closing],
         [edit, "copy", "paste", "all"]
@@ -138,14 +214,27 @@ const profiles = {
     ]
 }
 
+function keystroke(binding) {
+    const split = binding.lastIndexOf(" ")
+    return {mods: binding.substring(0, split), key: binding.substring(split + 1)}
+}
+
 function build(category, translate) {
     function row(spec) {
         if (spec === null) return {separator: true}
-        const [title, image, shortcut, disabled] = typeof spec === "string" ? commands[spec] : spec
-        const keys = shortcut.split(" ")
-        const key = keys.pop()
+        if (spec.submenu)
+            return {label: translate(spec.title), submenu: spec.submenu.map(row)}
+        if (spec.sequence)
+            return {label: translate(spec.title), chord: spec.sequence.map(keystroke)}
+        const definition = typeof spec === "string" ? commands[spec] : spec
+        const [title, image, shortcut, disabled] = definition
+        const label = translate(title)
+        // Entries without a binding are displayed as unavailable, without an icon.
+        if (definition.length === 1) return {label, disabled: true}
         const icon = image.endsWith(".svg") ? image : "notch/" + image + ".svg"
-        const item = {label: translate(title), icon, key, mods: keys.join(" ")}
+        const item = keystroke(shortcut)
+        item.label = label
+        item.icon = icon
         if (disabled) item.disabled = true
         return item
     }

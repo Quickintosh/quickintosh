@@ -11,24 +11,32 @@ ShellRoot {
     property real pulse: 0
     NumberAnimation on pulse { from: 0; to: 1; duration: 10000; loops: Animation.Infinite }
     readonly property bool light: Quickshell.env("REVIEW_THEME") === "light"
-    readonly property var cases: ["browser", "chat", "design", "fallback", "ide", "imageviewer",
+    readonly property bool editor: Quickshell.env("REVIEW_SCENE") === "EditorReview"
+    readonly property var cases: editor
+        ? ["file", "edit", "selection", "view", "go", "run", "terminal", "help", "preferences"]
+        : ["browser", "chat", "design", "fallback", "ide", "imageviewer",
                                    "mail", "media", "office", "pdf", "texteditor", "zathura", "vscode"]
     PopupMenu { id: menu; xPos: 30; yPos: 56 }
     property Component canvas: Component { Rectangle { anchors.fill: parent; color: review.light ? "#f0f0f0" : "#192436" } }
     property Item surface
+    function itemsAt(n) {
+        if (!editor) return GlobalMenuService.menusFor(cases[n])[0].items
+        const groups = GlobalMenuService.menusFor("vscode")
+        return cases[n] === "preferences" ? groups[0].items.find(row => row.submenu).submenu : groups[n].items
+    }
     function next() {
         if (++index === cases.length + 4) {
             Qt.quit()
             return
         }
         if (index === 0) {
-            menu.items = GlobalMenuService.menusFor("browser")[0].items
+            menu.items = itemsAt(0)
             menu.opened = true
             driver.step(0)
         } else if (index <= 4) {
             driver.step(40)
         } else {
-            menu.items = GlobalMenuService.menusFor(cases[index - 4])[0].items
+            menu.items = itemsAt(index - 4)
             driver.step(400)
         }
     }
