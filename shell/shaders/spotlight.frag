@@ -1,9 +1,12 @@
 #version 440
 
+#ifdef REFRACT
 layout(location = 0) in vec2 v_TexCoord;
-layout(location = 0) out vec4 fragColor;
-
 layout(binding = 1) uniform sampler2D backTex;
+#else
+layout(location = 0) in vec2 qt_TexCoord0;
+#endif
+layout(location = 0) out vec4 fragColor;
 
 layout(std140, binding = 0) uniform buf {
     mat4 qt_Matrix;
@@ -11,10 +14,17 @@ layout(std140, binding = 0) uniform buf {
     vec2 itemSize;
     vec4 bar;
     float barRadius;
+#ifndef REFRACT
+    float rimWidth;
+    vec2 lightDir;
+    vec4 baseColor;
+    vec4 rimColor;
+#endif
     vec4 bud0;
     vec4 bud1;
     vec4 bud2;
     vec4 bud3;
+#ifdef REFRACT
     vec2 backgroundSize;
     vec2 screenOrigin;
     vec2 halfpixel;
@@ -27,47 +37,47 @@ layout(std140, binding = 0) uniform buf {
     float centerOpacity;
     float darkThreshold;
     float darkStrength;
+#endif
 };
 
-float sdRoundBox(vec2 p, vec2 halfSize, float r)
+// The solid rim and refractive material share one outline. A lobe carries
+// its center, radius and blend length. Preserve the order of the merges.
+float attach(float contour, vec2 point, vec4 lobe)
 {
-    vec2 q = abs(p) - halfSize + r;
-    return length(max(q, 0.0)) + min(max(q.x, q.y), 0.0) - r;
+    if (lobe.z <= 0.01) return contour;
+    float disk = length(point - lobe.xy) - lobe.z;
+    float span = lobe.w;
+    if (span <= 0.001) return min(contour, disk);
+    float overlap = max(span - abs(contour - disk), 0.0) / span;
+    return min(contour, disk) - (overlap * overlap * span) * 0.25;
 }
 
-float sdCircle(vec2 p, vec2 c, float r)
+float outline(vec2 point)
 {
-    return length(p - c) - r;
+    vec2 extent = 0.5 * bar.zw;
+    float radius = min(min(extent.x, extent.y), barRadius);
+    vec2 corner = abs(point - (bar.xy + extent)) - extent + radius;
+    float farthest = max(corner.x, corner.y);
+    float edge = length(max(corner, vec2(0.0))) + min(farthest, 0.0);
+    float first = attach(edge - radius, point, bud0);
+    float second = attach(first, point, bud1);
+    return attach(attach(second, point, bud2), point, bud3);
 }
 
-float smoothUnion(float a, float b, float k)
+float slope(vec2 point, vec2 axis)
 {
-    if (k <= 0.001) {
-        return min(a, b);
-    }
-    float h = max(k - abs(a - b), 0.0) / k;
-    return min(a, b) - h * h * k * 0.25;
+    return outline(point + axis) - outline(point - axis);
 }
 
-float budField(float d, vec2 p, vec4 bud)
+vec2 normalAt(vec2 point)
 {
-    if (bud.z <= 0.01) {
-        return d;
-    }
-    return smoothUnion(d, sdCircle(p, bud.xy, bud.z), bud.w);
+    vec2 direction = vec2(slope(point, vec2(1, 0)), slope(point, vec2(0, 1)));
+    if (length(direction) > 0.0001) return normalize(direction);
+    return vec2(0, -1);
 }
 
-float field(vec2 p)
-{
-    vec2 halfSize = bar.zw * 0.5;
-    float d = sdRoundBox(p - (bar.xy + halfSize), halfSize, min(barRadius, min(halfSize.x, halfSize.y)));
-    d = budField(d, p, bud0);
-    d = budField(d, p, bud1);
-    d = budField(d, p, bud2);
-    d = budField(d, p, bud3);
-    return d;
-}
-
+#ifdef REFRACT
+// Optical material from MacTahoeLiquidKDE. See THIRD_PARTY_LICENSES.
 vec3 lgGaussianBlur(sampler2D texUnit, vec2 texel, vec2 uvCenter)
 {
     vec3 total = vec3(0.0);
@@ -113,20 +123,39 @@ vec3 lgApplyHighlight(vec3 color, float inside, vec2 outNorm,
     return mix(color, vec3(0.87, 0.93, 1.0), clamp(intensity, 0.0, 0.95));
 }
 
+#endif
+
 void main()
 {
+#ifdef REFRACT
     vec2 p = v_TexCoord * itemSize;
-    float d = field(p);
-    float pixelWidth = max(fwidth(d), 0.0001);
-    float mask = clamp(0.5 - d / pixelWidth, 0.0, 1.0);
-    if (mask <= 0.0) {
-        fragColor = vec4(0.0);
-        return;
-    }
+#else
+    vec2 p = qt_TexCoord0 * itemSize;
+#endif
+    float d = outline(p);
+    float mask;
+#ifdef REFRACT
+    mask = clamp(0.5 - d / max(fwidth(d), 0.0001), 0.0, 1.0);
+#else
+    mask = clamp(0.5 - d, 0.0, 1.0);
+#endif
+    fragColor = vec4(0.0);
+    if (mask == 0.0) return;
 
-    vec2 grad = vec2(field(p + vec2(1.0, 0.0)) - field(p - vec2(1.0, 0.0)),
-                     field(p + vec2(0.0, 1.0)) - field(p - vec2(0.0, 1.0)));
-    vec2 outNorm = length(grad) > 0.0001 ? normalize(grad) : vec2(0.0, -1.0);
+#ifndef REFRACT
+    vec4 fill = vec4(baseColor.rgb, 1.0) * baseColor.a;
+    float depth = max(rimWidth, 0.001);
+    // Interior pixels need no further distance evaluations.
+    if (d > -depth && rimColor.a > 0.0) {
+        float intensity = 1.0 - clamp(-d / depth, 0.0, 1.0);
+        float cosine = abs(dot(normalAt(p), normalize(lightDir)));
+        float reflection = intensity * intensity * (0.25 + 0.75 * cosine * cosine);
+        float alpha = rimColor.a * reflection;
+        fill = fill * (1.0 - alpha) + vec4(rimColor.rgb, 1.0) * alpha;
+    }
+    fragColor = (fill * mask) * qt_Opacity;
+#else
+    vec2 outNorm = normalAt(p);
     float inside = max(-d, 0.0);
 
     float refrBand = max(refractionWidth * 1.25, 1.0);
@@ -150,4 +179,5 @@ void main()
     // Missing backdrop samples must remain transparent during capture startup.
     coverage *= texture(backTex, lensUV).a;
     fragColor = vec4(col, 1.0) * (mask * qt_Opacity * coverage);
+#endif
 }

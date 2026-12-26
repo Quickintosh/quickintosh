@@ -1,6 +1,10 @@
 LiquidGlass (OverShifted/LiquidGlass) - code porte dans quickintosh
 Depot source : https://github.com/OverShifted/LiquidGlass (commit 3797fa5)
 
+Mise à jour Quickintosh : le filtre de flou de référence est désormais calculé
+par paires de coefficients binomiaux dans shell/shaders/capture.frag (SOFTEN).
+Le manifeste shell/shaders.json conserve les noms des programmes compilés.
+
 Fichiers portes :
   assets/shaders/BatchRenderer2D.glsl  ->  assets/shaders/liquidglass/LiquidGlass.vert, LiquidGlass.frag
   assets/shaders/Blur.glsl             ->  assets/shaders/liquidglass/LiquidGlassBlur.vert, LiquidGlassBlur.frag
