@@ -9379,5 +9379,12 @@
   "App Menu": "App Menu",
   "Stop Docker?": "Stop Docker?",
   "Stop Docker": "Stop Docker",
-  "Stopping Docker will stop all running containers.": "Stopping Docker will stop all running containers."
+  "Stopping Docker will stop all running containers.": "Stopping Docker will stop all running containers.",
+  "Panel layout": "Panel layout",
+  "Reset panel layout": "Reset panel layout",
+  "Restore default order and visibility for top panel items.": "Restore default order and visibility for top panel items.",
+  "System tray icons": "System tray icons",
+  "Running apps": "Running apps",
+  "Bluetooth devices": "Bluetooth devices",
+  "System stats": "System stats"
 }

@@ -7,6 +7,7 @@ import Quickshell.Io
 import qs.components
 import qs.services
 import "RunningAppsModel.js" as Model
+import "../StatusAreaOrder.js" as Order
 
 RowLayout {
     id: root
@@ -18,10 +19,19 @@ RowLayout {
     property string dockerScope: "system"
     property string openKey: ""
 
-    readonly property var apps: Model.build(root.trayItems, Hyprland.toplevels.values, root.dockerActive, root.dockerScope)
+    readonly property var rawApps: Model.build(root.trayItems, Hyprland.toplevels.values, root.dockerActive, root.dockerScope)
+    readonly property var apps: Order.sortApps(rawApps, ShellConfig.options.topbar.appOrder)
     readonly property color foreground: TopBarStyle.colorFor(root.hostWindow?.screen || QsWindow.window?.screen, "right")
 
-    visible: apps.length > 0
+    onRawAppsChanged: {
+        if (!ShellConfig.ready || rawApps.length === 0) return
+        const current = ShellConfig.options.topbar.appOrder || []
+        const keys = rawApps.map(entry => entry.key)
+        const merged = Order.mergeAppOrder(current, keys)
+        if (merged.length !== current.length) ShellConfig.options.topbar.appOrder = merged
+    }
+
+    visible: ShellConfig.options.topbar.showRunningApps && apps.length > 0
 
     Timer {
         interval: 5000

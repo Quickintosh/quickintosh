@@ -9470,5 +9470,12 @@
   "App Menu": "Menú de la aplicación",
   "Stop Docker?": "¿Detener Docker?",
   "Stop Docker": "Detener Docker",
-  "Stopping Docker will stop all running containers.": "Detener Docker detendrá todos los contenedores en ejecución."
+  "Stopping Docker will stop all running containers.": "Detener Docker detendrá todos los contenedores en ejecución.",
+  "Panel layout": "Diseño del panel",
+  "Reset panel layout": "Restablecer diseño del panel",
+  "Restore default order and visibility for top panel items.": "Restaurar el orden y la visibilidad predeterminados de la barra superior.",
+  "System tray icons": "Iconos de la bandeja del sistema",
+  "Running apps": "Aplicaciones en ejecución",
+  "Bluetooth devices": "Dispositivos Bluetooth",
+  "System stats": "Estadísticas del sistema"
 }

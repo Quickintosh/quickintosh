@@ -1,4 +1,5 @@
 import "../../../components/logo/LogoCatalog.js" as LogoCatalog
+import "../../topbar/statusarea/StatusAreaOrder.js" as StatusAreaOrder
 import qs.settingsapp
 import "../../../island-shelf" as Shelf
 import QtQuick
@@ -25,6 +26,102 @@ ContentPage {
                 ShellConfig.options.menuBar.hideMode = mode
                 ShellConfig.options.menuBar.autoHide = mode === 'always' || mode === 'desktop'
             }
+        }
+    }
+
+    ContentSection {
+        id: panelLayoutSection
+        title: I18n.tr("Panel layout")
+
+        readonly property var currentOrder: StatusAreaOrder.normalizeOrder(ShellConfig.options.topbar.itemOrder)
+
+        function movePanelItem(id, delta) {
+            ShellConfig.options.topbar.itemOrder = StatusAreaOrder.moveItem(panelLayoutSection.currentOrder, id, delta)
+        }
+
+        function resetPanelLayout() {
+            const bar = ShellConfig.options.topbar
+            const defaults = StatusAreaOrder.defaultOrder()
+            bar.itemOrder = defaults
+            bar.appOrder = []
+            for (let i = 0; i < defaults.length; i++) {
+                const key = StatusAreaOrder.toggleKeyFor(defaults[i])
+                if (key) bar[key] = StatusAreaOrder.defaultVisibleFor(defaults[i])
+            }
+        }
+
+        Repeater {
+            model: panelLayoutSection.currentOrder
+            delegate: Rectangle {
+                id: orderRow
+                required property string modelData
+                required property int index
+                readonly property string toggleKey: StatusAreaOrder.toggleKeyFor(modelData)
+
+                Layout.fillWidth: true
+                implicitHeight: 38
+                color: "transparent"
+
+                RowLayout {
+                    anchors { left: parent.left; right: parent.right; verticalCenter: parent.verticalCenter; leftMargin: 14; rightMargin: 14 }
+                    spacing: 8
+
+                    CFText {
+                        Layout.fillWidth: true
+                        text: I18n.tr(StatusAreaOrder.labelFor(orderRow.modelData))
+                        font.family: "SF Pro Text"
+                        font.pixelSize: 13
+                        color: Theme.textPrimary
+                        elide: Text.ElideRight
+                    }
+
+                    Button {
+                        objectName: "panel-move-up-" + orderRow.modelData
+                        text: "↑"
+                        enabled: orderRow.index > 0
+                        Accessible.name: I18n.tr("Move Up")
+                        implicitWidth: 28
+                        implicitHeight: 24
+                        padding: 0
+                        onClicked: panelLayoutSection.movePanelItem(orderRow.modelData, -1)
+                    }
+
+                    Button {
+                        objectName: "panel-move-down-" + orderRow.modelData
+                        text: "↓"
+                        enabled: orderRow.index < panelLayoutSection.currentOrder.length - 1
+                        Accessible.name: I18n.tr("Move Down")
+                        implicitWidth: 28
+                        implicitHeight: 24
+                        padding: 0
+                        onClicked: panelLayoutSection.movePanelItem(orderRow.modelData, 1)
+                    }
+
+                    Switch {
+                        objectName: "panel-toggle-" + orderRow.modelData
+                        checked: orderRow.toggleKey ? !!ShellConfig.options.topbar[orderRow.toggleKey] : true
+                        enabled: orderRow.toggleKey !== ""
+                        onToggled: {
+                            if (orderRow.toggleKey) ShellConfig.options.topbar[orderRow.toggleKey] = checked
+                        }
+                    }
+                }
+
+                Rectangle {
+                    anchors { left: parent.left; right: parent.right; bottom: parent.bottom; leftMargin: 14; rightMargin: 14 }
+                    height: 1
+                    color: Theme.isLight ? "#12000000" : "#18ffffff"
+                }
+            }
+        }
+
+        SettingsRow {
+            objectName: "panel-reset-layout"
+            label: I18n.tr("Reset panel layout")
+            description: I18n.tr("Restore default order and visibility for top panel items.")
+            kind: "button"
+            buttonText: I18n.tr("Reset")
+            onActivated: panelLayoutSection.resetPanelLayout()
         }
     }
 

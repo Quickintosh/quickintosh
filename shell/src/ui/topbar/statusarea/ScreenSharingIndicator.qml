@@ -18,11 +18,12 @@ Item {
         if (CaptureState.recording) apps.add("Quickshot")
         return Array.from(apps)
     }
+    property bool allowed: true
     property bool opened: false
 
     implicitWidth: 36
     implicitHeight: MenuBarMetrics.controlHeight
-    visible: sessions.length > 0
+    visible: allowed && sessions.length > 0
 
     function windowFor(app) {
         const wanted = app.toLowerCase().replace(/[^a-z0-9]/g, "")

@@ -9512,5 +9512,12 @@
   "App Menu": "Menu do aplicativo",
   "Stop Docker?": "Parar o Docker?",
   "Stop Docker": "Parar o Docker",
-  "Stopping Docker will stop all running containers.": "Parar o Docker encerrará todos os contêineres em execução."
+  "Stopping Docker will stop all running containers.": "Parar o Docker encerrará todos os contêineres em execução.",
+  "Panel layout": "Layout do painel",
+  "Reset panel layout": "Redefinir layout do painel",
+  "Restore default order and visibility for top panel items.": "Restaurar a ordem e a visibilidade padrão dos itens da barra superior.",
+  "System tray icons": "Ícones da bandeja do sistema",
+  "Running apps": "Aplicativos em execução",
+  "Bluetooth devices": "Dispositivos Bluetooth",
+  "System stats": "Estatísticas do sistema"
 }
