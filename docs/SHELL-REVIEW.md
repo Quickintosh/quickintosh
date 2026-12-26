@@ -227,3 +227,11 @@ A referência de `c0bdb06b` para `AlbumReview` tem manifesto SHA-256 `8e10dec32e
 O novo componente `AlbumTransition` mantém duas superfícies, cancela a troca pendente ao retornar à faixa atual e descarta ambas quando a URL fica vazia. A seleção do monitor primário dispara a carga mesmo se a URL não mudar. O teste `test_album_transition.py` cobre esses casos e a substituição de uma imagem ausente. O shader de transição continua sendo uma adaptação creditada a Rickky.
 
 Os 72 quadros do pacote final coincidiram pixel a pixel nas escalas de 100%, 125%, 150% e 200%. O primeiro pacote omitiu o registro em `qmldir`. O teste agora importa o módulo e reproduziu a falha nesse pacote. Com o registro corrigido, passaram os 183 testes, a instalação limpa, a atualização e a restauração isoladas. Os 44 shaders compilados permaneceram idênticos.
+
+## Posição e comandos do reprodutor na tela de bloqueio
+
+O manifesto de referência de `PlaybackReview` em `e3bb299b` tem SHA-256 `6c3d47f6e00d9135c3c9d2bf5c999fe8743b7d6906f2c77be39d28165097425b`. A cena usa um reprodutor local simulado de 65 minutos e começa em 1 min 12 s. Ela envia cliques à barra e aos três botões do painel. As capturas acompanham o avanço de 480 ms e as duas trocas de símbolo de 360 ms em 0%, 25%, 50%, 75% e 100%. O teste também tenta avançar, trocar de faixa e iniciar a reprodução com as ações desativadas.
+
+O componente `PlaybackTimeline` separa a consulta de posição a cada 500 ms da estimativa entre amostras. A estimativa usa um temporizador de 50 ms apenas durante a reprodução com o texto sincronizado aberto ou em transição. A busca binária preserva o adiantamento de 250 ms e seleciona a última marcação em caso de empate. O teste exige no máximo 13 leituras para localizar uma marcação em 4.096 entradas sintéticas. Verifica também a troca de reprodutor, a ausência de consultas com o painel oculto, a duração desconhecida e a retomada da leitura. Os desenhos dos botões permanecem os existentes.
+
+Os 120 quadros dos controles e os 72 quadros da troca de capas foram idênticos às respectivas referências nos dois fundos e nas quatro escalas. Passaram os 184 testes, a instalação limpa, a atualização e a restauração em ambiente isolado. Os 44 shaders compilados continuaram idênticos.

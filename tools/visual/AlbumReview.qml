@@ -1,4 +1,5 @@
 import QtQuick
+import QtTest
 import Quickshell
 import ReviewClock 1.0
 import qs.ui.lockscreen.mac as Lock
@@ -7,6 +8,9 @@ ShellRoot {
     id: review
     readonly property string theme: Quickshell.env("REVIEW_THEME")
     readonly property var times: [0, 163, 275, 325, 488, 550, 650, 825, 1100]
+    readonly property bool playback: Quickshell.env("REVIEW_SCENE") === "PlaybackReview"
+    TestCase { id: pointer; when: false; name: "PlaybackPointer" }
+    property int phase: 0
     property int sample: -2
     property real pulse: 0
     NumberAnimation on pulse { from: 0; to: 1; duration: 5000; loops: Animation.Infinite }
@@ -18,7 +22,15 @@ ShellRoot {
         property bool canGoPrevious: true
         property bool canGoNext: true
         property bool canTogglePlaying: true
-        property bool canSeek: false
+        property bool canSeek: review.playback
+        property bool positionSupported: review.playback
+        property bool lengthSupported: review.playback
+        property real length: 3900
+        property real position: 72
+        property int skips: 0
+        function previous() { --skips }
+        function next() { ++skips }
+        function togglePlaying() { isPlaying = !isPlaying }
         property bool isPlaying: false
     }
     PanelWindow {
@@ -48,7 +60,48 @@ ShellRoot {
             }
         }
     }
+    function control(offset) {
+        const timeline = panel.timeline
+        pointer.mouseClick(timeline, timeline.width / 2 + offset * panel.u, timeline.height + 23 * panel.u)
+    }
+    function playStep() {
+        const timeline = panel.timeline
+        if (sample < 0) {
+            if (panel.coverNew.status !== Image.Ready) { driver.step(100); return }
+            sample = 0
+            if (phase === 0) {
+                pointer.mouseClick(timeline, timeline.width * 0.72, timeline.height / 2)
+                if (fixture.position < 2400 || fixture.position > 3400) { Qt.exit(6); return }
+            } else {
+                control(0)
+                if (fixture.isPlaying !== (phase === 1)) { Qt.exit(7); return }
+            }
+            driver.step(0)
+            return
+        }
+        const label = ["seek", "pause", "resume"][phase]
+        const file = theme + "-" + label + "-" + sample * 25 + ".png"
+        if (!scene.grabToImage(result => {
+            if (!result.saveToFile(Quickshell.env("REVIEW_PATH") + "/" + file)) { Qt.exit(2); return }
+            if (++sample < 5) { driver.step(phase === 0 ? 120 : 90); return }
+            if (++phase < 3) { sample = -1; driver.step(400); return }
+            control(-61)
+            if (fixture.skips !== -1) { Qt.exit(8); return }
+            control(61)
+            if (fixture.skips !== 0) { Qt.exit(9); return }
+            fixture.canGoNext = false
+            fixture.canTogglePlaying = false
+            fixture.canSeek = false
+            const saved = fixture.position
+            control(61)
+            control(0)
+            pointer.mouseClick(timeline, timeline.width / 2, timeline.height / 2)
+            if (fixture.skips || fixture.isPlaying || fixture.position !== saved) { Qt.exit(10); return }
+            Qt.quit()
+        })) Qt.exit(3)
+    }
     function advance() {
+        if (playback) { playStep(); return }
         if (sample === -2) {
             if (panel.coverNew.status !== Image.Ready) { driver.step(100); return }
             panel.st.artBg = theme === "dark"
@@ -80,5 +133,5 @@ ShellRoot {
         })) Qt.exit(3)
     }
     ReviewTime { id: driver; onReady: review.advance() }
-    Component.onCompleted: driver.step(500)
+    Component.onCompleted: driver.step(playback ? 1600 : 500)
 }

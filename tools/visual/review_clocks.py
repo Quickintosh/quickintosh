@@ -29,6 +29,7 @@ MENU_STEPS = (0, 25, 50, 75, 'browser', 'chat', 'design', 'fallback', 'ide', 'im
 
 
 SCENES = {
+    'PlaybackReview': tuple(f'{mode}-{t}' for mode in ('seek', 'pause', 'resume') for t in range(0, 101, 25)),
     'AlbumReview': (0, 163, 275, 325, 488, 550, 650, 825, 1100),
     'TransportReview': tuple(f'{mode}-{t}' for mode in ('pause', 'resume', 'interrupt') for t in range(0, 101, 25)),
     'GlassReview': tuple(f'{label}-{t}' for label in ('open', 'return') for t in range(0, 101, 25)),
@@ -61,7 +62,7 @@ def capture(source, output, scale, plugins, scene, steps):
         subprocess.run(['ffmpeg', '-nostdin', '-loglevel', 'error', '-f', 'lavfi', '-i',
                         'color=c=0x2080ee:s=320x180:r=24:d=2', '-an', '-c:v', 'mpeg4',
                         str(output / 'preview clip.mp4')], check=True, timeout=10)
-    for theme in (('light', 'dark') if scene in ('AlbumReview', 'TransportReview', 'GlassReview', 'DashboardReview', 'ChatReview', 'InstallerReview', 'BackdropReview', 'MenuReview', 'EditorReview', 'TitleReview', 'GlowReview') else ('both',)):
+    for theme in (('light', 'dark') if scene in ('PlaybackReview', 'AlbumReview', 'TransportReview', 'GlassReview', 'DashboardReview', 'ChatReview', 'InstallerReview', 'BackdropReview', 'MenuReview', 'EditorReview', 'TitleReview', 'GlowReview') else ('both',)):
         render(source, output, scale, plugins, scene, theme)
     check_frames(output, scale, scene, steps)
 
@@ -87,6 +88,7 @@ def album_fixture(source, app):
     end = text.index('    readonly property bool hasMedia:', start)
     text = text[:start] + '    property var player: null\n' + text[end:]
     text = text.replace('onTrackKeyChanged: { lyrFetchDelay.restart(); canvasDelay.restart(); }', '')
+    text = text.replace('id: ls\n', 'id: ls\n    property alias timeline: scrub\n', 1)
     text = text.replace('property real seed: ls.coverSeed', 'property real seed: 0.183')
     (app / path).write_text(text)
 
@@ -122,7 +124,7 @@ def render(source, output, scale, plugins, scene, theme):
             if scene == 'DashboardReview' and item.name == 'services':
                 from dashboard_fixture import prepare
                 prepare(source, app)
-            elif scene == 'AlbumReview' and item.name == 'ui':
+            elif scene in ('PlaybackReview', 'AlbumReview') and item.name == 'ui':
                 album_fixture(source, app)
             elif scene == 'ChatReview' and item.name == 'ui':
                 chat_fixture(source, app)
@@ -136,6 +138,8 @@ def render(source, output, scale, plugins, scene, theme):
             elif item.name != 'shell.qml':
                 (app / item.name).symlink_to(item)
         fixture = 'MenuReview' if scene == 'EditorReview' else scene
+        if scene == 'PlaybackReview':
+            fixture = 'AlbumReview'
         (app / 'shell.qml').write_bytes(Path(__file__).with_name(fixture + '.qml').read_bytes())
         extra = dict(REVIEW_SCENE=scene, REVIEW_THEME=theme, QT_SCALE_FACTOR=str(scale / 100), REVIEW_PATH=str(output),
                      QML_IMPORT_PATH=os.pathsep.join([str(plugins), os.getenv('QML_IMPORT_PATH', '')]),
@@ -208,6 +212,13 @@ def check_frames(output, scale, scene, steps):
                     actual = frame.getpixel((240 * scale // 100, 180 * scale // 100))
                     if abs(actual[0] - expected) > 2:
                         raise ValueError(f'Unexpected wallpaper at {step}: {actual}')
+        return
+    if scene == 'PlaybackReview':
+        for theme in ('light', 'dark'):
+            for action in ('seek', 'pause', 'resume'):
+                frames = [(output / f'{theme}-{action}-{t}.png').read_bytes() for t in range(0, 101, 25)]
+                if len(set(frames)) < 4:
+                    raise ValueError(f'Playback animation missing: {theme} {action}')
         return
     if scene == 'AlbumReview':
         # The shader can settle before its timer ends. Check both endpoints

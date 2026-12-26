@@ -326,66 +326,15 @@ Item {
             }
         }
 
-        Item {
+        PlaybackTimeline {
             id: scrub
+            unit: ls.u
+            family: ls.fam
+            player: media.pl
+            tracking: ls.lyricsMode || ls.lyrT > 0.01
             x: 18 * ls.u; width: parent.width - 36 * ls.u
             y: (88 * ls.u) + ((txtCol.y + txtCol.height + 10 * ls.u) - (88 * ls.u)) * ls.artT
             height: 16 * ls.u
-            readonly property real len: media.pl && media.pl.lengthSupported ? media.pl.length : 0
-            property real pos: 0
-            readonly property real frac: len > 0 ? Math.max(0, Math.min(1, pos / len)) : 0
-            function fmt(s) { s = Math.max(0, Math.floor(s)); var m = Math.floor(s / 60), r = s % 60; return m + ":" + (r < 10 ? "0" : "") + r; }
-            Timer {
-                interval: 500; repeat: true; triggeredOnStart: true
-                running: media.visible && media.pl !== null
-                onTriggered: {
-                    if (!media.pl) return;
-                    if (media.pl.positionSupported) {
-                        media.pl.positionChanged(); scrub.pos = media.pl.position;
-                        ls.posBase = scrub.pos; ls.posAt = Date.now(); ls.posPlaying = media.pl.isPlaying;
-                    }
-                }
-            }
-            Text {
-                id: tL
-                anchors.left: parent.left; anchors.verticalCenter: parent.verticalCenter
-                text: scrub.fmt(scrub.pos)
-                color: Qt.rgba(1, 1, 1, 0.6); font.family: ls.fam; font.pixelSize: 11 * ls.u; font.features: { "tnum": 1 }
-            }
-            Text {
-                id: tR
-                anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter
-                text: scrub.len > 0 ? "-" + scrub.fmt(scrub.len - scrub.pos) : "--:--"
-                color: Qt.rgba(1, 1, 1, 0.6); font.family: ls.fam; font.pixelSize: 11 * ls.u; font.features: { "tnum": 1 }
-            }
-            Item {
-                id: bar
-                anchors.left: tL.right; anchors.right: tR.left
-                anchors.leftMargin: 10 * ls.u; anchors.rightMargin: 10 * ls.u
-                anchors.verticalCenter: parent.verticalCenter
-                height: (barMa.containsMouse || barMa.pressed ? 8 : 5) * ls.u
-                Behavior on height { NumberAnimation { duration: 220; easing.type: Easing.OutQuint } }
-                Rectangle { anchors.fill: parent; radius: height / 2; color: Qt.rgba(1, 1, 1, 0.22) }
-                Rectangle {
-                    height: parent.height; radius: height / 2
-                    width: Math.max(height, parent.width * scrub.frac)
-                    color: Qt.rgba(1, 1, 1, 0.88)
-                    Behavior on width { NumberAnimation { duration: 480; easing.type: Easing.Linear } }
-                }
-                MouseArea {
-                    id: barMa
-                    anchors.fill: parent; anchors.margins: -8
-                    hoverEnabled: true
-                    enabled: media.pl !== null && media.pl.canSeek && scrub.len > 0
-                    cursorShape: enabled ? Qt.PointingHandCursor : Qt.ArrowCursor
-                    onClicked: mouse => {
-                        var f = Math.max(0, Math.min(1, (mouse.x - 8) / bar.width));
-                        media.pl.position = f * scrub.len;
-                        scrub.pos = f * scrub.len;
-                        ls.posBase = scrub.pos; ls.posAt = Date.now();
-                    }
-                }
-            }
         }
 
         Item {
@@ -436,62 +385,12 @@ Item {
             }
         }
 
-        Row {
+        PlaybackControls {
             anchors.horizontalCenter: parent.horizontalCenter
-            y: scrub.y + scrub.height + 6 * ls.u
-            spacing: 26 * ls.u
-            Repeater {
-                model: ["prev", "play", "next"]
-                delegate: Item {
-                    id: tb
-                    required property string modelData
-                    readonly property bool big: modelData === "play"
-                    width: (big ? 38 : 32) * ls.u; height: 34 * ls.u
-                    readonly property bool can: media.pl !== null && (modelData === "prev" ? media.pl.canGoPrevious
-                                                : modelData === "next" ? media.pl.canGoNext : media.pl.canTogglePlaying)
-                    opacity: can ? 1 : 0.35
-                    Rectangle {
-                        anchors.centerIn: parent
-                        width: 40 * ls.u; height: width; radius: width / 2
-                        color: Qt.rgba(1, 1, 1, tma.pressed ? 0.20 : 0.12)
-                        opacity: tma.containsMouse ? 1 : 0
-                        scale: tma.containsMouse ? 1 : 0.6
-                        Behavior on opacity { NumberAnimation { duration: 180 } }
-                        Behavior on scale { NumberAnimation { duration: 260; easing.type: Easing.OutQuint } }
-                    }
-                    MorphGlyph {
-                        anchors.centerIn: parent
-                        width: (tb.big ? 26 : 22) * ls.u; height: width
-                        kind: tb.modelData === "play" ? (media.pl && media.pl.isPlaying ? "pause" : "play") : tb.modelData
-                        color: "white"
-                        scale: tma.pressed ? 0.84 : 1
-                        Behavior on scale { NumberAnimation { duration: 260; easing.type: Easing.OutQuint } }
-                    }
-                    MouseArea {
-                        id: tma
-                        anchors.fill: parent; anchors.margins: -4
-                        hoverEnabled: true
-                        enabled: tb.can
-                        cursorShape: Qt.PointingHandCursor
-                        onClicked: {
-                            if (tb.modelData === "prev") media.pl.previous();
-                            else if (tb.modelData === "next") media.pl.next();
-                            else media.pl.togglePlaying();
-                        }
-                    }
-                }
-            }
+            y: lyrBtn.y
+            unit: ls.u
+            player: media.pl
         }
-    }
-
-    property real posBase: 0
-    property real posAt: 0
-    property bool posPlaying: false
-    property real estPos: 0
-    Timer {
-        interval: 50; repeat: true
-        running: ls.lyricsMode || ls.lyrT > 0.01
-        onTriggered: ls.estPos = ls.posBase + (ls.posPlaying ? (Date.now() - ls.posAt) / 1000 : 0)
     }
 
     property string canvasVideo: ""
@@ -608,12 +507,7 @@ Item {
         }
     }
 
-    readonly property int lyrCur: {
-        if (lyrStatus !== "synced") return -1;
-        var p = estPos + 0.25, c = -1;
-        for (var i = 0; i < lyrLines.length; i++) { if (lyrLines[i].t <= p) c = i; else break; }
-        return c;
-    }
+    readonly property int lyrCur: lyrStatus === "synced" ? scrub.cueIndex(lyrLines) : -1
 
     Item {
         id: lyr
@@ -723,8 +617,7 @@ Item {
                         TapHandler {
                             enabled: ln.inBand && ls.lyrStatus === "synced" && media.pl && media.pl.canSeek
                             onTapped: {
-                                media.pl.position = ln.modelData.t;
-                                ls.posBase = ln.modelData.t; ls.posAt = Date.now(); scrub.pos = ln.modelData.t;
+                                scrub.seek(ln.modelData.t)
                                 lyr.manual = 0; ls.st.poke();
                             }
                         }
