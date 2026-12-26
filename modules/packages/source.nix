@@ -15,7 +15,8 @@ rec {
   };
   quickintoshRoot = import ../../shell {
     inherit pkgs;
-    version = "unstable-${builtins.substring 0 8 (lib.importJSON ../../upstream/SOURCES.json).quickintosh.revision}";
+    # Use the shell source store path for the label. The derivation tracks src separately.
+    version = "unstable-${builtins.substring 0 8 (builtins.unsafeDiscardStringContext (baseNameOf "${../../shell}"))}";
     icons = iconThemes;
     notices = shellNotices;
     programs = {

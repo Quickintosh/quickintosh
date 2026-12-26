@@ -22,6 +22,26 @@ class Defaults(unittest.TestCase):
    self.assertEqual(island['voiceClient'],'auto')
    path.write_text('{"custom":true}');subprocess.run(command,env=env,check=True)
    self.assertEqual(json.loads(path.read_text()),{'custom':True})
+ def test_widget_seed_is_visual_only_and_preserves_user_layout(self):
+  import shutil
+  with tempfile.TemporaryDirectory() as directory:
+   home=Path(directory)
+   source=home/'defaults'
+   shutil.copytree(ROOT/'defaults',source)
+   profile=ROOT/'profiles/current-desktop/profile.json'
+   shutil.copy(profile,source/'appearance.json')
+   command=['python3',str(ROOT/'scripts/setup-defaults.py'),str(source),'/example.jpg']
+   env=dict(os.environ,HOME=directory,QUICKINTOSH_ISOLATED='1')
+   path=home/'.config/quickintosh/core/widgets.json'
+   subprocess.run(command,env=env,check=True)
+   visual=json.loads(path.read_text())
+   self.assertEqual(visual,json.loads(profile.read_text())['files'][str(path.relative_to(home))]['json'])
+   self.assertFalse({'iconPositions','desktop','notifCenter'} & visual.keys())
+   layout='{"desktop":[{"id":"personal","type":"clock"}],"iconPositions":[]}'
+   path.write_text(layout)
+   subprocess.run(command,env=env,check=True)
+   self.assertEqual(path.read_text(),layout)
+
  def test_indicators_and_finder_migration(self):
   import runpy,sys
   from unittest.mock import patch

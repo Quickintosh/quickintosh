@@ -30,6 +30,8 @@
  {"source": "src/island-shelf/shaders/smooth-surface.frag", "output": "island-shelf/shaders/smooth-surface.frag.qsb", "glsl": "100 es,120,150"},
  {"source": "shaders/genie.frag", "output": "services/genie.frag.qsb", "glsl": "100 es,120,150"},
  {"source": "shaders/genie.vert", "output": "services/genie.vert.qsb", "glsl": "100 es,120,150"},
+ {"source": "src/ui/lockscreen/mac/burn.frag", "output": "ui/lockscreen/mac/burn.frag.qsb", "glsl": "100 es,120,150"},
+ {"source": "src/ui/lockscreen/mac/fade.frag", "output": "ui/lockscreen/mac/fade.frag.qsb", "glsl": "100 es,120,150"},
  {"source": "src/ui/lockscreen/mac/contourglow.frag", "output": "ui/lockscreen/mac/contourglow.frag.qsb", "glsl": "100 es,120,150"},
  {"source": "src/ui/lockscreen/mac/liquidglass.frag", "output": "ui/lockscreen/mac/liquidglass.frag.qsb", "glsl": "100 es,120,150"},
  {"source": "shaders/WorkspaceBand.frag", "output": "workspaceoverview/WorkspaceBand.frag.qsb", "glsl": "100 es,120,150"},

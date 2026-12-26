@@ -43,6 +43,10 @@ class DistributionNotices(unittest.TestCase):
     @unittest.skipUnless(BUILT, "Set QUICKINTOSH_TEST_SOURCE to the assembled shell")
     def test_packaged_notices(self):
         shell = Path(BUILT)
+        self.assertFalse((shell / "core/widgets.json").exists())
+        self.assertFalse(list(shell.rglob("*.kate-swp")))
+        for effect in ("burn", "fade"):
+            self.assertTrue((shell / f"ui/lockscreen/mac/{effect}.frag.qsb").is_file())
         notices = shell / "THIRD_PARTY_LICENSES"
         files = [(ROOT / "THIRD_PARTY.md", shell / "THIRD_PARTY.md"),
                  (ROOT / "upstream/SOURCES.json", shell / "SOURCES.json"),
