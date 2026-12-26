@@ -63,10 +63,10 @@ Keep files in the tray while you switch apps. Connect Google Drive, Dropbox or i
 
 | Distributions detected by the installer | System packages |
 | --- | --- |
-| Arch Linux, CachyOS, EndeavourOS, Manjaro, Omarchy | `pacman` (full system upgrade) |
+| Arch Linux, CachyOS, EndeavourOS, Manjaro, Omarchy | `pacman` (full system upgrade) · [Arch installation guide](../ARCH.md) |
 | Fedora | `dnf` |
 | Debian, Ubuntu, Linux Mint, Pop!_OS, Zorin OS, elementary OS | `apt` |
-| NixOS | `nixos-rebuild` |
+| NixOS | `nixos-rebuild` · [Rebuild on NixOS](../REPRODUCING.md) |
 
 The installer also checks `ID_LIKE` in `/etc/os-release` for other derivatives. Automated release tests cover installation and removal on Arch Linux, Fedora, Ubuntu and Linux Mint in virtual machines.
 
@@ -76,11 +76,7 @@ Run this command as your regular user, without `sudo`.
 curl -fsSL https://quickintosh.github.io/install.sh | bash
 ```
 
-The installer uses Nix and requires x86_64, systemd and sudo. The first install downloads prebuilt binaries (several GB) instead of compiling, and a setup window shows every option before anything changes. The session includes MacTahoe GTK themes, Finder with customized Nautilus, KDE Connect and Dynamic Island integrations. Setup prepares Discord when missing and installs Spotify from Flathub for the current user. On NixOS the installer asks before preparing the next boot. Every change is recorded and `bash -s -- --uninstall` undoes it exactly. [Requirements, per-system notes and recovery · PT / EN / ES](../ONE-COMMAND.md)
-
-- [NixOS](../REPRODUCING.md)
-- [Arch Linux](../ARCH.md)
-- [Releases](https://github.com/Quickintosh/quickintosh/releases)
+The installer uses Nix and requires x86_64, systemd and sudo. The first install downloads prebuilt binaries (several GB) instead of compiling, and a setup window shows every option before anything changes. The session includes MacTahoe GTK themes, Finder with customized Nautilus, KDE Connect and Dynamic Island integrations. Setup prepares Discord when missing and installs Spotify from Flathub for the current user. On NixOS the installer asks before preparing the next boot. Every change is recorded and `bash -s -- --uninstall` undoes it exactly. [Requirements, per-system notes and recovery · PT / EN / ES](../ONE-COMMAND.md) · [Releases](https://github.com/Quickintosh/quickintosh/releases)
 
 Current official demos are silent recordings of a real graphical session at native 1920×1080, 60 FPS, captured with GPU Screen Recorder without audio or cursor. Demonstration files and system events include fictional music metadata, Discord call events and Spotify queue metadata; no external calls are made for these demonstrations. Earlier demos used “Snowfall” by Scott Buckley; that historical music credit remains applicable to those recordings. See [Media](MEDIA.md) for recording context and attribution.
 

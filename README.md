@@ -69,10 +69,10 @@ Find, install and update apps from [Flathub](https://flathub.org) without a term
 
 | Distributions detected by the installer | System packages |
 | --- | --- |
-| Arch Linux, CachyOS, EndeavourOS, Manjaro, Omarchy | `pacman` (full system upgrade) |
+| Arch Linux, CachyOS, EndeavourOS, Manjaro, Omarchy | `pacman` (full system upgrade) · [Arch installation guide](docs/ARCH.md) |
 | Fedora | `dnf` |
 | Debian, Ubuntu, Linux Mint, Pop!_OS, Zorin OS, elementary OS | `apt` |
-| NixOS | `nixos-rebuild` |
+| NixOS | `nixos-rebuild` · [Rebuild on NixOS](docs/REPRODUCING.md) |
 
 The installer also checks `ID_LIKE` in `/etc/os-release` for other derivatives. Automated release tests cover installation and removal on Arch Linux, Fedora, Ubuntu and Linux Mint in virtual machines.
 
@@ -90,11 +90,7 @@ This installer uses Nix and requires x86_64, systemd and sudo. The first install
 curl -fsSL https://quickintosh.github.io/install.sh | bash -s -- --uninstall
 ```
 
-[Requirements, per-system notes and recovery · PT / EN / ES](docs/ONE-COMMAND.md)
-
-- [NixOS](docs/REPRODUCING.md)
-- [Arch Linux](docs/ARCH.md)
-- [Releases](https://github.com/Quickintosh/quickintosh/releases)
+[Requirements, per-system notes and recovery · PT / EN / ES](docs/ONE-COMMAND.md) · [Releases](https://github.com/Quickintosh/quickintosh/releases)
 
 Current official demos are silent recordings of a real graphical session at native 1920×1080, 60 FPS, captured with GPU Screen Recorder without audio or cursor. Demonstration files and system events include fictional music metadata, Discord call events and Spotify queue metadata; no external calls are made for these demonstrations. Earlier demos used “Snowfall” by Scott Buckley; that historical music credit remains applicable to those recordings. See [Media](docs/presentation/MEDIA.md) for recording context and attribution.
 

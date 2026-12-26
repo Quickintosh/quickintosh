@@ -63,10 +63,10 @@ Deja archivos en la bandeja mientras cambias de app. Conecta Google Drive, Dropb
 
 | Distribuciones detectadas por el instalador | Paquetes del sistema |
 | --- | --- |
-| Arch Linux, CachyOS, EndeavourOS, Manjaro, Omarchy | `pacman` (actualización completa del sistema) |
+| Arch Linux, CachyOS, EndeavourOS, Manjaro, Omarchy | `pacman` (actualización completa del sistema) · [Guía de instalación en Arch](../ARCH.md) |
 | Fedora | `dnf` |
 | Debian, Ubuntu, Linux Mint, Pop!_OS, Zorin OS, elementary OS | `apt` |
-| NixOS | `nixos-rebuild` |
+| NixOS | `nixos-rebuild` · [Reconstruir en NixOS](../REPRODUCING.md) |
 
 Para reconocer otras derivadas, el instalador también consulta `ID_LIKE` en `/etc/os-release`. Las pruebas automatizadas de cada versión verifican la instalación y la desinstalación en máquinas virtuales con Arch Linux, Fedora, Ubuntu y Linux Mint.
 
@@ -76,11 +76,7 @@ Ejecuta el comando como usuario normal, sin `sudo`.
 curl -fsSL https://quickintosh.github.io/install.sh | bash
 ```
 
-El instalador usa Nix y requiere x86_64, systemd y sudo. La primera instalación descarga binarios listos (varios GB) en lugar de compilar, y una ventana muestra todas las opciones antes de cualquier cambio. La sesión incluye temas GTK MacTahoe, Finder con Nautilus personalizado, KDE Connect e integraciones de Dynamic Island. La instalación prepara Discord si falta e instala Spotify desde Flathub para el usuario actual. En NixOS, el instalador pide confirmación antes de preparar el próximo arranque. Cada cambio queda registrado y `bash -s -- --uninstall` lo deshace exactamente. [Requisitos, notas por sistema y recuperación · PT / EN / ES](../ONE-COMMAND.md)
-
-- [NixOS](../REPRODUCING.md)
-- [Arch Linux](../ARCH.md)
-- [Versiones](https://github.com/Quickintosh/quickintosh/releases)
+El instalador usa Nix y requiere x86_64, systemd y sudo. La primera instalación descarga binarios listos (varios GB) en lugar de compilar, y una ventana muestra todas las opciones antes de cualquier cambio. La sesión incluye temas GTK MacTahoe, Finder con Nautilus personalizado, KDE Connect e integraciones de Dynamic Island. La instalación prepara Discord si falta e instala Spotify desde Flathub para el usuario actual. En NixOS, el instalador pide confirmación antes de preparar el próximo arranque. Cada cambio queda registrado y `bash -s -- --uninstall` lo deshace exactamente. [Requisitos, notas por sistema y recuperación · PT / EN / ES](../ONE-COMMAND.md) · [Versiones](https://github.com/Quickintosh/quickintosh/releases)
 
 Las demostraciones oficiales actuales son grabaciones silenciosas de una sesión gráfica real a resolución nativa de 1920×1080 y 60 FPS, capturadas con GPU Screen Recorder sin audio ni cursor. Los archivos y eventos de demostración incluyen metadatos ficticios de música, eventos de llamadas de Discord y metadatos de la cola de Spotify; no se realizan llamadas externas para estas demostraciones. Las demostraciones anteriores usaron “Snowfall”, de Scott Buckley; ese crédito histórico sigue siendo válido para aquellas grabaciones. Consulta [Media](MEDIA.md) para el contexto de las capturas y las atribuciones.
 
