@@ -121,44 +121,19 @@ Item {
     readonly property string requestedCover:MprisState.artworkFor(media.pl)
     onRequestedCoverChanged:rejectedCover=""
     readonly property string coverUrl:requestedCover===rejectedCover ? MprisState.applicationArtFor(media.pl):requestedCover
-    function coverStatusChanged(image) {
-        if(image.status===Image.Error && image.source.toString()===requestedCover)rejectedCover=requestedCover
-        coverTry()
+    AlbumTransition {
+        id: covers
+        url: ls.coverUrl
+        primary: ls.isPrimary
+        onRejected: address => {
+            if (address === ls.requestedCover) ls.rejectedCover = address
+        }
     }
-    property int coverIdx: 0
-    property real coverProg: 1
-    property real coverSeed: 0
-    property bool coverPending: false
-    onCoverUrlChanged: {
-        if(coverUrl===""){coverA.source="";coverB.source="";coverPending=false;return;}
-        if (!ls.isPrimary) return;
-        var cur = coverIdx === 0 ? coverA : coverB;
-        if (cur.source.toString() === coverUrl) return;
-        if (cur.source.toString() === "") { cur.source = coverUrl; return; }
-        (coverIdx === 0 ? coverB : coverA).source = coverUrl;
-        coverPending = true;
-        coverWait.restart();
-        coverTry();
-    }
-    function coverTry() {
-        if (!coverPending) return;
-        var t = coverIdx === 0 ? coverB : coverA;
-        if (t.status === Image.Loading && coverWait.running) return;
-        coverPending = false;
-        coverWait.stop();
-        coverIdx = 1 - coverIdx;
-        coverSeed = Math.random();
-        coverAnim.restart();
-        bgAnim.restart();
-    }
-    Timer { id: coverWait; interval: 1500; onTriggered: ls.coverTry() }
-    NumberAnimation { id: coverAnim; target: ls; property: "coverProg"; from: 0; to: 1; duration: 1100; easing.type: Easing.InOutCubic }
-    property real bgProg: 1
-    NumberAnimation { id: bgAnim; target: ls; property: "bgProg"; from: 0; to: 1; duration: 650; easing.type: Easing.OutCubic }
-    Image { id: coverA; visible: false; width: 600; height: 600; fillMode: Image.PreserveAspectCrop; asynchronous: true; mipmap: true; sourceSize: Qt.size(600, 600); onStatusChanged: ls.coverStatusChanged(this) }
-    Image { id: coverB; visible: false; width: 600; height: 600; fillMode: Image.PreserveAspectCrop; asynchronous: true; mipmap: true; sourceSize: Qt.size(600, 600); onStatusChanged: ls.coverStatusChanged(this) }
-    readonly property Item coverNew: coverIdx === 0 ? coverA : coverB
-    readonly property Item coverOld: coverIdx === 0 ? coverB : coverA
+    readonly property Item coverNew: covers.front
+    readonly property Item coverOld: covers.back
+    readonly property real coverProg: covers.dissolve
+    readonly property real bgProg: covers.backdrop
+    readonly property real coverSeed: covers.seed
 
     readonly property var player: {
         var ps = Mpris.players.values, best = null;

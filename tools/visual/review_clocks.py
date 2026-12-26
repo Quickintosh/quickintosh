@@ -29,6 +29,7 @@ MENU_STEPS = (0, 25, 50, 75, 'browser', 'chat', 'design', 'fallback', 'ide', 'im
 
 
 SCENES = {
+    'AlbumReview': (0, 163, 275, 325, 488, 550, 650, 825, 1100),
     'TransportReview': tuple(f'{mode}-{t}' for mode in ('pause', 'resume', 'interrupt') for t in range(0, 101, 25)),
     'GlassReview': tuple(f'{label}-{t}' for label in ('open', 'return') for t in range(0, 101, 25)),
     'DashboardReview': tuple(f'{label}-{t}' for label in ('show', 'hide', 'clocks') for t in range(0, 101, 25)) + ('game-0',),
@@ -60,21 +61,41 @@ def capture(source, output, scale, plugins, scene, steps):
         subprocess.run(['ffmpeg', '-nostdin', '-loglevel', 'error', '-f', 'lavfi', '-i',
                         'color=c=0x2080ee:s=320x180:r=24:d=2', '-an', '-c:v', 'mpeg4',
                         str(output / 'preview clip.mp4')], check=True, timeout=10)
-    for theme in (('light', 'dark') if scene in ('TransportReview', 'GlassReview', 'DashboardReview', 'ChatReview', 'InstallerReview', 'BackdropReview', 'MenuReview', 'EditorReview', 'TitleReview', 'GlowReview') else ('both',)):
+    for theme in (('light', 'dark') if scene in ('AlbumReview', 'TransportReview', 'GlassReview', 'DashboardReview', 'ChatReview', 'InstallerReview', 'BackdropReview', 'MenuReview', 'EditorReview', 'TitleReview', 'GlowReview') else ('both',)):
         render(source, output, scale, plugins, scene, theme)
     check_frames(output, scale, scene, steps)
 
 
-def chat_fixture(source, app):
-    # Expose the real window and its saved session only inside the temporary shell.
-    history = app.parent / '.config/macos-shell/ai-chats'
-    parts = ('ui', 'topbar', 'statusarea', 'ai', 'AiWindow.qml')
+def fixture_directory(source, app, parts):
+    """Mirror a single branch of the package, leaving the requested file writable."""
     for part, following in zip(parts, parts[1:]):
         source, app = source / part, app / part
         app.mkdir()
         for child in source.iterdir():
             if child.name != following:
                 (app / child.name).symlink_to(child)
+    return source, app
+
+
+def album_fixture(source, app):
+    # Replace MPRIS and disable external lookups only in this private copy.
+    parts = ('ui', 'lockscreen', 'mac', 'MacNowPlaying.qml')
+    source, app = fixture_directory(source, app, parts)
+    path = 'MacNowPlaying.qml'
+    text = (source / path).read_text()
+    start = text.index('    readonly property var player:')
+    end = text.index('    readonly property bool hasMedia:', start)
+    text = text[:start] + '    property var player: null\n' + text[end:]
+    text = text.replace('onTrackKeyChanged: { lyrFetchDelay.restart(); canvasDelay.restart(); }', '')
+    text = text.replace('property real seed: ls.coverSeed', 'property real seed: 0.183')
+    (app / path).write_text(text)
+
+
+def chat_fixture(source, app):
+    # Expose the real window and its saved session only inside the temporary shell.
+    history = app.parent / '.config/macos-shell/ai-chats'
+    parts = ('ui', 'topbar', 'statusarea', 'ai', 'AiWindow.qml')
+    source, app = fixture_directory(source, app, parts)
     window = (source / 'AiWindow.qml').read_text()
     window = window.replace('id: root', 'id: root; property var preview; property alias session: savedSession', 1)
     window = window.replace('id: win', 'id: win; Item { id: reviewSurface; anchors.fill: parent; Component.onCompleted: root.preview = reviewSurface }', 1)
@@ -101,6 +122,8 @@ def render(source, output, scale, plugins, scene, theme):
             if scene == 'DashboardReview' and item.name == 'services':
                 from dashboard_fixture import prepare
                 prepare(source, app)
+            elif scene == 'AlbumReview' and item.name == 'ui':
+                album_fixture(source, app)
             elif scene == 'ChatReview' and item.name == 'ui':
                 chat_fixture(source, app)
             elif scene == 'InstallerReview' and item.name == 'services':
@@ -185,6 +208,13 @@ def check_frames(output, scale, scene, steps):
                     actual = frame.getpixel((240 * scale // 100, 180 * scale // 100))
                     if abs(actual[0] - expected) > 2:
                         raise ValueError(f'Unexpected wallpaper at {step}: {actual}')
+        return
+    if scene == 'AlbumReview':
+        # The shader can settle before its timer ends. Check both endpoints
+        # and the middle of the dissolve even when adjacent samples match.
+        for theme in ('light', 'dark'):
+            if len({(output / f'{theme}-{t}.png').read_bytes() for t in (0, 550, 1100)}) != 3:
+                raise ValueError(f'Missing album transition: {output} {theme}')
         return
     if scene == 'TransportReview':
         for theme in ('light', 'dark'):

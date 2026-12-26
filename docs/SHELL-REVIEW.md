@@ -219,3 +219,11 @@ No Node, todas as substrings não vazias dos títulos e termos originais, mais a
 No compositor privado, os 51 casos de `test_answers` produziram arquivos idênticos. A primeira busca com o catálogo frio também passou nos dois pacotes. Na captura de `>:cat` a 1920 × 1080, todos os pixels abaixo do campo de busca coincidiram. Comparando o pacote novo com a repetição do anterior, 36 pixels diferiram na coluna do cursor piscante e outros três variaram um nível de cor no campo. A versão anterior também apresentou variação de um nível entre execuções. A captura da tela inteira não foi idêntica. Não houve alteração em QML, arte ou animações nesta etapa.
 
 Passaram os três testes do Spotlight no compositor, os 182 testes da suíte de regressão e as verificações isoladas de instalação, atualização e restauração. Os 44 shaders compilados permaneceram idênticos.
+
+## Carregamento das capas na tela de bloqueio
+
+A referência de `c0bdb06b` para `AlbumReview` tem manifesto SHA-256 `8e10dec32e123a0e80057de08d850d36506f3ab830eac46842aaa97f9e259ff9`. A cena usa o painel completo em uma sessão privada, duas fotografias locais e um reprodutor simulado. Na cópia de teste, as consultas externas ficam desligadas e a semente do shader é fixa. O fundo claro permanece estático e o escuro acompanha a arte. Os instantes 0, 163, 275, 325, 488, 550, 650, 825 e 1.100 ms cobrem os quartos das duas animações com arredondamento para o milissegundo mais próximo.
+
+O novo componente `AlbumTransition` mantém duas superfícies, cancela a troca pendente ao retornar à faixa atual e descarta ambas quando a URL fica vazia. A seleção do monitor primário dispara a carga mesmo se a URL não mudar. O teste `test_album_transition.py` cobre esses casos e a substituição de uma imagem ausente. O shader de transição continua sendo uma adaptação creditada a Rickky.
+
+Os 72 quadros do pacote final coincidiram pixel a pixel nas escalas de 100%, 125%, 150% e 200%. O primeiro pacote omitiu o registro em `qmldir`. O teste agora importa o módulo e reproduziu a falha nesse pacote. Com o registro corrigido, passaram os 183 testes, a instalação limpa, a atualização e a restauração isoladas. Os 44 shaders compilados permaneceram idênticos.
