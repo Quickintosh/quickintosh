@@ -1,4 +1,5 @@
 import qs.startup as Startup
+import qs.rosa.services as RosaServices
 import Quickshell.Services.Pipewire as AudioGraph
 import qs.file_drag
 import "island-shelf"
@@ -616,8 +617,31 @@ ShellRoot {
     }
 
     Process {
+        id: organizer
+        readonly property bool islandAlerts: rosaIsland.enabled && !lockScreen.locked && RosaServices.IslandConfig.on("remind") && RosaServices.IslandConfig.s("enabled")
+        function send(change) { write(JSON.stringify(change) + "\n") }
         command: ["quickintosh-calendar", "--background"]
+        stdinEnabled: true
         running: true
+        onStarted: send({island: islandAlerts})
+        onIslandAlertsChanged: if (running) send({island: islandAlerts})
+        stdout: SplitParser {
+            onRead: line => {
+                const message = JSON.parse(line)
+                if (message.unread !== undefined) MailState.unread = message.unread
+                else RosaServices.Reminders.receive(message)
+            }
+        }
+        onExited: restartOrganizer.restart()
+    }
+    Timer {
+        id: restartOrganizer
+        interval: 5000
+        onTriggered: organizer.running = true
+    }
+    Connections {
+        target: RosaServices.Reminders
+        function onRequest(change) { if (organizer.running) organizer.send(change) }
     }
 
     Process {
