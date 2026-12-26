@@ -13,3 +13,5 @@ Sparkline Sparkline.qml
 TasksExpanded TasksExpanded.qml
 TasksModule TasksModule.qml
 TintedIcon TintedIcon.qml
+SummaryPanel SummaryPanel.qml
+PanelLabel PanelLabel.qml

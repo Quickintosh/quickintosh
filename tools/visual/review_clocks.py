@@ -29,6 +29,7 @@ MENU_STEPS = (0, 25, 50, 75, 'browser', 'chat', 'design', 'fallback', 'ide', 'im
 
 
 SCENES = {
+    'DashboardReview': tuple(f'{label}-{t}' for label in ('show', 'hide', 'clocks') for t in range(0, 101, 25)) + ('game-0',),
     'ChatReview': tuple(range(0, 101, 25)),
     'InstallerReview': ('about', 'empty', 'installed') + tuple(
         f'{phase}-{t}' for phase in ('doctor', 'update') for t in range(0, 101, 25)),
@@ -57,7 +58,7 @@ def capture(source, output, scale, plugins, scene, steps):
         subprocess.run(['ffmpeg', '-nostdin', '-loglevel', 'error', '-f', 'lavfi', '-i',
                         'color=c=0x2080ee:s=320x180:r=24:d=2', '-an', '-c:v', 'mpeg4',
                         str(output / 'preview clip.mp4')], check=True, timeout=10)
-    for theme in (('light', 'dark') if scene in ('ChatReview', 'InstallerReview', 'BackdropReview', 'MenuReview', 'EditorReview', 'TitleReview', 'GlowReview') else ('both',)):
+    for theme in (('light', 'dark') if scene in ('DashboardReview', 'ChatReview', 'InstallerReview', 'BackdropReview', 'MenuReview', 'EditorReview', 'TitleReview', 'GlowReview') else ('both',)):
         render(source, output, scale, plugins, scene, theme)
     check_frames(output, scale, scene, steps)
 
@@ -95,7 +96,10 @@ def render(source, output, scale, plugins, scene, theme):
                     for n, label in enumerate(["Review", "Archive", "Publish"])]
             (cache / "spotlight_todos.json").write_text(json.dumps(rows))
         for item in source.iterdir():
-            if scene == 'ChatReview' and item.name == 'ui':
+            if scene == 'DashboardReview' and item.name == 'services':
+                from dashboard_fixture import prepare
+                prepare(source, app)
+            elif scene == 'ChatReview' and item.name == 'ui':
                 chat_fixture(source, app)
             elif scene == 'InstallerReview' and item.name == 'services':
                 services = app / item.name
@@ -156,6 +160,8 @@ def check_frames(output, scale, scene, steps):
                     if abs((red - background) / (ink - background) - expected) > .02:
                         raise ValueError(f'Incorrect edge opacity in {frame} at {y}: {red}')
             w, h = (800, 680) if scene == 'InstallerReview' else (480, 560)
+            if scene == "DashboardReview":
+                w = 760
             if image.size != (w * scale // 100, h * scale // 100):
                 raise ValueError(f'Wrong dimensions: {frame} {image.size}')
     if scene == 'BackdropReview':
@@ -177,6 +183,15 @@ def check_frames(output, scale, scene, steps):
                     actual = frame.getpixel((240 * scale // 100, 180 * scale // 100))
                     if abs(actual[0] - expected) > 2:
                         raise ValueError(f'Unexpected wallpaper at {step}: {actual}')
+        return
+    if scene == 'DashboardReview':
+        for theme in ('light', 'dark'):
+            states = [(output / f'{theme}-{step}.png').read_bytes() for step in steps]
+            if states[-1] == states[-2]:
+                raise ValueError("Missing game badge")
+            for start in (0, 5, 10):
+                if len(set(states[start:start+5])) != 5:
+                    raise ValueError(f'Stalled dashboard animation in {output}')
         return
     if scene == 'ChatReview':
         for theme in ('light', 'dark'):

@@ -23,9 +23,10 @@ Item {
         id: row
         property var task
         property bool finished: false
+        property bool compact: false
 
         Layout.fillWidth: true
-        implicitHeight: 24
+        implicitHeight: compact ? 20 : 24
 
         Rectangle {
             id: box
@@ -42,12 +43,12 @@ Item {
         Text {
             anchors.left: box.right
             anchors.leftMargin: 8
-            anchors.right: removeButton.left
-            anchors.rightMargin: 6
+            anchors.right: row.compact ? parent.right : removeButton.left
+            anchors.rightMargin: row.compact ? 0 : 6
             anchors.verticalCenter: parent.verticalCenter
             text: row.task.text
             color: row.finished ? "#6A6A6A" : "#FFFFFF"
-            font.pixelSize: 13
+            font.pixelSize: row.compact ? 12 : 13
             font.strikeout: row.finished
             font.family: "SF Pro Text"
             elide: Text.ElideRight
@@ -57,18 +58,21 @@ Item {
             anchors.left: parent.left
             anchors.top: parent.top
             anchors.bottom: parent.bottom
-            anchors.right: removeButton.left
+            anchors.right: row.compact ? parent.right : removeButton.left
             cursorShape: Qt.PointingHandCursor
             onClicked: TasksState.toggleTask(row.task.id)
         }
 
-        CtrlButton {
+        Loader {
             id: removeButton
+            active: !row.compact
             anchors.right: parent.right
             anchors.verticalCenter: parent.verticalCenter
-            icon: "notch/trash-2.svg"
-            size: 13
-            onClicked: TasksState.removeTask(row.task.id)
+            sourceComponent: CtrlButton {
+                icon: "notch/trash-2.svg"
+                size: 13
+                onClicked: TasksState.removeTask(row.task.id)
+            }
         }
     }
 

@@ -1,117 +1,85 @@
+pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Layouts
-import Quickshell
 import qs.services
 
-Item {
-    id: root
-    Layout.preferredWidth: 168
-    Layout.fillHeight: true
-
-    signal activated()
-
+SummaryPanel {
+    id: agenda
     readonly property date today: new Date()
-    readonly property int daySpan: 1
-    readonly property var upcoming: CalendarState.available ? CalendarState.events.slice(0, 2) : []
+    readonly property var locale: Qt.locale(I18n.lang)
 
-    function dayAt(offset) {
-        var d = new Date(root.today)
-        d.setDate(d.getDate() + offset)
-        return d
+    component Day: ColumnLayout {
+        required property date dateValue
+        required property bool current
+        readonly property int weekday: dateValue.getDay()
+        readonly property color ink: current ? Theme.accent : "#ec4899"
+        readonly property bool marked: current || weekday % 6 === 0
+        spacing: 2
+
+        PanelLabel {
+            text: agenda.locale.standaloneDayName(parent.weekday, Locale.ShortFormat).toUpperCase().replace(".", "")
+            font.pixelSize: 10
+            font.bold: parent.current
+            color: parent.marked ? parent.ink : "#8a8a8a"
+            Layout.alignment: Qt.AlignHCenter
+        }
+        PanelLabel {
+            text: parent.dateValue.getDate()
+            font.bold: parent.current
+            font.pixelSize: parent.current ? 20 : 15
+            color: parent.marked ? parent.ink : "white"
+            Layout.alignment: Qt.AlignHCenter
+        }
+    }
+
+    function offset(days) {
+        const anchor = today
+        return new Date(anchor.getFullYear(), anchor.getMonth(), anchor.getDate() + days, 12)
     }
 
     ColumnLayout {
         anchors.fill: parent
         spacing: 10
-
         Item { Layout.fillHeight: true }
-
         RowLayout {
-            Layout.fillWidth: true
             spacing: 12
-
-            Text {
-                text: Qt.locale(I18n.lang).standaloneMonthName(root.today.getMonth(), Locale.ShortFormat)
-                color: "#FFFFFF"
-                font.pixelSize: 24
+            Layout.fillWidth: true
+            PanelLabel {
+                text: agenda.locale.standaloneMonthName(agenda.today.getMonth(), Locale.ShortFormat)
                 font.bold: true
-                font.family: "SF Pro Text"
+                font.pixelSize: 24
+                color: "white"
             }
-
-            Repeater {
-                model: root.daySpan * 2 + 1
-
-                delegate: ColumnLayout {
-                    required property int index
-                    readonly property date cellDate: root.dayAt(index - root.daySpan)
-                    readonly property bool isToday: index === root.daySpan
-                    readonly property bool isWeekend: cellDate.getDay() === 0 || cellDate.getDay() === 6
-
-                    spacing: 2
-
-                    Text {
-                        Layout.alignment: Qt.AlignHCenter
-                        text: Qt.locale(I18n.lang).standaloneDayName(parent.cellDate.getDay(), Locale.ShortFormat).toUpperCase().replace(".", "")
-                        color: parent.isToday ? Theme.accent : (parent.isWeekend ? "#EC4899" : "#8A8A8A")
-                        font.pixelSize: 10
-                        font.bold: parent.isToday
-                        font.family: "SF Pro Text"
-                    }
-                    Text {
-                        Layout.alignment: Qt.AlignHCenter
-                        text: parent.cellDate.getDate()
-                        color: parent.isToday ? Theme.accent : (parent.isWeekend ? "#EC4899" : "#FFFFFF")
-                        font.pixelSize: parent.isToday ? 20 : 15
-                        font.bold: parent.isToday
-                        font.family: "SF Pro Text"
-                    }
-                }
-            }
-
+            Day { dateValue: agenda.offset(-1); current: false }
+            Day { dateValue: agenda.today; current: true }
+            Day { dateValue: agenda.offset(1); current: false }
             Item { Layout.fillWidth: true }
         }
-
         ColumnLayout {
-            Layout.fillWidth: true
             spacing: 4
-
-            Text {
-                Layout.fillWidth: true
-                visible: root.upcoming.length === 0
+            Layout.fillWidth: true
+            PanelLabel {
+                visible: !events.count
                 text: I18n.tr("Rien de prévu aujourd'hui")
-                color: "#8A8A8A"
-                font.pixelSize: 12
-                font.family: "SF Pro Text"
                 elide: Text.ElideRight
+                Layout.fillWidth: true
             }
-
             Repeater {
-                model: root.upcoming
-
-                delegate: Item {
+                id: events
+                model: CalendarState.available ? CalendarState.events.slice(0, 2) : []
+                delegate: PanelLabel {
                     required property var modelData
+                    text: [modelData.time, modelData.title].join("  ")
                     Layout.fillWidth: true
-                    implicitHeight: 16
-
-                    Text {
-                        anchors.fill: parent
-                        text: parent.modelData.time + "  " + parent.modelData.title
-                        color: "#C0C0C0"
-                        font.pixelSize: 11
-                        font.family: "SF Pro Text"
-                        elide: Text.ElideRight
-                        verticalAlignment: Text.AlignVCenter
-                    }
+                    Layout.preferredHeight: 16
+                    Layout.minimumWidth: 0
+                    verticalAlignment: Text.AlignVCenter
+                    elide: Text.ElideRight
+                    font.pixelSize: 11
+                    color: "#c0c0c0"
                 }
             }
         }
-
         Item { Layout.fillHeight: true }
-    }
-
-    MouseArea {
-        anchors.fill: parent
-        cursorShape: Qt.PointingHandCursor
-        onClicked: root.activated()
     }
 }

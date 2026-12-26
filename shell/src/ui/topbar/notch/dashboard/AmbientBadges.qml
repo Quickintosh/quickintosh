@@ -1,3 +1,4 @@
+pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Layouts
 import Quickshell
@@ -5,123 +6,111 @@ import qs.services
 import qs.ui.topbar.statusarea.notifcenter
 
 RowLayout {
-    id: root
     spacing: 6
 
-    component Badge: Rectangle {
-        id: badge
-
-        property bool shown: false
-        property string icon: ""
-        property color tint: "#FFFFFF"
-        property string label: ""
-        property string labelFamily: "SF Pro Text"
-        property bool dismissible: false
-        property real reveal: badge.shown ? 1 : 0
-
+    component Status: Rectangle {
+        id: status
+        required property bool present
+        required property string symbol
+        required property string caption
+        property color accent: "white"
+        property bool clock: false
+        property bool canDismiss: false
         signal dismissed()
 
-        visible: badge.reveal > 0
-        opacity: badge.reveal
-        scale: 0.85 + 0.15 * badge.reveal
-        Layout.preferredHeight: 22
-        Layout.preferredWidth: (content.implicitWidth + 18) * badge.reveal
-        radius: 11
-        color: "#1A1A1A"
-        clip: true
-
-        Behavior on reveal {
+        opacity: present ? 1 : 0
+        Behavior on opacity {
             NumberAnimation {
-                duration: ShellMotion.effects(1.5)
-                easing.type: Easing.BezierSpline
                 easing.bezierCurve: ShellMotion.effectsCurve
+                easing.type: Easing.BezierSpline
+                duration: ShellMotion.effects(1.5)
             }
         }
+        visible: opacity > 0
+        scale: 0.85 + opacity * 0.15
+        Layout.preferredWidth: opacity * (contents.implicitWidth + 18)
+        Layout.preferredHeight: 22
+        clip: true
+        color: "#1a1a1a"
+        radius: 11
 
         Row {
-            id: content
-            anchors.centerIn: parent
+            id: contents
             spacing: 6
-
+            anchors.centerIn: parent
             TintedIcon {
-                anchors.verticalCenter: parent.verticalCenter
+                icon: status.symbol
+                tint: status.accent
                 size: 12
-                source: badge.icon.startsWith("/") ? "file://" + badge.icon : Qt.resolvedUrl(Quickshell.shellDir + "/assets/icons/" + badge.icon)
-                tint: badge.tint
-            }
-
-            Text {
                 anchors.verticalCenter: parent.verticalCenter
-                text: badge.label
-                color: "#E6E6E6"
+            }
+            PanelLabel {
+                text: status.caption
+                font.family: status.clock ? "SF Mono" : "SF Pro Text"
                 font.pixelSize: 11
-                font.family: badge.labelFamily
-            }
-
-            Item {
-                visible: badge.dismissible
+                color: "#e6e6e6"
                 anchors.verticalCenter: parent.verticalCenter
+            }
+            Loader {
+                active: status.canDismiss
+                visible: active
                 width: 12
                 height: 12
-
-                TintedIcon {
-                    anchors.centerIn: parent
-                    size: 9
-                    source: Qt.resolvedUrl(Quickshell.shellDir + "/assets/icons/notch/x.svg")
-                    tint: "#8A8A8A"
-                }
-
-                MouseArea {
-                    anchors.fill: parent
-                    anchors.margins: -4
-                    cursorShape: Qt.PointingHandCursor
-                    onClicked: badge.dismissed()
+                anchors.verticalCenter: parent.verticalCenter
+                sourceComponent: Item {
+                    TintedIcon {
+                        size: 9
+                        icon: "notch/x.svg"
+                        tint: "#8a8a8a"
+                        anchors.centerIn: parent
+                    }
+                    MouseArea {
+                        anchors { fill: parent; margins: -4 }
+                        onClicked: status.dismissed()
+                        cursorShape: Qt.PointingHandCursor
+                    }
                 }
             }
         }
     }
 
-    Badge {
-        shown: MediaCaptureState.cameraActive
-        icon: "notch/camera.svg"
-        tint: "#4ADE80"
-        label: I18n.tr("Caméra")
+    component TimeStatus: Status {
+        clock: true
+        symbol: "notch/clock.svg"
     }
 
-    Badge {
-        shown: MediaCaptureState.micActive
-        icon: "notch/mic.svg"
-        tint: "#FBBF24"
-        label: I18n.tr("Micro")
+    Status {
+        caption: I18n.tr("Caméra")
+        accent: "#4ade80"
+        symbol: "notch/camera.svg"
+        present: MediaCaptureState.cameraActive
     }
-
-    Badge {
-        shown: GameMode.enabled
-        icon: Quickshell.env("HOME") + "/.icons/MacTahoe/actions/symbolic/gamepad-symbolic.svg"
-        tint: "#FF6B6B"
-        label: I18n.tr("Game Mode")
-        dismissible: true
+    Status {
+        caption: I18n.tr("Micro")
+        accent: "#fbbf24"
+        symbol: "notch/mic.svg"
+        present: MediaCaptureState.micActive
+    }
+    Status {
+        caption: I18n.tr("Game Mode")
+        accent: "#ff6b6b"
+        symbol: Quickshell.env("HOME") + "/.icons/MacTahoe/actions/symbolic/gamepad-symbolic.svg"
+        present: GameMode.enabled
+        canDismiss: true
         onDismissed: GameMode.disable()
     }
-
-    Badge {
-        shown: NotifService.dndEnabled
-        icon: "dnd.svg"
-        tint: "#BF8AFF"
-        label: I18n.tr("Focus")
+    Status {
+        caption: I18n.tr("Focus")
+        accent: "#bf8aff"
+        symbol: "dnd.svg"
+        present: NotifService.dndEnabled
     }
-
-    Badge {
-        shown: StopwatchState.running
-        icon: "notch/clock.svg"
-        label: StopwatchState.formatElapsed(StopwatchState.elapsedMs)
-        labelFamily: "SF Mono"
+    TimeStatus {
+        caption: StopwatchState.formatElapsed(StopwatchState.elapsedMs)
+        present: StopwatchState.running
     }
-
-    Badge {
-        shown: TimerState.running
-        icon: "notch/clock.svg"
-        label: TimerState.formatRemaining(TimerState.remainingMs)
-        labelFamily: "SF Mono"
+    TimeStatus {
+        caption: TimerState.formatRemaining(TimerState.remainingMs)
+        present: TimerState.running
     }
 }

@@ -1,108 +1,78 @@
+pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Layouts
-import Quickshell
 import qs.services
 
 Item {
-    id: root
-
+    id: bar
     property int currentIndex: 0
-    property real indicatorX: 0
-    property real indicatorWidth: 0
-    property bool settled: false
-
-    readonly property var tabs: [
-        { label: I18n.tr("Dashboard"),   icon: "grid.svg" },
-        { label: I18n.tr("Performance"), icon: "bar-chart2.svg" }
-    ]
-
-    Layout.fillWidth: true
+    readonly property Item selected: currentIndex === 1 ? performance : dashboard
     implicitHeight: 28
+    Layout.fillWidth: true
 
-    Timer {
-        interval: 60
-        running: true
-        onTriggered: root.settled = true
+    component Slide: NumberAnimation {
+        duration: ShellMotion.spatial(0.6)
+        easing {
+            type: Easing.BezierSpline
+            bezierCurve: ShellMotion.spatialCurve
+        }
     }
 
+    // Initial placement follows the first layout pass without a slide from zero.
+    Timer { id: startup; running: true; interval: 60 }
     Rectangle {
-        id: indicator
-        x: root.indicatorX
-        width: root.indicatorWidth
-        height: 28
-        radius: 14
-        color: "#1F1F1F"
+        height: bar.implicitHeight
+        radius: height / 2
+        color: "#1f1f1f"
+        width: bar.selected.width
+        x: bar.selected.x
+        Behavior on width { enabled: !startup.running; Slide {} }
+        Behavior on x { enabled: !startup.running; Slide {} }
+    }
 
-        Behavior on x {
-            enabled: root.settled
-            NumberAnimation {
-                duration: ShellMotion.spatial(0.6)
-                easing.type: Easing.BezierSpline
-                easing.bezierCurve: ShellMotion.spatialCurve
+    component Tab: MouseArea {
+        id: button
+        required property string label
+        required property string asset
+        readonly property bool chosen: bar.selected === button
+        property color ink: chosen ? "white" : "#8a8a8a"
+        Behavior on ink { ColorAnimation { duration: ShellMotion.effects(0.8) } }
+        cursorShape: Qt.PointingHandCursor
+        height: bar.implicitHeight
+        width: caption.implicitWidth + 24
+        Row {
+            id: caption
+            spacing: 6
+            anchors.centerIn: parent
+            TintedIcon {
+                icon: "notch/" + button.asset
+                tint: button.ink
+                size: 14
+                anchors.verticalCenter: parent.verticalCenter
             }
-        }
-
-        Behavior on width {
-            enabled: root.settled
-            NumberAnimation {
-                duration: ShellMotion.spatial(0.6)
-                easing.type: Easing.BezierSpline
-                easing.bezierCurve: ShellMotion.spatialCurve
+            PanelLabel {
+                text: button.label
+                font.bold: button.chosen
+                font.pixelSize: 13
+                color: button.ink
+                anchors.verticalCenter: parent.verticalCenter
             }
         }
     }
 
     Row {
-        anchors.left: parent.left
-        anchors.top: parent.top
         spacing: 6
-
-        Repeater {
-            model: root.tabs
-
-            delegate: Item {
-                id: tab
-                required property var modelData
-                required property int index
-                readonly property bool active: root.currentIndex === tab.index
-
-                width: tabContent.implicitWidth + 24
-                height: 28
-
-                Binding { target: root; property: "indicatorX"; value: tab.x; when: tab.active }
-                Binding { target: root; property: "indicatorWidth"; value: tab.width; when: tab.active }
-
-                Row {
-                    id: tabContent
-                    anchors.centerIn: parent
-                    spacing: 6
-
-                    TintedIcon {
-                        anchors.verticalCenter: parent.verticalCenter
-                        size: 14
-                        source: Qt.resolvedUrl(Quickshell.shellDir + "/assets/icons/notch/" + tab.modelData.icon)
-                        tint: tab.active ? "#FFFFFF" : "#8A8A8A"
-
-                        Behavior on tint { ColorAnimation { duration: ShellMotion.effects(0.8) } }
-                    }
-                    Text {
-                        anchors.verticalCenter: parent.verticalCenter
-                        text: tab.modelData.label
-                        color: tab.active ? "#FFFFFF" : "#8A8A8A"
-                        font.pixelSize: 13
-                        font.bold: tab.active
-                        font.family: "SF Pro Text"
-
-                        Behavior on color { ColorAnimation { duration: ShellMotion.effects(0.8) } }
-                    }
-                }
-
-                MouseArea {
-                    anchors.fill: parent
-                    cursorShape: Qt.PointingHandCursor
-                    onClicked: root.currentIndex = tab.index
-                }
-            }
+        Tab {
+            id: dashboard
+            label: I18n.tr("Dashboard")
+            asset: "grid.svg"
+            onClicked: bar.currentIndex = 0
+        }
+        Tab {
+            id: performance
+            label: I18n.tr("Performance")
+            asset: "bar-chart2.svg"
+            onClicked: bar.currentIndex = 1
         }
     }
 }

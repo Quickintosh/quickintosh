@@ -181,3 +181,13 @@ O teste de armazenamento cobre leitura de histórico anterior, 20 atualizações
 Passaram 181 testes isolados, a instalação limpa, a atualização e a restauração. Os 44 shaders permaneceram idênticos.
 
 Nas capturas adicionais do desktop, os caminhos aleatórios dos arquivos de teste apareciam no texto. Repetindo com caminhos iguais e 650 ms extras para estabilizar a edição, 10 das 16 imagens estáticas foram idênticas. As seis restantes variaram na faixa de dois pixels em y=34–35, acima do painel. Duas delas também variaram em uma coluna de 1 × 18 pixels no campo de entrada após reabrir a janela. As quatro imagens durante o recebimento de texto variaram no indicador animado de 18 × 18 pixels e, em alguns casos, na faixa superior. Essas capturas não usam o relógio controlado da cena de abertura.
+
+## Painel do notch
+
+A cena `DashboardReview` usa dados locais para os indicadores, tarefas, eventos e ciclos de foco. Ela fixa a data em 31 de janeiro de 2026 para incluir a passagem de mês e usa o tema de ícones do pacote em um diretório temporário. A referência de `5e586637` tem manifesto SHA-256 `aa2651067264da527646ddeb402deed3ccaf9a328a5112906dba762a21723bb3`.
+
+As 128 capturas do pacote final coincidiram pixel a pixel nas quatro escalas e nos dois temas. A cena cobre os cinco pontos das transições de 300 ms nas abas e indicadores, modo de jogo com movimento reduzido, estados vazio e preenchido, tarefas compactas e expandidas e a pausa do temporizador. Também verifica os comandos do temporizador e simula cliques nas abas, calendário, tarefas, botão desativado e fechamento do indicador de jogo.
+
+Uma versão intermediária usou as dimensões intrínsecas dos arquivos e aumentou alguns ícones. O componente final usa o carregador compartilhado com tamanho explícito. Uma execução com os fontes sobrepostos ao pacote apresentou diferenças de um nível de cor no tema claro a 150%. A repetição nessa escala e a comparação integral do pacote final reproduziram a referência sem tolerância nem máscaras.
+
+Em seis rodadas alternadas por versão, a mediana de criação de 50 conjuntos de abas, indicadores, calendário, tarefas compactas e temporizador em Quickshell passou de 1.669,5 para 1.065 ms. O ensaio inclui a criação dos objetos após um aquecimento e exclui o desenho dos quadros. Passaram 181 testes isolados, a instalação limpa, a atualização e a restauração. Os 44 shaders permaneceram idênticos.

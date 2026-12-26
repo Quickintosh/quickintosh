@@ -3,56 +3,56 @@ import QtQuick.Layouts
 import qs.services
 
 Item {
-    id: root
-    Layout.preferredWidth: 128
     Layout.fillHeight: true
+    Layout.preferredWidth: 128
 
-    readonly property int cycle: (PomodoroState.cyclesCompleted % PomodoroState.cyclesBeforeLongBreak) + 1
-    readonly property string phaseLabel: PomodoroState.phase === "work"
-                                         ? "Focus (" + root.cycle + "/" + PomodoroState.cyclesBeforeLongBreak + ")"
-                                         : "Pause"
-
-    function format(ms) {
-        var total = Math.ceil(ms / 1000)
-        var m = Math.floor(total / 60)
-        var s = total % 60
-        return (m < 10 ? "0" : "") + m + ":" + (s < 10 ? "0" : "") + s
+    component Readout: PanelLabel {
+        font.bold: true
+        Layout.alignment: Qt.AlignHCenter
     }
 
     ColumnLayout {
         anchors.fill: parent
         spacing: 4
-
         Item { Layout.fillHeight: true }
-
-        Text {
-            Layout.alignment: Qt.AlignHCenter
-            text: root.phaseLabel
-            color: PomodoroState.phase === "work" ? "#8A8A8A" : "#34C759"
-            font.pixelSize: 12
-            font.bold: true
-            font.family: "SF Pro Text"
+        Readout {
+            readonly property bool working: PomodoroState.phase === "work"
+            color: working ? "#8a8a8a" : "#34c759"
+            text: {
+                if (!working) return "Pause"
+                const total = PomodoroState.cyclesBeforeLongBreak
+                const round = 1 + PomodoroState.cyclesCompleted % total
+                return "Focus (%1/%2)".arg(round).arg(total)
+            }
         }
-
-        Text {
-            Layout.alignment: Qt.AlignHCenter
-            text: root.format(PomodoroState.remainingMs)
-            color: "#FFFFFF"
+        Readout {
+            readonly property int seconds: Math.ceil(PomodoroState.remainingMs / 1000)
+            text: String(Math.floor(seconds / 60)).padStart(2, "0") + ":" + String(seconds % 60).padStart(2, "0")
+            color: "white"
             font.pixelSize: 30
-            font.bold: true
-            font.family: "SF Pro Text"
         }
-
         RowLayout {
-            Layout.alignment: Qt.AlignHCenter
-            Layout.topMargin: 2
             spacing: 18
-
-            CtrlButton { icon: "arrow-counterclockwise.svg"; size: 16; onClicked: PomodoroState.reset() }
-            CtrlButton { icon: PomodoroState.running ? "music/pause.svg" : "music/play.svg"; onClicked: PomodoroState.running ? PomodoroState.pause() : PomodoroState.start() }
-            CtrlButton { icon: "music/forward.svg"; size: 16; onClicked: PomodoroState.skip() }
+            Layout.topMargin: 2
+            Layout.alignment: Qt.AlignHCenter
+            CtrlButton {
+                size: 16
+                icon: "arrow-counterclockwise.svg"
+                onClicked: PomodoroState.reset()
+            }
+            CtrlButton {
+                icon: "music/" + (PomodoroState.running ? "pause" : "play") + ".svg"
+                onClicked: {
+                    if (PomodoroState.running) PomodoroState.pause()
+                    else PomodoroState.start()
+                }
+            }
+            CtrlButton {
+                size: 16
+                icon: "music/forward.svg"
+                onClicked: PomodoroState.skip()
+            }
         }
-
         Item { Layout.fillHeight: true }
     }
 }
