@@ -29,8 +29,8 @@ Os caminhos abreviados na tabela são relativos a `shell/src/`. `modules/quickin
 
 O overlay Nix fornece o Hyprland modificado e o portal compatível. O módulo exportado configura o usuário indicado em `quickintosh.user`, sem fixar o monitor, resolução ou nome de usuário do desenvolvedor. Não importa módulos pessoais de rede, WireGuard, discos ou serviços privados.
 
-Os padrões de aparência ficam em `defaults/`, sanitizados. Não são exportados caches, históricos de clipboard, chamadas, recentes, fotos de perfil, contas, senhas ou a biblioteca pessoal de wallpapers. Assets de exemplo do upstream permanecem disponíveis.
+Os padrões de aparência ficam em `defaults/` e no perfil visual de `profiles/current-desktop/`. Na primeira instalação isolada, `setup-defaults.py` cria apenas as preferências visuais de widgets. O serviço `WidgetState` lê a disposição dos widgets e ícones em `~/.config/quickintosh/core/widgets.json`. Atualizações preservam esse arquivo. Não são exportados caches, históricos de clipboard, chamadas, recentes, fotos de perfil, contas, senhas ou a biblioteca pessoal de wallpapers. Assets de exemplo do upstream permanecem disponíveis.
 
-`upstream/SOURCES.json` registra a revisão do Lickintosh que deu origem à shell. De `upstream/quickintosh` restam os temas de ícones em `assets/icons_desktop`, com seus autores e licenças.
+`upstream/SOURCES.json` registra o repositório e a revisão de origem da shell. O sufixo de versão de `quickintosh-source` vem do caminho da árvore `shell/` no Nix store. De `upstream/quickintosh` restam os temas de ícones em `assets/icons_desktop`, com seus autores e licenças.
 
 Os nomes usados no projeto estão no [glossário](../GLOSSARY.md) e as decisões de estrutura em [docs/adr](adr/). Veja também a [revisão de distribuição](DISTRIBUTION-REVIEW.md) para conferir procedência, compatibilidade e empacotamento.

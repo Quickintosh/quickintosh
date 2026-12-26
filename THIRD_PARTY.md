@@ -1,18 +1,16 @@
 # Créditos e licenças
 
-A shell do Quickintosh começou com a [revisão `6e8f51b8`](https://github.com/kelian-4/lickintosh/tree/6e8f51b87f66ad33b295694a042e50410bc06263) do Lickintosh. A árvore atual mantém parte desse código, incluindo [shaders](shell/src/assets/shaders/) e o [script do Spotify Canvas](shell/src/assets/lockscreen/spotify-canvas.py). Os [créditos originais](https://github.com/kelian-4/lickintosh/blob/6e8f51b87f66ad33b295694a042e50410bc06263/README.md) identificam também os projetos que deram origem aos componentes abaixo.
+A shell inclui adaptações de [código de Kelian](https://github.com/kelian-4/lickintosh/tree/6e8f51b87f66ad33b295694a042e50410bc06263), sob [GPL-3.0-or-later](shell/src/LICENSE). A [procedência](upstream/SOURCES.json) e o [histórico de alterações](https://github.com/Quickintosh/quickintosh/commits/main/shell/src/) documentam a adaptação.
 
 Os [créditos de controles e do QuickGaming](docs/controllers/LICENSES.md) detalham as dependências, o banco de mapeamentos e o tratamento das imagens opcionais.
 
 | Componente | Origem | Licença / avisos |
 | --- | --- | --- |
-| Base original da shell | [Lickintosh de Kelian](https://github.com/kelian-4/lickintosh) · [Registro da importação](upstream/SOURCES.json) | [GPL-3.0-or-later](shell/src/LICENSE) |
-| Widget de música e [instalador herdado](shell/src/installer.qml) | [MacShell de Rickky](https://github.com/0-ss/MacShell), adaptado pelo Lickintosh | [MIT](THIRD_PARTY_LICENSES/Rickky-MIT.txt) |
-| Navegação dos Ajustes e efeito de contorno da tela de bloqueio | Adaptações de trabalho de Rickky, incluindo a [referência de navegação](docs/SETTINGS.md#navigation-credits) e [ContourGlow](shell/src/ui/lockscreen/mac/ContourGlow.qml) | [MIT](THIRD_PARTY_LICENSES/Rickky-MIT.txt) |
+| Widget de música, [instalador](shell/src/installer.qml), [navegação dos Ajustes](docs/SETTINGS.md#navigation-credits) e [efeitos da tela de bloqueio](shell/src/ui/lockscreen/mac/) | Rickky, incluindo o contorno, a transição das capas e o degradê das letras | [MIT](THIRD_PARTY_LICENSES/Rickky-MIT.txt) |
 | [LiquidGlass.qml](shell/src/components/glass/LiquidGlass.qml) e shaders de desfoque | [OverShifted/LiquidGlass](https://github.com/OverShifted/LiquidGlass) | [MIT](THIRD_PARTY_LICENSES/LiquidGlass-MIT.txt) |
 | Ícones dos Ajustes | [Apple Developer](https://developer.apple.com/documentation/uikit/supporting-dark-mode-in-your-interface) e [capturas do macOS Tahoe de Stephen Hackett](https://512pixels.net/projects/aqua-screenshot-library/macos-26-tahoe/) | A arte da Apple pertence à Apple. [Recortes e adaptações](artwork/settings-icons/README.md#sources-and-scope) |
-| Ícones herdados do Lickintosh | [MacTahoe-icon-theme de vinceliuice](https://github.com/vinceliuice/MacTahoe-icon-theme), variante bold | [GPL v3](upstream/quickintosh/assets/icons_desktop/MacTahoe/COPYING) e [autores do tema](upstream/quickintosh/assets/icons_desktop/MacTahoe/AUTHORS) |
-| Fontes San Francisco, cursor e papéis de parede | [Recursos do Lickintosh](shell/src/assets/) | As fontes San Francisco pertencem à Apple. Os demais recursos conservam os direitos dos respectivos autores. |
+| Tema de ícones do desktop | [MacTahoe-icon-theme de vinceliuice](https://github.com/vinceliuice/MacTahoe-icon-theme), variante bold | [GPL v3](upstream/quickintosh/assets/icons_desktop/MacTahoe/COPYING) e [autores do tema](upstream/quickintosh/assets/icons_desktop/MacTahoe/AUTHORS) |
+| Fontes San Francisco, cursor e papéis de parede | [Arquivos da shell](shell/src/assets/) | As fontes San Francisco pertencem à Apple. Os demais recursos conservam os direitos dos respectivos autores. |
 | [Serviço islandd e utilitário hyprdo](modules/packages/native.nix) | https://github.com/fedyaqq34356/rosa | GPL-3.0, com ajustes locais no islandd |
 | Hyprland | https://github.com/hyprwm/Hyprland | BSD-3-Clause; patches locais em modules/ |
 | Noctalia | https://github.com/noctalia-dev/noctalia | Licença do checkout fixado; não é re-licenciado aqui |
@@ -43,6 +41,8 @@ Os [clientes de streaming do QuickGaming](docs/controllers/LICENSES.md#players-d
 O diretório de [fontes dos widgets](shell/src/assets/fonts/creative/) contém dez famílias do Google Fonts sob a SIL Open Font License. Cada família conserva seu `OFL.txt`. O [manifesto](shell/src/assets/fonts/creative/SOURCES.json) registra a revisão e o SHA-256 de cada fonte.
 
 ## Procedência do vidro e distribuição
+
+O compositor usa [Hyprglass](https://github.com/hyprnux/hyprglass) com [ajustes locais](modules/quickintosh/compositor/hyprglass.nix). O pacote do plugin inclui sua licença. O Dock usa o compositor quando disponível e conserva uma alternativa em QML.
 
 Os painéis e a busca usam TahoeGlass e SplitLiquidGlass da revisão 40a39c03, com efeitos adaptados de [MacTahoe Liquid KDE de Lester Cordero Murillo](https://github.com/lestercorderomurillo/macos-tahoe-liquid-kde/commit/d71edc6) sob [GPL-3.0-or-later](THIRD_PARTY_LICENSES/MacTahoeLiquidKDE-GPL-3.0.txt).
 
