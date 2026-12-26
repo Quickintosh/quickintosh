@@ -3,8 +3,7 @@
 <p align="center"><strong>The BEST Linux desktop inspired by macOS.</strong></p>
 <p align="center">
   <a href="https://quickintosh.github.io/en.html" title="Watch the desktop tour"><kbd>&ensp;<strong>Website</strong>&ensp;</kbd></a>
-  <a href="../REPRODUCING.md" title="NixOS"><kbd>&ensp;<strong>NixOS</strong>&ensp;</kbd></a>
-  <a href="../ARCH.md" title="Arch Linux"><kbd>&ensp;<strong>Arch Linux</strong>&ensp;</kbd></a>
+  <a href="#distributions"><kbd>&ensp;<strong>Supported distributions</strong>&ensp;</kbd></a>
 </p>
 <p align="center">
   <a href="https://github.com/Quickintosh/quickintosh/releases" title="Releases"><img src="badges/releases.png" height="20" alt="Releases"></a>
@@ -60,13 +59,24 @@ Keep files in the tray while you switch apps. Connect Google Drive, Dropbox or i
 
 ## <img id="installation--source" src="../../shell/src/assets/icons/settings-png/updates.png" width="36" align="absmiddle" alt=""> Installation & source
 
-On Arch Linux (and CachyOS, EndeavourOS), Fedora, Ubuntu, Linux Mint or NixOS, open a terminal as your normal user, without sudo.
+<a id="distributions"></a>
+
+| Distributions detected by the installer | System packages |
+| --- | --- |
+| Arch Linux, CachyOS, EndeavourOS, Manjaro, Omarchy | `pacman` (full system upgrade) |
+| Fedora | `dnf` |
+| Debian, Ubuntu, Linux Mint, Pop!_OS, Zorin OS, elementary OS | `apt` |
+| NixOS | `nixos-rebuild` |
+
+The installer also checks `ID_LIKE` in `/etc/os-release` for other derivatives. Automated release tests cover installation and removal on Arch Linux, Fedora, Ubuntu and Linux Mint in virtual machines.
+
+Run this command as your regular user, without `sudo`.
 
 ```bash
 curl -fsSL https://quickintosh.github.io/install.sh | bash
 ```
 
-The installer uses Nix and requires x86_64, systemd and sudo. The first install downloads prebuilt binaries (several GB) instead of compiling, and a setup window shows every option before anything changes. The session includes MacTahoe GTK themes, Finder with customized Nautilus, KDE Connect and Dynamic Island integrations. Setup prepares Discord when missing and installs Spotify from Flathub for the current user. System packages come from pacman (with a complete upgrade on Arch), dnf on Fedora or apt on Ubuntu and Mint; on NixOS it asks before preparing the next boot. Every change is recorded and `bash -s -- --uninstall` undoes it exactly. [Requirements, per-system notes and recovery · PT / EN / ES](../ONE-COMMAND.md)
+The installer uses Nix and requires x86_64, systemd and sudo. The first install downloads prebuilt binaries (several GB) instead of compiling, and a setup window shows every option before anything changes. The session includes MacTahoe GTK themes, Finder with customized Nautilus, KDE Connect and Dynamic Island integrations. Setup prepares Discord when missing and installs Spotify from Flathub for the current user. On NixOS the installer asks before preparing the next boot. Every change is recorded and `bash -s -- --uninstall` undoes it exactly. [Requirements, per-system notes and recovery · PT / EN / ES](../ONE-COMMAND.md)
 
 - [NixOS](../REPRODUCING.md)
 - [Arch Linux](../ARCH.md)

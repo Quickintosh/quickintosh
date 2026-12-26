@@ -3,8 +3,7 @@
 <p align="center"><strong>The BEST Linux desktop inspired by macOS.</strong></p>
 <p align="center">
   <a href="https://quickintosh.github.io/en.html" title="Watch the desktop tour"><kbd>&ensp;<strong>Website</strong>&ensp;</kbd></a>
-  <a href="docs/REPRODUCING.md" title="NixOS"><kbd>&ensp;<strong>NixOS</strong>&ensp;</kbd></a>
-  <a href="docs/ARCH.md" title="Arch Linux"><kbd>&ensp;<strong>Arch Linux</strong>&ensp;</kbd></a>
+  <a href="#distributions"><kbd>&ensp;<strong>Supported distributions</strong>&ensp;</kbd></a>
 </p>
 <p align="center">
   <a href="https://github.com/Quickintosh/quickintosh/releases" title="Releases"><img src="docs/presentation/badges/releases.png" height="20" alt="Releases"></a>
@@ -66,7 +65,18 @@ Find, install and update apps from [Flathub](https://flathub.org) without a term
 
 ## <img id="installation--source" src="shell/src/assets/icons/settings-png/updates.png" width="36" align="absmiddle" alt=""> Installation & source
 
-On Arch Linux (and CachyOS, EndeavourOS), Fedora, Ubuntu, Linux Mint or NixOS, open a terminal as your normal user, without sudo.
+<a id="distributions"></a>
+
+| Distributions detected by the installer | System packages |
+| --- | --- |
+| Arch Linux, CachyOS, EndeavourOS, Manjaro, Omarchy | `pacman` (full system upgrade) |
+| Fedora | `dnf` |
+| Debian, Ubuntu, Linux Mint, Pop!_OS, Zorin OS, elementary OS | `apt` |
+| NixOS | `nixos-rebuild` |
+
+The installer also checks `ID_LIKE` in `/etc/os-release` for other derivatives. Automated release tests cover installation and removal on Arch Linux, Fedora, Ubuntu and Linux Mint in virtual machines.
+
+Run this command as your regular user, without `sudo`.
 
 ```bash
 curl -fsSL https://quickintosh.github.io/install.sh | bash
@@ -74,7 +84,7 @@ curl -fsSL https://quickintosh.github.io/install.sh | bash
 
 Choose **1** to install Nix and the setup window (about 300 MB) or press **0** or **Enter** to cancel. The setup window shows every option before anything else changes: add Quickintosh next to your current desktop, make it the main one or replace the other desktops, and whether to add Ardia with macOS window buttons, Spotify and Discord. Cancelling there removes Nix again. On NixOS the terminal asks instead.
 
-This installer uses Nix and requires x86_64, systemd and sudo. The first install downloads prebuilt binaries (several GB) from the Quickintosh cache instead of compiling. It only builds locally if the cache is unavailable. The session includes MacTahoe GTK themes, Finder with customized Nautilus, KDE Connect and the Dynamic Island integrations. System packages come from your distribution's own package manager: pacman with a complete upgrade on Arch, dnf on Fedora and apt on Ubuntu and Mint. On NixOS it asks before preparing the next boot. Every change is recorded, so you can undo the install exactly:
+This installer uses Nix and requires x86_64, systemd and sudo. The first install downloads prebuilt binaries (several GB) from the Quickintosh cache instead of compiling. It only builds locally if the cache is unavailable. The session includes MacTahoe GTK themes, Finder with customized Nautilus, KDE Connect and the Dynamic Island integrations. On NixOS the installer asks before preparing the next boot. Every change is recorded, so you can undo the install exactly:
 
 ```bash
 curl -fsSL https://quickintosh.github.io/install.sh | bash -s -- --uninstall
