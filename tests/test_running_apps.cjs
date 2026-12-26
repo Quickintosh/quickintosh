@@ -19,28 +19,32 @@ assert.strictEqual(apps[0].dockerScope, 'system');
 apps = ctx.build([{ id: 'docker-desktop', title: 'Docker Desktop' }], [], true, 'system');
 assert.strictEqual(apps.length, 0);
 
-// Windowed apps without tray icons (Claude, Antigravity) are grouped and shown.
-// A browser tab whose title mentions "Docker" must stay its own browser entry.
+// Allowlist: only Docker and Claude are shown; VS Code, Brave, Antigravity,
+// and Settings are hidden (even when Brave's title mentions Docker/Claude).
 const windows = [
-    { lastIpcObject: { class: 'Claude', title: 'Claude', address: '0xabc1' } },
-    { lastIpcObject: { class: 'Claude', title: 'Claude - Notes', address: '0xabc2' } },
-    { lastIpcObject: { class: 'antigravity', title: 'Antigravity', address: 'def3' } },
+    { lastIpcObject: { class: 'com.anthropic.Claude', title: 'Claude', address: '0xabc1' } },
+    { lastIpcObject: { class: 'com.microsoft.VSCode', title: 'Visual Studio Code', address: '0xv001' } },
+    { lastIpcObject: { class: 'antigravity-app', title: 'Antigravity', address: '0xa001' } },
     { lastIpcObject: { class: 'brave-browser', title: 'Top panel Docker status - Claude - Brave', address: '0xb001' } },
-    { lastIpcObject: { class: 'discord', title: 'Discord', address: '0x999' } },
+    { lastIpcObject: { class: 'org.quickintosh.Settings', title: 'Settings', address: '0xs001' } },
 ];
-const tray = [{ id: 'discord', title: 'Discord' }];
-apps = ctx.build(tray, windows, true, 'user');
-assert.deepStrictEqual(Array.from(apps.map(a => a.key)), ['docker', 'claude', 'antigravity', 'brave-browser']);
+apps = ctx.build([], windows, true, 'user');
+assert.deepStrictEqual(Array.from(apps.map(a => a.key)), ['docker', 'claude']);
 assert.strictEqual(apps[0].dockerScope, 'user');
 assert.strictEqual(apps[0].addresses.length, 0);
-assert.deepStrictEqual(Array.from(apps[1].addresses), ['0xabc1', '0xabc2']);
-assert.deepStrictEqual(Array.from(apps[2].addresses), ['def3']);
-assert.deepStrictEqual(Array.from(apps[3].addresses), ['0xb001']);
+assert.deepStrictEqual(Array.from(apps[1].addresses), ['0xabc1']);
 
-// Tray action builder links matching windows and detects Docker.
-const discordActions = ctx.buildTrayActions({ id: 'discord', title: 'Discord' }, windows);
-assert.strictEqual(discordActions.isDocker, false);
-assert.deepStrictEqual(Array.from(discordActions.addresses), ['0x999']);
+// When Claude already has a StatusNotifierItem tray icon, it is deduplicated
+// and its tray Open/Quit menu links to the Claude window.
+const claudeTray = [{ id: 'Claude_status_icon_1', title: '' }];
+apps = ctx.build(claudeTray, windows, true, 'system');
+assert.deepStrictEqual(Array.from(apps.map(a => a.key)), ['docker']);
+
+const claudeActions = ctx.buildTrayActions(claudeTray[0], windows);
+assert.strictEqual(claudeActions.key, 'claude');
+assert.strictEqual(claudeActions.name, 'Claude');
+assert.strictEqual(claudeActions.isDocker, false);
+assert.deepStrictEqual(Array.from(claudeActions.addresses), ['0xabc1']);
 
 const dockerActions = ctx.buildTrayActions({ id: 'Docker', title: 'Docker Desktop' }, windows);
 assert.strictEqual(dockerActions.isDocker, true);
@@ -51,7 +55,7 @@ assert.strictEqual(ctx.normalizeAddress('0xABC123'), '0xABC123');
 assert.strictEqual(ctx.normalizeAddress('not-an-address;rm'), '');
 
 // Live removal when windows close or Docker stops.
-apps = ctx.build(tray, [], false, 'system');
+apps = ctx.build(claudeTray, [], false, 'system');
 assert.strictEqual(apps.length, 0);
 
 console.log('PASS RunningAppsModel');

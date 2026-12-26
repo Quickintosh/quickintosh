@@ -151,8 +151,8 @@ RowLayout {
             Loader {
                 id: iconLoader
                 anchors.centerIn: parent
-                width: MenuBarMetrics.controlIconSize
-                height: MenuBarMetrics.controlIconSize
+                width: appSlot.modelData.isDocker ? 18 : MenuBarMetrics.controlIconSize
+                height: appSlot.modelData.isDocker ? 18 : MenuBarMetrics.controlIconSize
                 sourceComponent: appSlot.modelData.isDocker ? dockerIconComp : trayAppIconComp
             }
 
