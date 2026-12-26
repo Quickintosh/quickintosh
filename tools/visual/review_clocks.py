@@ -35,7 +35,7 @@ def capture(source, output, scale, plugins):
         (app / 'shell.qml').write_bytes(Path(__file__).with_name('ClockReview.qml').read_bytes())
         extra = dict(QT_SCALE_FACTOR=str(scale / 100), REVIEW_PATH=str(output),
                      QML_IMPORT_PATH=os.pathsep.join([str(plugins), os.getenv('QML_IMPORT_PATH', '')]),
-                     QSG_RENDER_LOOP='basic', QSG_RHI_BACKEND='opengl', QSG_INFO='1')
+                     QT_HASH_SEED='0', QSG_RENDER_LOOP='basic', QSG_RHI_BACKEND='opengl', QSG_INFO='1')
         if os.getenv('QUICKINTOSH_TEST_DRM'):
             extra.update(WLR_RENDERER='gles2', WLR_RENDER_DRM_DEVICE=os.environ['QUICKINTOSH_TEST_DRM'],
                          LIBGL_ALWAYS_SOFTWARE='0')

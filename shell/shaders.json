@@ -1,6 +1,7 @@
 [
  {"source": "shaders/cliprect.frag", "output": "assets/shaders/cliprect.frag.qsb", "glsl": "100 es,120,150,300 es,320 es,440"},
  {"source": "shaders/grxframe.vert", "output": "assets/shaders/grxframe.vert.qsb", "glsl": "100 es,120,150,300 es,320 es,440"},
+ {"source": "src/assets/shaders/splitglass.frag", "output": "assets/shaders/splitglass.frag.qsb", "glsl": "100 es,120,150,300 es,330"},
  {"source": "src/assets/shaders/liquidglass/ClockColors.frag", "output": "assets/shaders/liquidglass/ClockColors.frag.qsb", "glsl": "100 es,120,150"},
  {"source": "src/assets/shaders/liquidglass/GlyphGlass.frag", "output": "assets/shaders/liquidglass/GlyphGlass.frag.qsb", "glsl": "100 es,120,150,300 es,320 es,440"},
  {"source": "src/assets/shaders/liquidglass/GlyphGlass.vert", "output": "assets/shaders/liquidglass/GlyphGlass.vert.qsb", "glsl": "100 es,120,150,300 es,320 es,440"},

@@ -32,3 +32,11 @@ Os testes de serviço usam saída de som simulada e preferências temporárias. 
 ## Procedência
 
 Ainda há componentes herdados na shell, por exemplo os glifos e os efeitos da tela de bloqueio, os menus e partes do painel da ilha. Os [avisos de distribuição](../THIRD_PARTY.md) continuam aplicáveis. A igualdade de pixels mede a compatibilidade visual. A análise da origem do código é feita separadamente.
+
+## Shaders
+
+A referência anterior à limpeza é `9ccfa524`. O pacote passou de 54 para 44 binários QSB. Todos os 44 presentes na nova compilação são idênticos byte a byte aos correspondentes anteriores, incluindo `splitglass.frag.qsb`, agora compilado do fonte. A verificação de variantes OpenGL ES passou.
+
+A primeira comparação da tela inteira capturou de seis a oito pixels de diferença fora da área do vidro, na notificação temporária do Hyprland privado. Após dispensar a notificação em ambas as execuções, os três quadros de 1920 × 1080 foram idênticos, incluindo o quadro após recarregar a configuração. O teste valida os erros de configuração antes da captura.
+
+Na primeira comparação dos widgets, dois quadros a 150% variaram em um nível de cor no rótulo do botão. Com a semente de hash do Qt fixada em zero somente no teste, a nova comparação passou em 96 de 96 quadros. O manifesto dessa referência tem SHA-256 `affbfb3fac05666721be46ce6d8062580b40aedb3cd3f3629521b671ec19e863`. As capturas anteriores continuam separadas.

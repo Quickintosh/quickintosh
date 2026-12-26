@@ -37,7 +37,7 @@ ShellRoot {
    with (a.output/'qml.log').open('w') as f:process=subprocess.Popen([env['QUICKINTOSH_TEST_QS'],'--no-duplicate','-p',tmp],env=env,stdout=f,stderr=f,start_new_session=True)
    time.sleep(2);assert process.poll() is None,(a.output/'qml.log').read_text()
    def capture(name):
-    time.sleep(.8);path=a.output/(name+'.png');subprocess.run(['grim',str(path)],env=env,check=True,timeout=15);return Image.open(path).convert('RGB')
+    ctl('dismissnotify');time.sleep(.8);path=a.output/(name+'.png');subprocess.run(['grim',str(path)],env=env,check=True,timeout=15);return Image.open(path).convert('RGB')
    before=capture('legacy-contour')
    glass.apply(api,{})
    assert include.is_file() and '"mask_feather"]=0.004' in include.read_text()
