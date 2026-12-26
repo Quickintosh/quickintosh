@@ -22,6 +22,7 @@ WidgetBase {
     SystemClock {
         id: clock
         precision: SystemClock.Seconds
+        enabled: root.visible // A replica behind a closed panel need not tick.
     }
 
     readonly property real secs: clock.seconds
@@ -90,7 +91,8 @@ WidgetBase {
                 color: root.dark ? "white" : "#0C0D0F"
                 opacity: (root.dark ? 0.9 : 1.0) * (passed > 0 ? past : ahead)
 
-                Behavior on opacity { NumberAnimation { duration:RenderPolicy.ShellMotion.duration(220) } }
+                // Drawn every second, for as long as the desktop is seen.
+                Behavior on opacity { enabled: RenderPolicy.RenderingState.smallMotion && !(root.desktopWidget && RenderPolicy.RenderingState.desktopHidden); NumberAnimation { duration:RenderPolicy.ShellMotion.duration(220) } }
             }
         }
 

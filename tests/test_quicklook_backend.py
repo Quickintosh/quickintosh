@@ -1,4 +1,4 @@
-import importlib.util,sys,tempfile,unittest,zipfile
+import importlib.util,json,os,struct,subprocess,sys,tempfile,threading,unittest,zipfile,zlib
 from pathlib import Path
 from unittest.mock import patch
 QUICKLOOK=Path(__file__).resolve().parents[1]/'shell/src/quicklook';sys.path.insert(0,str(QUICKLOOK))
@@ -18,19 +18,71 @@ class QuickLookBackendTests(unittest.TestCase):
  def test_preview_cache_invalidates_changed_file(self):
   with tempfile.TemporaryDirectory() as folder:
    p=Path(folder)/'preview.txt';p.write_text('first')
-   b.cached_description.cache_clear();first=b.describe(str(p));second=b.describe(str(p))
-   self.assertEqual(first,second);self.assertEqual(b.cached_description.cache_info().hits,1)
+   first=b.describe(str(p));self.assertEqual(first,b.describe(str(p)))
    p.write_text('different content');third=b.describe(str(p))
-   self.assertNotEqual(first['size'],third['size']);self.assertEqual(b.cached_description.cache_info().misses,2)
+   self.assertEqual((third['size'],third['text']),(17,'different content'))
+
+ def test_pipe_neither_opened_nor_copied(self):
+  # Opening one waits for a writer that never comes, so the work runs in a process that can be stopped.
+  with tempfile.TemporaryDirectory() as folder:
+   for name in ['picture.png','notes.txt','no-suffix']:os.mkfifo(Path(folder)/name)
+   script="""import importlib.util,json,sys
+from pathlib import Path
+sys.path.insert(0,sys.argv[1]);spec=importlib.util.spec_from_file_location('backend',sys.argv[1]+'/backend.py');b=importlib.util.module_from_spec(spec);spec.loader.exec_module(b)
+root=Path(sys.argv[2]);(root/'target').mkdir();kinds=[b.describe(str(p))['kind'] for p in sorted(root.iterdir()) if p.is_fifo()]
+try:b.transfer([str(root/'notes.txt')],str(root/'target'));copied=True
+except ValueError:copied=False
+print(json.dumps([kinds,copied,len(list((root/'target').iterdir()))]))"""
+   result=subprocess.run([sys.executable,'-c',script,str(QUICKLOOK),folder],capture_output=True,text=True,timeout=20)
+   self.assertEqual(result.returncode,0,result.stderr);self.assertEqual(json.loads(result.stdout),[['info']*3,False,0])
+ def test_preview_does_not_wait_for_file_work(self):
+  with tempfile.TemporaryDirectory() as folder:
+   root=Path(folder);(root/'bin').mkdir();program=root/'bin/ffmpeg'
+   program.write_text('#!/bin/sh\nexec sleep 20\n');program.chmod(0o755)
+   for name in ['a.wav','b.wav','note.txt']:(root/name).write_text(name)
+   env=dict(os.environ,PATH=f"{root/'bin'}:{os.environ['PATH']}",HOME=folder,XDG_RUNTIME_DIR=folder,DBUS_SESSION_BUS_ADDRESS='unix:path='+folder+'/none')
+   worker=subprocess.Popen([sys.executable,str(QUICKLOOK/'backend.py')],stdin=subprocess.PIPE,stdout=subprocess.PIPE,stderr=subprocess.DEVNULL,text=True,env=env)
+   guard=threading.Timer(15,worker.kill);guard.start() # A missing answer ends the read below.
+   try:
+    for name in ['a.wav','b.wav']:worker.stdin.write(json.dumps({'action':'trim','path':str(root/name),'start':0,'end':1})+'\n')
+    worker.stdin.write(json.dumps({'action':'inspect','id':7,'path':str(root/'note.txt')})+'\n');worker.stdin.flush()
+    answers=[]
+    for line in worker.stdout:
+     answers.append(json.loads(line))
+     if answers[-1].get('id')==7 and answers[-1].get('data',{'complete':True}).get('complete'):break # Name and size come first.
+    self.assertEqual(answers[-1].get('data',{}).get('text'),'note.txt',answers[-2:])
+   finally:guard.cancel();worker.kill();worker.wait();worker.stdin.close();worker.stdout.close()
+ def test_impossible_picture_is_refused_with_a_reason(self):
+  with tempfile.TemporaryDirectory() as folder:
+   def chunk(kind,data):return struct.pack('>I',len(data))+kind+data+struct.pack('>I',zlib.crc32(kind+data))
+   p=Path(folder)/'huge.png';p.write_bytes(b'\x89PNG\r\n\x1a\n'+chunk(b'IHDR',struct.pack('>IIBBBBB',60000,60000,8,2,0,0,0))+chunk(b'IDAT',zlib.compress(bytes(99))))
+   # 14 GB when unpacked. The window then shows the icon and says why, with everything else still possible.
+   shown=b.describe(str(p));self.assertEqual((shown['kind'],shown['message']),('info','This picture is too large to preview.'))
 
  def test_local_uri_and_text_limits(self):
   with tempfile.TemporaryDirectory() as folder:
    p=Path(folder)/'space # á.txt';p.write_text('Hello preview')
    self.assertEqual(b.local_path(p.as_uri()),p)
    self.assertEqual(b.describe(p.as_uri())['text'],'Hello preview')
-   p.write_text('a'*(b.MAX_TEXT+8));self.assertIn('truncated',b.describe(str(p))['text'])
+   p.write_text('a'*(b.SHOWN_TEXT+8));self.assertIn('truncated',b.describe(str(p))['text'])
   for uri in ['https://example.org/a','file://remote/tmp/a','relative.txt']:
    with self.assertRaises(ValueError):b.local_path(uri)
+ def test_text_is_never_too_long_to_lay_out(self):
+  with tempfile.TemporaryDirectory() as folder:
+   def preview(name,text):
+    p=Path(folder)/name;p.write_text(text,encoding='utf-8');return b.describe(str(p))
+   plain=preview('plain.md','# Title\n\nSome words. '*100)
+   self.assertEqual((plain['text'],plain['unbroken']),('# Title\n\nSome words. '*100,False))
+   picture=preview('picture.md','Before\n![x](data:image/png;base64,'+'iVBORw0K'*9000+')\nAfter')
+   self.assertTrue(picture['unbroken']);self.assertTrue(picture['text'].endswith('After'))
+   chinese=preview('chinese.md','漢字仮名交じり文'*1500);self.assertFalse(chinese['unbroken']);self.assertNotIn('truncated',chinese['text'])
+   self.assertLess(len(preview('line.json','"漢字": "x", '*90000)['text']),b.SHOWN_MIXED_TEXT+100)
+   self.assertLessEqual(len(preview('long.txt','word '*300000)['text']),b.SHOWN_TEXT+100)
+ def test_text_cut_inside_a_character_is_still_text(self):
+  with tempfile.TemporaryDirectory() as folder:
+   p=Path(folder)/'long.md';p.write_text('a'+'é'*b.SHOWN_TEXT,encoding='utf-8')
+   self.assertEqual(b.describe(str(p))['kind'],'text')
+   p.write_bytes('é'.encode()*20+b'\xc3');self.assertEqual(b.describe(str(p))['kind'],'binary')
  def test_copy_move_collision_and_link(self):
   with tempfile.TemporaryDirectory() as folder:
    root=Path(folder);src=root/'source';dst=root/'target';src.mkdir();dst.mkdir();p=src/'sample.txt';p.write_text('preserve me');(dst/p.name).write_text('existing')

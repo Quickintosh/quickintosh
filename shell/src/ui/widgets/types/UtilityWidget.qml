@@ -87,6 +87,7 @@ function padActivate() { ExtraControls.run(tile.modelData.id) }
   ColumnLayout{
    visible:root.mode==='display';Layout.fillWidth:true;Layout.fillHeight:true;spacing:6
    RowLayout{Layout.fillWidth:true;CFVI{icon:'sun-small.svg';size:28;color:root.accent}Text{text:BrightnessController.available ? Math.round(BrightnessController.value*100)+'%':'—';color:root.foreground;font.pixelSize:root.compact ? 25:34;font.weight:Font.DemiBold;Layout.fillWidth:true}}
+   Loader{visible:false;active:root.mode==='display' && root.visible;sourceComponent:Viewing{of:BrightnessController}}
    // Other utility cards must not instantiate hidden brightness controls.
    Loader {
     Layout.fillWidth:true

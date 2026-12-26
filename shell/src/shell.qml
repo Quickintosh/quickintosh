@@ -144,13 +144,13 @@ ShellRoot {
             monitorRetry.restart()
         }
     }
-    Timer { id: retryAudio; interval: 5000; onTriggered: shareRouter.running = true }
+    Retry { id: retryAudio; soon: 5000; onTriggered: shareRouter.running = true }
     Process {
         id: shareRouter
         command: ["python3", Quickshell.shellPath("intelligence/share_audio.py"), "--service"]
         running: true
         stdinEnabled: true
-        onExited: code => { if (code !== 0) retryAudio.restart() }
+        onExited: code => { if (code !== 0) retryAudio.ended() }
     }
 
     LazyLoader {
@@ -366,6 +366,7 @@ ShellRoot {
     Binding on visible { when: Startup.Gate.pending; value: false }
 
             id: topBarWindow
+            updatesEnabled: !RenderingState.covered
             readonly property bool overviewVisible: !!desktopWindows.item?.overviewPresented && screen?.name === WorkspaceOverviewState.output
             required property var modelData
             property bool _revealed: true

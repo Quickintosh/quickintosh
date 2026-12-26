@@ -85,3 +85,4 @@ DisplayPanel DisplayPanel.qml
 PanelLevel PanelLevel.qml
 
 PanelToggle PanelToggle.qml
+Viewing Viewing.qml

@@ -1,0 +1,16 @@
+diff --git a/src/core/qsintercept.cpp b/src/core/qsintercept.cpp
+--- a/src/core/qsintercept.cpp
++++ b/src/core/qsintercept.cpp
+@@ -123,7 +123,11 @@
+ 		return this->QNetworkAccessManager::createRequest(op, fileReq, outgoingData);
+ 	}
+ 
+-	return this->QNetworkAccessManager::createRequest(op, req, outgoingData);
++	// Qt's HTTP/2 handler can keep a stream whose reply is already deleted, and writes the
++	// headers that arrive for it into freed memory.
++	auto httpReq = req;
++	httpReq.setAttribute(QNetworkRequest::Http2AllowedAttribute, false);
++	return this->QNetworkAccessManager::createRequest(op, httpReq, outgoingData);
+ }
+ 
+ QNetworkAccessManager* QsInterceptNetworkAccessManagerFactory::create(QObject* parent) {

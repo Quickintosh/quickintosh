@@ -73,6 +73,76 @@ The Terminal reset restores its own defaults.
 
 The bundled Hyprland decoration reserves space above the client. It uses the
 same PNG controls as the desktop, hides in fullscreen, and routes minimization
-through the shell's window manager. It attaches to Kitty, Alacritty, foot, footclient, WezTerm and Konsole main windows. This explicit list avoids adding a second header to arbitrary clients.
+through the shell's window manager. It attaches to Kitty, Alacritty, foot, footclient,
+WezTerm and Konsole main windows, and to the applications chosen as described below. This
+explicit list avoids adding a second header to arbitrary clients.
 Kitty's own font, color scheme, shell and terminal contents remain independent.
 The plugin checks the compositor ABI before attaching.
+
+## Title bars for other applications
+
+**Dock → right-click an application → Options → Show Title Bar** gives the windows
+of that one application a title bar with its title, close, minimize and maximize.
+It is meant for applications that draw no controls of their own; one that does
+then shows both. The entry is missing for Finder, Settings, Calculator, Ardia and
+Launchpad, which have their controls. For the terminals above it is their common switch.
+
+The same plugin draws it: 30 logical pixels, the title in the centre, the window's
+own corner radius. The bar is a tint in the system's appearance over the window's
+Liquid Glass, strong enough to keep the title readable on any wallpaper. HyprGlass
+normally leaves out a window that is fully opaque; with a title bar it draws the
+glass for the bar alone, with the optics of the whole window. A window without
+Liquid Glass gets the compositor's blur, and one that has neither a solid bar. All
+bars are solid with reduced transparency or increased contrast, and when Liquid
+Glass and Blur are both off in **Appearance → Rendering and widgets → Effects**.
+
+Dragging the bar moves the window, a double-click maximizes it, and it hides in
+fullscreen. The frame of a floating window keeps its size: the bar takes its height
+from the content and returns it when it is switched off. A new window that would
+open with its bar under the menu bar is moved below it.
+
+The choice is stored for each application in `windows.titleBars` of
+`~/.config/quickintosh/core/settings-preferences.json`, with the window classes it
+covers. A class seen for the first time is added when such a window opens, so the
+choice can be made before the application runs. Programs that share one class, such
+as Electron applications started without a class of their own, share the choice.
+X11 menus, tooltips and splash screens stay without a bar.
+
+`tests/check_title_bar_glass_ui.py` compares the bars of an opaque and a translucent
+client over black, white and coloured ground, and their contrast.
+
+## Liquid Glass of one application
+
+**Dock → right-click an application → Options → Liquid Glass** is checked for every
+application. Without the check its windows, title bar included, show the
+compositor's blur instead; opacity, shadow and corners stay. Every application with
+windows has the entry, also Finder, Settings and Calculator.
+
+The choice is stored like the title bars, in `windows.withoutGlass`. The plugin puts
+HyprGlass's own tag `hyprglass_disabled` on the windows when they open, so they never
+appear with glass first, and a reload of the configuration does not bring it back.
+A material chosen under **Windows & Effects** for the same application is a separate
+rule: **No glass** there stays in force, any other one yields to the Dock's choice.
+
+## Windows stay below the menu bar
+
+**Appearance → Advanced Settings → Windows & Effects → Window Management → Keep
+windows below the menu bar** is on by default. The top of a window that is dragged,
+or resized at its upper edge, stops at the menu bar, title bar included. The sides
+and the lower edge stay free. With a hidden menu bar the edge of the screen is the
+limit. The screen under the pointer decides, so a window can still be dragged to a
+display above. Moving a window that is already under the bar brings it back. Tiled
+windows, commands that place a window, and the Canvas mode are not limited.
+
+`tests/check_title_bars_ui.py` runs both in a private Hyprland with a real pointer.
+
+## Maximize state
+
+An application's own maximize button asks for the opposite of what the application
+believes, so it has to know the state. Hyprland 0.57 never tells X11 windows, and
+ignores the request to restore a window that was maximized from outside, by the menu
+bar or a shortcut. `quickintosh-terminal` closes both gaps on every change of the
+state. A maximized window that is dragged is restored under the pointer, which keeps
+hold of the same place in its header (`binds.drag_center_window = false`), and can be
+maximized again at once. `tests/check_maximize_ui.py` covers every order of button,
+zoom and drag for a Wayland and an X11 client with the installed configuration.

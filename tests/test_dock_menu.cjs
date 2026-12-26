@@ -38,6 +38,37 @@ assert.ok(find(menu, 'show') && !find(menu, 'hide'));
 menu = build({key: 'kitty', name: 'Terminal', windows: [win('a', {wsName: 'special:hidden_qimin_1_1'})]});
 assert.equal(find(menu, 'hide').enabled, false, 'a minimized window is already out of the way');
 
+// A title bar is offered under Options only, and not to applications that draw their own controls.
+menu = build({key: 'spotify', name: 'Spotify', titleBar: true, windows: [win('Song')]});
+assert.ok(!menu.some(i => i.id === 'title-bar') && find(menu, 'options').submenu.find(i => i.id === 'title-bar').checked);
+assert.equal(find(build({key: 'kitty', name: 'Terminal'}), 'title-bar').checked, false);
+for (const key of ['launchpad', 'settings-app', 'org.gnome.nautilus', 'org.quickintosh.calculator', 'ardia'])
+    assert.equal(find(build({key, name: key, windows: [win('a')]}), 'title-bar'), undefined, key);
+// Liquid Glass can be taken off every application that has windows of its own.
+menu = build({key: 'spotify', name: 'Spotify', glass: true, windows: [win('Song')]});
+assert.ok(!menu.some(i => i.id === 'glass') && find(menu, 'options').submenu.find(i => i.id === 'glass').checked);
+for (const key of ['settings-app', 'org.gnome.nautilus', 'kitty'])
+    assert.equal(find(build({key, name: key}), 'glass').checked, false, key);
+assert.equal(find(build({key: 'launchpad', name: 'Launchpad'}), 'glass'), undefined);
+
+const apps = vm.createContext({});
+vm.runInContext(fs.readFileSync(path.join(root, 'shell/src/services/AppClasses.js'), 'utf8').replace(/^\.pragma library\r?\n/, ''), apps);
+const plain = value => JSON.parse(JSON.stringify(value));
+const none = {}, one = apps.choose(none, 'spotify', true, ['Spotify', undefined, 'Spotify', '']);
+assert.deepEqual([none, plain(one)], [{}, {spotify: ['Spotify']}], 'a new object, or the change is not saved');
+const two = apps.choose(one, 'gimp', true, []);
+assert.equal(apps.learn(two, 'gimp', 'Gimp; 2.10').gimp[0], 'Gimp; 2.10');
+assert.equal(apps.learn(two, 'spotify', 'Spotify'), null);
+assert.equal(apps.learn(two, 'other', 'other'), null, 'only applications that were chosen');
+assert.equal(apps.has(two, 'constructor'), false);
+assert.equal(apps.command('quickintosh:titlebars', apps.learn(two, 'gimp', 'Gimp; 2.10')), 'quickintosh:titlebars set Gimp%3B%202.10 Spotify');
+assert.deepEqual(plain(apps.choose(two, 'spotify', false)), {gimp: []}, 'each application on its own');
+assert.equal(apps.command('quickintosh:titlebars', {}), 'quickintosh:titlebars set');
+// The terminals with a title bar of their own share one switch; the compositor plugin knows the same ones.
+const plugin = fs.readFileSync(path.join(root, 'modules/quickintosh/window-manager/terminal.cpp'), 'utf8').match(/bool isTerminal[^]*?names\{([^}]*)\}/)[1];
+for (const name of plugin.match(/[^",]+/g)) assert.ok(apps.isTerminal(name.toLowerCase()), name);
+assert.equal(apps.isTerminal('spotify'), false);
+
 // Finder stays open by design and is not given its window command twice.
 menu = build({key: 'org.gnome.nautilus', name: 'Finder', windows: [win('Home')], actions: [{id: 'new-window', name: 'New Window'}]});
 assert.ok(labels(menu).includes('New Finder Window') && !labels(menu).includes('New Window'));

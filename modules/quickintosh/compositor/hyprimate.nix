@@ -16,6 +16,7 @@ hyprland.stdenv.mkDerivation {
   # A desktop slide already translates both the glass and its clip. Do not
   # deform the client a second time. Explicit movement preferences still win.
   ./hyprimate-workspace-motion.patch
+  ./hyprimate-texture-limit.patch
  ];
  postPatch = ''
   sed -i -E '/window(:|\.)(open(:|\.)|close(:|\.))?options(:|\.)liquid(:|\.)color/s/0xff000000/0x00000000/g' config/settings.json config/generated/config_generated.hpp

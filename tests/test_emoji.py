@@ -31,8 +31,8 @@ class CaretPlacement(unittest.TestCase):
   class Variant:
    def __init__(self,signature,value):self.value=value
   fake=SimpleNamespace(Gio=SimpleNamespace(),GLib=SimpleNamespace(Error=RuntimeError,Variant=Variant))
-  with patch.dict(sys.modules,{'gi':SimpleNamespace(repository=fake),'gi.repository':fake}):
-   spec=importlib.util.spec_from_file_location('emoji_placement',SOURCE/'placement.py');module=importlib.util.module_from_spec(spec);spec.loader.exec_module(module)
+  spec=importlib.util.spec_from_file_location('emoji_placement',SOURCE/'placement.py');module=importlib.util.module_from_spec(spec);spec.loader.exec_module(module)
+  module.Gio,module.GLib=fake.Gio,fake.GLib # The real ones load at their first use.
   module.connection=object();module.app_cache={':1.5':321};calls=[];text_length=[10]
   def call(bus,path,interface,method,parameters=None,timeout=25):
    calls.append(method)

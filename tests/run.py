@@ -27,12 +27,15 @@ RUNNERS = {".py": ["python3"], ".cjs": ["node"], ".mjs": ["node"], ".js": ["node
 NIX_CHECKS = {"checks/gaming": "gaming", "checks/gaming-shell": "gaming-shell"}
 MINIMUM_MEMORY = 3 * 1024  # MiB that must stay available before another test starts
 MEMORY_PATIENCE = 15 * 60  # Seconds to wait for it: something else may be using the machine
-HOST_FILES = ("passwd", "group", "nsswitch.conf", "hosts", "localtime", "machine-id", "ld.so.cache", "ssl", "ca-certificates", "fonts", "mime.types")
+HOST_FILES = ("passwd", "group", "nsswitch.conf", "hosts", "localtime", "machine-id", "ld.so.cache", "ssl", "ca-certificates", "fonts", "mime.types",
+              "alternatives")  # Where Debian keeps the target of /usr/bin/python3.
 # Whole compositors are expensive: the laptop has run out of memory before.
 COMPOSITORS, PLAIN = 2, 4
 MEMORY_LIMIT = "systemd-run --user --scope --quiet -p MemoryMax=4G -p MemorySwapMax=0".split()
 if not shutil.which("systemd-run") or subprocess.run([*MEMORY_LIMIT, "true"], capture_output=True).returncode:
     MEMORY_LIMIT = []  # A build machine has no user session to limit.
+# Files and the compositors refuse to run as root, as whom a container often runs everything.
+USER = os.getuid() or 1000
 NIX = ["nix", "--extra-experimental-features", "nix-command flakes"]
 SHORT_ON_MEMORY = threading.Event()
 
@@ -167,7 +170,7 @@ class Suite:
             "QI_PRIVATE_MEMORY_TEST": "1", "QI_PRIVATE_MENU_BUS": "1", "QI_PREVIOUS": "/bundle", "QI_CANDIDATE": "/bundle",
             **tools, **desktop, "GI_TYPELIB_PATH": typelibs,
             "PATH": f"/helpers/bin:{programs}:/usr/bin", "HOME": "/tmp/home", "USER": "test", "LANG": "C.UTF-8",
-            "XDG_RUNTIME_DIR": f"/run/user/{os.getuid()}", "DBUS_SYSTEM_BUS_ADDRESS": "unix:path=/nonexistent",
+            "XDG_RUNTIME_DIR": f"/run/user/{USER}", "DBUS_SYSTEM_BUS_ADDRESS": "unix:path=/nonexistent",
             "XDG_DATA_DIRS": "/bundle/runtime/share:/usr/local/share:/usr/share",
             "NIX_REMOTE": "local?read-only=true", "NIX_CONFIG": "extra-experimental-features = read-only-local-store",
             "PYTHONDONTWRITEBYTECODE": "1", "QT_QPA_PLATFORM": "offscreen", "NO_COLOR": "1",
@@ -203,11 +206,13 @@ class Suite:
                    # Where every program from Nix looks for its drivers.
                    "--ro-bind", self.environment["QUICKINTOSH_TEST_MESA"], "/run/opengl-driver",
                    "--symlink", "usr/bin", "/bin", "--symlink", "usr/lib", "/lib", "--symlink", "usr/lib64", "/lib64",
-                   "--tmpfs", "/tmp", "--dir", "/tmp/home", "--perms", "0700", "--dir", f"/run/user/{os.getuid()}",
+                   "--tmpfs", "/tmp", "--dir", "/tmp/home", "--perms", "0700", "--dir", f"/run/user/{USER}",
                    "--ro-bind", str(self.bundle), "/bundle", "--ro-bind", str(self.helpers), "/helpers", "--bind", str(output), "/out",
                    # Where NixOS has the programs of the installed desktop.
                    "--symlink", "/bundle/runtime", "/run/current-system/sw",
                    "--overlay-src", str(REPO), "--tmp-overlay", "/repo", "--chdir", "/repo"]
+        if USER != os.getuid():
+            command += ["--unshare-user", "--uid", str(USER), "--gid", str(USER)]
         if not self.shell.is_relative_to("/nix/store"):
             command += ["--ro-bind", str(self.shell), str(self.shell)]
         if draws and (node := render_node()):

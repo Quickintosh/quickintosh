@@ -1,6 +1,9 @@
 """Warm placement worker. Reads accessibility geometry, never field contents."""
-import json,os,select,subprocess,sys,time
-from gi.repository import Gio,GLib
+import json,os,re,subprocess,sys,time
+from pathlib import Path
+sys.path.append(str(Path(__file__).resolve().parent.parent/'tools'))
+from first_use import bindings
+Gio,GLib=bindings('Gio'),bindings('GLib')
 connection=None
 app_cache={}
 def call(bus,path,interface,method,parameters=None,timeout=25):
@@ -39,9 +42,11 @@ def caret(pid):
  except (GLib.Error,ValueError,TypeError,IndexError):pass
  return None
 def placement():
- result=subprocess.run(['hyprctl','-j','--batch','activewindow;cursorpos;monitors'],capture_output=True,text=True,timeout=.4)
- import re
- data=json.loads('['+re.sub(r'}\s*(?=[{\[])','},',result.stdout.strip())+']')
+ query=subprocess.Popen(['hyprctl','-j','--batch','activewindow;cursorpos;monitors'],stdout=subprocess.PIPE,stderr=subprocess.DEVNULL,text=True)
+ GLib.Error,Gio.DBusCallFlags # Loaded beside the query and not in the time that caret() has.
+ try:output=query.communicate(timeout=.4)[0]
+ except subprocess.TimeoutExpired:query.kill();query.wait();raise
+ data=json.loads('['+re.sub(r'}\s*(?=[{\[])','},',output.strip())+']')
  active,mouse,monitors=data
  monitor=next((m for m in monitors if m['id']==active.get('monitor')),next((m for m in monitors if m.get('focused')),{}))
  anchor=caret(active.get('pid',-1))

@@ -25,8 +25,8 @@ Singleton {
         if(!panelSampling)return
         // Do not average the first CPU sample across time spent playing.
         _prevCpu=null
-        if(!_cpuProc.running)_cpuProc.running=true
-        if(!_memProc.running)_memProc.running=true
+        _cpuFile.reload()
+        _memFile.reload()
         if(!_cpuTempProc.running)_cpuTempProc.running=true
     }
 
@@ -86,11 +86,12 @@ Singleton {
     property var _prevCpu: null
     property var _prevNet: null
 
-    Process {
-        id: _cpuProc
-        command: ["sh", "-c", "head -n1 /proc/stat"]
-        stdout: StdioCollector { onStreamFinished: root._parseCpu(text) }
+    // Read on a worker thread of this process. A shell and awk for each of these started six programs every two seconds.
+    component Counters: FileView {
+        required property var parse // reload() needs "preload", which is on unless said otherwise.
+        onLoaded: parse(text())
     }
+    Counters { id: _cpuFile; path: "/proc/stat"; parse: text => root._parseCpu(text.slice(0, text.indexOf("\n"))) }
 
     function _parseCpu(line) {
         var parts = line.trim().split(/\s+/).slice(1).map(Number)
@@ -138,16 +139,11 @@ Singleton {
         }
     }
 
-    Process {
-        id: _memProc
-        command: ["sh", "-c", "awk '/^MemTotal:/{t=$2} /^MemAvailable:/{a=$2} END{print t, a}' /proc/meminfo"]
-        stdout: StdioCollector { onStreamFinished: root._parseMem(text) }
-    }
+    Counters { id: _memFile; path: "/proc/meminfo"; parse: root._parseMem }
 
-    function _parseMem(line) {
-        var parts = line.trim().split(/\s+/).map(Number)
-        if (parts.length < 2 || parts[0] <= 0) return
-        var totalKb = parts[0], availKb = parts[1]
+    function _parseMem(text) {
+        var totalKb = Number(/^MemTotal:\s*(\d+)/m.exec(text)?.[1]), availKb = Number(/^MemAvailable:\s*(\d+)/m.exec(text)?.[1])
+        if (!(totalKb > 0) || isNaN(availKb)) return
         var usedKb  = totalKb - availKb
         root.memoryTotalGb = totalKb / 1048576
         root.memoryUsedGb  = usedKb  / 1048576
@@ -179,17 +175,16 @@ Singleton {
         if (m) root.storageDevice = m[1].replace(/[0-9]+$/, "")
     }
 
-    Process {
-        id: _netProc
-        command: ["sh", "-c",
-            "awk 'NR>2 && $1 !~ /lo:/ { gsub(\":\",\"\",$1); rx+=$2; tx+=$10 } END { print rx, tx }' /proc/net/dev"]
-        stdout: StdioCollector { onStreamFinished: root._parseNet(text) }
-    }
+    Counters { id: _netFile; path: "/proc/net/dev"; parse: root._parseNet }
 
-    function _parseNet(line) {
-        var parts = line.trim().split(/\s+/).map(Number)
-        if (parts.length < 2) return
-        var rx = parts[0], tx = parts[1]
+    function _parseNet(text) {
+        var rx = 0, tx = 0
+        for (const line of text.split("\n").slice(2)) {
+            const colon = line.indexOf(":")
+            if (colon < 0 || line.slice(0, colon).trim() === "lo") continue
+            const fields = line.slice(colon + 1).trim().split(/\s+/).map(Number)
+            rx += fields[0]; tx += fields[8]
+        }
         var now = Date.now()
         if (root._prevNet) {
             var dt = (now - root._prevNet.t) / 1000
@@ -214,10 +209,10 @@ Singleton {
         repeat: true
         triggeredOnStart: true
         onTriggered: {
-            if (!_cpuProc.running)  _cpuProc.running = true
-            if (!_memProc.running)  _memProc.running = true
+            _cpuFile.reload()
+            _memFile.reload()
             if (!root.desktopSampling) return
-            if (!_netProc.running)  _netProc.running = true
+            _netFile.reload()
             root.batteryHistory = root._pushHistory(root.batteryHistory, NotchState.batteryPercent)
             if (root.topMemoryWatchers > 0 && !_topProc.running) _topProc.running = true
         }

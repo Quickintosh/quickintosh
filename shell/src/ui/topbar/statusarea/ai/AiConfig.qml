@@ -306,6 +306,9 @@ Singleton {
         }
     }
 
-    Timer { interval: 500; running: true; repeat: false; onTriggered: root.refreshOllamaModels() }
-    Timer { interval: 30000; running: true; repeat: true; onTriggered: root.refreshOllamaModels() }
+    // Who shows the list of models now.
+    property int viewers: 0
+    readonly property bool viewed: viewers > 0
+    onViewedChanged: if (viewed) root.refreshOllamaModels()
+    Timer { interval: 30000; running: root.viewed; repeat: true; onTriggered: root.refreshOllamaModels() }
 }

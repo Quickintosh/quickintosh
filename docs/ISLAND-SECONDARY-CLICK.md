@@ -7,6 +7,25 @@ voice satellite participates in the same input region as the central capsule.
 Left-button activity gestures and wheel handlers keep their existing owners.
 The expanded activity retains its existing right-tap route.
 
+## Primary clicks
+
+A click on the folded Island always opens something: the card of its activity, or
+the dashboard when there is none. `expandCompactActivity()` decides it.
+
+- A card is open while `wide` is true. News opens it by itself (`opensItself`) until
+  `hushed` says that it was folded; a click, or later news, takes that back. Folding
+  only `opened` leaves an empty capsule whose next click counts as closing.
+- The closing dashboard lies over the Island and hands on the presses meant for it
+  (`pressedWhileClosing`); it then opens again from where it is.
+- A folded notification reacts on release, because a press can become a swipe. Its
+  click may be slow or unsteady; only a swipe far enough to dismiss is not a click.
+- A small activity beside the Island without a command of its own, and the gap to
+  it, open what the Island opens.
+
+`tests/check_island_clicks_ui.py` covers these with a real pointer in a private
+Hyprland. Between the dashboard's window and the Island's lies one frame in which the
+compositor has neither under the pointer; a press in it is lost.
+
 `tests/test_island_secondary_click_ui.py` instantiates the actual island owner in
 a private Wayland compositor with synthetic Stable voice metadata. The original
 handler passed 3/9 position/drift fixtures: the stationary main-capsule cases.

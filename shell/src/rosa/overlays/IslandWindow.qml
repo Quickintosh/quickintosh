@@ -180,6 +180,7 @@ property bool padRequested:false
             }
             Component.onDestruction: win.dashboardPointerInside = false
             onDismissed: win.dashboardRequested = false
+            onPressedWhileClosing: button => button===Qt.RightButton ? win.toggleDashboardFromPointer():win.expandCompactActivity()
             onCollapseFinished:Qt.callLater(function(){if(!win.dashboardRequested)win.dashboardCover=false})
         }
     }
@@ -200,9 +201,10 @@ property bool padRequested:false
     function expandCompactActivity(){
         if(!presentationWanted || dashboardRequested)return
         pointerLeave.stop()
-        if(dashboardCover)dashboardCover=false
+        // A dashboard that is still closing turns round; only a card replaces it.
         if(hub.kind==="tray"){NativeSettings.ShelfState.reveal(6);return}
-        if(wideKind===""){toggleDashboardFromPointer();return}
+        if(!hasCard){toggleDashboardFromPointer();return}
+        dashboardCover=false
         force.stop()
         hushed=false
         forced=true
@@ -243,18 +245,24 @@ property bool padRequested:false
         || (win.hub.kind === "cmd" && win.hub.terminal.cmd.big)
         || win.ringing
 
+    // News opens its card, also when the pointer has just left the one before.
+    function openForNews(){
+        pointerLeave.stop()
+        forced=true
+        force.restart()
+    }
     Connections {
         target: win.hub
         function onKindChanged() {
-            if(IslandKinds.passing.includes(win.previousKind) && win.hub.kind !== win.previousKind) {force.stop();win.forced=false;win.hushed=true;}
+            if(IslandKinds.passing.includes(win.previousKind) && win.hub.kind !== win.previousKind) {force.stop();win.forced=false;}
             win.previousKind=win.hub.kind;
+            win.hushed=false;
             if (win.hub.kind === "")
                 return;
             win.bump();
             if (!IslandConfig.s("autoWide") || !win.bigEvent || win.hub.controllerEvent)
                 return;
-            win.forced = true;
-            force.restart();
+            win.openForNews();
         }
     }
 
@@ -332,12 +340,15 @@ property bool padRequested:false
     readonly property bool ringing:
         win.hub.kind === "call" && win.hub.callState === "ring"
 
+    // Without a card of its own a click opens the dashboard.
+    readonly property bool hasCard: win.wideKind !== "" && !(VoiceCalls.incoming && !VoiceCalls.showIncoming)
+    // What opens the card by itself, until it is folded.
+    readonly property bool opensItself: win.hub.kind === "shot" || VoiceCalls.showIncoming || win.ringing
+        || (win.hub.flashKind !== "" && win.bigEvent && IslandConfig.s("autoWide") && !win.hub.controllerEvent)
     readonly property bool wide:
-        !(VoiceCalls.incoming && !VoiceCalls.showIncoming) &&
-        win.wideKind !== "" && !win.dashboardCover
-        && ((win.hub.kind === "shot" || (win.hub.flashKind !== "" && win.bigEvent && IslandConfig.s("autoWide") && !win.hub.controllerEvent)) || win.hub.pinned || win.forced || win.hub.demos.demoWide || win.hub.voicePeek || VoiceCalls.showIncoming || win.replying
-            || win.big
-            || win.ringing)
+        win.hasCard && !win.dashboardCover
+        && ((win.opensItself && !win.hushed) || win.hub.pinned || win.forced || win.hub.demos.demoWide || win.hub.voicePeek
+            || win.replying || win.big)
 
     onVisibleChanged: IslandBus.setExpanded(win.modelData.name,win.visible && win.wide)
     property bool opened: false
@@ -405,10 +416,9 @@ PadUI.ControllerScope {
         }
     }
 
+    // Folded by the user: the same news does not open its card again, a click or later news does.
     property bool hushed: false
     onHoveringChanged: {
-        if (!win.hovering)
-            win.hushed = false;
         win.hub.gtaHover = win.hovering;
         win.hub.hold(win.modelData.name, win.hovering);
     }
@@ -497,10 +507,9 @@ PadUI.ControllerScope {
     Connections {
         target: win.hub
         function onFlashed(kind) {
-            if (kind === "notif" && IslandConfig.s("autoWide") && win.bigEvent) {
-                win.forced = true;
-                force.restart();
-            }
+            win.hushed = false;
+            if (kind === "notif" && IslandConfig.s("autoWide") && win.bigEvent)
+                win.openForNews();
             if (!win.loud)
                 return;
             if (kind === "done" || (kind === "cmd" && win.hub.terminal.cmd.ok && !win.hub.terminal.cmd.big))
@@ -754,6 +763,13 @@ PadUI.ControllerScope {
     readonly property bool magnetOn:
         IslandConfig.s("magnet") && win.mine && win.visible && !win.wide
         && !win.blocked && !win.asleep
+    // A pointer that nobody moves stays where it is.
+    IdleMonitor {
+        id: still
+        enabled: win.magnetOn
+        timeout: 1
+        respectInhibitors: false
+    }
     property bool near: false
 
     onMagnetOnChanged: if (!win.magnetOn) win.unpull()
@@ -820,7 +836,7 @@ PadUI.ControllerScope {
     Timer {
         interval: win.near ? 33 : 160
         repeat: true
-        running: win.magnetOn
+        running: win.magnetOn && !still.isIdle
         onTriggered: if (!cursorSock.connected) cursorSock.connected = true
     }
 
@@ -1367,6 +1383,15 @@ PadUI.ControllerScope {
                     && IslandConfig.s("dashboardEnabled")
             onPressed:win.toggleDashboardFromPointer()
         }
+        // The small activities beside the Island, and the gaps to them, take clicks from the
+        // desktop. Those without a command of their own open what the Island opens.
+        TapHandler {
+            acceptedButtons:Qt.LeftButton
+            onPressedChanged:{
+                if(!pressed || win.opened || surface.contains(surface.mapFromItem(stage,point.position)))return
+                if(!task.hasCommand || !task.contains(task.mapFromItem(stage,point.position)))win.expandCompactActivity()
+            }
+        }
 
         readonly property int pillH: pill.controllerNotice ?
             Math.round(90*pill.controllerScale) : IslandConfig.s("pillHeight")
@@ -1797,39 +1822,48 @@ PadUI.ControllerScope {
             }
 
             DragHandler {
+                id:swipe
                 target:null
                 enabled:win.hub.kind==='notif' && !win.wide && !win.blocked && !win.dashboardRequested && !win.dashboardCover
                 xAxis.enabled:false;yAxis.enabled:true;dragThreshold:4
                 acceptedButtons:Qt.LeftButton
                 property real releaseOffset:0
+                property point releasePoint
                 readonly property real dismissDistance:Math.max(4,Math.min(8,pill.height*.2))
-                onTranslationChanged:if(active)releaseOffset=activeTranslation.y
-                onActiveChanged:{if(active)releaseOffset=0;else if(releaseOffset < -dismissDistance)win.dismissCompactNotification()}
+                readonly property bool dismissing:releaseOffset < -dismissDistance
+                onTranslationChanged:if(active){releaseOffset=activeTranslation.y;releasePoint=centroid.position}
+                onActiveChanged:{
+                    if(active)releaseOffset=0
+                    else if(dismissing)win.dismissCompactNotification()
+                    // A hand that is not quite still: too short for a swipe, so it was a click.
+                    else if(surface.contains(releasePoint))win.expandCompactActivity()
+                }
             }
             TapHandler {
                 acceptedButtons:Qt.LeftButton
+                // While folded, the whole Island is one button: neither a slow nor an unsteady click is lost.
+                gesturePolicy:win.opened ? TapHandler.DragThreshold:TapHandler.ReleaseWithinBounds
+                longPressThreshold:0
                 property bool handledPress:false
                 onPressedChanged: {
                     win.pressed=pressed
                     if(!pressed)return
+                    swipe.releaseOffset=0
                     // Leave notification swipes and expanded controls to their own handlers.
                     handledPress=!win.opened && win.hub.kind!=="notif"
                     if(handledPress)win.expandCompactActivity()
                 }
                 onTapped: {
-                    if(handledPress)return
+                    // A swipe that is short enough for a click must not open the notification behind the dismissed one.
+                    if(handledPress || swipe.dismissing)return
+                    if(!win.opened){win.expandCompactActivity();return}
                     if(win.hub.kind==="tray"){win.dashboardRequested=true;NativeSettings.ShelfState.reveal(6);return}
-                    if (win.wide) {
-                        if (VoiceCalls.incoming) VoiceCalls.dismissIncoming();
-                        win.hub.voicePeek = false;
-                        win.hub.pinned = false;
-                        win.forced = false;
-                        win.hushed = true;
-                        force.stop();
-                    } else if (win.wideKind !== "") {
-                        win.hushed = false;
-                        win.forced = true;
-                    }
+                    if (VoiceCalls.incoming) VoiceCalls.dismissIncoming();
+                    win.hub.voicePeek = false;
+                    win.hub.pinned = false;
+                    win.forced = false;
+                    win.hushed = true;
+                    force.stop();
                     win.bump();
                 }
             }
@@ -2878,6 +2912,9 @@ PadUI.ControllerScope {
             scale: (0.4 + 0.6 * slotLife.value) * task.swallow
             opacity: Math.min(1, slotLife.value * 1.6) * task.swallow
 
+            readonly property bool hasCommand:task.visible && (["voice","sys"].includes(win.hub.leftKind)
+                || (win.hub.leftKind === "remind" && Reminders.soon !== null)
+                || (win.hub.leftKind === "task" && win.hub.terminal.taskWin !== ""))
             VoiceView { z:1; anchors.fill:parent; bubble:true; visible:win.hub.leftKind === "voice" }
             TapHandler { enabled:win.hub.leftKind === "voice"; onPressedChanged:if(pressed){win.hub.voicePeekMs=4000;win.hub.voicePeek=true} }
             readonly property color hue: {

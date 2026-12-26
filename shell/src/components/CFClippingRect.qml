@@ -42,6 +42,19 @@ Item {
         }
     }
 
+    // A child, not a value written inline on the effect. Qt counts an inline source's
+    // reference twice when it is created in an open window, and the item then outlives it.
+    ShaderEffectSource {
+        id: contentTexture
+        samples: 16
+        hideSource: true
+        sourceItem: contentItemContainer
+        textureSize: Qt.size(Math.max(1,Math.ceil(contentItemContainer.width*root.rasterDpr)),
+                             Math.max(1,Math.ceil(contentItemContainer.height*root.rasterDpr)))
+        smooth: true
+        mipmap: true
+    }
+
     ShaderEffect {
         id: shader
         anchors.fill: root
@@ -50,14 +63,6 @@ Item {
         property Rectangle rect: rectangle
         property color backgroundColor: "transparent"
 
-        property ShaderEffectSource content: ShaderEffectSource {
-            samples: 16
-            hideSource: true
-            sourceItem: contentItemContainer
-                textureSize: Qt.size(Math.max(1,Math.ceil(contentItemContainer.width*root.rasterDpr)),
-                                     Math.max(1,Math.ceil(contentItemContainer.height*root.rasterDpr)))
-            smooth: true
-            mipmap: true
-        }
+        property ShaderEffectSource content: contentTexture
     }
 }

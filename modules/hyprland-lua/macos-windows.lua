@@ -28,7 +28,12 @@ function M.install(hl, modeFor, applyMode, stateDirectory, managed)
         local file=io.open(path..'.tmp','w')
         if file then file:write(wm.mode()..'\n');file:close();os.rename(path..'.tmp',path) end
     end
+    -- Both survive reading the configuration again, as wm.minimized does.
     wm.covered=wm.covered or {}
+    if not wm.maximized then
+        wm.maximized={}
+        for _,w in ipairs(hl.get_windows())do if w.fullscreen==1 then wm.maximized[w.address]=true end end
+    end
     -- on_focus_under_fullscreen 0: a new window is tiled for a moment before it floats.
     -- Hyprland's default takes that as a reason to shrink the maximized window.
     -- follow_mouse 2: only a click moves the keyboard, but the pointer still belongs to
@@ -65,6 +70,11 @@ function M.install(hl, modeFor, applyMode, stateDirectory, managed)
             if other.address~=w.address and other.floating and not other.pinned then order(other,'bottom') end
         end
     end
+    -- The rules for the corners below the menu bar match this tag.
+    local function tag(w,on)hl.dispatch(hl.dsp.window.tag({tag=(on and '+' or '-')..'quickintosh-maximized',window=selector(w)}))end
+    local function tagged(w)
+        for _,name in ipairs(w.tags or {})do if name:match('^quickintosh%-maximized%*?$') then return true end end
+    end
     local function maximizedOn(ws,except)
         for _,other in ipairs(hl.get_workspace_windows(ws))do
             if other.address~=except and other.fullscreen~=0 then return other end
@@ -84,7 +94,7 @@ function M.install(hl, modeFor, applyMode, stateDirectory, managed)
         hl.dispatch(hl.dsp.window.fullscreen_state({internal=on and 1 or 0,client=0,action='set',layout_aware=false,window=selector(w)}))
         -- fullscreen_state turns sync off; later requests of the application (YouTube F) need it.
         hl.dispatch(hl.dsp.window.set_prop({prop='sync_fullscreen',value='1',window=selector(w)}))
-        hl.dispatch(hl.dsp.window.tag({tag=(on and '+' or '-')..'quickintosh-maximized',window=selector(w)}))
+        tag(w,on)
     end
     -- Called once a new window has its place. It was tiled when it opened, so over a
     -- maximized window Hyprland did not give it the focus.
@@ -167,7 +177,39 @@ function M.install(hl, modeFor, applyMode, stateDirectory, managed)
         if on and normal(w) then wm.request(w.address,false) end
         if not on and w and wm.minimized[w.address] then wm.request(w.address,true) end
     end)
-    hl.on('window.close',function(w)if w then wm.minimized[w.address]=nil;wm.covered[w.address]=nil end end)
+    -- Maximizing has many routes: this file, the application's own button, a drag. Hyprland
+    -- keeps one maximized window per workspace and shrinks the one before it, so remember
+    -- that one, to maximize it again when the user goes back to it.
+    local shrunk
+    hl.on('window.fullscreen',function(w)
+        if not w or not w.workspace then return end
+        local address=w.address
+        wm.covered[address]=nil
+        if w.fullscreen~=0 then
+            if shrunk and shrunk.address~=address and shrunk.workspace==w.workspace.id and modeFor(w.workspace)=='macos' then
+                wm.covered[shrunk.address]=true
+            end
+            shrunk=nil
+            -- Fullscreen over a maximized window ends in the maximized one: the record stays.
+            if w.fullscreen==1 then wm.maximized[address]=true end
+            return
+        end
+        shrunk=wm.maximized[address] and {address=address,workspace=w.workspace.id} or nil
+        wm.maximized[address]=nil
+        -- A move between workspaces takes the state off and back on; by then it is back.
+        hl.timer(function()
+            shrunk=nil
+            local live=window(address)
+            if not live or live.fullscreen~=0 then return end
+            if tagged(live) then tag(live,false) end
+            -- One that was fullscreen when the mode was applied still has to follow it.
+            if normal(live) and not live.floating and modeFor(live.workspace)=='macos' then applyMode(live,live.workspace) end
+        end,{timeout=1,type='oneshot'})
+    end)
+    hl.on('window.close',function(w)
+        if not w then return end
+        wm.minimized[w.address]=nil;wm.covered[w.address]=nil;wm.maximized[w.address]=nil
+    end)
     -- An application can activate itself while minimized or hidden (a notification, a
     -- link opened elsewhere). Hyprland then opens its parking workspace as an overlay
     -- that keeps the focus, so return the window to the desktop. The timer leaves the
@@ -196,21 +238,6 @@ function M.install(hl, modeFor, applyMode, stateDirectory, managed)
         if not w or not w.workspace or modeFor(w.workspace)~='macos' then return end
         if wm.covered[w.address] and w.fullscreen==0 then maximize(w,true) end
         raise(w)
-    end)
-    -- Hyprland keeps one maximized window per workspace and shrinks the one before it.
-    -- Remember that one, to maximize it again when the user goes back to it.
-    local shrunk
-    hl.on('window.fullscreen',function(w)
-        if not w or not w.workspace then return end
-        wm.covered[w.address]=nil
-        if w.fullscreen==0 then
-            local tagged=false
-            for _,tag in ipairs(w.tags or {})do if tag:match('^quickintosh%-maximized%*?$') then tagged=true end end
-            shrunk=tagged and {address=w.address,workspace=w.workspace.id} or nil
-            hl.timer(function()shrunk=nil end,{timeout=1,type='oneshot'})
-        elseif shrunk and shrunk.address~=w.address and shrunk.workspace==w.workspace.id and modeFor(w.workspace)=='macos' then
-            wm.covered[shrunk.address]=true;shrunk=nil
-        end
     end)
     hl.on('workspace.active',function(ws)applyInput(ws);wm.publish()end)
     hl.on('monitor.focused',function()applyInput(hl.get_active_workspace());wm.publish()end)

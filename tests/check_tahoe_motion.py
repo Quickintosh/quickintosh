@@ -147,6 +147,9 @@ with tempfile.TemporaryDirectory() as temp:
         midpoint=state()
         assert midpoint["display"] and not midpoint["audio"] and 0 < midpoint["progress"] < 1,midpoint
         capture("transition")
+        deadline=time.monotonic()+3
+        while state()["progress"]!=1 and time.monotonic()<deadline:
+            time.sleep(.05)
         time.sleep(.25)
         capture("display")
         final=state()
@@ -174,20 +177,24 @@ with tempfile.TemporaryDirectory() as temp:
         capture("settled")
         def panel():
             return json.loads(call("panel"))
+        def still():
+            deadline = time.monotonic() + 3
+            time.sleep(.25)
+            while (seen := panel())["animating"] and time.monotonic() < deadline:
+                time.sleep(.05)
+            return seen
         select("center")
-        time.sleep(.4)
-        opened = panel()
+        opened = still()
         assert opened["active"] and opened["zoom"] == opened["rim"] == opened["opacity"] == 1, opened
         assert any(1 < frame[1] < 1.08 for frame in opened["frames"]), opened
         capture("control-center")
         select("dismiss")
         time.sleep(.04)
         select("center")
-        time.sleep(.4)
-        assert panel()["active"] and panel()["zoom"] == 1
+        opened = still()
+        assert opened["active"] and opened["zoom"] == 1, opened
         select("dismiss")
-        time.sleep(.25)
-        closed = panel()
+        closed = still()
         assert not closed["active"] and closed["opacity"] == 0 and abs(closed["zoom"]-1.08)<.001, closed
         (out/"control-motion.json").write_text(json.dumps(closed))
         select("reduce")

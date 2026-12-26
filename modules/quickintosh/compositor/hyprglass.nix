@@ -6,7 +6,7 @@ in
 compiler.mkDerivation {
  pname = "hyprglass";version = if modern then "1.1.0" else "0.11.0";
  src = if modern then fetchFromGitHub { owner="hyprnux";repo="hyprglass";rev="85b8a8ed8431d7b6f1ef8dad8ae0470d8ea7f291";hash="sha256-Jq47p3kJ3N/qw8E83lIewjg9hp7oJw9iIYzMT+YPXic="; } else fetchFromGitHub { owner="hyprnux";repo="hyprglass";rev="7fc328064c63d9fbaaac8d8204eadf85dcdeae19";hash="sha256-SOdn2s/oxf5v2VYHVmQvfvRIyyV9kFNvEBpQXkLCb+s="; };
- patches = if modern then [ ./hyprglass-057-workspace.patch ./hyprglass-window-animation.patch ./hyprglass-close-snapshot.patch ./hyprglass-layer-map.patch ./hyprglass-dock-live-frame.patch ./hyprglass-background-order.patch ./hyprglass-background-changes.patch ./hyprglass-dock-contour.patch ./hyprglass-edge-padding.patch ./hyprglass-workspace-warmup.patch ./hyprglass-workspace-sampling.patch ./hyprglass-dock-plate-region.patch ./hyprglass-private-layer-capture.patch ./hyprglass-status-menu-shape.patch ./hyprglass-settled-frame.patch ./hyprglass-terminal.patch ] else [ ./hyprglass-skip-dirty.patch ./hyprglass-workspace-viewport.patch ./hyprglass-workspace-move-alpha.patch ];
+ patches = if modern then [ ./hyprglass-057-workspace.patch ./hyprglass-window-animation.patch ./hyprglass-close-snapshot.patch ./hyprglass-layer-map.patch ./hyprglass-dock-live-frame.patch ./hyprglass-background-order.patch ./hyprglass-background-changes.patch ./hyprglass-dock-contour.patch ./hyprglass-edge-padding.patch ./hyprglass-workspace-warmup.patch ./hyprglass-workspace-sampling.patch ./hyprglass-dock-plate-region.patch ./hyprglass-private-layer-capture.patch ./hyprglass-status-menu-shape.patch ./hyprglass-settled-frame.patch ./hyprglass-terminal.patch ./hyprglass-blur-scratch.patch ./hyprglass-texture-limit.patch ./hyprglass-layer-startup.patch ./hyprglass-opaque-title.patch ./hyprglass-switch-frame.patch ] else [ ./hyprglass-skip-dirty.patch ./hyprglass-workspace-viewport.patch ./hyprglass-workspace-move-alpha.patch ];
  postPatch = ''
   ${lib.optionalString modern ''
     shader=$(grep -rlF 'if (cornerSdf > 0.0) discard;' .)
@@ -16,6 +16,7 @@ compiler.mkDerivation {
     grep -q 'vec4 d = cornerSdf' "$shader"
   ''}
   ${lib.optionalString modern "cp ${./window-glass-animation.hpp} src/WindowGlassAnimation.hpp"}
+  ${lib.optionalString modern "cp ${./blur-scratch.hpp} src/BlurScratch.hpp"}
   ${lib.optionalString modern "sed -i 's/-std=c++23/-std=c++26/' Makefile"}
   ${lib.optionalString (!modern) "substituteInPlace src/PluginConfig.cpp --replace-fail 'ConfigKeys::ENABLED, Config::INTEGER{1}' 'ConfigKeys::ENABLED, Config::INTEGER{0}'"}
   ${lib.optionalString modern "substituteInPlace src/PluginConfig.cpp --replace-fail 'ConfigKeys::ENABLED, true' 'ConfigKeys::ENABLED, false'"}

@@ -15,6 +15,7 @@ Item {
     property real startPad: 0
     property real speed: 34
     property bool animate: true
+    property bool still: false
 
     height: Math.ceil(pixelSize * 1.3)
     readonly property real gap: pixelSize * 3
@@ -82,7 +83,7 @@ Item {
 
     onTextChanged: scrollX = 0
     SequentialAnimation {
- paused:running && !RenderPolicy.RenderingState.ambientAnimations
+ paused:running && (m.still || !RenderPolicy.RenderingState.ambientAnimations)
 
         running: m.overflow && m.animate && m.visible
         loops: Animation.Infinite

@@ -62,7 +62,7 @@ PadUI.ControllerScope {
             Process {
                 id: device
                 property var fields: []
-                command: ['sh','-c',"(cat /sys/class/dmi/id/product_name 2>/dev/null || hostname); uname -m; (cat /sys/class/dmi/id/product_serial 2>/dev/null || echo); . /etc/os-release; echo \"$PRETTY_NAME\""]
+                command: ['sh','-c',"(cat /sys/class/dmi/id/product_name 2>/dev/null || uname -n); uname -m; (cat /sys/class/dmi/id/product_serial 2>/dev/null || echo); . /etc/os-release; echo \"$PRETTY_NAME\""]
                 running: true
                 stdout: StdioCollector {onStreamFinished: device.fields = text.trim().split('\n').map(v => /^(default string|unknown|system product name|to be filled by o.e.m.)$/i.test(v) ? '' : v)}
             }

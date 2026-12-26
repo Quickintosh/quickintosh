@@ -147,7 +147,7 @@ Scope {
   active:root.options.hoverToReveal
   sourceComponent:DockOcclusion {
    // Repair missed/in-flight workspace events even while the surface is hidden.
-   property Timer visibilityInventory:Timer{interval:2000;repeat:true;running:true;onTriggered:GlassTracker.refreshMonitorSnapshot()}
+   property Timer visibilityInventory:Timer{interval:5000;repeat:true;running:true;onTriggered:GlassTracker.refreshMonitorSnapshot()}
    property bool subscribed:false
    Component.onCompleted:{subscribed=true;GlassTracker.inventoryUsers++;GlassTracker.refreshMonitorSnapshot();GlassTracker.refreshWindows()}
    Component.onDestruction:if(subscribed)GlassTracker.inventoryUsers--
@@ -408,6 +408,7 @@ Scope {
     Binding on visible { when: Startup.Gate.pending; value: false }
 
   id:dock
+  updatesEnabled:!RenderingState.covered
 
 PadUI.ControllerScope {
         area: "dock"
@@ -418,7 +419,12 @@ PadUI.ControllerScope {
         wrap:true
     }
   readonly property bool inOverview:WorkspaceOverviewState.opened && screen?.name === WorkspaceOverviewState.output
-  visible:!inOverview || WorkspaceOverviewState.raiseDock
+  // The window stays: a surface that changes to another layer comes above all that is there. Opening it again
+  // takes a new graphics context, twice for each visit to the overview. Only over a fullscreen application is
+  // there no other way: the compositor hides the Dock then, and gives it no frame with which to ask for a layer.
+  readonly property bool reopens:inOverview && PrivacyPresentation.fullscreen(screen.name)
+  readonly property bool raised:inOverview && (reopens || WorkspaceOverviewState.raiseDock)
+  visible:!reopens || WorkspaceOverviewState.raiseDock
   screen:{const m=Hyprland.focusedMonitor;return Quickshell.screens.find(s=>m && s.name===m.name) || Quickshell.screens[0]}
   anchors{bottom:!root.vertical;top:root.vertical;left:options.position==='left' || !root.vertical;right:options.position==='right' || !root.vertical}
   implicitHeight:root.vertical ? screen.height : root.thickness+root.metrics.edge+Math.max(72,root.actualSize*options.magnification)+(root.activeCall ? 64:0)
@@ -441,7 +447,7 @@ PadUI.ControllerScope {
   Connections{target:dockGlassPresence;function onPresentChanged(){if(dockGlassPresence.present){dock.republishGlassRegion();root.retryDockGlass()}}}
   Connections{target:Hyprland;function onRawEvent(event){if(event.name==='configreloaded')dock.republishGlassRegion()}}
 
-  WlrLayershell.namespace:'quickshell:dock';WlrLayershell.layer:dock.inOverview ? WlrLayer.Overlay : WlrLayer.Top;WlrLayershell.keyboardFocus:WlrKeyboardFocus.None
+  WlrLayershell.namespace:'quickshell:dock';WlrLayershell.layer:dock.raised ? WlrLayer.Overlay : WlrLayer.Top;WlrLayershell.keyboardFocus:WlrKeyboardFocus.None
   readonly property bool shown:PadServices.Controllers.desktopArea==="dock" || (WindowManager.current && (WindowManager.targets[WindowManager.current.address]?.monitor===dock.screen?.name)) || dock.inOverview || resizeArea.resizing || root.dockDragging || root.activeCall || DockDrag.desktopDragging || DockDrag.stackDragging || root.stackOpen || root.stackPending || controller.menuVisible || root.revealed || (!options.hoverToReveal && !controller.fullscreenActive) || (options.hoverToReveal && !windowWatcher.item?.settledBlocked)
   mask:Region{Region{item:dock.shown ? inputRegion:edge;radius:dock.shown ? 24:0}Region{item:edge}Region{item:dock.shown && root.lensOverflow>0 ? overflowRegion:null}}
   Item{id:overflowRegion

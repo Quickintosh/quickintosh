@@ -4,6 +4,8 @@ import Quickshell
 import Quickshell.Io
 import qs.rosa.services
 import qs.services as Native
+import Quickintosh.Render as Render
+import "../../services/voice-streams.js" as VoiceStreams
 Singleton {
     id: root
     readonly property var ringtone:IncomingRingtone
@@ -13,9 +15,12 @@ Singleton {
         function status():string{return JSON.stringify({enabled:root.enabled,active:root.active,client:root.active ? root.call.client:"",external:root.active && root.call.external===true,streamerMode:Object.values(root.clients).some(c=>c.active && c.streamer),participantCount:root.participants.length,avatarCount:root.participants.filter(p=>!!p.avatar).length,metadataClients:Object.keys(root.clients).filter(k=>root.clients[k].active && !root.clients[k].external),incoming:root.incoming,incomingControls:root.incomingControls,controls:root.controlsAvailable,selfMuted:root.selfMuted,selfDeaf:root.selfDeaf,error:root.error})}
     }
     property bool enabled: false
-    property bool restartReady: true
-    property var clients: ({})
-    property var generic: null
+    property var clients: ({}) // what the clients say about themselves
+    // Only once it is enabled. Until then this would start the services of the PipeWire monitor from inside the
+    // creation of this one, and Qt gives up on services that start each other more than ten deep.
+    readonly property var streams: enabled ? Native.MediaCaptureState.calls : ({external:{},generic:null})
+    readonly property var known: VoiceStreams.merge(clients, streams.external)
+    readonly property var generic: streams.generic
     property var notificationCall:null
     property var callNotification:null
     function receiveNotification(notification){
@@ -38,9 +43,9 @@ Singleton {
         const preferred = IslandConfig.s("voiceClient")
         if (preferred !== "auto") { order.splice(order.indexOf(preferred),1); order.unshift(preferred) }
         const visible=c=>c && c.active && (!IslandConfig.s("voicePrivacy") || !c.streamer)
-        for(const name of order){const c=clients[name];if(c?.state==='incoming' && visible(c) && IslandConfig.s("voice"+name.charAt(0).toUpperCase()+name.slice(1)))return c}
+        for(const name of order){const c=known[name];if(c?.state==='incoming' && visible(c) && IslandConfig.s("voice"+name.charAt(0).toUpperCase()+name.slice(1)))return c}
         for (const name of order) {
-            const c = clients[name]
+            const c = known[name]
             if (IslandConfig.s("voice" + name.charAt(0).toUpperCase() + name.slice(1)) && c && c.active
                 && (!IslandConfig.s("voicePrivacy") || !c.streamer)) return c
         }
@@ -90,16 +95,24 @@ Singleton {
         Quickshell.execDetached(["@@voicePython@@/bin/python3",Quickshell.shellDir+"/rosa/voice-bridge.py","control",call.session,call.channelId,action])
     }
     Process{running:root.enabled;command:["@@voicePython@@/bin/python3",Quickshell.shellDir+"/rosa/guard.py"]}
+    // The companion inside a Discord client calls this port every few seconds until it is answered. The
+    // bridge starts then, and ends by itself some time after the last client has left.
+    Render.PortWatch {
+        port: 6891
+        enabled: root.enabled && !bridge.running && !retry.running
+        onWanted: bridge.running=true
+        onFailed: reason => { root.error="Voice bridge port 6891 is not available: "+reason; retry.ended() }
+        onListeningChanged: if(listening) root.error=""
+    }
     Process {
-        id: process
-        running: root.enabled && root.restartReady
+        id: bridge
         command: ["@@voicePython@@/bin/python3", Quickshell.shellDir + "/rosa/voice-bridge.py"]
         stdout: SplitParser { onRead: line => {
-            try { const data=JSON.parse(line); root.clients=data.clients || {}; root.generic=data.generic || null; root.error=data.error || "" }
+            try { const data=JSON.parse(line); root.clients=data.clients || {}; root.error=data.error || "" }
             catch (_) { root.error="Invalid voice bridge event" }
         } }
-        onExited: { root.clients=({}); root.generic=null; if(root.enabled) { root.restartReady=false; retry.restart() } }
+        onExited: code => { root.clients=({}); if(root.enabled && code!==0) retry.ended() }
     }
-    Timer { id: retry; interval:5000; onTriggered: root.restartReady=true }
-    onEnabledChanged: if(!enabled) { retry.stop(); restartReady=true; clients=({}); generic=null; error="" }
+    Native.Retry { id: retry; soon: 5000 }
+    onEnabledChanged: if(!enabled) { retry.stop(); bridge.running=false; clients=({}); error="" }
 }

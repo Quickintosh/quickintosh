@@ -105,3 +105,52 @@ do
  assert(a.workspace.name=='special:left','User scratchpads are left alone')
  print('PASS superseded restore, stale minimize state and parked activation')
 end
+
+-- One maximized window per workspace: the one that made room is maximized again when the user goes back to it.
+do
+ mode='macos'
+ local here={id=1,name='1',special=false};ws=here
+ local a={address='0xa',pid=1,class='editor',workspace=here,fullscreen=0,floating=true}
+ local b={address='0xb',pid=2,class='browser',workspace=here,fullscreen=0,floating=true}
+ local timers,tags={},{}
+ hl.get_windows=function()return{a,b}end;hl.get_workspace_windows=hl.get_windows
+ hl.get_active_window=function()return a end;hl.get_active_special_workspace=function()return nil end
+ hl.timer=function(callback)timers[#timers+1]=callback;return{}end
+ local function settle()local due=timers;timers={};for _,callback in ipairs(due)do callback()end end
+ -- What Hyprland does with a request, whoever made it: a button, a shortcut or this file.
+ local function set(w,state)
+  for _,other in ipairs({a,b})do
+   if state~=0 and other~=w and other.fullscreen~=0 then other.fullscreen=0;events['window.fullscreen'](other)end
+  end
+  w.fullscreen=state;events['window.fullscreen'](w)
+ end
+ hl.dispatch=function(d)
+  local target=type(d.args)=='table' and (d.args.window=='address:0xa' and a or d.args.window=='address:0xb' and b)
+  if not target then return end
+  if d.kind=='dsp.window.fullscreen_state' then set(target,d.args.internal) end
+  if d.kind=='dsp.window.tag' then tags[target.address]=d.args.tag:sub(1,1)=='+' or nil;target.tags=tags[target.address] and {'quickintosh-maximized'} or {} end
+ end
+ local ways={button=function(w)set(w,1)end,zoom=function(w)wm.zoom(w.address,false)end}
+ for first,maximize in pairs(ways)do for second,also in pairs(ways)do
+  local name=first..', then '..second
+  maximize(a);settle();also(b);settle()
+  assert(a.fullscreen==0 and b.fullscreen==1 and not tags['0xa'],name)
+  events['window.active'](a);settle()
+  assert(a.fullscreen==1 and b.fullscreen==0,name..': the first one is maximized again')
+  events['window.active'](b);settle()
+  assert(b.fullscreen==1 and a.fullscreen==0,name..': and so is the second')
+  set(b,0);settle();events['window.active'](b);settle()
+  assert(b.fullscreen==0 and not tags['0xb'],name..': a window restored by hand stays restored')
+  events['window.active'](a);settle();set(a,0);settle()
+ end end
+ -- A video on top of a maximized window, then another maximized window.
+ set(a,1);set(a,2);settle();set(b,1);settle();events['window.active'](a);settle()
+ assert(a.fullscreen==1,'Fullscreen does not end the maximized state below it')
+ set(a,0);settle();set(b,2);settle();set(a,1);settle();events['window.active'](b);settle()
+ assert(b.fullscreen==0,'Fullscreen alone is not maximized')
+ -- Moving a maximized window to another workspace takes the state off and back on.
+ set(a,1);wm.zoom('0xa',false);wm.zoom('0xa',false);settle()
+ assert(a.fullscreen==1 and tags['0xa'],'The tag survives a state that comes back at once')
+ events['window.close'](a);assert(not wm.maximized['0xa'] and not wm.covered['0xa'])
+ print('PASS two maximized windows, whatever maximized them')
+end

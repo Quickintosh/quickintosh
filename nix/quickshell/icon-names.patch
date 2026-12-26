@@ -1,0 +1,69 @@
+--- a/src/core/iconimageprovider.cpp
++++ b/src/core/iconimageprovider.cpp
+@@ -9,6 +9,7 @@
+ #include <qpa/qwindowsysteminterface_p.h>
+ #include <qpainter.h>
+ #include <qpixmap.h>
++#include <qset.h>
+ #include <qsize.h>
+ #include <qstring.h>
+ #include <qtypes.h>
+@@ -19,6 +20,9 @@
+ QRecursiveMutex lookupLock; // NOLINT
+ QRecursiveMutex renderLock; // NOLINT
+ std::atomic<quint32> themeChanges = 0; // NOLINT
++// What the theme was found to have, behind lookupLock. Qt remembers 100 icons, so going through more
++// applications than that would search all folders of the theme for each of them, every time.
++QSet<QString> foundNames; // NOLINT
+ 
+ // Qt empties its icon cache and its theme loader when the platform's theme changes, as switching
+ // between light and dark does, without regard for a thread that is reading them.
+@@ -42,7 +46,10 @@
+ 		auto lookups = QMutexLocker(&lookupLock);
+ 		auto drawing = QMutexLocker(&renderLock);
+ 		++themeChanges;
+-		return this->QWindowSystemEventHandler::sendEvent(event);
++		foundNames.clear();
++		auto handled = this->QWindowSystemEventHandler::sendEvent(event);
++		foundNames.clear(); // What reacts to the change may have asked before Qt knew the new theme.
++		return handled;
+ 	}
+ };
+ } // namespace
+@@ -57,6 +64,14 @@
+ 	return icon;
+ }
+ 
++bool ThemeIcons::exists(const QString& name) {
++	auto locker = QMutexLocker(&lookupLock);
++	if (foundNames.contains(name)) return true;
++	if (QIcon::fromTheme(name).isNull()) return false; // It may be installed later.
++	foundNames.insert(name);
++	return true;
++}
++
+ bool ThemeIcons::contains(const QString& name) {
+ 	auto locker = QMutexLocker(&lookupLock);
+ 	return QIcon::hasThemeIcon(name);
+--- a/src/core/iconimageprovider.hpp
++++ b/src/core/iconimageprovider.hpp
+@@ -9,6 +9,8 @@
+ class ThemeIcons {
+ public:
+ 	static QIcon find(const QString& name);
++	// Whether there is an icon for the name, which may be one that Qt falls back to.
++	static bool exists(const QString& name);
+ 	static bool contains(const QString& name);
+ 	static QPixmap render(const QIcon& icon, const QSize& size);
+ 	// On the thread of the interface, before the first image is asked for.
+--- a/src/core/qmlglobal.cpp
++++ b/src/core/qmlglobal.cpp
+@@ -325,7 +325,7 @@
+ }
+ 
+ QString QuickshellGlobal::iconPath(const QString& icon, bool check) {
+-	if (check && ThemeIcons::find(icon).isNull()) return "";
++	if (check && !ThemeIcons::exists(icon)) return "";
+ 	return IconImageProvider::requestString(icon);
+ }
+ 

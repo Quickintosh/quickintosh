@@ -22,7 +22,7 @@ ShellRoot{
  DragBasket{id:basket}
  TransformWindow{id:transformWindow}
  Dock{id:dockRoot}
- IpcHandler{target:'dragQA';function state():string{return JSON.stringify({basket:basket.visible,transform:ShelfState.transformOpen,drag:transformWindow.qaDragGeometry})}function transform():void{ShelfState.transformOpen=true}}
+ IpcHandler{target:'dragQA';function basket(open:bool):void{ShelfState.basketOpen=open}function state():string{return JSON.stringify({basket:basket.visible,transform:ShelfState.transformOpen,drag:transformWindow.qaDragGeometry})}function transform():void{ShelfState.transformOpen=true}}
  Component.onCompleted:{ShellConfig.options.edges.roundedCorners=true;ShelfState.basketPosition=Qt.point(600,400);ShelfState.basketOpen=true}
 }'''.replace('import qs.island_shelf',"import 'island-shelf'\nimport qs.ui.dock"))
    shelf=root/'island-shelf';original=shelf.resolve();shelf.unlink();shelf.mkdir()
@@ -51,13 +51,28 @@ ShellRoot{
       if json.loads(ipc('dragQA','state'))['basket']:break
      except (subprocess.CalledProcessError,subprocess.TimeoutExpired):pass
      self.assertLess(time.monotonic(),deadline);time.sleep(.15)
+    def basket_layer():
+     # A hidden basket keeps its window, but below: as an overlay it stops the compositor from drawing a
+     # fullscreen application alone.
+     return next(((level,layer['address']) for m in json.loads(ctl('-j','layers')).values() for level,layers in m['levels'].items() for layer in layers if layer['namespace']=='quickintosh-drag-basket'),(None,None))
+    def reaches(level):
+     deadline=time.monotonic()+5
+     while basket_layer()[0]!=level:self.assertLess(time.monotonic(),deadline,basket_layer());time.sleep(.05)
+     return basket_layer()[1]
+    shown=reaches('3');ipc('dragQA','basket','false');self.assertEqual(reaches('1'),shown);ipc('dragQA','basket','true');self.assertEqual(reaches('3'),shown)
     time.sleep(.5);ipc('dock','dragReview');time.sleep(.3);lens=json.loads(ipc('dock','lens'));self.assertTrue(lens['drag']);self.assertGreater(lens['strength'],.9);self.assertGreater(max(lens['zooms']),1)
     subprocess.run(['grim','-l','1',str(out/'drag-basket-dock.png')],env=env,check=True,timeout=15)
     self.assertFalse(json.loads(ipc('dragQA','state'))['transform'])
-    ipc('dock','dragFinish');ipc('dragQA','transform');time.sleep(1.5)
-    windows=json.loads(ctl('-j','clients'));w=next(w for w in windows if w['title']=='Quickintosh Transform');m=next(m for m in json.loads(ctl('-j','monitors')) if m['id']==w['monitor'])
-    self.assertLessEqual(abs(w['at'][0]+w['size'][0]-(m['x']+m['width']/m['scale']-8)),2)
-    self.assertLessEqual(abs(w['at'][1]+w['size'][1]-(m['y']+m['height']/m['scale']-8)),2)
+    ipc('dock','dragFinish');ipc('dragQA','transform')
+    def distance():
+     # Of the lower right corner from its place, 8 pixels inside the screen's.
+     w=next((w for w in json.loads(ctl('-j','clients')) if w['title']=='Quickintosh Transform'),None)
+     if not w:return None,[float('inf')]*2
+     m=next(m for m in json.loads(ctl('-j','monitors')) if m['id']==w['monitor'])
+     return w,[abs(w['at'][i]+w['size'][i]-(m['xy'[i]]+m[('width','height')[i]]/m['scale']-8)) for i in (0,1)]
+    deadline=time.monotonic()+8;w,off=distance()
+    while max(off)>2 and time.monotonic()<deadline:time.sleep(.1);w,off=distance()
+    self.assertLessEqual(max(off),2);time.sleep(.5);windows=json.loads(ctl('-j','clients'))
     self.assertFalse(any('kdeconnect' in w['class'].lower() for w in windows))
     subprocess.run(['grim','-l','1',str(out/'transform-position.png')],env=env,check=True,timeout=15)
     if os.environ.get('QUICKINTOSH_TEST_PRIVATE_POINTER'):

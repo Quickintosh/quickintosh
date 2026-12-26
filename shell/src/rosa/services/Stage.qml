@@ -36,21 +36,36 @@ Singleton {
         "openwindow", "closewindow", "movewindow", "movewindowv2",
         "changefloatingmode", "fullscreen", "workspace", "workspacev2",
         "focusedmon", "focusedmonv2", "monitoradded", "monitorremoved",
-        "activespecial", "activespecialv2", "moveworkspace", "moveworkspacev2",
-        "activewindow", "activewindowv2", "windowtitle", "windowtitlev2"
+        "activespecial", "activespecialv2", "moveworkspace", "moveworkspacev2"
     ]
 
     Connections {
         target: Hyprland
 
         function onRawEvent(event) {
+            // Neither focus nor a title moves a window, so there is nothing to ask the compositor for.
             if (root.triggers.indexOf(event.name) !== -1)
                 settle.restart();
+            else if (event.name === "activewindowv2")
+                answered.restart();
         }
     }
 
     Timer {
         id: settle
+        interval: 120
+        onTriggered: {
+            Hyprland.refreshMonitors();
+            Hyprland.refreshWorkspaces();
+            Hyprland.refreshToplevels();
+            root.recompute();
+            answered.restart();
+        }
+    }
+
+    // The requests above are answered later; what they changed is read then.
+    Timer {
+        id: answered
         interval: 120
         onTriggered: root.recompute()
     }
@@ -69,10 +84,6 @@ Singleton {
     Component.onCompleted: settle.restart()
 
     function recompute() {
-        Hyprland.refreshMonitors();
-        Hyprland.refreshWorkspaces();
-        Hyprland.refreshToplevels();
-
         const out = {};
         let free = 0;
         let game = false;

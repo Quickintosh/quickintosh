@@ -102,3 +102,15 @@ test('an icon dropped on another changes places with it', () => {
     assert.deepEqual(JSON.parse(JSON.stringify(desktop.merged(desktop.plan('a', x + 48, y + 54, ['a'])))),
         [{name:'a', col:0, row:2}, {name:'b', col:0, row:1}, {name:'c', col:0, row:0}])
 })
+
+test('no name takes an icon off the desktop', () => {
+    for (const snap of [true, false]) {
+        const desktop = desktopOf({width:1912, height:1036, iconSize:56, iconSpacing:40, snap})
+        for (const selected of [['Folder'], special]) {
+            desktop.layout(special, [])
+            const saved = [...desktop.merged(desktop.plan('Folder', 900, 500, selected))]
+            assert.deepEqual(saved.map(entry => entry.name).sort(), [...special].sort())
+            for (const {name, col, row} of saved) assert.ok(Number.isFinite(col) && Number.isFinite(row), name)
+        }
+    }
+})

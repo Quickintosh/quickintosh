@@ -1,6 +1,7 @@
 .pragma library
 
 // Cells of the desktop icons, {col, row}. Columns count from the right edge.
+// Objects with file names as keys have no prototype: a file may be called "constructor".
 // A grid is {cols, rows, width, pad, iconW, iconH, stepX, stepY}, in the coordinates of the desktop.
 
 function cellX(grid, col) {
@@ -81,7 +82,7 @@ function planFree(grid, cells, name, centerX, centerY, group) {
     const shift = (wanted, taken, count) => Math.max(-Math.min(...taken), Math.min(count - 1 - Math.max(...taken), wanted))
     const dx = shift((cellX(grid, origin.col) + grid.iconW / 2 - centerX) / grid.stepX, cols, grid.cols)
     const dy = shift((centerY - cellY(grid, origin.row) - grid.iconH / 2) / grid.stepY, rows, grid.rows)
-    const overrides = {}
+    const overrides = Object.create(null)
     for (const member of group) overrides[member] = {col: cells[member].col + dx, row: cells[member].row + dy}
     return overrides
 }
@@ -89,14 +90,14 @@ function planFree(grid, cells, name, centerX, centerY, group) {
 // Icons in the way take the place that the arriving one leaves, or else the nearest free cell.
 function planSnapped(grid, cells, name, target, group) {
     const origin = cells[name]
-    const inGroup = {}
+    const inGroup = Object.create(null)
     for (const member of group) inGroup[member] = true
-    const occupant = {}
+    const occupant = Object.create(null)
     for (const other in cells) {
         if (!inGroup[other]) occupant[keyOf(cells[other])] = other
     }
-    const taken = {}
-    const overrides = {}
+    const taken = Object.create(null)
+    const overrides = Object.create(null)
     const displaced = []
     for (const member of [name].concat(group.filter(other => other !== name))) {
         const from = cells[member]
@@ -125,15 +126,15 @@ function planSnapped(grid, cells, name, target, group) {
 
 // Free cells for new files, as near as possible to the point where they were dropped.
 function planArrivals(grid, cells, names, point) {
-    const arriving = {}
+    const arriving = Object.create(null)
     for (const name of names) arriving[name] = true
-    const taken = {}
+    const taken = Object.create(null)
     for (const other in cells) {
         if (!arriving[other]) taken[keyOf(cells[other])] = true
     }
     const col = within(Math.round((grid.width - grid.pad - point.x) / grid.iconW - .5), grid.cols)
     const row = within(Math.round((point.y - grid.pad - grid.iconH / 2) / grid.iconH), grid.rows)
-    const overrides = {}
+    const overrides = Object.create(null)
     for (const name of names) {
         overrides[name] = nearest(grid, taken, col, row)
         taken[keyOf(overrides[name])] = true

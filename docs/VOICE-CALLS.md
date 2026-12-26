@@ -35,8 +35,13 @@ Other call apps are detected only when their PipeWire streams explicitly adverti
 not expose remote participants or their speaking flags; those features require the
 Discord companion. The PipeWire monitor is event driven, with no audio polling.
 
-The broker runs only while the enhanced island is enabled and unlocked. Linux
-parent-death signals clean up both broker and PipeWire monitor if the shell exits.
+The broker runs only while the enhanced island is enabled and unlocked and a client
+wants it. Until then the shell itself listens on the port (`PortWatch` in
+`Quickintosh.Render`), hangs up on whoever calls and starts the broker; the companion
+tries again after 2.5 seconds. Thirty seconds after the last client has left the broker
+ends. A Linux parent-death signal ends it if the shell exits. Calls without the companion
+are recognised in `services/voice-streams.js` from the one PipeWire monitor of the shell
+(`tools/pipewire-watch.py`), which the privacy indicators use too.
 Avatars are cached as 256 px PNGs; pulse animation is disabled by default.
 The photo preserves its aspect ratio inside a centered circular crop. The mask
 and photo layer render at twice the physical display resolution to keep the
@@ -45,6 +50,7 @@ edge smooth at fractional scales, without larger downloads or a frame timer.
 Validation:
 
 - `node tests/test_voice_renderer.cjs`: channel entry, participant metadata, speaking flags, leave.
+- `node tests/test_voice_streams.cjs`: calls recognised from PipeWire streams alone.
 - `python3 tests/test_voice_bridge.py` with the Nix Python websockets environment: schema,
   avatar URL validation, client/account separation, cleanup and privacy metadata.
 - Runtime fixture tests exercise the actual island with WebSocket events: priority,

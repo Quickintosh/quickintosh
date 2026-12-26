@@ -98,7 +98,11 @@ Singleton {
         root._btKnownConnected = nowConnected
     }
 
-    Timer { interval: 1500; running: !GameMode.enabled; repeat: true; onTriggered: root._checkBluetoothTransitions() }
+    readonly property string _btConnected: BluetoothState.devices.filter(d => d.connected)
+        .map(d => d.bluetoothAddress || d.address || d.name).sort().join("\n")
+    on_BtConnectedChanged: _btSettle.restart()
+    Connections { target: GameMode; function onEnabledChanged() { _btSettle.restart() } }
+    Timer { id: _btSettle; interval: 500; onTriggered: if (!GameMode.enabled) root._checkBluetoothTransitions() }
 
     property bool focusActive: false
 

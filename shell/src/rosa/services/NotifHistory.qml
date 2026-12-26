@@ -15,21 +15,53 @@ Singleton {
 
     readonly property int limit: 200
 
-    readonly property var items: {
-        const v = store.items;
-        if (!v || v.length === undefined)
-            return [];
-
-        const out = [];
-        for (let i = 0; i < v.length; i++)
-            out.push(v[i]);
-        return out;
-    }
+    // FileView blocks a second write until the first is on the disk, then hands the older
+    // content back. The list therefore lives here, and one write runs at a time.
+    property var items: []
+    property int seenCount: 0
 
     readonly property int count: items.length
 
-    readonly property int seenCount: Math.min(store.seenCount, count)
     readonly property int unseen: Math.max(0, count - seenCount)
+
+    property bool dirty: false
+    property bool saving: false
+    property string saved: ""
+
+    function save() {
+        if (root.saving || !root.dirty)
+            return;
+        root.dirty = false;
+
+        const text = JSON.stringify({ items: root.items, seenCount: root.seenCount }, null, 4) + "\n";
+        // FileView does not write, or answer, when nothing changed.
+        if (text === root.saved)
+            return;
+        root.saved = text;
+        root.saving = true;
+        file.setText(text);
+    }
+
+    function saveFinished() {
+        root.saving = false;
+        Qt.callLater(root.save);
+    }
+
+    function restore() {
+        const text = file.text();
+        if (!text)
+            return;
+        try {
+            const data = JSON.parse(text);
+            root.items = Array.isArray(data.items) ? data.items.slice(0, root.limit) : [];
+            root.seenCount = Math.max(0, Math.min(Number(data.seenCount) || 0, root.count));
+            root.saved = text;
+        } catch (error) {
+            console.warn("Notification history is unreadable and starts empty:", error);
+        }
+    }
+
+    Component.onCompleted: root.restore()
 
     FileView {
         id: file
@@ -37,22 +69,19 @@ Singleton {
         blockLoading: true
         watchChanges: false
 
-        onLoadFailed: function () {
-            store.items = [];
-            file.writeAdapter();
-        }
-
-        JsonAdapter {
-            id: store
-            property var items: []
-            property int seenCount: 0
+        onLoadFailed: root.commit([], 0)
+        onSaved: root.saveFinished()
+        onSaveFailed: {
+            root.saved = "";
+            root.saveFinished();
         }
     }
 
     function commit(items, seen) {
-        store.items = items;
-        store.seenCount = Math.max(0, Math.min(seen, items.length));
-        file.writeAdapter();
+        root.items = items;
+        root.seenCount = Math.max(0, Math.min(seen, items.length));
+        root.dirty = true;
+        Qt.callLater(root.save);
     }
 
     signal added(var entry)

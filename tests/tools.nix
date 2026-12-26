@@ -5,7 +5,7 @@ let
   nixpkgs = builtins.fetchTree lock.nodes.${lock.nodes.root.inputs.nixpkgs}.locked;
   pkgs = import nixpkgs { system = "x86_64-linux"; config = { }; overlays = [ ]; };
   python = pkgs.python3.withPackages (p: with p; [
-    dbus-python holidays icalendar jeepney mutagen numpy pillow psutil pygobject3
+    dbus-python holidays icalendar jeepney mutagen numpy pillow pillow-heif psutil pygobject3
     pymupdf pyside6 pyyaml qrcode scipy websockets
   ]);
   # test_finder_drag_policy.py and test_finder_recent_trash.py compile functions of the patched Files.
@@ -19,9 +19,9 @@ in pkgs.mkShell {
   hardeningDisable = [ "bindnow" ];
   packages = with pkgs; [
     python nodejs lua sway-unwrapped weston wtype foot grim dbus pulseaudio pipewire
-    ffmpeg-headless imagemagick librsvg fontconfig pkg-config wayland-scanner
+    ffmpeg-headless imagemagick librsvg libarchive poppler-utils fontconfig pkg-config wayland-scanner
     gobject-introspection glslang rclone wl-clipboard
-    qt6.qtdeclarative qt6.qtshadertools qt6.qtbase
+    qt6.qtdeclarative qt6.qtshadertools qt6.qtbase xwayland
   ];
   buildInputs = with pkgs; [ gtk4 libadwaita json-glib wayland wlr-protocols ];
   QUICKINTOSH_NAUTILUS_SOURCE = "${nautilus}/src";

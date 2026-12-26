@@ -25,6 +25,24 @@ Item {
     readonly property bool glassOn: backdrop !== null && backdrop.ready && backdrop.captureSettled
     property point screenOrigin: Qt.point(0, 0)
 
+    // The backdrop only draws what lies behind registered surfaces.
+    readonly property point screenPosition: screenOrigin
+    property Item registeredBackdrop: null
+    function syncRegistration() {
+        if (root.registeredBackdrop === root.backdrop)
+            return
+        if (root.registeredBackdrop)
+            root.registeredBackdrop.unregisterQuad(root)
+        root.registeredBackdrop = root.backdrop
+        if (root.backdrop)
+            root.backdrop.registerQuad(root)
+    }
+    function invalidate() {
+        if (root.backdrop)
+            root.backdrop.invalidateRegion()
+    }
+    Component.onDestruction: if (root.registeredBackdrop) root.registeredBackdrop.unregisterQuad(root)
+
     function syncOrigin() {
         if (!root.backdrop)
             return
@@ -38,10 +56,12 @@ Item {
 
     onXChanged: syncOrigin()
     onYChanged: syncOrigin()
-    onWidthChanged: syncOrigin()
-    onHeightChanged: syncOrigin()
-    onBackdropChanged: syncOrigin()
-    Component.onCompleted: syncOrigin()
+    onWidthChanged: { syncOrigin(); invalidate() }
+    onHeightChanged: { syncOrigin(); invalidate() }
+    onVisibleChanged: { syncOrigin(); invalidate() }
+    onScreenOriginChanged: invalidate()
+    onBackdropChanged: { syncRegistration(); syncOrigin(); invalidate() }
+    Component.onCompleted: { syncRegistration(); syncOrigin(); invalidate() }
 
     Connections {
         target: root.Window.window

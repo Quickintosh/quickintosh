@@ -38,11 +38,11 @@ Singleton {
                 } else if (line.includes(" is owned by ")) radioCheck.restart()
             }
         }
-        onExited: radioReconnect.restart()
+        onExited: radioReconnect.ended()
     }
-    Timer {
+    Retry {
         id: radioReconnect
-        interval: 3000
+        soon: 3000
         onTriggered: radioEvents.running = true
     }
     Timer {
@@ -364,15 +364,13 @@ Singleton {
                 networkEventBatch.restart()
             }
         }
-        onExited: _monitorRestartTimer.start()
+        onExited: _monitorRestartTimer.ended()
     }
 
     Timer{id:networkEventBatch;interval:180;onTriggered:{_getNetworks.running=true;root.refreshKnownNetworks();_wifiStatus.running=true;_getEthernet.running=true;Wired.refresh();Hotspot.refresh();_getPrimaryLink.running=true}}
 
-    Timer {
+    Retry {
         id: _monitorRestartTimer
-        interval: 2000
-        repeat: false
         onTriggered: _monitor.running = true
     }
 

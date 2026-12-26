@@ -25,17 +25,17 @@ ShellRoot{
  property var visibilityEvents:[]
  Connections{target:preview;function onVisibleChanged(){visibilityEvents=visibilityEvents.concat([{visible:preview.visible,progress:preview.motionProgress}])}}
  QuickLookModal{}
- QuickLookWindow{id:preview;property int emptyFrames:0;property int mediaFrames:0;FrameAnimation{running:preview.visible;onTriggered:{if(!QuickLookState.opened)exitFrames=exitFrames.concat([{visible:preview.visible,progress:preview.motionProgress,stackPreview:stack.previewing,kind:preview.kind}]);if(QuickLookState.opened && preview.visible && preview.raster && !preview.readyToPresent)preview.emptyFrames++;else preview.mediaFrames++}}}
+ QuickLookWindow{id:preview;property double emptySince:0;property int emptyMs:0;property int mediaFrames:0;FrameAnimation{running:preview.visible;onTriggered:{if(!QuickLookState.opened)exitFrames=exitFrames.concat([{visible:preview.visible,progress:preview.motionProgress,stackPreview:stack.previewing,kind:preview.kind}]);const empty=QuickLookState.opened && preview.raster && !preview.readyToPresent && !preview.placeholder;if(!empty){preview.emptySince=0;preview.mediaFrames++}else if(!preview.emptySince)preview.emptySince=Date.now();else preview.emptyMs=Math.max(preview.emptyMs,Date.now()-preview.emptySince)}}}
  Binding{target:QuickLookState;property:'active';value:true}
  Binding{target:QuickLookState;property:'enabled';value:true}
  DockStack{id:stack;opened:true;title:'Downloads';folder:'/tmp';point:Qt.point(1300,1000);files:[]}
  IpcHandler{target:'qa'
- function preview(path:string):void{preview.emptyFrames=0;preview.mediaFrames=0;QuickLookState.show([path],0,'stack')}
+ function preview(path:string):void{preview.emptySince=0;preview.emptyMs=0;preview.mediaFrames=0;QuickLookState.show([path],0,'stack')}
  function resetMotion():void{exitFrames=[];visibilityEvents=[]}
  function reduced(value:bool):void{SettingsPreferences.accessibility.reduceMotion=value}
  function desktop(path:string):void{QuickLookState.show([path],0,'desktop')}
  function close():void{QuickLookState.close()}
- function state():string{return JSON.stringify({kind:preview.kind,progress:preview.motionProgress,presenting:QuickLookState.presenting,desktopReturn:QuickLookState.returnToDesktop,events:visibilityEvents,exits:exitFrames,opened:QuickLookState.opened,stack:stack.opened,previewing:stack.previewing,data:QuickLookState.data,focus:QuickLookState.focusPending,geometry:QuickLookState.geometry,visible:preview.visible,emptyFrames:preview.emptyFrames,mediaFrames:preview.mediaFrames,readyToPresent:preview.readyToPresent})}
+ function state():string{return JSON.stringify({kind:preview.kind,progress:preview.motionProgress,presenting:QuickLookState.presenting,desktopReturn:QuickLookState.returnToDesktop,events:visibilityEvents,exits:exitFrames,opened:QuickLookState.opened,stack:stack.opened,previewing:stack.previewing,data:QuickLookState.data,focus:QuickLookState.focusPending,geometry:QuickLookState.geometry,visible:preview.visible,emptyMs:preview.emptyMs,mediaFrames:preview.mediaFrames,readyToPresent:preview.readyToPresent})}
  }
 }''')
  env=dict(os.environ,HOME=tmp,XDG_CONFIG_HOME=tmp+'/.config',XDG_STATE_HOME=tmp+'/.state',XDG_CACHE_HOME=tmp+'/.cache');qs=env['QI_TEST_QS'];log=(out/'shell.log').open('w');profile=None;profileLog=None;command=[qs,'-p',tmp]
@@ -56,7 +56,8 @@ ShellRoot{
     if active.get('title','').startswith(('Quickintosh Quick Look','Quickintosh Quick Look')) and not state['focus']:break
     assert time.monotonic()<deadline,(active,state);time.sleep(.1)
    layers=json.loads(subprocess.check_output(['hyprctl','layers','-j'],env=env,text=True));levels=[(level,layer['namespace']) for monitor in layers.values() for level,group in monitor['levels'].items() for layer in group];assert ('2','quickintosh:dock-stack') in levels ,levels
-   assert state['readyToPresent'] and state['emptyFrames']==0,state
+   # The window opens at once. Without the picture for longer than a moment, it shows the icon of the file.
+   assert state['readyToPresent'] and state['emptyMs']<250,state
    if fixture==pic and not results:
     pointerBinary=os.environ['QI_PRIVATE_POINTER']
     def drag(x,y,dx,dy):

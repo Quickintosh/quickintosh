@@ -25,6 +25,13 @@ Item {
     Connections{target:MenuCoordinator;function onOwnerChanged(){if(!MenuCoordinator.owner)focusRefresh.restart()}}
     function refreshFocus(){if(focusQuery.running)root.focusQueryAgain=true;else focusQuery.running=true}
     Timer{id:focusRefresh;interval:16;onTriggered:root.refreshFocus()}
+    // A terminal or a page can change its title many times a second. Only the active window's title is shown here, and
+    // this timer is left running rather than restarted, so a title that never rests is still followed.
+    Timer{id:titleRefresh;interval:150;onTriggered:root.refreshFocus()}
+    function titleChanged(address){
+        const active=String(root.windowSnapshot.address || "").replace(/^0x/,"")
+        if((!active || address===active) && !titleRefresh.running)titleRefresh.start()
+    }
     CompositorQuery{id:focusQuery;queries: ["activewindow"];command:[(Quickshell.env("QUICKINTOSH_ISOLATED")==="1" ? "@@query@@/bin/quickintosh-query" : "hyprctl"),"activewindow","-j"]
         onFinished:text=>{try{const next=JSON.parse(text);root.acceptWindowSnapshot(next);if(root.reclaimAppFocus && next.address){DesktopFiles.desktopFocused=false;root.reclaimAppFocus=false}}catch(error){console.warn("Menubar focus query:",error)}}
         onExited:if(root.focusQueryAgain){root.focusQueryAgain=false;focusRefresh.restart()}
@@ -47,7 +54,8 @@ Item {
         }
         function onRawEvent(event) {
             if((event.name==="activewindow" || event.name==="activewindowv2") && String(event.data || "").replace(/,/g,"").trim())root.reclaimAppFocus=true
-            if(["activewindow","activewindowv2","windowtitle","windowtitlev2","workspace","workspacev2","activespecial","activespecialv2","focusedmon","closewindow"].includes(event.name))focusRefresh.restart()
+            if(["activewindow","activewindowv2","workspace","workspacev2","activespecial","activespecialv2","focusedmon","closewindow"].includes(event.name))focusRefresh.restart()
+            else if(event.name==="windowtitle")root.titleChanged(String(event.data).replace(/^0x/,""))
             if(event.name==='workspacev2'){const fields=String(event.data).split(',');root.workspaceHint={id:fields[0],name:fields[1],address:fields[0]};GlassTracker.refreshMonitorSnapshot()}
             else if(event.name==='focusedmon'){root.workspaceHint=null;root.specialHint=null;GlassTracker.refreshMonitorSnapshot()}
             else if(event.name==='activespecial' || event.name==='activespecialv2'){

@@ -1,6 +1,6 @@
 """Event-driven repair: sleep in inotify, debounce updates, never restart clients."""
 from pathlib import Path
-import ctypes,os,re,select,struct,subprocess,sys,time
+import ctypes,os,re,select,signal,struct,subprocess,sys,time
 BASE=Path(__file__).parent
 MASK=0x8|0x80|0x100|0x200|0x400|0x800 # close-write/move/create/delete; never access
 
@@ -63,8 +63,15 @@ def signature(dirs):
             except OSError:pass
     return sorted(rows)
 
+def parent_lifetime(libc):
+    """End with the shell that started this, also when it crashes. The next one starts its own."""
+    parent=os.getppid()
+    libc.prctl(1,signal.SIGTERM,0,0,0)
+    if os.getppid()!=parent or parent==1:os.kill(os.getpid(),signal.SIGTERM)
+
 def main():
     libc=ctypes.CDLL(None,use_errno=True)
+    if os.environ.get('QI_DISCORD_WATCH_OWNER')!='1':parent_lifetime(libc)
     fd=libc.inotify_init1(os.O_NONBLOCK|os.O_CLOEXEC)
     if fd<0:raise OSError(ctypes.get_errno(),'inotify_init1')
     # The dedicated watcher supersedes the legacy shell-owned guard.

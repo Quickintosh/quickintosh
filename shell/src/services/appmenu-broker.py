@@ -1,4 +1,7 @@
-"""Session appmenu registrar. Only menu metadata/actions; no message contents."""
+"""Session appmenu registrar. Only menu metadata/actions; no message contents.
+
+It is the one helper that always follows D-Bus, so it also reports whether an
+application uses the location."""
 import json,sys,os,socket
 from pathlib import Path
 from gi.repository import Gio,GLib
@@ -173,5 +176,18 @@ class Registrar:
   try:self.command(json.loads(line))
   except (ValueError,TypeError,GLib.Error):pass
   return True
+class Location:
+ NAME='org.freedesktop.GeoClue2';IFACE=NAME+'.Manager'
+ def __init__(self):
+  self.last=False
+  # Never started for the question. Without its owner nobody uses the location.
+  Gio.DBusProxy.new_for_bus(Gio.BusType.SYSTEM,Gio.DBusProxyFlags.DO_NOT_AUTO_START,None,self.NAME,'/org/freedesktop/GeoClue2/Manager',self.IFACE,None,self.ready)
+ def ready(self,_,result):
+  try:self.proxy=Gio.DBusProxy.new_for_bus_finish(result)
+  except GLib.Error as error:print('Location use is not available:',error.message,file=sys.stderr);return
+  self.proxy.connect('g-properties-changed',self.report);self.proxy.connect('notify::g-name-owner',self.report);self.report()
+ def report(self,*_):
+  value=self.proxy.get_cached_property('InUse');used=bool(self.proxy.get_name_owner() and value and value.unpack())
+  if used!=self.last:self.last=used;print(json.dumps({'location':used}),flush=True)
 if __name__=='__main__':
- loop=GLib.MainLoop();registrar=Registrar();GLib.io_add_watch(sys.stdin,GLib.IO_IN|GLib.IO_HUP,registrar.stdin);loop.run()
+ loop=GLib.MainLoop();registrar=Registrar();location=Location();GLib.io_add_watch(sys.stdin,GLib.IO_IN|GLib.IO_HUP,registrar.stdin);loop.run()

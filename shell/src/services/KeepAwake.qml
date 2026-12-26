@@ -19,7 +19,14 @@ Singleton {
  property string error:''
  readonly property int remainingMinutes:enabled && until>0 ? Math.max(0,Math.ceil((until-now)/60000)):0
  function persist(){if(!restoring && ShellConfig.ready){restoring=true;ShellConfig.options.session.keepAwakeUntil=until;ShellConfig.options.session.keepAwake=enabled;restoring=false}}
- function sync(){if(workerReady && ownsInhibition)worker.write(JSON.stringify({action:enabled ? 'enable':'disable'})+'\n')}
+ // The helper holds the inhibition for as long as it runs, and there is none without it.
+ readonly property bool wanted:enabled && ownsInhibition && ShellConfig.ready
+ onWantedChanged:sync()
+ function sync(){
+  if(!wanted){if(worker.running)worker.stdinEnabled=false}
+  else if(!worker.running){worker.stdinEnabled=true;worker.running=true}
+  else if(workerReady && worker.stdinEnabled)worker.write(JSON.stringify({action:'enable'})+'\n')
+ }
  function start(minutes){
   if(!Number.isFinite(minutes) || !Number.isInteger(minutes) || minutes < -1 || minutes>480)return
   if(minutes===0){stop();return}
@@ -39,11 +46,11 @@ Singleton {
  Connections{target:ShellConfig.options.session;function onKeepAwakeChanged(){if(!root.restoring)restoreSoon.restart()}function onKeepAwakeUntilChanged(){if(!root.restoring)restoreSoon.restart()}}
  Timer{id:restoreSoon;interval:0;onTriggered:root._restore()}
  Timer{interval:1000;repeat:true;running:root.enabled && root.until>0;onTriggered:{root.now=Date.now();if(root.ownsInhibition && root.now>=root.until)root.stop()}}
- Timer{interval:30000;repeat:true;running:root.ownsInhibition && root.enabled && !root.systemInhibited;onTriggered:{if(worker.running)root.sync();else worker.running=true}}
+ Timer{interval:30000;repeat:true;running:root.ownsInhibition && root.enabled && !root.systemInhibited;onTriggered:root.sync()}
  Process {
-  id:worker;running:root.ownsInhibition && ShellConfig.ready;stdinEnabled:true
+  id:worker
   command:['@@shelfPython@@/bin/python3',Quickshell.shellPath('island-shelf/awake_inhibit.py')]
   stdout:SplitParser{onRead:line=>{try{const data=JSON.parse(line);if(data.type==='ready'){root.workerReady=true;root.sync()}else if(data.type==='inhibit'){root.systemInhibited=data.active===true;root.error=data.error ? I18n.tr('System sleep inhibition is unavailable. Display idle prevention remains active.'):''}}catch(_){root.error=I18n.tr('System sleep inhibition returned an invalid response.')}}}
-  onExited:{root.workerReady=false;root.systemInhibited=false;if(root.enabled && root.ownsInhibition)root.error=I18n.tr('System sleep inhibition is unavailable. Display idle prevention remains active.')}
+  onExited:{const left=!stdinEnabled;root.workerReady=false;root.systemInhibited=false;if(root.wanted && left)Qt.callLater(root.sync);else if(root.wanted)root.error=I18n.tr('System sleep inhibition is unavailable. Display idle prevention remains active.')}
  }
 }

@@ -148,7 +148,8 @@ ListView {
                 layer.effect:IconTreatment{}
                 id:       ico
                 anchors.fill: parent
-                visible: row.isApp || !!row.modelData.isImage || !!row.modelData.isWallpaper || !!row.modelData.isEmoji
+                readonly property bool wanted: row.isApp || !!row.modelData.isImage || !!row.modelData.isWallpaper || !!row.modelData.isEmoji
+                visible: wanted
                 property bool directLoadFailed: false
                 onStatusChanged: if (status === Image.Error) directLoadFailed = true
                 source: {
@@ -177,13 +178,16 @@ ListView {
             }
 
 
-            Impl.IconImage {
+            // Qt's IconImage without a source searches all of the icon theme for one without a name.
+            Loader {
                 anchors.centerIn: parent
-                visible: (!ico.visible || ico.status === Image.Error) && !row.modelData.isVideo
-                width: 23; height: 23; mipmap: true
-                readonly property bool appsGlyph: Library.symbol(row.modelData) === "apps"
-                source: !visible ? "" : appsGlyph && LayeredIcons.customApps ? LayeredIcons.appsSymbol : "icons/"+Library.symbol(row.modelData)+".png"
-                color: Library.symbolTint(Theme.textPrimary, appsGlyph, LayeredIcons.customApps)
+                active: (!ico.wanted || ico.status === Image.Error) && !row.modelData.isVideo
+                sourceComponent: Impl.IconImage {
+                    width: 23; height: 23; mipmap: true
+                    readonly property bool appsGlyph: Library.symbol(row.modelData) === "apps"
+                    source: appsGlyph && LayeredIcons.customApps ? LayeredIcons.appsSymbol : Qt.resolvedUrl("icons/"+Library.symbol(row.modelData)+".png")
+                    color: Library.symbolTint(Theme.textPrimary, appsGlyph, LayeredIcons.customApps)
+                }
             }
         }
 

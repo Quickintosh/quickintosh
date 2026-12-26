@@ -372,6 +372,7 @@ Singleton {
                 property bool measureFrames:false
                 property bool cacheWidgetDrag:false
                 property string renderer:"auto"
+                property string tier:"auto"
             }
             property JsonObject glass: JsonObject {
                 property bool captureWindows: true

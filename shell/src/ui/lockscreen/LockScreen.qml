@@ -26,13 +26,15 @@ Scope {
             root.unlockRequested()
         }
     }
+    // Looks again for as long as something is locked or about to be. The desktop, where no lock
+    // exists that this file did not make, needs no look.
     Timer {
         interval: 750
         repeat: true
-        running: true
-        triggeredOnStart: true
+        running: root._sessionLocked || root.lockPending || verifying.running
         onTriggered: root.synchronizeLockState()
     }
+    Timer { id: verifying; interval: 3000 }
 
     signal lockRequested
     signal unlockRequested
@@ -87,6 +89,7 @@ Scope {
         root.lockPending = false
         lockTimeoutTimer.stop()
         lock.locked = true
+        verifying.restart()
         Qt.callLater(root.synchronizeLockState)
     }
 
@@ -129,7 +132,8 @@ Scope {
         visible: false
         asynchronous: true
         cache: true
-        source: lockContext.wallpaperSource
+        // Ready for the moment of locking, which waits for it if the memory was needed elsewhere.
+        source: HardwareTier.scarce && !root.lockPending && !root.locked ? "" : lockContext.wallpaperSource
         sourceSize: root.primaryScreen
             ? Qt.size(root.primaryScreen.width * (root.primaryScreen.devicePixelRatio ?? 1),
                        root.primaryScreen.height * (root.primaryScreen.devicePixelRatio ?? 1))
@@ -160,6 +164,7 @@ Scope {
     }
 
     Binding { target: lockContext; property: "videoActive"; value: root.locked }
+    Binding { target: RenderingState; property: "covered"; value: root.locked && !unlockCloseTimer.running }
 
     WlSessionLock {
         id: lock

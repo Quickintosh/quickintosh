@@ -32,12 +32,19 @@ ShellRoot{
   TestCase{id:pointer;when:false;name:'CleanupPointer'}
  }
  function find(item,name){if(item.objectName===name)return item;for(const child of item.children || []){const found=find(child,name);if(found)return found}return null}
+ // Chosen the moment the review starts, so that a slow computer does not miss it.
+ Connections{id:during;property string path;property var result:null;target:ShelfState
+  function onCleanupBusyChanged(){
+   if(!path || !ShelfState.cleanupBusy)return
+   storage.addCleanupProject(path);path='';result={queued:storage.pendingProjectReview,busy:ShelfState.cleanupBusy}
+  }
+ }
  IpcHandler{target:'cleanupQA'
   function open():void{const button=find(storage,'cleanup-open');pointer.mouseClick(button,button.width/2,button.height/2,Qt.LeftButton)}
   function state():string{return JSON.stringify({busy:ShelfState.cleanupBusy,review:ShelfState.cleanupReview,error:ShelfState.cleanupError,schedule:ShelfState.cleanupSchedule,message:storage.cleanupMessage,selection:storage.cleanupSelection,projectSelected:storage.projectSelected,scheduleEnabled:find(storage.qaCleanup.contentItem,'cleanup-schedule').enabled,addProjectEnabled:find(storage.qaCleanup.contentItem,'cleanup-add-project').enabled,pickerVisible:storage.qaProjectFolder.visible})}
   function project(path:string):void{storage.addCleanupProject(path)}
-  function startReview():void{ShelfState.reviewCleanup()}
-  function projectDuringReview(path:string):string{storage.addCleanupProject(path);return JSON.stringify({queued:storage.pendingProjectReview,busy:ShelfState.cleanupBusy})}
+  function projectDuringReview(path:string):void{during.path=path;ShelfState.reviewCleanup()}
+  function projectQueued():string{return JSON.stringify(during.result)}
   function openPicker():void{const button=find(storage.qaCleanup.contentItem,'cleanup-add-project');pointer.mouseClick(button,button.width/2,button.height/2,Qt.LeftButton)}
   function closePicker():void{storage.qaProjectFolder.close()}
   function choose(path:string):void{storage.cleanupSelection=[path];const view=find(storage.qaCleanup.contentItem,'cleanup-items');view.positionViewAtIndex((ShelfState.cleanupReview.items || []).findIndex(row=>row.path===path),ListView.Contain)}
@@ -84,8 +91,9 @@ ShellRoot{
    ipc('openPicker');wait(lambda s:s['pickerVisible']);time.sleep(.3)
    subprocess.run(['grim',str(out/'project-folder-picker.png')],env=env,check=True)
    ipc('closePicker');wait(lambda s:not s['pickerVisible'])
-   ipc('startReview');wait(lambda s:s['busy'])
-   queued=json.loads(ipc('projectDuringReview',project.as_uri()));assert queued==dict(queued=True,busy=True),queued
+   ipc('projectDuringReview',project.as_uri());end=time.monotonic()+5
+   while not (queued:=json.loads(ipc('projectQueued'))) and time.monotonic()<end:time.sleep(.05)
+   assert queued==dict(queued=True,busy=True),queued
    projectReview=wait(lambda s:not s['busy'] and any(row['path']==str(generated) for row in s['review']['items']))
    ipc('choose',str(generated));projectChosen=wait(lambda s:s['selection']==[str(generated)] and s['projectSelected'])
    assert not projectChosen['scheduleEnabled'] and projectChosen['addProjectEnabled'],projectChosen

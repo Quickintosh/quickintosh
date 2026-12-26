@@ -4,6 +4,7 @@ import QtQuick.Shapes as Vec
 import "../design"
 import "../reusables"
 import qs.rosa.services
+import qs.services as RenderPolicy
 
 // The busy-machine bubble: a ring filled to the load around a heart that beats faster as it rises.
 Item {
@@ -94,7 +95,7 @@ Item {
         }
 
         SequentialAnimation on scale {
-            running: slot.live
+            running: slot.live && RenderPolicy.RenderingState.smallMotion
             loops: Animation.Infinite
             paused: running && Stage.gaming
             onStopped: heart.scale = 1

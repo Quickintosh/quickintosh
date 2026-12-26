@@ -69,7 +69,7 @@ in
 {
   programs.hyprland = {
     enable = true;
-    portalPackage = import ./quickintosh/share-picker/package.nix { inherit pkgs; portal = pkgs.xdg-desktop-portal-hyprland; quickshell = (caelestia-shell.inputs.quickshell.packages.${pkgs.stdenv.hostPlatform.system}.default.override { withX11 = false; withI3 = false; }).withModules [ pkgs.qt6.qtimageformats caelestia-shell.inputs.m3shapes.packages.${pkgs.stdenv.hostPlatform.system}.default ]; };
+    portalPackage = import ./quickintosh/share-picker/package.nix { inherit pkgs; portal = pkgs.xdg-desktop-portal-hyprland; quickshell = (import ../nix/quickshell { inherit caelestia-shell pkgs; }).wrapped; };
     xwayland.enable = true;
   };
 
