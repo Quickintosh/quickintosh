@@ -1,5 +1,6 @@
 """Exchange local events without writing to subscribed calendars."""
 
+from i18n import tr
 from datetime import datetime, timedelta, timezone
 from icalendar import Calendar, Event
 from calendar_store import text, set_event_dates
@@ -37,13 +38,13 @@ def export(rows):
 
 def import_events(store, raw):
     if len(raw) > 2_000_000:
-        raise ValueError("Arquivo grande demais")
+        raise ValueError(tr("File too large"))
     cal = Calendar.from_ical(raw)
     entries = []
     details = []
     for e in cal.walk("VEVENT"):
         if "RRULE" in e or "RECURRENCE-ID" in e:
-            raise ValueError("Evento recorrente não suportado na importação")
+            raise ValueError(tr("Recurring events cannot be imported"))
         start = e.decoded("dtstart")
         timed = isinstance(start, datetime)
         duration = e.decoded(
@@ -51,7 +52,7 @@ def import_events(store, raw):
         )
         end = e.decoded("dtend", start + duration)
         if timed != isinstance(end, datetime) or end <= start:
-            raise ValueError("Intervalo inválido")
+            raise ValueError(tr("Invalid range"))
         if timed:
             start, end = start.astimezone(), end.astimezone()
         else:
@@ -70,7 +71,7 @@ def import_events(store, raw):
             )
         )
     if not entries:
-        raise ValueError("Nenhum evento")
+        raise ValueError(tr("No events"))
     with store.db:
         store.db.executemany(
             "INSERT INTO entries(id,list_id,kind,title,day,time,end_day,end_time,all_day,notes) VALUES(?,'personal','event',?,?,?,?,?,?,?)",

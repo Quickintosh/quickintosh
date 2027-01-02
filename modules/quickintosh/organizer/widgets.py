@@ -1,5 +1,6 @@
 """Shared organizer controls. All action artwork is supplied as PNGs."""
 
+from i18n import tr
 import json
 import os
 from pathlib import Path
@@ -191,15 +192,15 @@ class MiniMonth(W.QFrame):
         self.caption.setSizePolicy(W.QSizePolicy.Ignored, W.QSizePolicy.Fixed)
         layout.addWidget(self.caption, 0, 1, 1, 5)
         for col, step, symbol, name in [
-            (0, -1, "chevron_left", "Mês anterior"),
-            (6, 1, "chevron_right", "Mês seguinte"),
+            (0, -1, "chevron_left", tr("Previous month")),
+            (6, 1, "chevron_right", tr("Next month")),
         ]:
             arrow = tool(
                 symbol, name, lambda n=step: self.clicked.emit(self.date.addMonths(n))
             )
             arrow.setFixedSize(23, 25)
             layout.addWidget(arrow, 0, col, C.Qt.AlignCenter)
-        for j, day in enumerate("DSTQQSS"):
+        for j, day in enumerate(tr("SMTWTFS")):
             layout.setColumnStretch(j, 1)
             label = subtitle(day)
             label.setAlignment(C.Qt.AlignCenter)

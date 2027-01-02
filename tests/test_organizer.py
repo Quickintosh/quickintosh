@@ -28,6 +28,10 @@ class Organizer(unittest.TestCase):
         )
         env.start()
         cls.addClassCleanup(env.stop)
+        # The labels asserted below are the Brazilian Portuguese ones.
+        config = Path(cls.tmp.name) / "quickintosh"
+        config.mkdir()
+        (config / "shell-config.json").write_text('{"general": {"language": "pt_BR"}}')
         import app
 
         cls.module = app
@@ -68,6 +72,30 @@ class Organizer(unittest.TestCase):
                 QTest.qWait(350)
                 self.assertTrue(w.sidePanel.isVisible())
                 w.close()
+
+    def test_labels_follow_the_shell_language(self):
+        import ast, json
+        import i18n
+
+        source = MODULES / "organizer"
+        keys = {
+            node.args[0].value
+            for path in source.glob("*.py")
+            for node in ast.walk(ast.parse(path.read_text()))
+            if isinstance(node, ast.Call)
+            and getattr(node.func, "id", "") == "tr"
+            and isinstance(node.args[0], ast.Constant)
+        }
+        catalogs = MODULES.parents[1] / "shell/src/assets/i18n"
+        for language in i18n.LANGUAGES:
+            table = json.loads((catalogs / f"{language}.json").read_text())
+            missing = {k for k in keys if k not in table and "organizer::" + k not in table}
+            self.assertFalse(missing, language)
+        self.addCleanup(i18n.catalog.cache_clear)
+        for language, expected in [("en", "To"), ("pt_BR", "Para"), ("es", "Para")]:
+            i18n.catalog.cache_clear()
+            with patch.object(i18n, "language", return_value=language):
+                self.assertEqual(i18n.tr("To"), expected)
 
     def test_notifications_identify_the_app(self):
         import session

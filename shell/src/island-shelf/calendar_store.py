@@ -273,9 +273,9 @@ CREATE INDEX IF NOT EXISTS entries_day ON entries(day);''')
     else:self.db.execute('INSERT INTO lists(id,name,color) VALUES(?,?,?)',(identifier,name,color))
    elif action=='deleteList':
     identifier=text(event.get('id',''),80,True)
-    if identifier=='personal' or identifier.startswith('caldav-list:'):raise ValueError('Esta lista é protegida.')
+    if identifier=='personal' or identifier.startswith('caldav-list:'):raise ValueError('This list is protected.')
     cursor=self.db.execute('DELETE FROM lists WHERE id=? AND NOT EXISTS (SELECT 1 FROM entries WHERE list_id=?)',(identifier,identifier))
-    if cursor.rowcount!=1:raise ValueError('Só é possível excluir listas vazias.')
+    if cursor.rowcount!=1:raise ValueError('Only empty lists can be deleted.')
    elif action=='visibility':
     cursor=self.db.execute('UPDATE lists SET visible=? WHERE id=?',(1 if event.get('visible') is True else 0,text(event.get('id',''),80,True)))
     if cursor.rowcount!=1:raise ValueError('List no longer exists')

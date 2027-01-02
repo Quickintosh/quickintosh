@@ -1,5 +1,6 @@
 """Calendar cells with one colour per entry and internal move/resize gestures."""
 
+from i18n import tr
 import datetime as dt
 from PySide6 import QtWidgets as W, QtGui as G, QtCore as C
 
@@ -45,7 +46,7 @@ class Grid(W.QTableWidget):
         self.source = None
         self.setSelectionMode(W.QAbstractItemView.SingleSelection)
         self.setToolTip(
-            "Arraste para mover. Segure Shift ao arrastar para alterar o término."
+            tr("Drag to move. Hold Shift while dragging to change the end.")
         )
 
     def mousePressEvent(self, event):

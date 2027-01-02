@@ -1,5 +1,6 @@
 """Background delivery for the lifetime of the Quickintosh shell."""
 
+from i18n import tr
 import datetime as dt
 import subprocess
 import time
@@ -14,7 +15,7 @@ import queue
 
 
 def notify(title, body):
-    app_id = {"Lembretes": "Reminders", "Calendário": "Calendar", "Mail": "Mail"}[title]
+    app_id = {tr("Reminders"): "Reminders", tr("Calendar"): "Calendar", "Mail": "Mail"}[title]
     subprocess.run(
         [
             "notify-send",
@@ -57,7 +58,7 @@ def alarms(store, now, ring=None):
             if ring and e["kind"] == "task" and not e.get("external"):
                 ring(e["id"])
             else:
-                notify("Lembretes" if e["kind"] == "task" else "Calendário", e["title"])
+                notify(tr("Reminders") if e["kind"] == "task" else tr("Calendar"), e["title"])
             store.db.execute("INSERT OR REPLACE INTO delivered VALUES(?,?)", key)
 
 
@@ -82,7 +83,7 @@ def poll():
                     post.refresh(account, "INBOX")
                     new = keys() - before
                     if before and new:
-                        notify("Mail", f"Novas mensagens: {len(new)}")
+                        notify("Mail", tr("New messages: %1").replace("%1", str(len(new))))
                 except Exception as error:
                     logging.warning("Mail: %s", type(error).__name__)
         time.sleep(300)

@@ -1,5 +1,6 @@
 """Native Mail sheet and message previews. No credentials leave the worker."""
 
+from i18n import tr
 import os
 from email.utils import parseaddr, parsedate_to_datetime
 from pathlib import Path
@@ -27,14 +28,14 @@ class AccountSheet(W.QFrame):
         column = W.QVBoxLayout(self.panel)
         column.setContentsMargins(22, 20, 22, 20)
         column.setSpacing(12)
-        title = W.QLabel("Adicionar conta")
+        title = W.QLabel(tr("Add account"))
         title.setStyleSheet("font-size:21px;font-weight:600")
         column.addWidget(title)
-        column.addWidget(subtitle("Escolha o provedor do seu e-mail."))
+        column.addWidget(subtitle(tr("Choose your email provider.")))
         choices = W.QHBoxLayout()
         column.addLayout(choices)
         self.providers = []
-        for google, name in [(True, "Google"), (False, "Outro e-mail")]:
+        for google, name in [(True, "Google"), (False, tr("Other email"))]:
             b = W.QPushButton(name)
             b.setCheckable(True)
             b.clicked.connect(lambda _, g=google: self.select(g))
@@ -46,7 +47,7 @@ class AccountSheet(W.QFrame):
         self.address = W.QLineEdit()
         self.password = W.QLineEdit()
         self.password.setEchoMode(W.QLineEdit.Password)
-        self.advanced = W.QPushButton("Servidores IMAP e SMTP")
+        self.advanced = W.QPushButton(tr("IMAP and SMTP servers"))
         self.advanced.setCheckable(True)
         self.servers = W.QWidget()
         servers = W.QVBoxLayout(self.servers)
@@ -54,10 +55,10 @@ class AccountSheet(W.QFrame):
         self.incoming = W.QLineEdit()
         self.outgoing = W.QLineEdit()
         for field, name, box in [
-            (self.address, "Endereço de e-mail", form),
-            (self.password, "Senha ou senha de aplicativo", form),
-            (self.incoming, "IMAP · imap.exemplo.com:993", servers),
-            (self.outgoing, "SMTP · smtp.exemplo.com:465 ou 587", servers),
+            (self.address, tr("Email address"), form),
+            (self.password, tr("Password or app password"), form),
+            (self.incoming, tr("IMAP · imap.example.com:993"), servers),
+            (self.outgoing, tr("SMTP · smtp.example.com:465 or 587"), servers),
         ]:
             field.setPlaceholderText(name)
             field.setAccessibleName(name)
@@ -77,10 +78,10 @@ class AccountSheet(W.QFrame):
         actions = W.QHBoxLayout()
         column.addLayout(actions)
         actions.addStretch()
-        self.cancel = W.QPushButton("Cancelar")
+        self.cancel = W.QPushButton(tr("Cancel"))
         self.cancel.clicked.connect(self.dismiss)
         actions.addWidget(self.cancel)
-        self.go = W.QPushButton("Continuar")
+        self.go = W.QPushButton(tr("Continue"))
         self.go.setDefault(True)
         self.go.setEnabled(False)
         self.go.clicked.connect(self.submit)
@@ -131,18 +132,18 @@ class AccountSheet(W.QFrame):
             or "@" in domain
             or any(ch.isspace() for ch in addr)
         ):
-            return self.warn("Informe um endereço de e-mail válido.")
+            return self.warn(tr("Enter a valid email address."))
         google = self.google
         if (
             google
             and not Path(os.getenv("QUICKINTOSH_GOOGLE_OAUTH_FILE", "")).is_file()
         ):
             return self.warn(
-                "Para entrar com o Google, configure o arquivo OAuth em QUICKINTOSH_GOOGLE_OAUTH_FILE."
+                tr("To sign in with Google, set the OAuth file in QUICKINTOSH_GOOGLE_OAUTH_FILE.")
             )
         pw = self.password.text()
         if not google and not pw:
-            return self.warn("Informe a senha da conta.")
+            return self.warn(tr("Enter the account password."))
         incoming = (
             "imap.gmail.com"
             if google
@@ -163,11 +164,11 @@ class AccountSheet(W.QFrame):
                     raise ValueError()
         except ValueError:
             self.advanced.setChecked(True)
-            return self.warn("Confira os servidores e as portas IMAP e SMTP.")
+            return self.warn(tr("Check the IMAP and SMTP servers and ports."))
         if any(a["address"].casefold() == addr.casefold() for a in post.accounts()):
-            return self.warn("Esta conta já está cadastrada.")
+            return self.warn(tr("This account is already added."))
         if self.host.job and self.host.job.isRunning():
-            return self.warn("Aguarde o fim da sincronização.")
+            return self.warn(tr("Wait for syncing to finish."))
 
         def work():
             post.secret(addr, "store", post.authorize(addr) if google else pw)
@@ -182,7 +183,7 @@ class AccountSheet(W.QFrame):
             self.panel.setEnabled(True)
             if error:
                 self.warn(
-                    "Não foi possível adicionar a conta. Verifique o acesso ao chaveiro e tente novamente."
+                    tr("Could not add the account. Check keyring access and try again.")
                 )
                 return
             self.dismiss()
@@ -193,7 +194,7 @@ class AccountSheet(W.QFrame):
 
         self.busy = True
         self.panel.setEnabled(False)
-        self.warn("Aguardando o Google…" if google else "Salvando a conta…")
+        self.warn(tr("Waiting for Google…") if google else tr("Saving the account…"))
         self.host.run(work, lambda: None, finish)
 
 
@@ -204,7 +205,7 @@ def time_label(message):
         return (
             stamp.strftime("%H:%M")
             if days == 0
-            else "Ontem"
+            else tr("Yesterday")
             if days == 1
             else stamp.strftime("%d/%m/%y")
         )
@@ -214,7 +215,7 @@ def time_label(message):
 
 def preview(view, row, msg):
     sender, address = parseaddr(str(msg.get("From", "")))
-    subject = str(msg.get("Subject", "")) or "Sem assunto"
+    subject = str(msg.get("Subject", "")) or tr("No subject")
     body = msg.get_body(preferencelist=("plain", "html"))
     text = post.content(body)[:1200] if body else ""
     if body and body.get_content_type() == "text/html":
@@ -248,7 +249,7 @@ def preview(view, row, msg):
         )
         layout.addWidget(marker, 0, 0)
     layout.addWidget(
-        label(sender or address or "Sem remetente", "font-weight:650;font-size:14px"),
+        label(sender or address or tr("No sender"), "font-weight:650;font-size:14px"),
         0,
         1,
     )
